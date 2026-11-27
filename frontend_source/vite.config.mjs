@@ -132,41 +132,7 @@ export default defineConfig(async ({ mode }) => {
     }
   });
 
-  return {
-    base: '/',
-    build: {
-      outDir: "dist",
-      chunkSizeWarningLimit: isLite ? 500 : 2000,
-      minify: "terser",
-      terserOptions: {
-        compress: {
-          drop_console: true,
-          drop_debugger: true,
-        },
-      },
-      rollupOptions: {
-        plugins: [],
-      },
-    },
-    plugins: [react(), tagger()].filter(Boolean),
-    resolve: {
-      alias: aliases,
-      dedupe: ['react', 'react-dom'],
-    },
-    server: {
-      port: 4028,
-      host: "0.0.0.0",
-      strictPort: false,
-      allowedHosts: 'all',
-      // Force no-cache so tablets always get fresh code after restart
-      headers: {
-        'Cache-Control': 'no-store, no-cache, must-revalidate',
-      },
-      hmr: {
-        // Let Vite auto-detect host from window.location (works for LAN devices)
-        port: 4028,
-      },
-      proxy: {
+  const proxy = {
         "/item": { target: backendTarget, changeOrigin: true, secure: false },
         "/api/marketing": { target: backendTarget, changeOrigin: true, secure: false },
         "/api/maya": { target: backendTarget, changeOrigin: true, secure: false },
@@ -213,7 +179,62 @@ export default defineConfig(async ({ mode }) => {
           secure: false,
           rewrite: (path) => path.replace(/^\/ollama/, ""),
         },
+      };
+
+  const previewProxy = Object.fromEntries(
+    Object.entries(proxy).map(([route, opts]) => {
+      const target = String(opts.target || '');
+      const failFast = target.includes(':8081') || target.includes(':5002');
+      return [route, failFast ? { ...opts, timeout: 800, proxyTimeout: 800 } : opts];
+    })
+  );
+
+  return {
+    base: '/',
+    build: {
+      outDir: "dist",
+      chunkSizeWarningLimit: isLite ? 500 : 2000,
+      minify: "terser",
+      terserOptions: {
+        compress: {
+          drop_console: true,
+          drop_debugger: true,
+        },
       },
-    }
+      rollupOptions: {
+        plugins: [],
+      },
+    },
+    plugins: [react(), tagger()].filter(Boolean),
+    resolve: {
+      alias: aliases,
+      dedupe: ['react', 'react-dom'],
+    },
+    server: {
+      port: 4028,
+      host: "0.0.0.0",
+      strictPort: false,
+      allowedHosts: 'all',
+      // Force no-cache so tablets always get fresh code after restart
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+      },
+      hmr: {
+        // Let Vite auto-detect host from window.location (works for LAN devices)
+        port: 4028,
+      },
+      proxy,
+    },
+    // `vite preview` does not inherit server.proxy; keep /supabase-api working
+    // on the Tailscale preview. Short timeouts only for backends that are often down.
+    preview: {
+      port: 4028,
+      strictPort: false,
+      allowedHosts: 'all',
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+      },
+      proxy: previewProxy,
+    },
   };
 });

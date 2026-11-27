@@ -43,6 +43,13 @@ export const isLocalNetworkAccess = (): boolean => {
     return true;
   }
 
+  // Tailscale CGNAT is not RFC 1918. In a production `vite preview` build,
+  // import.meta.env.DEV is false, so treat the 100.x:4028 preview as local
+  // (PIN gateway) without changing app.icaffeos.com or LAN behaviour.
+  if (hostname.startsWith('100.') && window.location.port === '4028') {
+    return true;
+  }
+
   return false;
 };
 

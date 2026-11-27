@@ -4,6 +4,19 @@ let activeConfig = null;
 let activeEndpoint = null;
 
 export async function initActiveEndpoint() {
+    // Tailscale 100.x preview: stay on same origin. Skip the LAN 192.168.1.10
+    // /health probe (it waits up to 1.5s, then used to fall back to a remote URL).
+    if (typeof window !== 'undefined' && window.location.hostname.startsWith('100.')) {
+        const origin = window.location.origin;
+        activeConfig = {
+            tenant_id: localStorage.getItem('business_id') || '11111111-1111-1111-1111-111111111111',
+            local_url: origin,
+            remote_url: origin,
+        };
+        activeEndpoint = origin;
+        return activeEndpoint;
+    }
+
     let config = null;
     const cachedConfig = localStorage.getItem('icaffe_server_config');
     if (cachedConfig) {
