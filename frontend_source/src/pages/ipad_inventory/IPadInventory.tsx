@@ -399,8 +399,8 @@ export const IPadInventory: React.FC<IPadInventoryProps> = ({ onExit }) => {
                 {isScanning && (
                     <div className="fixed inset-0 z-[200] bg-white/80 backdrop-blur-md flex flex-col items-center justify-center gap-6">
                         <div className="relative">
-                            <div className="w-24 h-24 border-4 border-indigo-100 rounded-full"></div>
-                            <div className="absolute inset-0 border-4 border-t-indigo-600 rounded-full animate-spin"></div>
+                            <div className="w-24 h-24 border-4 border-orange-100 rounded-full"></div>
+                            <div className="absolute inset-0 border-4 border-t-orange-600 rounded-full animate-spin"></div>
                         </div>
                         <div className="text-center">
                             <h3 className="text-2xl font-black text-slate-900 mb-2">קורא חשבונית...</h3>

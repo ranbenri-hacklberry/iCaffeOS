@@ -787,13 +787,13 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                             <div className="bg-slate-100 p-1 rounded-xl flex gap-1">
                                 <button
                                     onClick={() => setActiveTab("details")}
-                                    className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === "details" ? "bg-indigo-600 text-white shadow-md" : "text-slate-500 hover:bg-slate-50"}`}
+                                    className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === "details" ? "bg-orange-600 text-white shadow-md" : "text-slate-500 hover:bg-slate-50"}`}
                                 >
                                     פרטים
                                 </button>
                                 <button
                                     onClick={() => setActiveTab("advanced")}
-                                    className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === "advanced" ? "bg-indigo-600 text-white shadow-md" : "text-slate-500 hover:bg-slate-50"}`}
+                                    className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === "advanced" ? "bg-orange-600 text-white shadow-md" : "text-slate-500 hover:bg-slate-50"}`}
                                 >
                                     מתקדם
                                 </button>
@@ -810,7 +810,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                     <FieldLabel label="שמות בתעודות ספק" helper="כדי לזהות את הפריט אוטומטית מתעודות משלוח">
                                         <div className="flex flex-wrap gap-1.5 mb-1.5">
                                             {parseSupplierProductNames(formData.supplier_product_name).map((tag, i) => (
-                                                <span key={i} className="inline-flex items-center gap-1 bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full text-xs font-bold border border-indigo-100">
+                                                <span key={i} className="inline-flex items-center gap-1 bg-orange-50 text-orange-700 px-2.5 py-1 rounded-full text-xs font-bold border border-orange-100">
                                                     {tag}
                                                     <button onClick={() => removeTag(i)} className="hover:text-rose-500 transition"><X size={12} /></button>
                                                 </span>
@@ -818,7 +818,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                         </div>
                                         <div className="flex gap-1.5">
                                             <input type="text" value={newTagInput} onChange={e => setNewTagInput(e.target.value)} onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag())} placeholder="הוסף שם..." className="modal-input flex-1 !h-10 text-xs" />
-                                            <button onClick={addTag} className="h-10 px-3 bg-indigo-50 text-indigo-600 rounded-xl font-bold text-sm hover:bg-indigo-100 transition shrink-0"><Plus size={14} /></button>
+                                            <button onClick={addTag} className="h-10 px-3 bg-orange-50 text-orange-600 rounded-xl font-bold text-sm hover:bg-orange-100 transition shrink-0"><Plus size={14} /></button>
                                         </div>
                                     </FieldLabel>
 
@@ -902,7 +902,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                     <div className="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm space-y-2">
                                         <div className="flex items-center justify-between">
                                             <span className="text-xs font-bold text-slate-600">קפיצת ספירה באייפד</span>
-                                            <span className="text-[11px] font-bold text-indigo-600">
+                                            <span className="text-[11px] font-bold text-orange-600">
                                                 {countStepHint}
                                             </span>
                                         </div>
@@ -919,7 +919,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                             updateField("packaging_levels", newLevels);
                                                         }
                                                     }}
-                                                    className={`flex-1 py-2.5 rounded-xl text-xs md:text-sm font-black transition-all ${formData.count_step === s.value ? "bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-200" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+                                                    className={`flex-1 py-2.5 rounded-xl text-xs md:text-sm font-black transition-all ${formData.count_step === s.value ? "bg-orange-600 text-white shadow-sm ring-2 ring-orange-200" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
                                                 >
                                                     {s.label}
                                                 </button>
@@ -973,7 +973,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                         <FieldLabel label="קפיצת מתכון" helper={recipeStepHint}>
                                             <div className="flex gap-1 flex-wrap">
                                                 {recipeSteps.map(s => (
-                                                    <button key={s.value} type="button" onClick={() => updateField("recipe_step", s.value)} className={`flex-1 min-w-[40px] h-10 rounded-xl text-xs font-black transition ${formData.recipe_step === s.value ? "bg-indigo-600 text-white shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
+                                                    <button key={s.value} type="button" onClick={() => updateField("recipe_step", s.value)} className={`flex-1 min-w-[40px] h-10 rounded-xl text-xs font-black transition ${formData.recipe_step === s.value ? "bg-orange-600 text-white shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
                                                         {s.label}
                                                     </button>
                                                 ))}
@@ -995,7 +995,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                             key={idx}
                                                             type="button"
                                                             onClick={() => setAdvPillLevel(idx)}
-                                                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${advPillLevel === idx ? "bg-indigo-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-200"}`}
+                                                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${advPillLevel === idx ? "bg-orange-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-200"}`}
                                                         >
                                                             {level.name || `רמה ${idx + 1}`}
                                                         </button>
@@ -1059,7 +1059,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                             )}
                             <div className="flex-1" />
                             <button onClick={onClose} className="h-10 px-4 text-slate-500 rounded-xl font-bold text-sm hover:bg-slate-100 transition">ביטול</button>
-                            <button onClick={handleSave} disabled={isSaving} className="h-10 px-6 bg-indigo-600 text-white rounded-xl font-black text-sm hover:bg-indigo-700 transition flex items-center gap-2 shadow-sm active:scale-95 disabled:opacity-50">
+                            <button onClick={handleSave} disabled={isSaving} className="h-10 px-6 bg-orange-600 text-white rounded-xl font-black text-sm hover:bg-orange-700 transition flex items-center gap-2 shadow-sm active:scale-95 disabled:opacity-50">
                                 {isSaving ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Save size={16} />}
                                 {isEditMode ? "שמור" : "צור פריט"}
                             </button>

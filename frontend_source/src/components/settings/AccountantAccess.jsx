@@ -61,13 +61,13 @@ const AccountantAccess = () => {
     };
 
     return (
-        <div className="bg-slate-800 rounded-2xl shadow-xl border border-slate-700 p-8 mt-8">
+        <div className="bg-white rounded-2xl shadow-facelift border border-slate-200 p-8 mt-8">
             <div className="flex items-start gap-4 mb-6">
                 <div className="p-3 bg-purple-500/10 rounded-xl border border-purple-500/20">
                     <UserPlus className="w-8 h-8 text-purple-400" />
                 </div>
                 <div>
-                    <h2 className="text-2xl font-bold text-white mb-2">גישת רואה חשבון / שותף</h2>
+                    <h2 className="text-2xl font-bold text-slate-900 mb-2">גישת רואה חשבון / שותף</h2>
                     <p className="text-slate-400 text-base leading-relaxed">
                         שתף את תיקיית הגיבוי ("icaffeOS Data") עם רואה החשבון שלך או שותף עסקי.
                         הם יקבלו הזמנה למייל ויכולו לצפות בכל הקבצים והדוחות בזמן אמת.
@@ -84,7 +84,7 @@ const AccountantAccess = () => {
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="הכנס כתובת אימייל (למשל: accountant@example.com)"
                             disabled={status === 'loading' || status === 'success'}
-                            className="w-full bg-slate-900 border border-slate-600 text-white px-4 py-3 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all disabled:opacity-50 text-left placeholder:text-right"
+                            className="w-full bg-white border border-slate-200 text-slate-900 px-4 py-3 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all disabled:opacity-50 text-left placeholder:text-right"
                             dir="ltr"
                         />
                     </div>
@@ -97,7 +97,7 @@ const AccountantAccess = () => {
                                 ? 'bg-green-500 text-white'
                                 : status === 'error'
                                     ? 'bg-red-500 text-white'
-                                    : 'bg-purple-600 hover:bg-purple-700 text-white'
+                                    : 'bg-orange-500 hover:bg-orange-600 text-white'
                             } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
                         {status === 'loading' ? (
@@ -146,7 +146,7 @@ const AccountantAccess = () => {
                 </AnimatePresence>
 
                 {/* Future: List existing permissions here */}
-                {/* <div className="mt-4 pt-4 border-t border-slate-700/50">
+                {/* <div className="mt-4 pt-4 border-t border-slate-200">
                     <h4 className="text-sm font-medium text-slate-500 mb-2">מורשים קיימים:</h4>
                     ...
                 </div> */}

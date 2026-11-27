@@ -74,7 +74,7 @@ const ManagerHeader = ({ activeTab, onTabChange, currentUser, isImpersonating, o
                     disabled={isSyncing}
                     className={`group flex items-center justify-center h-9 px-3 rounded-xl transition-all border shadow-sm text-xs font-bold ${
                         isSyncing
-                            ? 'bg-blue-500/10 border-blue-500/50 text-blue-600'
+                            ? 'bg-orange-500/10 border-orange-500/50 text-orange-600'
                             : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700'
                     }`}
                     title="סנכרן נתונים מהענן"

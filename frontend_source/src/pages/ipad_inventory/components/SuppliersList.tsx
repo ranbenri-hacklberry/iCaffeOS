@@ -101,7 +101,7 @@ const SuppliersList: React.FC<SuppliersListProps> = ({
         <div className="w-80 h-full bg-slate-50 border-l border-slate-200 overflow-y-auto no-scrollbar pb-20">
             <div className="p-6">
                 <h2 className="text-xl font-black text-slate-900 mb-6 flex items-center gap-2">
-                    <ShoppingBag size={22} className="text-indigo-600" />
+                    <ShoppingBag size={22} className="text-orange-600" />
                     <span>ספקים</span>
                 </h2>
 
@@ -119,12 +119,12 @@ const SuppliersList: React.FC<SuppliersListProps> = ({
                                 whileHover={{ x: -2 }}
                                 whileTap={{ scale: 0.98 }}
                                 className={`w-full flex items-center justify-between p-4 rounded-2xl transition-all ${isActive
-                                        ? 'bg-white shadow-md border-indigo-100 border'
+                                        ? 'bg-white shadow-md border-orange-100 border'
                                         : 'hover:bg-slate-100 text-slate-600'
                                     } ${info?.status === 'order_today' ? 'ring-2 ring-amber-300' : ''}`}
                             >
                                 <div className="flex flex-col items-start gap-0.5">
-                                    <span className={`font-bold transition-colors ${isActive ? 'text-indigo-600' : 'text-slate-800'}`}>
+                                    <span className={`font-bold transition-colors ${isActive ? 'text-orange-600' : 'text-slate-800'}`}>
                                         {supplier.name}
                                     </span>
                                     <div className="flex items-center gap-2">
@@ -150,7 +150,7 @@ const SuppliersList: React.FC<SuppliersListProps> = ({
                                 </div>
                                 <ChevronLeft
                                     size={18}
-                                    className={`transition-all ${isActive ? 'text-indigo-400 translate-x-0' : 'text-slate-300 translate-x-1 opacity-0'}`}
+                                    className={`transition-all ${isActive ? 'text-orange-400 translate-x-0' : 'text-slate-300 translate-x-1 opacity-0'}`}
                                 />
                             </MotionButton>
                         );

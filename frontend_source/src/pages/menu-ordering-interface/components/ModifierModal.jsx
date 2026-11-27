@@ -125,7 +125,7 @@ const MilkCard = ({ label, Icon, price, isSelected, onClick, emoji }) => {
 const ModifierPill = ({ label, Icon, isSelected, onClick, variant = "default", price, emoji }) => {
   const selectedStyles =
     variant === "purple"
-      ? "bg-purple-600 text-white shadow-lg shadow-purple-200"
+      ? "bg-orange-600 text-white shadow-lg shadow-orange-200"
       : "bg-slate-800 text-white shadow-lg shadow-slate-300";
 
   return (
@@ -1840,7 +1840,7 @@ const ModifierModal = (props) => {
             className="flex-col w-full h-full sm:max-h-[90vh] bg-[#FAFAFA] rounded-none sm:rounded-[2rem] sm:shadow-2xl overflow-hidden flex-1"
           >
           {/* Header */}
-          <div className={`bg-white/80 backdrop-blur-xl px-4 py-4 flex items-center sticky top-0 z-20 border-b ${isEditMode ? 'border-indigo-200 bg-indigo-50/50' : 'border-slate-100/50'}`}>
+          <div className={`bg-white/80 backdrop-blur-xl px-4 py-4 flex items-center sticky top-0 z-20 border-b ${isEditMode ? 'border-orange-200 bg-orange-50/50' : 'border-slate-100/50'}`}>
             {isEditMode && editData ? (
               <div className="flex flex-col gap-3 flex-1 min-w-0">
                 {/* Row 1: Image & Name + Auto-Remove Background option */}
@@ -1860,20 +1860,20 @@ const ModifierModal = (props) => {
 
                         <button
                           onClick={() => setShowImageUploadDialog(true)}
-                          className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-dashed border-indigo-300 hover:border-indigo-500 transition-all relative bg-indigo-50 flex-shrink-0"
+                          className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-dashed border-orange-300 hover:border-orange-500 transition-all relative bg-orange-50 flex-shrink-0"
                         >
                           {currentImageUrl ? (
                             <img src={currentImageUrl} alt="" className="w-full h-full object-cover" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center">
-                              <ImagePlus size={22} className="text-indigo-400" />
+                              <ImagePlus size={22} className="text-orange-400" />
                             </div>
                           )}
                           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all flex items-center justify-center">
                             <Camera size={18} className="text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-lg" />
                           </div>
                           {isEnhancing && (
-                            <div className="absolute inset-0 bg-indigo-900/60 flex items-center justify-center">
+                            <div className="absolute inset-0 bg-orange-900/60 flex items-center justify-center">
                               <Sparkles size={18} className="text-yellow-300 animate-pulse" />
                             </div>
                           )}
@@ -1886,7 +1886,7 @@ const ModifierModal = (props) => {
                         {capturedPhoto && !isEnhancing && (
                           <button
                             onClick={(e) => { e.stopPropagation(); photoFile && enhanceWithMLXStudio(photoFile); }}
-                            className="absolute -bottom-1 -left-1 w-5 h-5 bg-indigo-500 rounded-full flex items-center justify-center shadow-md hover:bg-indigo-600 transition-colors"
+                            className="absolute -bottom-1 -left-1 w-5 h-5 bg-orange-500 rounded-full flex items-center justify-center shadow-md hover:bg-orange-600 transition-colors"
                             title="שפר שוב"
                           >
                             <RotateCcw size={10} className="text-white" />
@@ -1903,7 +1903,7 @@ const ModifierModal = (props) => {
                       value={editData.name}
                       onChange={e => setEditData(prev => ({ ...prev, name: e.target.value }))}
                       placeholder="שם המנה"
-                      className="text-base font-bold text-slate-800 tracking-tight w-full bg-white border-2 border-indigo-200 rounded-xl px-3 py-2.5 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all"
+                      className="text-base font-bold text-slate-800 tracking-tight w-full bg-white border-2 border-orange-200 rounded-xl px-3 py-2.5 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
                       dir="rtl"
                     />
                   </div>
@@ -1913,7 +1913,7 @@ const ModifierModal = (props) => {
                     <select
                       value={editData.category || ''}
                       onChange={e => setEditData(prev => ({ ...prev, category: e.target.value }))}
-                      className="w-full text-xs font-bold text-slate-700 bg-white border-2 border-indigo-200 rounded-xl px-2 py-3 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all appearance-none text-ellipsis overflow-hidden whitespace-nowrap"
+                      className="w-full text-xs font-bold text-slate-700 bg-white border-2 border-orange-200 rounded-xl px-2 py-3 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all appearance-none text-ellipsis overflow-hidden whitespace-nowrap"
                       dir="rtl"
                     >
                       <option value="">קטגוריה...</option>
@@ -1931,7 +1931,7 @@ const ModifierModal = (props) => {
                   {/* Price selector */}
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs font-bold text-slate-400">מחיר:</span>
-                    <div className="flex items-center bg-slate-50 p-1 rounded-xl border border-indigo-100 shadow-inner">
+                    <div className="flex items-center bg-slate-50 p-1 rounded-xl border border-orange-100 shadow-inner">
                       <button
                         onClick={() => setEditData(prev => ({ ...prev, price: Math.max(0, Number(prev.price) - 1) }))}
                         className="w-8 h-8 flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-500 hover:bg-slate-100 active:scale-90 transition-all shadow-sm"
@@ -1946,7 +1946,7 @@ const ModifierModal = (props) => {
 
                       <button
                         onClick={() => setEditData(prev => ({ ...prev, price: Number(prev.price) + 1 }))}
-                        className="w-8 h-8 flex items-center justify-center rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 active:scale-90 transition-all shadow-md"
+                        className="w-8 h-8 flex items-center justify-center rounded-lg bg-orange-600 text-white hover:bg-orange-700 active:scale-90 transition-all shadow-md"
                       >
                         <Plus size={14} strokeWidth={3} />
                       </button>
@@ -1983,7 +1983,7 @@ const ModifierModal = (props) => {
                           onChange={e => setEditIsInStock(e.target.checked)}
                           className="sr-only peer"
                         />
-                        <div className="relative w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+                        <div className="relative w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-orange-600"></div>
                       </label>
                     )}
                   </div>
@@ -2028,7 +2028,7 @@ const ModifierModal = (props) => {
               {!isEditMode && (
                 <button
                   onClick={() => setShowPinModal(true)}
-                  className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 border border-slate-200 text-slate-400 hover:text-indigo-500 hover:border-indigo-200 hover:bg-indigo-50 active:scale-90 transition-all"
+                  className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 border border-slate-200 text-slate-400 hover:text-orange-500 hover:border-orange-200 hover:bg-orange-50 active:scale-90 transition-all"
                   title="עריכת פריט"
                 >
                   <Pencil size={16} strokeWidth={2.5} />
@@ -2061,7 +2061,7 @@ const ModifierModal = (props) => {
 
           {/* Edit Mode: Inline Controls */}
           {isEditMode && editData && (
-            <div className="px-5 py-3 bg-indigo-50/60 border-b border-indigo-100 space-y-3">
+            <div className="px-5 py-3 bg-orange-50/60 border-b border-orange-100 space-y-3">
 
               {/* Edit Mode Tab Bar */}
               <div className="flex items-center gap-1 -mx-1">
@@ -2080,8 +2080,8 @@ const ModifierModal = (props) => {
                     }}
                     className={`flex-1 flex items-center justify-center py-2 rounded-lg text-[13px] font-bold transition-all ${
                       editTab === tab.key
-                        ? 'bg-indigo-500 text-white shadow-md shadow-indigo-200'
-                        : 'bg-white/80 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 border border-slate-200/60'
+                        ? 'bg-orange-500 text-white shadow-md shadow-orange-200'
+                        : 'bg-white/80 text-slate-500 hover:bg-orange-50 hover:text-orange-600 border border-slate-200/60'
                     }`}
                   >
                     <span>{tab.label}</span>
@@ -2111,8 +2111,8 @@ const ModifierModal = (props) => {
 
               {/* Background enhancement status from parent */}
               {!isEnhancing && !enhanceProgress && selectedItem && enhancingItems[selectedItem?.id || selectedItem?.menu_item_id] === 'enhancing' && (
-                <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 border border-indigo-200 text-indigo-700 transition-all">
-                  <Loader2 size={14} className="animate-spin text-indigo-500" />
+                <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold bg-orange-50 border border-orange-200 text-orange-700 transition-all">
+                  <Loader2 size={14} className="animate-spin text-orange-500" />
                   <span>🎨 שדרוג תמונה ברקע... התמונה תתעדכן אוטומטית</span>
                 </div>
               )}
@@ -2350,10 +2350,10 @@ const ModifierModal = (props) => {
                         }}
                         className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all border-2 ${
                           activeGroupIdx === idx
-                            ? 'bg-indigo-500 text-white border-indigo-500 shadow-md'
+                            ? 'bg-orange-500 text-white border-orange-500 shadow-md'
                             : dragOverGroupIdx === idx
-                              ? 'bg-indigo-100 text-indigo-700 border-indigo-400 scale-105'
-                              : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-200'
+                              ? 'bg-orange-100 text-orange-700 border-orange-400 scale-105'
+                              : 'bg-white text-slate-600 border-slate-200 hover:border-orange-200'
                         }`}
                       >
                         {group.name || 'קבוצה'}({(group.items || []).length})
@@ -2362,7 +2362,7 @@ const ModifierModal = (props) => {
                     {/* Add Group Button */}
                     <button
                       onClick={() => setShowGroupPicker(!showGroupPicker)}
-                      className="px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border-2 border-dashed border-indigo-300 text-indigo-500 hover:bg-indigo-50 hover:border-indigo-400 active:scale-90"
+                      className="px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border-2 border-dashed border-orange-300 text-orange-500 hover:bg-orange-50 hover:border-orange-400 active:scale-90"
                     >
                       + קבוצה
                     </button>
@@ -2370,7 +2370,7 @@ const ModifierModal = (props) => {
 
                   {/* Group Picker Overlay */}
                   {showGroupPicker && (
-                    <div className="bg-white rounded-2xl border-2 border-indigo-200 p-4 mb-3 shadow-lg">
+                    <div className="bg-white rounded-2xl border-2 border-orange-200 p-4 mb-3 shadow-lg">
                       <p className="text-sm font-bold text-slate-700 mb-3 text-center">בחר סוג קבוצה</p>
                       <div className="grid grid-cols-3 gap-2">
                         {GROUP_TEMPLATES.map((tpl) => {
@@ -2402,7 +2402,7 @@ const ModifierModal = (props) => {
                               className={`flex flex-col items-center gap-1 p-3 rounded-xl border-2 transition-all ${
                                 alreadyExists && tpl.name !== 'מותאם אישית'
                                   ? 'border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed'
-                                  : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50 active:scale-95'
+                                  : 'border-slate-200 bg-white hover:border-orange-300 hover:bg-orange-50 active:scale-95'
                               }`}
                             >
                               <span className="text-2xl">{tpl.icon}</span>
@@ -2451,7 +2451,7 @@ const ModifierModal = (props) => {
                                   show_default: e.target.checked,
                                 }));
                               }}
-                              className="w-3.5 h-3.5 rounded border-slate-300 text-indigo-500 focus:ring-indigo-400 accent-indigo-500"
+                              className="w-3.5 h-3.5 rounded border-slate-300 text-orange-500 focus:ring-orange-400 accent-orange-500"
                             />
                             <span className="text-[11px] font-medium text-slate-500">הצג ברירת מחדל בהזמנה</span>
                           </label>
@@ -2475,7 +2475,7 @@ const ModifierModal = (props) => {
                             }))}
                             className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
                               (activeGroup.type || 'replacement') === 'replacement'
-                                ? 'bg-indigo-500 text-white shadow-sm'
+                                ? 'bg-orange-500 text-white shadow-sm'
                                 : 'text-slate-400 hover:text-slate-600'
                             }`}
                           >
@@ -2618,7 +2618,7 @@ const ModifierModal = (props) => {
                                         items: g.items.map((it, ii) => ii !== itemIdx ? it : { ...it, price: newVal })
                                       }));
                                     }}
-                                    className="w-7 h-7 flex items-center justify-center rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 active:scale-90 transition-all"
+                                    className="w-7 h-7 flex items-center justify-center rounded-lg bg-orange-500 text-white hover:bg-orange-600 active:scale-90 transition-all"
                                   >
                                     <Plus size={11} strokeWidth={3} />
                                   </button>
@@ -2656,7 +2656,7 @@ const ModifierModal = (props) => {
                                         items: g.items.map((it, ii) => ii !== itemIdx ? it : { ...it, multiplier: newVal })
                                       }));
                                     }}
-                                    className="w-7 h-7 flex items-center justify-center rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 active:scale-90 transition-all"
+                                    className="w-7 h-7 flex items-center justify-center rounded-lg bg-orange-500 text-white hover:bg-orange-600 active:scale-90 transition-all"
                                   >
                                     <Plus size={11} strokeWidth={3} />
                                   </button>
@@ -2679,13 +2679,13 @@ const ModifierModal = (props) => {
 
                         {/* Add Item Button */}
                         {isAddingItemToGroup ? (
-                          <div className="relative flex flex-col items-center justify-center bg-white rounded-2xl border-2 border-indigo-300 p-2.5 min-h-[100px] shadow-sm space-y-1.5 flex-1 min-w-[110px]">
+                          <div className="relative flex flex-col items-center justify-center bg-white rounded-2xl border-2 border-orange-300 p-2.5 min-h-[100px] shadow-sm space-y-1.5 flex-1 min-w-[110px]">
                             <input
                               type="text"
                               value={newItemName}
                               onChange={e => setNewItemName(e.target.value)}
                               placeholder="שם..."
-                              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-800 text-center focus:border-indigo-400 outline-none"
+                              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-800 text-center focus:border-orange-400 outline-none"
                               dir="rtl"
                               lang="he"
                               autoFocus
@@ -2725,7 +2725,7 @@ const ModifierModal = (props) => {
                               </div>
                               <button
                                 onClick={() => setNewItemPrice(prev => prev + 1)}
-                                className="w-7 h-7 flex items-center justify-center rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 active:scale-90 transition-all"
+                                className="w-7 h-7 flex items-center justify-center rounded-lg bg-orange-500 text-white hover:bg-orange-600 active:scale-90 transition-all"
                               >
                                 <Plus size={11} strokeWidth={3} />
                               </button>
@@ -2764,7 +2764,7 @@ const ModifierModal = (props) => {
                         ) : (
                           <button
                             onClick={() => setIsAddingItemToGroup(true)}
-                            className="flex flex-col items-center justify-center bg-white rounded-2xl border-2 border-dashed border-indigo-300 p-3 min-h-[100px] min-w-[70px] text-indigo-400 hover:bg-indigo-50 hover:border-indigo-400 hover:text-indigo-600 active:scale-90 transition-all"
+                            className="flex flex-col items-center justify-center bg-white rounded-2xl border-2 border-dashed border-orange-300 p-3 min-h-[100px] min-w-[70px] text-orange-400 hover:bg-orange-50 hover:border-orange-400 hover:text-orange-600 active:scale-90 transition-all"
                           >
                             <Plus size={20} strokeWidth={3} />
                             <span className="text-[9px] font-bold mt-1">הוסף</span>
@@ -2786,7 +2786,7 @@ const ModifierModal = (props) => {
                               value={linkSearch}
                               onChange={e => setLinkSearch(e.target.value)}
                               placeholder="חפש פריט מלאי..."
-                              className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-indigo-400 outline-none"
+                              className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-orange-400 outline-none"
                               dir="rtl"
                               lang="he"
                               autoFocus
@@ -2814,7 +2814,7 @@ const ModifierModal = (props) => {
                                         setLinkingItemKey(null);
                                         setLinkSearch('');
                                       }}
-                                      className="w-full flex items-center justify-between px-3 py-2 hover:bg-indigo-50 text-right border-b border-slate-50 last:border-0"
+                                      className="w-full flex items-center justify-between px-3 py-2 hover:bg-orange-50 text-right border-b border-slate-50 last:border-0"
                                     >
                                       <span className="text-sm font-medium text-slate-700">{opt.name}</span>
                                       <span className="text-[10px] text-slate-400">{opt.display_unit || opt.base_unit || opt.unit || ''}</span>
@@ -2838,7 +2838,7 @@ const ModifierModal = (props) => {
                       <p className="text-[11px] text-slate-400 mt-1">הוסף קבוצה כדי להגדיר אפשרויות לפריט זה</p>
                       <button
                         onClick={() => setShowGroupPicker(true)}
-                        className="mt-3 mx-auto px-4 py-2 rounded-xl bg-indigo-100 border-2 border-dashed border-indigo-300 text-indigo-500 font-bold text-sm hover:bg-indigo-200 active:scale-90 transition-all"
+                        className="mt-3 mx-auto px-4 py-2 rounded-xl bg-orange-100 border-2 border-dashed border-orange-300 text-orange-500 font-bold text-sm hover:bg-orange-200 active:scale-90 transition-all"
                       >
                         + הוסף קבוצה
                       </button>
@@ -3039,7 +3039,7 @@ const ModifierModal = (props) => {
 
                   const shouldHideTitle = (group.name || '').toLowerCase() === 'מותאם אישית' || (group.name || '').toLowerCase() === 'custom';
                   return (
-                    <div key={group.id} className={`flex flex-col gap-2 p-3 rounded-2xl shadow-sm border ${isEditMode ? 'bg-indigo-50/30 border-indigo-100' : 'bg-white border-gray-100'}`}>
+                    <div key={group.id} className={`flex flex-col gap-2 p-3 rounded-2xl shadow-sm border ${isEditMode ? 'bg-orange-50/30 border-orange-100' : 'bg-white border-gray-100'}`}>
                       {!shouldHideTitle && <h4 className="text-sm font-black text-slate-800 px-1">{group.name}</h4>}
                       <div className={`grid gap-2 ${isEditMode
                         ? 'grid-cols-1'
@@ -3067,10 +3067,10 @@ const ModifierModal = (props) => {
                             return (
                               <div
                                 key={value.id}
-                                className="flex items-center justify-between gap-2 py-2.5 px-3 rounded-xl bg-indigo-50/50 border border-indigo-100"
+                                className="flex items-center justify-between gap-2 py-2.5 px-3 rounded-xl bg-orange-50/50 border border-orange-100"
                               >
                                 <span className="text-sm font-bold text-slate-700 truncate flex-1">{value.name || value.value_name}</span>
-                                <div className="flex items-center bg-white border-2 border-indigo-200 rounded-lg overflow-hidden flex-shrink-0">
+                                <div className="flex items-center bg-white border-2 border-orange-200 rounded-lg overflow-hidden flex-shrink-0">
                                   <span className="text-xs font-bold text-slate-400 px-1.5">₪</span>
                                   <input
                                     type="number"
@@ -3174,12 +3174,12 @@ const ModifierModal = (props) => {
                                key={value.id}
                                onClick={() => toggleOption(value.groupId, String(value.id))}
                                className={`flex-1 relative flex items-center justify-center gap-2 h-[50px] rounded-xl border transition-all duration-200 ${isSelected
-                                 ? 'bg-purple-50 border-purple-200 ring-1 ring-purple-500'
+                                 ? 'bg-orange-50 border-orange-200 ring-1 ring-orange-500'
                                  : 'bg-white border-slate-200 hover:border-slate-300'
                                  }`}
                              >
-                               <IconComponent size={16} className={isSelected ? 'text-purple-600' : 'text-slate-400'} />
-                              <span className={`text-sm font-bold ${isSelected ? 'text-purple-700' : 'text-slate-600'}`}>
+                               <IconComponent size={16} className={isSelected ? 'text-orange-600' : 'text-slate-400'} />
+                              <span className={`text-sm font-bold ${isSelected ? 'text-orange-700' : 'text-slate-600'}`}>
                                 {displayName}
                               </span>
                               {effectivePrice > 0 && (
@@ -3275,7 +3275,7 @@ const ModifierModal = (props) => {
               <section className="mt-2">
                 <button
                   onClick={() => { setShowRecipe(false); setShowTraining(true); }}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200/60 text-sky-700 font-bold text-sm hover:from-sky-100 hover:to-indigo-100 active:scale-[0.98] transition-all duration-200"
+                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-gradient-to-r from-sky-50 to-orange-50 border border-sky-200/60 text-sky-700 font-bold text-sm hover:from-sky-100 hover:to-orange-100 active:scale-[0.98] transition-all duration-200"
                 >
                   <Camera size={18} strokeWidth={2.5} />
                   <span>📷 למד מוצר</span>
@@ -3289,7 +3289,7 @@ const ModifierModal = (props) => {
             )}
 
           </div>
-          <div className={`p-3 border-t shadow-[0_-10px_30px_rgba(0,0,0,0.03)] ${isEditMode ? 'bg-indigo-50 border-indigo-100' : 'bg-white border-slate-100'}`}>
+          <div className={`p-3 border-t shadow-[0_-10px_30px_rgba(0,0,0,0.03)] ${isEditMode ? 'bg-orange-50 border-orange-100' : 'bg-white border-slate-100'}`}>
             {isEditMode ? (
               <div className="flex gap-3">
                 <button
@@ -3306,8 +3306,8 @@ const ModifierModal = (props) => {
                     editSuccess
                       ? 'bg-emerald-500 text-white shadow-emerald-200'
                       : isSaving
-                        ? 'bg-indigo-300 text-white cursor-wait shadow-none'
-                        : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-300/50'
+                        ? 'bg-orange-300 text-white cursor-wait shadow-none'
+                        : 'bg-orange-600 hover:bg-orange-700 text-white shadow-orange-300/50'
                   }`}
                 >
                   {editSuccess ? (
@@ -3404,7 +3404,7 @@ const ModifierModal = (props) => {
                         isLatest
                           ? 'bg-emerald-400 scale-y-150 shadow-sm shadow-emerald-300'
                           : isFilled
-                            ? isFront ? 'bg-sky-400' : 'bg-indigo-400'
+                            ? isFront ? 'bg-sky-400' : 'bg-orange-400'
                             : 'bg-slate-200'
                       }`}
                     />
@@ -3413,7 +3413,7 @@ const ModifierModal = (props) => {
               </div>
               <div className="flex justify-between mt-1.5">
                 <span className="text-[9px] text-sky-500 font-semibold">← חזית (5)</span>
-                <span className="text-[9px] text-indigo-500 font-semibold">גב (5) →</span>
+                <span className="text-[9px] text-orange-500 font-semibold">גב (5) →</span>
               </div>
             </div>
 
@@ -3432,8 +3432,8 @@ const ModifierModal = (props) => {
                   </div>
                 )}
                 {(trainingStatus === 'processing' || trainingStatus === 'storing') && (
-                  <div className="absolute inset-0 bg-indigo-500/20 flex items-center justify-center backdrop-blur-[1px]">
-                    <div className="flex items-center gap-2 bg-indigo-600/90 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-lg">
+                  <div className="absolute inset-0 bg-orange-500/20 flex items-center justify-center backdrop-blur-[1px]">
+                    <div className="flex items-center gap-2 bg-orange-600/90 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-lg">
                       <Loader2 size={16} className="animate-spin" />
                       <span>{trainingStatus === 'storing' ? 'שומר...' : 'מעבד AI...'}</span>
                     </div>
@@ -3465,7 +3465,7 @@ const ModifierModal = (props) => {
 
             {/* Guidance */}
             <p className="text-[10px] text-slate-400 text-center px-5 leading-relaxed font-medium">
-              מומלץ לצלם 5 תמונות של <span className="text-sky-600 font-bold">חזית</span> המוצר ו-5 תמונות של <span className="text-indigo-600 font-bold">גב</span> המוצר מזוויות שונות
+              מומלץ לצלם 5 תמונות של <span className="text-sky-600 font-bold">חזית</span> המוצר ו-5 תמונות של <span className="text-orange-600 font-bold">גב</span> המוצר מזוויות שונות
             </p>
 
             {/* Footer */}
@@ -3501,7 +3501,7 @@ const ModifierModal = (props) => {
                       ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-200'
                       : vectorCount >= maxVectors
                         ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-200'
-                        : 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-lg shadow-sky-200 hover:shadow-xl'
+                        : 'bg-gradient-to-r from-sky-500 to-orange-500 text-white shadow-lg shadow-sky-200 hover:shadow-xl'
                 }`}
               >
                 {trainingStatus === 'idle' && vectorCount >= maxVectors && <><CheckCircle2 size={16} /> מלא! צלם להחלפה</>}
@@ -3677,7 +3677,7 @@ const ModifierModal = (props) => {
                       return (
                         <div key={group.id || groupIdx} className="space-y-2">
                           <div className="flex items-center justify-between px-1 mb-2">
-                            <span className="text-[12px] font-bold text-indigo-500 uppercase tracking-wide">
+                            <span className="text-[12px] font-bold text-orange-500 uppercase tracking-wide">
                               {group.icon || '🔗'} {group.name} ({groupLinkedItems.length})
                             </span>
                           </div>
@@ -3692,8 +3692,8 @@ const ModifierModal = (props) => {
                                   onClick={() => setRecipeCostVariant(item.isDefault ? null : item.inventory_item_id)}
                                   className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                                     isActive
-                                      ? 'bg-indigo-500 text-white shadow-md'
-                                      : 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100'
+                                      ? 'bg-orange-500 text-white shadow-md'
+                                      : 'bg-orange-50 text-orange-600 hover:bg-orange-100'
                                   }`}
                                 >
                                   {item.isDefault ? '⭐' : '🔄'} {item.name}
@@ -3957,16 +3957,16 @@ const ModifierModal = (props) => {
               <p className="text-xs text-slate-400">בחר כיצד להוסיף תמונה למוצר</p>
               
               {/* Checkbox for AI bg removal */}
-              <label className="flex items-center gap-2.5 p-3 rounded-2xl bg-indigo-50/50 border border-indigo-100/50 cursor-pointer select-none text-right justify-start">
+              <label className="flex items-center gap-2.5 p-3 rounded-2xl bg-orange-50/50 border border-orange-100/50 cursor-pointer select-none text-right justify-start">
                 <input
                   type="checkbox"
                   checked={autoRemoveBg}
                   onChange={e => handleToggleRemoveBg(e.target.checked)}
-                  className="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4"
+                  className="rounded border-orange-300 text-orange-600 focus:ring-orange-500 w-4 h-4"
                 />
                 <div className="flex flex-col">
-                  <span className="text-sm font-bold text-indigo-950">נקה רקע בעזרת AI</span>
-                  <span className="text-[10px] text-indigo-600/80 font-medium">הסר רקע אוטומטית למראה נקי ומקצועי</span>
+                  <span className="text-sm font-bold text-orange-950">נקה רקע בעזרת AI</span>
+                  <span className="text-[10px] text-orange-600/80 font-medium">הסר רקע אוטומטית למראה נקי ומקצועי</span>
                 </div>
               </label>
 
@@ -3977,7 +3977,7 @@ const ModifierModal = (props) => {
                     setShowImageUploadDialog(false);
                     setTimeout(() => fileInputRef.current?.click(), 100);
                   }}
-                  className="w-full h-12 rounded-2xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 active:scale-95 transition-all flex items-center justify-center gap-2"
+                  className="w-full h-12 rounded-2xl bg-orange-600 text-white font-bold hover:bg-orange-700 active:scale-95 transition-all flex items-center justify-center gap-2"
                 >
                   <ImagePlus size={18} />
                   <span>בחירת תמונה מהגלריה או קובץ</span>

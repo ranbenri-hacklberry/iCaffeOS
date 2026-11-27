@@ -399,7 +399,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                     {/* Header */}
                     <div className="p-5 md:p-6 bg-white border-b border-slate-100 flex items-center justify-between shrink-0">
                         <div className="flex items-center gap-3.5">
-                            <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner">
+                            <div className="w-12 h-12 bg-orange-50 text-orange-600 rounded-2xl flex items-center justify-center shadow-inner">
                                 <ShoppingBag size={24} />
                             </div>
                             <div>
@@ -430,14 +430,14 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                         {/* Delivery note & Add extra item row */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div className="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-2">
-                                <Calendar size={18} className="text-indigo-500 shrink-0" />
+                                <Calendar size={18} className="text-orange-500 shrink-0" />
                                 <span className="text-xs font-bold text-slate-600 shrink-0">מועד אספקה מבוקש:</span>
                                 <input
                                     type="text"
                                     value={deliveryDateNote}
                                     onChange={e => setDeliveryDateNote(e.target.value)}
                                     placeholder="למשל: למחר בבוקר / ליום שלישי"
-                                    className="flex-1 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                                    className="flex-1 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-orange-500"
                                 />
                             </div>
 
@@ -489,7 +489,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                                 key={row.item.id}
                                                 className={`p-3.5 md:p-4 rounded-2xl border transition-all bg-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 ${
                                                     row.selected
-                                                        ? 'border-indigo-200 ring-1 ring-indigo-100'
+                                                        ? 'border-orange-200 ring-1 ring-orange-100'
                                                         : 'border-slate-100 opacity-60'
                                                 }`}
                                             >
@@ -499,7 +499,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                                         type="checkbox"
                                                         checked={row.selected}
                                                         onChange={() => handleToggleSelect(String(row.item.id))}
-                                                        className="mt-1 w-5 h-5 text-indigo-600 rounded-lg border-slate-300 focus:ring-indigo-500 cursor-pointer"
+                                                        className="mt-1 w-5 h-5 text-orange-600 rounded-lg border-slate-300 focus:ring-orange-500 cursor-pointer"
                                                     />
                                                     <div className="flex-1 min-w-0">
                                                         <div className="flex items-center gap-2 flex-wrap">
@@ -522,7 +522,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                                         <div className="flex items-center gap-3 mt-1 text-xs text-slate-500 font-bold flex-wrap">
                                                             <span>ספירה בפועל: <b className="text-slate-800">{row.currentStock}</b> {row.unitName}</span>
                                                             <span>•</span>
-                                                            <span>יעד: <b className="text-indigo-600">{row.targetStock || '—'}</b> {row.unitName}</span>
+                                                            <span>יעד: <b className="text-orange-600">{row.targetStock || '—'}</b> {row.unitName}</span>
                                                             {row.costPerUnit > 0 && (
                                                                 <>
                                                                     <span>•</span>
@@ -583,7 +583,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                 value={additionalNotes}
                                 onChange={e => setAdditionalNotes(e.target.value)}
                                 placeholder="למשל: נא להביא קרטונים סגורים בלבד / להשאיר ליד הדלת האחורית..."
-                                className="w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                                className="w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-orange-500"
                             />
                         </div>
 

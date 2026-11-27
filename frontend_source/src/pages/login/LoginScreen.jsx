@@ -149,12 +149,12 @@ const LoginScreen = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-900 font-heebo overflow-auto pt-6 pb-4 px-4" dir="rtl">
+        <div className="min-h-screen bg-[#F8FAFC] font-heebo overflow-auto pt-6 pb-4 px-4" dir="rtl">
             <div className="max-w-md mx-auto">
-                <div className="bg-white rounded-2xl shadow-2xl w-full overflow-hidden">
-                    <div className="bg-slate-800 py-3 px-4 text-center text-white">
-                        <h1 className="text-xl font-black leading-tight">כניסה למערכת</h1>
-                        <p className="text-slate-300 text-xs">הזן פרטי התחברות</p>
+                <div className="bg-white rounded-2xl shadow-facelift-lg w-full overflow-hidden border border-slate-200">
+                    <div className="bg-white py-3 px-4 text-center border-b border-slate-200">
+                        <h1 className="text-xl font-black leading-tight text-slate-900">כניסה למערכת</h1>
+                        <p className="text-slate-500 text-xs">הזן פרטי התחברות</p>
                     </div>
 
                     <div className="p-4">
@@ -185,9 +185,9 @@ const LoginScreen = () => {
                                                 key={emp.id}
                                                 onClick={() => finalizeLogin(emp)}
                                                 disabled={isLoading}
-                                                className="w-full text-right p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50 transition-all flex items-center gap-3 group"
+                                                className="w-full text-right p-3 rounded-xl border border-slate-200 hover:border-orange-500 hover:bg-orange-50 transition-all flex items-center gap-3 group"
                                             >
-                                                <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 group-hover:bg-blue-100 group-hover:text-blue-600 transition-colors">
+                                                <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 group-hover:bg-orange-100 group-hover:text-orange-600 transition-colors">
                                                     <Building2 size={20} />
                                                 </div>
                                                 <div>
@@ -195,7 +195,7 @@ const LoginScreen = () => {
                                                     <div className="text-xs text-slate-500">{emp.role} • {emp.name}</div>
                                                 </div>
                                                 <div className="mr-auto opacity-0 group-hover:opacity-100 transition-opacity">
-                                                    <ArrowRight size={16} className="text-blue-500" />
+                                                    <ArrowRight size={16} className="text-orange-500" />
                                                 </div>
                                             </button>
                                         ))}
@@ -230,7 +230,7 @@ const LoginScreen = () => {
                                                 value={email}
                                                 onChange={e => setEmail(e.target.value)}
                                                 onFocus={() => setActiveField('email')}
-                                                className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2.5 pr-10 pl-3 text-slate-900 font-medium focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all placeholder:text-slate-400 text-sm"
+                                                className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2.5 pr-10 pl-3 text-slate-900 font-medium focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all placeholder:text-slate-400 text-sm"
                                                 placeholder="your@email.com"
                                                 required
                                                 autoFocus
@@ -249,7 +249,7 @@ const LoginScreen = () => {
                                                 value={password}
                                                 onChange={e => setPassword(e.target.value)}
                                                 onFocus={() => setActiveField('password')}
-                                                className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2.5 pr-10 pl-10 text-slate-900 font-medium focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all font-sans text-sm"
+                                                className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2.5 pr-10 pl-10 text-slate-900 font-medium focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all font-sans text-sm"
                                                 placeholder=""
                                                 required
                                                 dir="ltr"
@@ -257,7 +257,7 @@ const LoginScreen = () => {
                                             <button
                                                 type="button"
                                                 onClick={() => setShowPassword(!showPassword)}
-                                                className="absolute top-1/2 -translate-y-1/2 left-3 text-slate-400 hover:text-blue-600 transition-colors"
+                                                className="absolute top-1/2 -translate-y-1/2 left-3 text-slate-400 hover:text-orange-600 transition-colors"
                                             >
                                                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                                             </button>
@@ -289,7 +289,7 @@ const LoginScreen = () => {
                                                 emailRef.current?.focus();
                                             }
                                         }}
-                                        className="w-full mt-2 text-slate-400 text-xs flex items-center justify-center gap-1 hover:text-blue-500 transition-colors py-2"
+                                        className="w-full mt-2 text-slate-400 text-xs flex items-center justify-center gap-1 hover:text-orange-500 transition-colors py-2"
                                     >
                                         <Keyboard size={14} />
                                         <span>פתח מקלדת</span>

@@ -290,7 +290,7 @@ const WhatsAppConnect = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15 }}
-            className="bg-slate-800 rounded-2xl shadow-xl border border-green-500/20 p-8"
+            className="bg-white rounded-2xl shadow-facelift border border-green-200 p-8"
         >
             <div className="flex flex-col gap-6">
                 {/* Header */}
@@ -300,7 +300,7 @@ const WhatsAppConnect = () => {
                             <MessageCircle className="w-8 h-8" />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-bold text-white mb-2">WhatsApp Business</h2>
+                            <h2 className="text-2xl font-bold text-slate-900 mb-2">WhatsApp Business</h2>
                             <p className="text-slate-400 text-base leading-relaxed">
                                 חבר את העסק לוואטסאפ לקבלת הזמנות, עדכונים ללקוחות ותקשורת אוטומטית.
                             </p>
@@ -358,7 +358,7 @@ const WhatsAppConnect = () => {
                 {status === 'disconnected' && (
                     <div className="space-y-6">
                         {/* Device Mode Indicator */}
-                        <div className="flex items-center gap-3 p-3 bg-slate-900/50 rounded-xl border border-slate-700/50">
+                        <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
                             {isMobile ? (
                                 <>
                                     <Smartphone className="text-blue-400" size={20} />
@@ -383,7 +383,7 @@ const WhatsAppConnect = () => {
                                     value={phoneNumber}
                                     onChange={e => setPhoneNumber(e.target.value)}
                                     placeholder="972501234567"
-                                    className="w-full bg-slate-900 border border-slate-700 rounded-xl p-4 text-white font-mono text-lg text-center focus:border-green-500 outline-none transition-all"
+                                    className="w-full bg-white border border-slate-200 rounded-xl p-4 text-slate-900 font-mono text-lg text-center focus:border-green-500 outline-none transition-all"
                                     dir="ltr"
                                 />
                                 <p className="text-[11px] text-slate-500 mt-2">הכנס מספר עם קידומת מדינה (ללא +)</p>
@@ -418,7 +418,7 @@ const WhatsAppConnect = () => {
                                         <Hash className="text-green-400" size={24} />
                                         <span className="text-slate-300 font-medium">קוד זיווג</span>
                                     </div>
-                                    <div className="bg-slate-900 border-2 border-green-500/50 rounded-2xl p-6">
+                                    <div className="bg-white border-2 border-green-200 rounded-2xl p-6">
                                         <p className="text-4xl font-mono font-bold text-green-400 tracking-[0.3em]">
                                             {pairingCode}
                                         </p>
@@ -460,7 +460,7 @@ const WhatsAppConnect = () => {
                             {(qrCode || pairingCode) && (
                                 <button
                                     onClick={refreshQR}
-                                    className="flex items-center gap-2 px-4 py-2 text-slate-400 hover:text-white transition-colors"
+                                    className="flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-slate-900 transition-colors"
                                 >
                                     <RefreshCw size={16} />
                                     <span className="text-sm">רענן קוד</span>

@@ -1,5 +1,5 @@
 /**
- * ⚠️ CRITICAL FILE - DO NOT MODIFY DESIGN! ⚠️
+ * KDS order card — equal-size facelift (2026-11): fixed 310×368, overflow +N.
  * @abra-table orders, order_items
  * @abra-dexie orders, order_items
  */
@@ -67,8 +67,17 @@ const PrepTimer = memo(({ order, isHistory, isReady }) => {
     return () => clearInterval(interval);
   }, [order, isHistory, isReady]);
 
+  const mins = parseInt(duration, 10);
+  const timerTone = isReady || isHistory
+    ? 'bg-green-50 border-green-200 text-green-700'
+    : (!Number.isNaN(mins) && mins >= 30)
+      ? 'bg-red-50 border-red-200 text-red-600'
+      : (!Number.isNaN(mins) && mins >= 15)
+        ? 'bg-amber-50 border-amber-200 text-amber-700'
+        : 'bg-blue-50 border-blue-200 text-blue-700';
+
   return (
-    <div className="flex items-center justify-center min-w-[36px] px-2 py-0.5 rounded-md border text-base font-bold h-7 shadow-sm transition-colors bg-white border-gray-200 text-gray-700">
+    <div className={`flex items-center justify-center min-w-[36px] px-2 py-0.5 rounded-md border text-base font-bold h-7 shadow-sm transition-colors ${timerTone}`}>
       <span className="font-mono dir-ltr flex-1 text-center">{duration}</span>
     </div>
   );
@@ -164,47 +173,29 @@ const OrderCard = memo(({
     const isDelayedCard = order.type === 'delayed';
     const isUnpaidDelivered = order.type === 'unpaid_delivered';
 
-    // Simplified high-contrast black border design as requested by user
-    return 'border-2 border-black shadow-sm';
-  }, [order.type, order.orderStatus, isHistory, order.isPaid, isLiteMode]);
+    if (isReady || isHistory) return 'border border-emerald-200 shadow-facelift';
+    if (agingMinutes >= 30) return 'border-2 border-red-600 shadow-facelift';
+    if (agingMinutes >= 15) return 'border border-amber-400 shadow-facelift';
+    return 'border border-slate-200 shadow-facelift';
+  }, [order.type, order.orderStatus, isHistory, order.isPaid, isLiteMode, agingMinutes, isReady]);
 
-  const { isLargeOrder, rightColItems, leftColItems, unifiedItems } = useMemo(() => {
+  const KDS_MAX_VISIBLE_ITEMS = 3;
+
+  const unifiedItems = useMemo(() => {
     const allItems = order.items || [];
 
     // 🥤 SORT: Drinks (משקאות) first, then food — easier for checker to read
-    const sortedItems = [...allItems].sort((a, b) => {
+    return [...allItems].sort((a, b) => {
       const aIsDrink = (a.category || '').includes('משקאות');
       const bIsDrink = (b.category || '').includes('משקאות');
       if (aIsDrink && !bIsDrink) return -1;
       if (!aIsDrink && bIsDrink) return 1;
       return 0;
     });
+  }, [order.items]);
 
-    // 📐 SPLIT: More than 5 items → double-width card
-    const splitNeeded = sortedItems.length > 5 && !isHistory;
-
-    const rCol = [];
-    const lCol = [];
-
-    if (splitNeeded) {
-      // Fill right column: up to 5 items, rest go to left
-      const maxItems = 5;
-      sortedItems.forEach((item, i) => {
-        if (i < maxItems) {
-          rCol.push(item);
-        } else {
-          lCol.push(item);
-        }
-      });
-    }
-
-    return {
-      unifiedItems: sortedItems,
-      isLargeOrder: splitNeeded,
-      rightColItems: rCol,
-      leftColItems: lCol
-    };
-  }, [order.items, isHistory]);
+  const visibleItems = unifiedItems.slice(0, KDS_MAX_VISIBLE_ITEMS);
+  const hiddenItemsCount = Math.max(0, unifiedItems.length - KDS_MAX_VISIBLE_ITEMS);
 
 
   // Calculate packing progress for Kanban
@@ -236,10 +227,8 @@ const OrderCard = memo(({
         ? 'bg-green-500 text-white hover:bg-green-600 shadow-green-200'
         : 'bg-green-600 text-white hover:bg-green-700 shadow-green-200'));
 
-  const cardWidthClass = isHistory
-    ? (isLargeOrder ? 'w-[294px]' : 'w-[200px]')
-    // 🎨 DESIGN: widths are 400px (double) and 260px (single) - Updated 2026-02-16
-    : (isDriverView ? 'w-full' : (isLargeOrder ? 'w-[400px]' : 'w-[260px]'));
+  // Facelift 2026-11: every ticket is the same fixed size (driver view stretches width only)
+  const cardWidthClass = isDriverView ? 'w-full min-h-[368px]' : 'w-[310px] h-[368px]';
 
   const deliveryInfo = useMemo(() => {
     if (!order.delivery_info) return {};
@@ -360,7 +349,7 @@ const OrderCard = memo(({
   }, [order.items?.length]);
 
   return (
-    <div className={`kds-card ${cardWidthClass} flex-shrink-0 rounded-2xl px-[2px] pt-1.5 pb-2.5 ${isHistory ? 'mx-[2px]' : 'mx-2'} flex flex-col h-full font-heebo ${isHeld ? 'bg-amber-50/50 border-2 border-dashed border-amber-300' : (orderStatusLower === 'new' ? 'bg-gray-100' : 'bg-white')} ${statusStyles} ${agingClass} ${glowClass} ${shouldFlash && !isLiteMode ? 'animate-pulse ring-4 ring-black z-20' : ''} relative overflow-hidden`}>
+    <div className={`kds-card ${cardWidthClass} flex-shrink-0 rounded-2xl px-2.5 pt-2 pb-2.5 flex flex-col font-heebo ${isHeld ? 'bg-amber-50/50 border-2 border-dashed border-amber-300' : (orderStatusLower === 'new' ? 'bg-slate-50' : 'bg-white')} ${statusStyles} ${agingClass} ${glowClass} ${shouldFlash && !isLiteMode ? 'animate-pulse ring-4 ring-orange-400 z-20' : ''} relative overflow-hidden`}>
 
       {/* Header */}
       <div className="z-0 flex justify-between items-start mb-0.5 border-b border-gray-50 pb-0.5">
@@ -428,22 +417,16 @@ const OrderCard = memo(({
         </div>
       </div>
 
-      {/* Items Area */}
-      <div className="z-0 flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar pr-1 mr-1 mb-2">
-        {isLargeOrder ? (
-          <div className="flex h-full gap-2">
-            <div className="flex-1 flex flex-col space-y-0.5 border-l border-gray-100 pl-2">
-              {rightColItems.map((item, idx) => renderItemRow(item, idx, true))}
+      {/* Items Area — fixed card height; overflow shown as +N */}
+      <div className="z-0 flex-1 min-h-0 overflow-hidden pr-1 mr-1 mb-1">
+        <div className="flex flex-col space-y-0.5">
+          {visibleItems.map((item, idx) => renderItemRow(item, idx, false))}
+          {hiddenItemsCount > 0 && (
+            <div className="text-xs font-bold text-slate-500 pt-1 px-1" data-testid="kds-more-items">
+              +{hiddenItemsCount} פריטים נוספים
             </div>
-            <div className="flex-1 flex flex-col space-y-0.5">
-              {leftColItems.map((item, idx) => renderItemRow(item, idx, true))}
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-col space-y-0.5">
-            {unifiedItems.map((item, idx) => renderItemRow(item, idx, false))}
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       <div className={`mt-auto flex flex-col gap-2 relative z-50`}>

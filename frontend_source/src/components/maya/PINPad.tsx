@@ -223,8 +223,8 @@ export const PINPad: React.FC<PINPadProps> = ({
   };
 
   const glowVariants = {
-    rest: { boxShadow: '0 0 0px rgba(34, 211, 238, 0)' },
-    tap: { boxShadow: '0 0 30px rgba(34, 211, 238, 0.6)' }
+    rest: { boxShadow: '0 0 0px rgba(249, 115, 22, 0)' },
+    tap: { boxShadow: '0 0 20px rgba(249, 115, 22, 0.35)' }
   };
 
   return (
@@ -235,11 +235,11 @@ export const PINPad: React.FC<PINPadProps> = ({
         animate={{ opacity: 1, y: 0 }}
         className="text-center mb-4"
       >
-        <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-cyan-500/20 to-purple-500/20 backdrop-blur-xl border border-cyan-400/30 rounded-2xl mb-2">
-          <Lock className="w-6 h-6 text-cyan-400" />
+        <div className="inline-flex items-center justify-center w-12 h-12 bg-orange-50 border border-orange-200 rounded-2xl mb-2">
+          <Lock className="w-6 h-6 text-orange-500" />
         </div>
-        <h3 className="text-xl font-bold text-white mb-1">הזן PIN</h3>
-        <p className="text-white/60 text-xs">
+        <h3 className="text-xl font-bold text-slate-900 mb-1">הזן PIN</h3>
+        <p className="text-slate-500 text-xs">
           {isVerifying ? 'מאמת...' : 'הזן 4 ספרות'}
         </p>
       </motion.div>
@@ -259,8 +259,8 @@ export const PINPad: React.FC<PINPadProps> = ({
             className={`
                 w-12 h-12 rounded-xl
                 ${pin.length > index
-                ? 'bg-gradient-to-br from-cyan-500 to-purple-500 shadow-lg shadow-cyan-500/50'
-                : 'bg-white/5 backdrop-blur-xl border border-cyan-400/20'
+                ? 'bg-orange-500 shadow-sm'
+                : 'bg-slate-50 border border-slate-200'
               }
                 flex items-center justify-center
                 transition-all duration-300
@@ -286,7 +286,7 @@ export const PINPad: React.FC<PINPadProps> = ({
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="flex items-center gap-1.5 bg-red-500/20 backdrop-blur-sm border border-red-400/30 text-red-400 px-3 py-1 rounded-lg"
+              className="flex items-center gap-1.5 bg-red-50 border border-red-200 text-red-600 px-3 py-1 rounded-lg"
             >
               <AlertCircle size={14} />
               <span className="text-xs font-medium">{error}</span>
@@ -319,8 +319,8 @@ export const PINPad: React.FC<PINPadProps> = ({
                   disabled={pin.length === 0 || isVerifying}
                   className="
                       h-16 rounded-2xl
-                      bg-slate-700/30 backdrop-blur-xl border border-slate-600/30
-                      hover:bg-slate-600/40 hover:border-slate-500/50
+                      bg-slate-50 border border-slate-200
+                      hover:bg-slate-100 hover:border-slate-300
                       disabled:opacity-30 disabled:cursor-not-allowed
                       flex items-center justify-center
                       transition-all duration-200
@@ -344,19 +344,19 @@ export const PINPad: React.FC<PINPadProps> = ({
                   disabled={pin.length !== PIN_LENGTH || isVerifying}
                   className="
                       h-16 rounded-2xl
-                      bg-gradient-to-br from-green-500/30 to-emerald-500/30 backdrop-blur-xl
-                      border border-green-400/40
-                      hover:from-green-500/40 hover:to-emerald-500/40
+                      bg-slate-900
+                      border border-slate-900
+                      hover:bg-black
                       disabled:opacity-30 disabled:cursor-not-allowed
                       flex items-center justify-center
                       transition-all duration-200
-                      shadow-lg shadow-green-500/20
+                      shadow-sm
                     "
                 >
                   {isVerifying ? (
-                    <Loader2 className="w-6 h-6 text-green-400 animate-spin" />
+                    <Loader2 className="w-6 h-6 text-white animate-spin" />
                   ) : (
-                    <CheckCircle className="w-6 h-6 text-green-400" />
+                    <CheckCircle className="w-6 h-6 text-white" />
                   )}
                 </motion.button>
               );
@@ -374,15 +374,15 @@ export const PINPad: React.FC<PINPadProps> = ({
                 disabled={pin.length >= PIN_LENGTH || isVerifying}
                 className="
                     h-16 rounded-2xl
-                    bg-slate-900/40 backdrop-blur-xl border border-cyan-400/20
-                    hover:bg-slate-800/60 hover:border-cyan-400/40
+                    bg-white border border-slate-200
+                    hover:bg-orange-50 hover:border-orange-200
                     disabled:opacity-30 disabled:cursor-not-allowed
                     flex items-center justify-center
                     transition-all duration-200
                     group
                   "
               >
-                <span className="text-2xl font-bold text-cyan-400 group-hover:text-cyan-300 transition-colors">
+                <span className="text-2xl font-bold text-slate-900 group-hover:text-orange-600 transition-colors">
                   {item}
                 </span>
               </motion.button>
@@ -402,7 +402,7 @@ export const PINPad: React.FC<PINPadProps> = ({
           onClick={onSwitchToFace}
           className="
               flex items-center gap-2
-              text-white/60 hover:text-white/90
+              text-slate-500 hover:text-slate-900
               text-sm font-medium
               transition-colors duration-200
             "
@@ -420,12 +420,12 @@ export const PINPad: React.FC<PINPadProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center rounded-3xl z-50"
+            className="absolute inset-0 bg-white/95 backdrop-blur-sm flex items-center justify-center rounded-3xl z-50"
           >
             <div className="text-center">
               <Key className="w-16 h-16 text-red-400 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-white mb-2">מערכת נעולה</h3>
-              <p className="text-white/60 text-sm">נסה שוב בעוד 5 דקות</p>
+              <h3 className="text-xl font-bold text-slate-900 mb-2">מערכת נעולה</h3>
+              <p className="text-slate-500 text-sm">נסה שוב בעוד 5 דקות</p>
             </div>
           </motion.div>
         )}

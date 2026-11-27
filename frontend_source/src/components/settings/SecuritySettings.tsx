@@ -88,27 +88,27 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({ businessId }) => {
             layout
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-6 overflow-hidden relative"
+            className="bg-white border border-slate-200 rounded-2xl p-6 overflow-hidden relative shadow-facelift"
         >
             <div className="flex items-center gap-3 mb-6">
                 <div className="p-2 bg-cyan-500/20 text-cyan-400 rounded-lg">
                     <Shield size={24} />
                 </div>
                 <div>
-                    <h2 className="text-xl font-black text-white">אבטחה וזיהוי</h2>
+                    <h2 className="text-xl font-black text-slate-900">אבטחה וזיהוי</h2>
                     <p className="text-slate-400 text-sm">הגדרות כניסה וזיהוי ביומטרי</p>
                 </div>
             </div>
 
             <div className="space-y-6">
                 {/* Face Recognition Toggle */}
-                <div className="flex items-center justify-between p-4 bg-slate-900/40 rounded-xl border border-slate-700/30">
+                <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200">
                     <div className="flex items-center gap-4">
-                        <div className={`p-2 rounded-lg ${faceEnabled ? 'bg-cyan-500/20 text-cyan-400' : 'bg-slate-800 text-slate-500'}`}>
+                        <div className={`p-2 rounded-lg ${faceEnabled ? 'bg-cyan-500/20 text-cyan-400' : 'bg-slate-100 text-slate-500'}`}>
                             <Camera size={20} />
                         </div>
                         <div>
-                            <h4 className="text-white font-bold">זיהוי פנים (Maya AI)</h4>
+                            <h4 className="text-slate-900 font-bold">זיהוי פנים (Maya AI)</h4>
                             <p className="text-slate-400 text-xs">מאפשר לעובדים להיכנס באמצעות סריקה ביומטרית</p>
                         </div>
                     </div>
@@ -128,15 +128,15 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({ businessId }) => {
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
                             exit={{ opacity: 0, height: 0 }}
-                            className="bg-slate-900/40 rounded-xl border border-slate-700/30 overflow-hidden"
+                            className="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden"
                         >
                             <div className="flex items-center justify-between p-4">
                                 <div className="flex items-center gap-4">
-                                    <div className={`p-2 rounded-lg ${faceRequired ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-800 text-slate-500'}`}>
+                                    <div className={`p-2 rounded-lg ${faceRequired ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-100 text-slate-500'}`}>
                                         <Key size={20} />
                                     </div>
                                     <div className="max-w-[250px]">
-                                        <h4 className="text-white font-bold text-sm">חובה לסריקת פנים בהחתמת שעון</h4>
+                                        <h4 className="text-slate-900 font-bold text-sm">חובה לסריקת פנים בהחתמת שעון</h4>
                                         <p className="text-slate-400 text-[10px]">מחייב סריקה ביומטרית כדי להחתים כניסה/יציאה (מונע זיופים)</p>
                                     </div>
                                 </div>

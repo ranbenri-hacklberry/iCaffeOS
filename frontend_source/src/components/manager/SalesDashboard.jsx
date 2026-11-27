@@ -1118,7 +1118,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                   if (diffMins >= 0 && diffMins < 180) {
                     return (
                       <div className="mt-0.5">
-                        <span className="px-1.5 py-0.5 bg-indigo-50 border border-indigo-100 rounded text-[10px] font-black text-indigo-600 inline-flex items-center gap-0.5">
+                        <span className="px-1.5 py-0.5 bg-orange-50 border border-orange-100 rounded text-[10px] font-black text-orange-600 inline-flex items-center gap-0.5">
                           <span>⏱️ {diffMins} דק׳ הכנה</span>
                         </span>
                       </div>
@@ -1134,7 +1134,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
           <div className="flex items-center gap-3 shrink-0">
             <div className="flex items-center gap-2">
               {order.payment_method && (
-                <span className="px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded text-[10px] font-black">
+                <span className="px-1.5 py-0.5 bg-blue-50 text-orange-600 rounded text-[10px] font-black">
                   {PAYMENT_LABELS[order.payment_method] || order.payment_method}
                 </span>
               )}
@@ -1396,7 +1396,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         
         {/* Daily Turnover Card with Day Navigation */}
-        <div className="bg-gradient-to-br from-blue-600 to-blue-800 text-white rounded-2xl shadow-lg p-5 flex flex-col justify-between h-44 relative overflow-hidden">
+        <div className="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-2xl shadow-lg p-5 flex flex-col justify-between h-44 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-8 -mt-8 pointer-events-none" />
           
           <div className="flex justify-between items-center relative z-10">
@@ -1415,7 +1415,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
 
             <div className="text-center">
               <div className="text-3xl sm:text-4xl font-black tracking-tight">{formatCurrency(totalPeriodStats.total)}</div>
-              <div className="text-xs text-blue-100 font-bold mt-1">{getPeriodLabel()}</div>
+              <div className="text-xs text-orange-100 font-bold mt-1">{getPeriodLabel()}</div>
             </div>
 
             <button

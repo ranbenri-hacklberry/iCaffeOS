@@ -6,26 +6,36 @@
 - **Touch-First**: Large touch targets (min-height 48px-56px for primary actions).
 - **Cleanliness**: Minimal noise, clear hierarchy, whitespace used for grouping.
 
-## 2. Color Palette
+## 2. Color Palette (Facelift 2026-11)
+Tokens live in `src/styles/tailwind.css` `:root`.
+
+- **Background**: `#F8FAFC` (`bg-background`)
+- **Surface**: `#FFFFFF` / `#F1F5F9` (`bg-card`, `bg-surface-2`)
+- **Border**: `#E2E8F0`
+- **Text**: `#0F172A` / `#334155` / muted `#64748B`
+- **Accent (single)**: Orange `#F97316` (strong `#EA580C`, soft `#FFF7ED`)
+- **Ink CTAs**: `#0F172A` (`bg-slate-900` / `bg-ink`)
+- **KDS states**: on time `#2563EB`, delayed `#D97706`, late `#DC2626`, ready `#16A34A`
+
 ### Primary Actions (Add to Cart, Confirm)
-- **Background**: Orange (`bg-orange-500`)
-- **Hover**: Darker Orange (`hover:bg-orange-600`)
+- **Background**: Orange (`bg-orange-500`) or Ink (`bg-slate-900`) when the screen calls for a solid confirm
+- **Hover**: Darker Orange (`hover:bg-orange-600`) / `hover:bg-black`
 - **Text**: White (`text-white`)
 
 ### Secondary Actions (Cancel, Back)
-- **Background**: Light Gray (`bg-gray-100` or `bg-gray-200`)
-- **Hover**: Medium Gray (`hover:bg-gray-300`)
-- **Text**: Dark Gray (`text-gray-800`)
+- **Background**: Light Gray (`bg-slate-100` or `bg-slate-50`)
+- **Hover**: Medium Gray (`hover:bg-slate-200`)
+- **Text**: Dark Gray (`text-slate-800`)
 
-### Special Options (Decaf, Separated)
-- **Background**: Purple (`bg-purple-50`)
-- **Border**: Purple (`border-purple-200`)
-- **Active**: Deep Purple (`bg-purple-600`, `text-white`)
+### Selected options (modifiers, tabs, payment method)
+- **Background**: Soft orange (`bg-orange-50` / `bg-accent-soft`)
+- **Border**: Orange line (`border-orange-200` / `border-accent-line`)
+- **Active**: Orange (`bg-orange-500`, `text-white`)
 
 ### Text
-- **Headings**: `text-gray-800`, `font-black`
-- **Body**: `text-gray-700`, `font-bold` (for readability on kiosk)
-- **Muted**: `text-gray-500`
+- **Headings**: `text-slate-900`, `font-bold`/`font-black`
+- **Body**: `text-slate-700`, `font-medium`
+- **Muted**: `text-slate-500`
 
 ## 3. Component Styles
 

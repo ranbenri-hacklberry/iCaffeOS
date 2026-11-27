@@ -93,11 +93,11 @@ const AVAILABLE_APPS = [
 ];
 
 const COLOR_CLASSES = {
-  purple: 'bg-purple-50 text-purple-600 border-purple-200',
+  purple: 'bg-orange-50 text-orange-600 border-orange-200',
   orange: 'bg-orange-50 text-orange-600 border-orange-200',
   teal: 'bg-teal-50 text-teal-600 border-teal-200',
   green: 'bg-green-50 text-green-600 border-green-200',
-  indigo: 'bg-indigo-50 text-indigo-600 border-indigo-200',
+  indigo: 'bg-orange-50 text-orange-600 border-orange-200',
   rose: 'bg-rose-50 text-rose-600 border-rose-200',
   cyan: 'bg-cyan-50 text-cyan-600 border-cyan-200',
   emerald: 'bg-emerald-50 text-emerald-600 border-emerald-200',
@@ -215,7 +215,7 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
+        <Loader2 className="w-8 h-8 text-orange-600 animate-spin" />
       </div>
     );
   }
@@ -233,7 +233,7 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
         <div className="flex gap-2">
           <button
             onClick={selectAll}
-            className="px-3 py-1.5 text-xs font-bold text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+            className="px-3 py-1.5 text-xs font-bold text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
           >
             בחר הכל
           </button>
@@ -258,7 +258,7 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
               key={app.id}
               onClick={() => toggleApp(app.id)}
               className={`relative p-4 rounded-xl border-2 transition-all text-right ${isSelected
-                ? 'border-indigo-500 bg-indigo-50 shadow-md'
+                ? 'border-orange-500 bg-orange-50 shadow-md'
                 : 'border-slate-200 bg-white hover:border-slate-300'
                 }`}
               whileHover={{ scale: 1.02 }}
@@ -283,7 +283,7 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
                 {/* Selection Indicator */}
                 <div className="flex-shrink-0">
                   {isSelected ? (
-                    <CheckCircle className="w-5 h-5 text-indigo-600" fill="currentColor" />
+                    <CheckCircle className="w-5 h-5 text-orange-600" fill="currentColor" />
                   ) : (
                     <Square className="w-5 h-5 text-slate-300" />
                   )}
@@ -319,7 +319,7 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
       <button
         onClick={handleSave}
         disabled={isSaving}
-        className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {isSaving ? (
           <>

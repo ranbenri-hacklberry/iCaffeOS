@@ -33,7 +33,7 @@ const PreparedItemsView: React.FC<PreparedItemsViewProps> = ({ items, onUpdateSt
     if (isLoading) {
         return (
             <div className="flex-1 h-full flex items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600"></div>
             </div>
         );
     }
@@ -175,10 +175,10 @@ const PreparedItemCard: React.FC<{ item: InventoryItem, onUpdateStock: (itemId: 
                 onClick={handleSave}
                 disabled={!isDirty || isSaving}
                 className={`w-10 h-10 shrink-0 rounded-xl flex items-center justify-center transition-all shadow-sm active:scale-90
-                    ${isDirty ? 'bg-indigo-50 text-indigo-600 hover:bg-indigo-500 hover:text-white' : 'bg-slate-50 text-slate-200 cursor-not-allowed'}`}
+                    ${isDirty ? 'bg-orange-50 text-orange-600 hover:bg-orange-500 hover:text-white' : 'bg-slate-50 text-slate-200 cursor-not-allowed'}`}
             >
                 {isSaving ? (
-                    <div className="w-5 h-5 border-2 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+                    <div className="w-5 h-5 border-2 border-orange-200 border-t-orange-600 rounded-full animate-spin"></div>
                 ) : (
                     <Check size={20} strokeWidth={2.5} />
                 )}
@@ -207,7 +207,7 @@ const PreparedItemCard: React.FC<{ item: InventoryItem, onUpdateStock: (itemId: 
                     <Plus size={14} />
                 </button>
                 <div className="w-12 text-center flex flex-col justify-center leading-none">
-                    <span className={`text-sm font-black ${isDirty ? 'text-indigo-600' : 'text-slate-600'} tabular-nums`}>
+                    <span className={`text-sm font-black ${isDirty ? 'text-orange-600' : 'text-slate-600'} tabular-nums`}>
                         {displayStock % 1 === 0 ? displayStock : displayStock.toFixed(2)}
                     </span>
                     <span className="text-[9px] text-slate-400 font-bold">{item.base_unit || 'יח\''}</span>

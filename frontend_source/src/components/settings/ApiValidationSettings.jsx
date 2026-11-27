@@ -54,14 +54,14 @@ const ApiKeyField = ({
         <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-slate-900/50 p-6 rounded-2xl border border-slate-700/50 hover:border-blue-500/30 transition-all space-y-4"
+            className="bg-white p-6 rounded-2xl border border-slate-200 hover:border-orange-300 transition-all space-y-4"
         >
             {/* Header */}
             <div className="flex items-start justify-between">
                 <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                         <Key size={18} className="text-blue-400" />
-                        <h3 className="text-lg font-bold text-white">
+                        <h3 className="text-lg font-bold text-slate-900">
                             {label}
                             {optional && <span className="text-sm text-slate-500 mr-2">(אופציונלי)</span>}
                         </h3>
@@ -121,10 +121,10 @@ const ApiKeyField = ({
                         onChange={(e) => onChange(fieldKey, e.target.value)}
                         placeholder={placeholder || "הזן מפתח API..."}
                         disabled={!isEditing}
-                        className={`w-full bg-slate-950/80 text-white px-4 py-3.5 rounded-xl border transition-all font-mono text-sm tracking-wide ${isEditing
-                            ? 'border-blue-500/50 ring-2 ring-blue-500/20'
-                            : 'border-slate-800 cursor-default'
-                            } ${!isEditing && value ? 'text-slate-300' : ''} outline-none`}
+                        className={`w-full bg-slate-50 text-slate-900 px-4 py-3.5 rounded-xl border transition-all font-mono text-sm tracking-wide ${isEditing
+                            ? 'border-orange-400 ring-2 ring-orange-500/20'
+                            : 'border-slate-200 cursor-default'
+                            } ${!isEditing && value ? 'text-slate-500' : ''} outline-none`}
                         dir="ltr"
                         autoComplete="off"
                     />
@@ -137,7 +137,7 @@ const ApiKeyField = ({
                     disabled={isSaving}
                     className={`p-3.5 rounded-xl border transition-all active:scale-95 w-14 flex items-center justify-center ${isEditing
                         ? 'bg-green-500/20 border-green-500/50 text-green-400 hover:bg-green-500/30'
-                        : 'bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white border-slate-700 hover:border-slate-600'
+                        : 'bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-900 border-slate-200 hover:border-slate-300'
                         } ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}
                     title={isEditing ? "שמור שינויים" : "ערוך מפתח"}
                 >
@@ -155,7 +155,7 @@ const ApiKeyField = ({
                     type="button"
                     onClick={handleCopy}
                     disabled={!value}
-                    className="bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white p-3.5 rounded-xl border border-slate-700 hover:border-slate-600 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed w-14 flex items-center justify-center"
+                    className="bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-900 p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed w-14 flex items-center justify-center"
                     title="העתק מפתח"
                 >
                     <AnimatePresence mode='wait'>
@@ -316,14 +316,14 @@ export default function ApiValidationSettings() {
             animate={{ opacity: 1, y: 0 }}
             className="w-full max-w-5xl mx-auto"
         >
-            <div className="bg-slate-900/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-slate-800 p-8 md:p-10">
+            <div className="bg-white rounded-3xl shadow-facelift-lg border border-slate-200 p-8 md:p-10">
                 <div className="flex items-center justify-between mb-10 pb-6 border-b border-slate-800">
                     <div className="flex items-center gap-5">
                         <div className="p-4 bg-blue-500/10 rounded-2xl border border-blue-500/20 text-blue-400 shadow-lg shadow-blue-500/5">
                             <Lock className="w-8 h-8" />
                         </div>
                         <div>
-                            <h2 className="text-3xl font-bold text-white mb-2">מפתחות API ומערכת</h2>
+                            <h2 className="text-3xl font-bold text-slate-900 mb-2">מפתחות API ומערכת</h2>
                             <p className="text-slate-400 text-base">נהל את הגישה לשירותים חיצוניים (AI, SMS, WhatsApp) בצורה מאובטחת</p>
                         </div>
                     </div>
@@ -433,7 +433,7 @@ export default function ApiValidationSettings() {
 
                 {/* Media Services Section */}
                 <div className="mt-12 mb-6 pb-4 border-b border-slate-800">
-                    <h3 className="text-xl font-bold text-white mb-1 flex items-center gap-2">
+                    <h3 className="text-xl font-bold text-slate-900 mb-1 flex items-center gap-2">
                         <div className="w-8 h-8 rounded-lg bg-red-500/20 text-red-500 flex items-center justify-center">
                             <span className="text-xs font-black">YT</span>
                         </div>
@@ -443,10 +443,10 @@ export default function ApiValidationSettings() {
                 </div>
 
                 <div className="space-y-6">
-                    <div className="bg-slate-900/50 p-6 rounded-2xl border border-slate-700/50 hover:border-red-500/30 transition-all space-y-4">
+                    <div className="bg-white p-6 rounded-2xl border border-slate-200 hover:border-red-500/30 transition-all space-y-4">
                         <div className="flex justify-between items-start">
                             <div>
-                                <h3 className="text-lg font-bold text-white mb-1">YouTube Data API Key</h3>
+                                <h3 className="text-lg font-bold text-slate-900 mb-1">YouTube Data API Key</h3>
                                 <p className="text-slate-400 text-sm leading-relaxed mb-3">
                                     נדרש עבור החיפוש החכם בנגן המוזיקה ("Smart Search") וניהול מכסות.
                                 </p>
@@ -456,7 +456,7 @@ export default function ApiValidationSettings() {
                                     href="https://console.cloud.google.com/apis/credentials"
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition-colors"
+                                    className="text-xs bg-slate-50 hover:bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg border border-slate-200 transition-colors"
                                 >
                                     השג מפתח
                                 </a>
@@ -470,13 +470,13 @@ export default function ApiValidationSettings() {
                                     value={keys.youtube_api_key || ''}
                                     onChange={(e) => handleChange('youtube_api_key', e.target.value)}
                                     placeholder="AIza..."
-                                    className="w-full bg-slate-950/80 text-white px-4 py-3.5 rounded-xl border border-slate-800 focus:border-red-500/50 focus:ring-2 focus:ring-red-500/20 transition-all font-mono text-sm tracking-wide outline-none"
+                                    className="w-full bg-slate-50 text-slate-900 px-4 py-3.5 rounded-xl border border-slate-800 focus:border-red-500/50 focus:ring-2 focus:ring-red-500/20 transition-all font-mono text-sm tracking-wide outline-none"
                                     dir="ltr"
                                 />
                             </div>
                             <button
                                 onClick={() => handleFieldSave('youtube_api_key', keys.youtube_api_key)}
-                                className="bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white p-3.5 rounded-xl border border-slate-700 transition-all active:scale-95"
+                                className="bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-900 p-3.5 rounded-xl border border-slate-200 transition-all active:scale-95"
                                 title="שמור מפתח"
                             >
                                 <Check size={20} />
@@ -490,7 +490,7 @@ export default function ApiValidationSettings() {
                             </button>
                         </div>
 
-                        <div className="flex items-start gap-2 bg-slate-800/50 border border-slate-700 rounded-lg p-3">
+                        <div className="flex items-start gap-2 bg-slate-50 border border-slate-200 rounded-lg p-3">
                             <AlertTriangle size={16} className="text-yellow-500 mt-0.5 flex-shrink-0" />
                             <p className="text-slate-400 text-xs">
                                 המערכת מוגבלת ל-9,000 יחידות ליום. במידה והמכסה תגמר, החיפוש יעבור למצב "Offline" באופן אוטומטי עד לחצות.

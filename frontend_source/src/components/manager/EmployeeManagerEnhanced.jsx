@@ -202,8 +202,8 @@ const EmployeeManager = () => {
         if (isAdmin) return <span className="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-[10px] font-black uppercase">אדמין</span>;
 
         const config = {
-            'Admin': { label: 'מנהל', color: 'bg-purple-100 text-purple-700' },
-            'Manager': { label: 'אחמ"ש', color: 'bg-indigo-100 text-indigo-700' },
+            'Admin': { label: 'מנהל', color: 'bg-orange-100 text-orange-700' },
+            'Manager': { label: 'אחמ"ש', color: 'bg-orange-100 text-orange-700' },
             'Worker': { label: 'עובד', color: 'bg-blue-100 text-blue-700' },
             'Software Architect': { label: 'ארכיטקט', color: 'bg-cyan-100 text-cyan-700' },
             'Chef': { label: 'שף', color: 'bg-orange-100 text-orange-700' },
@@ -221,7 +221,7 @@ const EmployeeManager = () => {
             <div className="bg-white border-b border-slate-200 px-4 py-4 shrink-0 shadow-sm z-10">
                 <div className="max-w-7xl mx-auto flex flex-col sm:flex-row gap-4 items-center justify-between">
                     <div className="flex items-center gap-3 w-full sm:w-auto">
-                        <div className="bg-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-indigo-100">
+                        <div className="bg-orange-600 p-2 rounded-xl text-white shadow-lg shadow-orange-100">
                             <UserPlus size={24} />
                         </div>
                         <div>
@@ -238,12 +238,12 @@ const EmployeeManager = () => {
                                 placeholder="חיפוש לפי שם, טלפון..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full pr-10 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all font-bold text-slate-700"
+                                className="w-full pr-10 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all font-bold text-slate-700"
                             />
                         </div>
                         <button
                             onClick={() => setShowAddModal(true)}
-                            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-black transition-all shadow-lg shadow-indigo-100 active:scale-95"
+                            className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-5 py-2.5 rounded-xl font-black transition-all shadow-lg shadow-orange-100 active:scale-95"
                         >
                             <PlusCircle size={20} />
                             <span className="hidden sm:inline">הוסף עובד</span>
@@ -257,7 +257,7 @@ const EmployeeManager = () => {
                 <div className="max-w-7xl mx-auto">
                     {loading ? (
                         <div className="flex flex-col items-center justify-center py-20 gap-4">
-                            <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+                            <div className="w-12 h-12 border-4 border-orange-600 border-t-transparent rounded-full animate-spin" />
                             <p className="font-bold text-slate-500">טוען רשימת עובדים...</p>
                         </div>
                     ) : filteredEmployees.length === 0 ? (
@@ -269,7 +269,7 @@ const EmployeeManager = () => {
                             <p className="text-slate-500 max-w-xs mx-auto mb-6">לא מצאנו עובדים התואמים לחיפוש שלך או שעדיין לא הוספת עובדים לעסק.</p>
                             <button
                                 onClick={() => setShowAddModal(true)}
-                                className="text-indigo-600 font-black hover:underline flex items-center gap-2"
+                                className="text-orange-600 font-black hover:underline flex items-center gap-2"
                             >
                                 <PlusCircle size={18} /> הוסף עובד ראשון
                             </button>
@@ -284,11 +284,11 @@ const EmployeeManager = () => {
                                     animate={{ opacity: 1, scale: 1 }}
                                     className="bg-white rounded-[24px] border border-slate-200 p-5 shadow-sm hover:shadow-md transition-all relative group overflow-hidden"
                                 >
-                                    <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-full -mr-16 -mt-16 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    <div className="absolute top-0 right-0 w-32 h-32 bg-orange-50 rounded-full -mr-16 -mt-16 opacity-0 group-hover:opacity-100 transition-opacity" />
 
                                     <div className="relative flex items-start justify-between mb-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 group-hover:bg-indigo-600 group-hover:text-white transition-colors duration-300">
+                                            <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 group-hover:bg-orange-600 group-hover:text-white transition-colors duration-300">
                                                 {emp.is_driver ? <Car size={24} /> : <User size={24} />}
                                             </div>
                                             <div>
@@ -316,7 +316,7 @@ const EmployeeManager = () => {
                                     <div className="space-y-3 relative">
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-2 text-slate-700">
-                                                <Phone size={14} className="text-indigo-500" />
+                                                <Phone size={14} className="text-orange-500" />
                                                 <span className="text-base font-black tracking-wider">{emp.phone || emp.whatsapp_phone || 'חסר טלפון'}</span>
                                             </div>
 
@@ -419,7 +419,7 @@ const EmployeeManager = () => {
                             className="bg-white w-full max-w-2xl rounded-[32px] overflow-hidden shadow-2xl relative flex flex-col max-h-[90vh]"
                         >
                             {/* Header */}
-                            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-6 text-white relative">
+                            <div className="bg-gradient-to-r from-orange-600 to-orange-600 px-8 py-6 text-white relative">
                                 <button
                                     onClick={() => {
                                         setShowAddModal(false);
@@ -472,7 +472,7 @@ const EmployeeManager = () => {
                                                             type="text"
                                                             value={form.name}
                                                             onChange={e => setForm({ ...form, name: e.target.value })}
-                                                            className="w-full pr-12 pl-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all font-bold"
+                                                            className="w-full pr-12 pl-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all font-bold"
                                                             placeholder="לדוגמה: ישראל ישראלי"
                                                         />
                                                     </div>
@@ -487,7 +487,7 @@ const EmployeeManager = () => {
                                                             type="tel"
                                                             value={form.phone}
                                                             onChange={e => setForm({ ...form, phone: e.target.value })}
-                                                            className="w-full pr-12 pl-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all font-bold tracking-widest text-left rtl:text-right"
+                                                            className="w-full pr-12 pl-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all font-bold tracking-widest text-left rtl:text-right"
                                                             placeholder="05X-XXXXXXX"
                                                         />
                                                     </div>
@@ -500,7 +500,7 @@ const EmployeeManager = () => {
                                                     <select
                                                         value={form.access_level}
                                                         onChange={e => setForm({ ...form, access_level: e.target.value })}
-                                                        className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all font-bold"
+                                                        className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all font-bold"
                                                     >
                                                         <optgroup label="תפקידי ניהול">
                                                             <option value="Admin">מנהל (Admin)</option>
@@ -520,11 +520,11 @@ const EmployeeManager = () => {
                                                     <label className="flex items-center gap-2 cursor-pointer group">
                                                         <div
                                                             onClick={() => setForm({ ...form, is_driver: !form.is_driver })}
-                                                            className={`w-10 h-6 rounded-full transition-all relative ${form.is_driver ? 'bg-indigo-600' : 'bg-slate-200'}`}
+                                                            className={`w-10 h-6 rounded-full transition-all relative ${form.is_driver ? 'bg-orange-600' : 'bg-slate-200'}`}
                                                         >
                                                             <div className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-all ${form.is_driver ? 'right-1' : 'left-1'}`} />
                                                         </div>
-                                                        <span className="text-sm font-bold text-slate-600 group-hover:text-indigo-600">נהג שליחויות?</span>
+                                                        <span className="text-sm font-bold text-slate-600 group-hover:text-orange-600">נהג שליחויות?</span>
                                                     </label>
                                                 </div>
 
@@ -532,7 +532,7 @@ const EmployeeManager = () => {
                                                     <button
                                                         type="button"
                                                         onClick={() => setCurrentStep(2)}
-                                                        className="flex-1 py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl font-black text-lg transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+                                                        className="flex-1 py-3.5 bg-gradient-to-r from-orange-600 to-orange-600 text-white rounded-2xl font-black text-lg transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
                                                     >
                                                         המשך לזיהוי פנים
                                                         <ChevronLeft size={20} />

@@ -59,7 +59,7 @@ const MTOQuickNotesModal = ({ selectedItem, onSubmitNotes, onClose }) => {
                 <div className={`relative h-32 flex items-end p-6 overflow-hidden shrink-0 transition-colors duration-300 ${isDarkMode ? 'bg-slate-800' : 'bg-slate-900'}`}>
                     <div className="absolute inset-0 opacity-20">
                         <div className="absolute -right-10 -top-10 w-40 h-40 bg-blue-500 rounded-full blur-3xl" />
-                        <div className="absolute -left-10 -bottom-10 w-40 h-40 bg-indigo-500 rounded-full blur-3xl" />
+                        <div className="absolute -left-10 -bottom-10 w-40 h-40 bg-orange-500 rounded-full blur-3xl" />
                     </div>
 
                     <div className="relative z-10 w-full">

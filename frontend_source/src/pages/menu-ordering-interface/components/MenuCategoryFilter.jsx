@@ -166,7 +166,7 @@ const MenuCategoryFilter = ({
                     {/* Drop indicator line — BEFORE this pill (item dragged from later → earlier) */}
                     {isDropTarget && dragIdx > index && (
                       <div
-                        className={`w-1 rounded-full mx-0.5 animate-pulse shrink-0 ${isDarkMode ? 'bg-purple-400 shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'bg-purple-500 shadow-[0_0_8px_rgba(147,51,234,0.4)]'}`}
+                        className={`w-1 rounded-full mx-0.5 animate-pulse shrink-0 ${isDarkMode ? 'bg-orange-400 shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'bg-orange-500 shadow-[0_0_8px_rgba(147,51,234,0.4)]'}`}
                         style={{ minHeight: '2rem' }}
                       />
                     )}
@@ -181,18 +181,18 @@ const MenuCategoryFilter = ({
                         transition-all duration-200
                         ${isBeingDragged
                           ? (isDarkMode
-                            ? 'opacity-30 scale-[0.88] ring-2 ring-purple-500/60 bg-purple-900/20'
-                            : 'opacity-30 scale-[0.88] ring-2 ring-purple-400/60 bg-purple-50')
+                            ? 'opacity-30 scale-[0.88] ring-2 ring-orange-500/60 bg-orange-900/20'
+                            : 'opacity-30 scale-[0.88] ring-2 ring-orange-400/60 bg-orange-50')
                           : isDropTarget
                             ? (isDarkMode
-                              ? 'scale-[1.06] ring-2 ring-purple-400 bg-purple-900/30 text-purple-300 shadow-lg shadow-purple-500/20'
-                              : 'scale-[1.06] ring-2 ring-purple-400 bg-purple-50 text-purple-700 shadow-lg shadow-purple-300/30')
+                              ? 'scale-[1.06] ring-2 ring-orange-400 bg-orange-900/30 text-orange-300 shadow-lg shadow-orange-500/20'
+                              : 'scale-[1.06] ring-2 ring-orange-400 bg-orange-50 text-orange-700 shadow-lg shadow-orange-300/30')
                             : isEditMode
                               ? (isDarkMode
                                 ? 'text-orange-300 hover:bg-orange-900/30 border border-dashed border-orange-500/50 mx-0.5 cursor-grab active:cursor-grabbing'
                                 : 'text-orange-600 hover:bg-orange-100 border border-dashed border-orange-400/60 mx-0.5 cursor-grab active:cursor-grabbing')
                               : (isActive
-                                ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/20'
+                                ? 'bg-orange-600 text-white shadow-lg shadow-orange-500/20'
                                 : (isDarkMode ? 'text-slate-400 hover:text-white hover:bg-slate-700/50' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'))
                         }
                       `}
@@ -204,7 +204,7 @@ const MenuCategoryFilter = ({
                     {/* Drop indicator line — AFTER this pill (item dragged from earlier → later) */}
                     {isDropTarget && dragIdx < index && (
                       <div
-                        className={`w-1 rounded-full mx-0.5 animate-pulse shrink-0 ${isDarkMode ? 'bg-purple-400 shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'bg-purple-500 shadow-[0_0_8px_rgba(147,51,234,0.4)]'}`}
+                        className={`w-1 rounded-full mx-0.5 animate-pulse shrink-0 ${isDarkMode ? 'bg-orange-400 shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'bg-orange-500 shadow-[0_0_8px_rgba(147,51,234,0.4)]'}`}
                         style={{ minHeight: '2rem' }}
                       />
                     )}

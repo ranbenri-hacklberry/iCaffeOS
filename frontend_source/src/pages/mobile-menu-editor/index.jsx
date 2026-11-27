@@ -221,8 +221,8 @@ const MobileMenuEditor = () => {
             onClick={() => handleOpenCategoryModal(null)}
             className={`flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 border border-dashed
               ${isDarkMode 
-                ? 'bg-slate-800/50 hover:bg-slate-800 border-slate-700 text-indigo-400' 
-                : 'bg-indigo-50/50 hover:bg-indigo-50 border-indigo-200 text-indigo-600'
+                ? 'bg-slate-800/50 hover:bg-slate-800 border-slate-700 text-orange-400' 
+                : 'bg-orange-50/50 hover:bg-orange-50 border-orange-200 text-orange-600'
               }`}
           >
             <Plus size={12} />
@@ -262,7 +262,7 @@ const MobileMenuEditor = () => {
       <main className="px-4 py-6">
         {menuLoading && !isHydrated ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3">
-            <Loader2 size={36} className="animate-spin text-indigo-500" />
+            <Loader2 size={36} className="animate-spin text-orange-500" />
             <p className="text-sm opacity-60">טוען את פריטי התפריט...</p>
           </div>
         ) : (
@@ -287,11 +287,11 @@ const MobileMenuEditor = () => {
                 className={`w-full aspect-square compact-card-ratio rounded-3xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-all gap-2 p-4 text-center
                   ${isDarkMode 
                     ? 'border-slate-700 bg-slate-800/20 text-slate-400 hover:border-slate-500 hover:text-slate-300' 
-                    : 'border-slate-200 bg-slate-50/50 text-slate-500 hover:border-indigo-300 hover:bg-indigo-50/20'
+                    : 'border-slate-200 bg-slate-50/50 text-slate-500 hover:border-orange-300 hover:bg-orange-50/20'
                   }`}
               >
-                <div className={`p-3 rounded-full ${isDarkMode ? 'bg-slate-800' : 'bg-indigo-50/60'}`}>
-                  <Plus size={20} className={isDarkMode ? 'text-slate-400' : 'text-indigo-600'} />
+                <div className={`p-3 rounded-full ${isDarkMode ? 'bg-slate-800' : 'bg-orange-50/60'}`}>
+                  <Plus size={20} className={isDarkMode ? 'text-slate-400' : 'text-orange-600'} />
                 </div>
                 <span className="text-sm font-bold">הוספת מנה</span>
               </motion.div>
@@ -342,8 +342,8 @@ const MobileMenuEditor = () => {
                 }}
                 className={`w-full px-4 py-3 rounded-2xl border text-sm font-medium outline-none transition-all mb-6
                   ${isDarkMode 
-                    ? 'bg-slate-800 border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20' 
-                    : 'bg-slate-50 border-slate-200 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20'
+                    ? 'bg-slate-800 border-slate-700 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20' 
+                    : 'bg-slate-50 border-slate-200 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20'
                   }`}
               />
 
@@ -357,7 +357,7 @@ const MobileMenuEditor = () => {
                 <button
                   disabled={!categoryName.trim() || isSavingCategory}
                   onClick={handleSaveCategory}
-                  className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 text-xs font-bold transition-all disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-5 py-2.5 rounded-xl bg-orange-600 text-white hover:bg-orange-700 text-xs font-bold transition-all disabled:opacity-50 flex items-center gap-1.5"
                 >
                   {isSavingCategory && <Loader2 size={12} className="animate-spin" />}
                   <span>שמור</span>

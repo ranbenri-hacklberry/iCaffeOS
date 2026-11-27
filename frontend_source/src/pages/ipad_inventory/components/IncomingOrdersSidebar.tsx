@@ -36,7 +36,7 @@ const IncomingOrdersSidebar: React.FC<IncomingOrdersSidebarProps> = ({
     if (isLoading) {
         return (
             <div className="w-full md:w-80 h-full bg-slate-50 border-l border-slate-200 flex items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600"></div>
             </div>
         );
     }
@@ -45,7 +45,7 @@ const IncomingOrdersSidebar: React.FC<IncomingOrdersSidebarProps> = ({
         <div className="w-full md:w-80 h-full bg-slate-50 border-l border-slate-200 overflow-y-auto no-scrollbar pb-20">
             <div className="p-6">
                 <h2 className="text-xl font-black text-slate-900 mb-4 flex items-center gap-2">
-                    <Truck size={22} className="text-indigo-600" />
+                    <Truck size={22} className="text-orange-600" />
                     <span>קבלת סחורה</span>
                 </h2>
 
@@ -57,24 +57,24 @@ const IncomingOrdersSidebar: React.FC<IncomingOrdersSidebarProps> = ({
                     whileTap={{ scale: 0.97 }}
                     className={`w-full flex items-center gap-3 p-4 rounded-2xl mb-6 transition-all border-2 border-dashed ${
                         isScanning
-                            ? 'bg-indigo-50 border-indigo-300 cursor-wait'
-                            : 'bg-gradient-to-l from-indigo-50 to-purple-50 border-indigo-200 hover:border-indigo-400 hover:shadow-md cursor-pointer'
+                            ? 'bg-orange-50 border-orange-300 cursor-wait'
+                            : 'bg-gradient-to-l from-orange-50 to-orange-50 border-orange-200 hover:border-orange-400 hover:shadow-md cursor-pointer'
                     }`}
                 >
                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
-                        isScanning ? 'bg-indigo-100' : 'bg-white shadow-sm'
+                        isScanning ? 'bg-orange-100' : 'bg-white shadow-sm'
                     }`}>
                         {isScanning ? (
-                            <div className="w-6 h-6 border-2 border-indigo-300 border-t-indigo-600 rounded-full animate-spin" />
+                            <div className="w-6 h-6 border-2 border-orange-300 border-t-orange-600 rounded-full animate-spin" />
                         ) : (
-                            <ScanLine size={22} className="text-indigo-600" />
+                            <ScanLine size={22} className="text-orange-600" />
                         )}
                     </div>
                     <div className="flex flex-col items-start">
-                        <span className="font-black text-sm text-indigo-700">
+                        <span className="font-black text-sm text-orange-700">
                             {isScanning ? 'סורק חשבונית...' : 'סרוק חשבונית'}
                         </span>
-                        <span className="text-[10px] text-indigo-400 font-bold leading-tight">
+                        <span className="text-[10px] text-orange-400 font-bold leading-tight">
                             {isScanning ? 'ה-AI מנתח את הפריטים...' : 'מומלץ: בחר באפשרות "סרוק מסמך"'}
                         </span>
                     </div>
@@ -120,14 +120,14 @@ const IncomingOrdersSidebar: React.FC<IncomingOrdersSidebarProps> = ({
                                     whileTap={{ scale: 0.98 }}
                                     className={`w-full flex items-center justify-between p-4 rounded-2xl transition-all ${
                                         isActive
-                                            ? 'bg-white shadow-md border-indigo-100 border'
+                                            ? 'bg-white shadow-md border-orange-100 border'
                                             : 'hover:bg-slate-100 text-slate-600'
                                     }`}
                                 >
                                     <div className="flex flex-col items-start flex-1 min-w-0">
                                         <div className="flex items-center gap-2 mb-1">
                                             <span className={`font-bold transition-colors truncate ${
-                                                isActive ? 'text-indigo-600' : 'text-slate-800'
+                                                isActive ? 'text-orange-600' : 'text-slate-800'
                                             }`}>
                                                 {order.supplier_name || 'ספק לא ידוע'}
                                             </span>
@@ -147,7 +147,7 @@ const IncomingOrdersSidebar: React.FC<IncomingOrdersSidebarProps> = ({
                                         size={18}
                                         className={`transition-all shrink-0 ${
                                             isActive
-                                                ? 'text-indigo-400 translate-x-0'
+                                                ? 'text-orange-400 translate-x-0'
                                                 : 'text-slate-300 translate-x-1 opacity-0'
                                         }`}
                                     />

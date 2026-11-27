@@ -81,7 +81,7 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
                 {!emptyMode && onSelectSupplier && (
                     <button
                         onClick={() => onSelectSupplier(null as any)}
-                        className="md:hidden w-full flex items-center gap-2 text-indigo-600 font-bold text-sm active:opacity-70"
+                        className="md:hidden w-full flex items-center gap-2 text-orange-600 font-bold text-sm active:opacity-70"
                     >
                         <ChevronLeft size={18} className="rotate-180" />
                         <span>חזרה לרשימת ספקים</span>
@@ -99,7 +99,7 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
                                 key={cat}
                                 onClick={() => setSelectedCategory(cat)}
                                 className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all shrink-0 ${selectedCategory === cat
-                                    ? "bg-white shadow-sm text-indigo-600 ring-1 ring-slate-900/5"
+                                    ? "bg-white shadow-sm text-orange-600 ring-1 ring-slate-900/5"
                                     : "text-slate-500 hover:text-slate-700 hover:bg-slate-200/50"
                                     }`}
                             >
@@ -116,7 +116,7 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
                         <button
                             type="button"
                             onClick={onCreateSupplierOrder}
-                            className="px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white rounded-xl text-xs md:text-sm font-black flex items-center gap-1.5 shadow-sm shadow-indigo-500/20 active:scale-95 transition shrink-0"
+                            className="px-3.5 py-2 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-xl text-xs md:text-sm font-black flex items-center gap-1.5 shadow-sm shadow-orange-500/20 active:scale-95 transition shrink-0"
                             title="פתח מודאל הזמנת רכש מבוסס מלאי יעד לספק זה"
                         >
                             <ShoppingBag size={15} />
@@ -131,7 +131,7 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
                             placeholder={emptyMode ? "חיפוש פריט בכל המלאי..." : "חיפוש מהיר..."}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className={`w-full border border-slate-200 rounded-xl py-2 pr-10 pl-4 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 shadow-sm transition-all ${emptyMode ? "bg-white py-3 text-base" : "bg-slate-50"}`}
+                            className={`w-full border border-slate-200 rounded-xl py-2 pr-10 pl-4 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 shadow-sm transition-all ${emptyMode ? "bg-white py-3 text-base" : "bg-slate-50"}`}
                         />
                     </div>
                 </div>
@@ -141,7 +141,7 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
             <div className="flex-1 overflow-y-auto px-4 md:px-10 py-6 pb-24 no-scrollbar">
                 {isLoading ? (
                     <div className="h-full flex items-center justify-center">
-                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600"></div>
                     </div>
                 ) : !selectedCategory ? (
                     <div className="h-full flex flex-col items-center justify-center text-slate-300 gap-4">
@@ -163,7 +163,7 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
                                             <button
                                                 key={supplier.id}
                                                 onClick={() => onSelectSupplier(String(supplier.id))}
-                                                className="w-full flex items-center justify-between p-3.5 md:p-4 bg-white hover:bg-indigo-50 rounded-2xl border border-slate-100 hover:border-indigo-200 transition-all shadow-sm active:scale-[0.98]"
+                                                className="w-full flex items-center justify-between p-3.5 md:p-4 bg-white hover:bg-orange-50 rounded-2xl border border-slate-100 hover:border-orange-200 transition-all shadow-sm active:scale-[0.98]"
                                             >
                                                 <div className="flex flex-col items-start gap-0.5">
                                                     <span className="font-bold text-slate-800">{supplier.name}</span>
@@ -176,7 +176,7 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
                                 {(supplierCounts?.["uncategorized"] || 0) > 0 && (
                                     <button
                                         onClick={() => onSelectSupplier("uncategorized")}
-                                        className="w-full flex items-center justify-between p-3.5 md:p-4 bg-white hover:bg-indigo-50 rounded-2xl border border-slate-100 hover:border-indigo-200 transition-all shadow-sm active:scale-[0.98]"
+                                        className="w-full flex items-center justify-between p-3.5 md:p-4 bg-white hover:bg-orange-50 rounded-2xl border border-slate-100 hover:border-orange-200 transition-all shadow-sm active:scale-[0.98]"
                                     >
                                         <div className="flex flex-col items-start gap-0.5">
                                             <span className="font-bold text-slate-800">כללי / ללא ספק</span>
@@ -339,7 +339,7 @@ const InventoryItemCard: React.FC<{
                     {isDirty && <span className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse shrink-0" />}
                     <h4
                         onClick={() => onEditItem && onEditItem(item)}
-                        className="font-extrabold text-slate-800 text-[15.5px] leading-tight text-right w-full line-clamp-2 hover:text-indigo-600 hover:underline cursor-pointer transition"
+                        className="font-extrabold text-slate-800 text-[15.5px] leading-tight text-right w-full line-clamp-2 hover:text-orange-600 hover:underline cursor-pointer transition"
                         title={item.name}
                     >
                         {item.name}
@@ -353,7 +353,7 @@ const InventoryItemCard: React.FC<{
                 )}
                 {Number(item.target_stock) > 0 && !isDirty && (
                     <div className="flex items-center gap-1.5 mt-1 text-[10.5px] font-bold flex-wrap">
-                        <span className="text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md">
+                        <span className="text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded-md">
                             יעד: {item.target_stock} {levels[0]?.name || item.unit || "יח׳"}
                         </span>
                         {localStock < Number(item.target_stock) && (
@@ -391,13 +391,13 @@ const InventoryItemCard: React.FC<{
                             onChange={handleInputChange}
                             onBlur={handleInputBlur}
                             onKeyDown={handleInputKeyDown}
-                            className={`w-full bg-transparent border-none text-center font-black ${isDirty ? "text-indigo-600" : "text-slate-800"} focus:outline-none focus:bg-white focus:ring-1 focus:ring-indigo-300 rounded text-[15px] p-0 h-5 leading-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none tabular-nums cursor-text`}
+                            className={`w-full bg-transparent border-none text-center font-black ${isDirty ? "text-orange-600" : "text-slate-800"} focus:outline-none focus:bg-white focus:ring-1 focus:ring-orange-300 rounded text-[15px] p-0 h-5 leading-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none tabular-nums cursor-text`}
                         />
                         {hasMultipleLevels ? (
                             <select
                                 value={activeLevel}
                                 onChange={(e) => handleLevelChange(Number(e.target.value))}
-                                className="text-[9.5px] text-indigo-600 font-extrabold bg-indigo-50/60 hover:bg-indigo-100/80 rounded px-1 py-0.5 border border-indigo-200/40 outline-none cursor-pointer text-center appearance-none w-full mt-0.5"
+                                className="text-[9.5px] text-orange-600 font-extrabold bg-orange-50/60 hover:bg-orange-100/80 rounded px-1 py-0.5 border border-orange-200/40 outline-none cursor-pointer text-center appearance-none w-full mt-0.5"
                                 style={{ WebkitAppearance: "none", textAlignLast: "center" }}
                             >
                                 {levels.map((level, idx) => (
@@ -420,10 +420,10 @@ const InventoryItemCard: React.FC<{
                     onClick={handleSave}
                     disabled={!isDirty || isSaving}
                     className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all shadow-sm active:scale-95 shrink-0
-                        ${isDirty ? "bg-indigo-50 text-indigo-600 hover:bg-indigo-500 hover:text-white" : "bg-slate-50 text-slate-200 cursor-not-allowed"}`}
+                        ${isDirty ? "bg-orange-50 text-orange-600 hover:bg-orange-500 hover:text-white" : "bg-slate-50 text-slate-200 cursor-not-allowed"}`}
                 >
                     {isSaving ? (
-                        <div className="w-5 h-5 border-2 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+                        <div className="w-5 h-5 border-2 border-orange-200 border-t-orange-600 rounded-full animate-spin"></div>
                     ) : (
                         <Check size={22} strokeWidth={2.5} />
                     )}

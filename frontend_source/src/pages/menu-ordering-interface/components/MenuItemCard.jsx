@@ -101,7 +101,7 @@ const MenuItemCard = ({ item, onAddToCart, enhancingStatus }) => {
             {/* Shimmer sweep */}
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent" style={{ animation: 'shimmer 2s infinite' }} />
             {/* Badge */}
-            <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-600/90 text-white text-[10px] font-bold shadow-lg backdrop-blur-sm border border-indigo-400/30">
+            <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-600/90 text-white text-[10px] font-bold shadow-lg backdrop-blur-sm border border-orange-400/30">
               <Sparkles size={10} className="animate-pulse" />
               <span>משדרג תמונה...</span>
             </div>

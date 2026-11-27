@@ -246,23 +246,23 @@ export const MayaGateway: React.FC<MayaGatewayProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#F8FAFC] p-4"
           >
             <motion.div
               variants={transitionVariants}
               initial="initial"
               animate="animate"
               exit="exit"
-              className={`w-full max-w-[500px] ${mayaAuth.authState === 'CLOCK_IN_REQUIRED' ? 'sm:max-w-[800px]' : ''} max-h-[95vh] sm:max-h-[90vh] rounded-3xl overflow-hidden backdrop-blur-xl bg-slate-900/90 border-2 border-cyan-400/30 shadow-2xl shadow-cyan-500/20 flex flex-col`}
+              className={`w-full max-w-[500px] ${mayaAuth.authState === 'CLOCK_IN_REQUIRED' ? 'sm:max-w-[800px]' : ''} max-h-[95vh] sm:max-h-[90vh] rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-facelift-lg flex flex-col`}
             >
-              <div className="h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between bg-gradient-to-r from-purple-600/50 to-pink-600/50 border-b border-white/10">
+              <div className="h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between bg-white border-b border-slate-200">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-cyan-400/20 flex items-center justify-center">
-                    {mayaAuth.authState === 'PIN_FALLBACK' ? <Key size={18} className="text-cyan-400" /> : <span className="text-xl sm:text-2xl">✨</span>}
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-orange-50 flex items-center justify-center">
+                    {mayaAuth.authState === 'PIN_FALLBACK' ? <Key size={18} className="text-orange-500" /> : <span className="text-xl sm:text-2xl">✨</span>}
                   </div>
                   <div>
-                    <h3 className="text-base sm:text-lg font-bold text-white">כניסה למערכת</h3>
-                    <p className="text-[10px] sm:text-xs text-white/60">
+                    <h3 className="text-base sm:text-lg font-bold text-slate-900">כניסה למערכת</h3>
+                    <p className="text-[10px] sm:text-xs text-slate-500">
                       {config.loading ? 'טוען הגדרות...' : (mayaAuth.authState === 'SCANNING' ? 'מזהה פנים...' : 'הזן קוד PIN')}
                     </p>
                   </div>
@@ -277,12 +277,12 @@ export const MayaGateway: React.FC<MayaGatewayProps> = ({
                         window.location.reload();
                       }
                     }}
-                    className="px-2.5 py-1 text-[10px] font-bold bg-white/10 hover:bg-white/20 text-cyan-300 rounded-lg border border-cyan-400/30 transition-colors"
+                    className="px-2.5 py-1 text-[10px] font-bold bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-lg border border-slate-200 transition-colors"
                   >
                     הגדרת שרת ({localStorage.getItem('kds_server_ip') || '192.168.1.10'})
                   </button>
                   {!hideClose && (
-                    <button onClick={() => { if (!forceOpen) { setIsOpen(false); mayaAuth.reset(); } }} className="p-2 hover:bg-white/10 rounded-lg text-white">×</button>
+                    <button onClick={() => { if (!forceOpen) { setIsOpen(false); mayaAuth.reset(); } }} className="p-2 hover:bg-slate-100 rounded-lg text-slate-700">×</button>
                   )}
                 </div>
               </div>
@@ -303,15 +303,15 @@ export const MayaGateway: React.FC<MayaGatewayProps> = ({
 
                   {mayaAuth.authState === 'MATCHING' && (
                     <div className="text-center">
-                      <Loader2 className="w-12 h-12 text-cyan-400 mx-auto mb-4 animate-spin" />
-                      <h3 className="text-lg font-bold text-white">בודק במערכת...</h3>
+                      <Loader2 className="w-12 h-12 text-orange-500 mx-auto mb-4 animate-spin" />
+                      <h3 className="text-lg font-bold text-slate-900">בודק במערכת...</h3>
                     </div>
                   )}
 
                   {mayaAuth.authState === 'IDENTIFIED' && (
                     <div className="text-center">
                       <UserCheck className="w-16 h-16 text-green-400 mx-auto mb-4" />
-                      <h3 className="text-xl font-bold text-white">היי {mayaAuth.employee?.name}! 👋</h3>
+                      <h3 className="text-xl font-bold text-slate-900">היי {mayaAuth.employee?.name}! 👋</h3>
                     </div>
                   )}
 

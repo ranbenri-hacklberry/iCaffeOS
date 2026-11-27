@@ -75,18 +75,18 @@ const ModeSelectionScreen = () => {
 
 
     return (
-        <div className="min-h-screen bg-slate-900 flex items-center justify-center p-6 pt-16 font-heebo" dir="rtl">
+        <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6 pt-16 font-heebo" dir="rtl">
             <div className="max-w-5xl w-full">
                 <div className="text-center mb-8">
-                    <h1 className="text-2xl font-black text-white mb-2">
+                    <h1 className="text-2xl font-black text-slate-900 mb-2">
                         שלום, {user?.name || 'עובד'} 👋
                     </h1>
 
                     <SmsBalanceWidget />
                     {/* Business Name Badge */}
-                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-500/20 border border-green-500/30 rounded-full">
+                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-200 rounded-full">
                         <span className="w-2 h-2 rounded-full bg-green-400 shadow-[0_0_8px_rgba(34,197,94,0.6)] animate-pulse" />
-                        <span className="text-sm font-bold text-green-400">
+                        <span className="text-sm font-bold text-green-700">
                             {currentUser?.business_name || 'iCaffe'}
                         </span>
                     </div>
@@ -97,11 +97,11 @@ const ModeSelectionScreen = () => {
                     {isAppVisible('manager') && (
                         <button
                             onClick={() => handleModeSelect('manager')}
-                            className="group relative bg-white rounded-2xl p-5 hover:bg-purple-50 transition-all duration-300 hover:-translate-y-1 active:scale-95 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-purple-100 cursor-pointer z-30"
+                            className="group relative bg-white rounded-2xl p-5 hover:bg-orange-50 transition-all duration-300 hover:-translate-y-1 active:scale-95 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-orange-100 cursor-pointer z-30"
                         >
-                            <div className="absolute top-0 left-0 w-20 h-20 bg-purple-100 rounded-br-full -translate-x-5 -translate-y-5 group-hover:scale-110 transition-transform pointer-events-none" />
+                            <div className="absolute top-0 left-0 w-20 h-20 bg-orange-100 rounded-br-full -translate-x-5 -translate-y-5 group-hover:scale-110 transition-transform pointer-events-none" />
                             <div className="relative z-10 pointer-events-none">
-                                <div className="w-10 h-10 bg-purple-600 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
+                                <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                     <BarChart3 size={20} strokeWidth={2.5} />
                                 </div>
                                 <h2 className="text-xl font-black text-slate-900 mb-1">הקוקפיט (Dashboard)</h2>
@@ -115,15 +115,15 @@ const ModeSelectionScreen = () => {
                     {/* 1b. iMusic - UNDER COCKPIT */}
                     <button
                         onClick={() => handleModeSelect('music')}
-                        className="group relative bg-indigo-900/40 rounded-2xl p-5 hover:bg-indigo-900/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-indigo-500/30 hover:border-indigo-400"
+                        className="group relative bg-white rounded-2xl p-5 hover:bg-orange-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-orange-100"
                     >
-                        <div className="absolute top-0 left-0 w-20 h-20 bg-indigo-500/20 rounded-br-full -translate-x-5 -translate-y-5 group-hover:scale-110 transition-transform" />
+                        <div className="absolute top-0 left-0 w-20 h-20 bg-orange-100 rounded-br-full -translate-x-5 -translate-y-5 group-hover:scale-110 transition-transform" />
                         <div className="relative z-10">
-                            <div className="w-10 h-10 bg-indigo-500 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-12 transition-transform">
+                            <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-12 transition-transform">
                                 <Music size={20} strokeWidth={2.5} />
                             </div>
-                            <h2 className="text-xl font-black text-white mb-1">iMusic (נגן)</h2>
-                            <p className="text-indigo-200 text-sm leading-relaxed font-medium">
+                            <h2 className="text-xl font-black text-slate-900 mb-1">iMusic (נגן)</h2>
+                            <p className="text-slate-500 text-sm leading-relaxed font-medium">
                                 ניהול מוזיקה ואווירה
                             </p>
                         </div>
@@ -134,15 +134,15 @@ const ModeSelectionScreen = () => {
                     {/* Profile Settings - Visible to ALL users */}
                     <button
                         onClick={() => navigate('/profile-settings')}
-                        className="group relative bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl p-5 hover:from-indigo-600 hover:to-purple-700 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-white/20 hover:border-white/40"
+                        className="group relative bg-white rounded-2xl p-5 hover:bg-orange-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-orange-100"
                     >
                         <div className="absolute top-0 left-0 w-20 h-20 bg-white/10 rounded-br-full -translate-x-5 -translate-y-5 group-hover:scale-110 transition-transform" />
                         <div className="relative z-10">
-                            <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform border border-white/30">
+                            <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                 <UserCircle size={20} strokeWidth={2.5} />
                             </div>
-                            <h2 className="text-xl font-black text-white mb-1">הגדרות פרופיל</h2>
-                            <p className="text-white/80 text-sm leading-relaxed font-medium">
+                            <h2 className="text-xl font-black text-slate-900 mb-1">הגדרות פרופיל</h2>
+                            <p className="text-slate-500 text-sm leading-relaxed font-medium">
                                 סיסמה, PIN, טלפון וזיהוי פנים
                             </p>
                         </div>
@@ -190,14 +190,14 @@ const ModeSelectionScreen = () => {
                     {isAppVisible('prep') && (
                         <button
                             onClick={() => handleModeSelect('prep')}
-                            className="group relative bg-white rounded-2xl p-5 hover:bg-indigo-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-indigo-100"
+                            className="group relative bg-white rounded-2xl p-5 hover:bg-orange-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-orange-100"
                         >
-                            <div className="absolute top-3 left-3 bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
+                            <div className="absolute top-3 left-3 bg-orange-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
                                 חדש
                             </div>
-                            <div className="absolute top-0 left-0 w-20 h-20 bg-indigo-100 rounded-br-full -translate-x-5 -translate-y-5 group-hover:scale-110 transition-transform" />
+                            <div className="absolute top-0 left-0 w-20 h-20 bg-orange-100 rounded-br-full -translate-x-5 -translate-y-5 group-hover:scale-110 transition-transform" />
                             <div className="relative z-10">
-                                <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
+                                <div className="w-10 h-10 bg-orange-600 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                     <List size={20} strokeWidth={2.5} />
                                 </div>
                                 <h2 className="text-xl font-black text-slate-900 mb-1">הכנות ומשימות</h2>
@@ -292,17 +292,17 @@ const ModeSelectionScreen = () => {
                     {isOwner && isAppVisible('owner-settings') && (
                         <button
                             onClick={() => handleModeSelect('owner-settings')}
-                            className="group relative bg-slate-800 rounded-2xl p-5 hover:bg-slate-700 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-yellow-500"
+                            className="group relative bg-white rounded-2xl p-5 hover:bg-orange-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-orange-200"
                         >
                             <div className="absolute top-3 left-3 bg-yellow-500 text-slate-900 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
                                 Owner
                             </div>
-                            <div className="absolute top-0 left-0 w-20 h-20 bg-yellow-900/50 rounded-br-full -translate-x-5 -translate-y-5 group-hover:scale-110 transition-transform" />
+                            <div className="absolute top-0 left-0 w-20 h-20 bg-orange-100 rounded-br-full -translate-x-5 -translate-y-5 group-hover:scale-110 transition-transform" />
                             <div className="relative z-10">
                                 <div className="w-10 h-10 bg-yellow-500 rounded-xl flex items-center justify-center text-slate-900 mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                     <Settings size={20} strokeWidth={2.5} />
                                 </div>
-                                <h2 className="text-xl font-black text-white mb-1">הגדרות עסק</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">הגדרות עסק</h2>
                                 <p className="text-slate-400 text-sm leading-relaxed font-medium">
                                     ניהול חיבורים והגדרות ראשיות
                                 </p>
@@ -317,15 +317,15 @@ const ModeSelectionScreen = () => {
                                 setMode('manager');
                                 navigate('/menu-editor');
                             }}
-                            className="group relative bg-white rounded-2xl p-5 hover:bg-violet-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-violet-100"
+                            className="group relative bg-white rounded-2xl p-5 hover:bg-orange-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-orange-100"
                         >
                             {/* Decorative Background */}
-                            <div className="absolute top-0 left-0 w-24 h-24 bg-violet-100 rounded-br-full -translate-x-6 -translate-y-6 group-hover:scale-110 transition-transform" />
+                            <div className="absolute top-0 left-0 w-24 h-24 bg-orange-100 rounded-br-full -translate-x-6 -translate-y-6 group-hover:scale-110 transition-transform" />
 
                             <div className="relative z-10 flex flex-col items-end">
                                 {/* Icon Container with Badge */}
                                 <div className="relative mb-3 group-hover:rotate-6 transition-transform">
-                                    <div className="w-12 h-12 bg-gradient-to-br from-violet-600 to-fuchsia-600 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                    <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center text-white shadow-lg">
                                         <Coffee size={24} strokeWidth={2.5} />
                                     </div>
                                     {/* Suspended Badge on Icon */}
@@ -348,10 +348,10 @@ const ModeSelectionScreen = () => {
                             onClick={() => {
                                 navigate('/video-creator');
                             }}
-                            className="group relative bg-gradient-to-br from-purple-900 to-pink-900 rounded-2xl p-5 hover:from-purple-800 hover:to-pink-800 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-white/10 hover:border-white/30"
+                            className="group relative bg-white rounded-2xl p-5 hover:bg-orange-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-orange-100"
                         >
                             {/* Decorative Background */}
-                            <div className="absolute top-0 left-0 w-24 h-24 bg-white/10 rounded-br-full -translate-x-6 -translate-y-6 group-hover:scale-110 transition-transform" />
+                            <div className="absolute top-0 left-0 w-24 h-24 bg-orange-100 rounded-br-full -translate-x-6 -translate-y-6 group-hover:scale-110 transition-transform" />
 
                             {/* NEW Badge */}
                             <div className="absolute top-3 left-3 bg-pink-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
@@ -361,13 +361,13 @@ const ModeSelectionScreen = () => {
                             <div className="relative z-10 flex flex-col items-end">
                                 {/* Icon Container */}
                                 <div className="relative mb-3 group-hover:rotate-6 transition-transform">
-                                    <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-purple-500 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                    <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-orange-500 rounded-xl flex items-center justify-center text-white shadow-lg">
                                         <Film size={24} strokeWidth={2.5} />
                                     </div>
                                 </div>
 
-                                <h2 className="text-xl font-black text-white mb-1">יצירת סרטון AI</h2>
-                                <p className="text-white/80 text-sm leading-relaxed font-medium">
+                                <h2 className="text-xl font-black text-slate-900 mb-1">יצירת סרטון AI</h2>
+                                <p className="text-slate-500 text-sm leading-relaxed font-medium">
                                     צור סרטונים מדהימים עם Kling AI
                                 </p>
                             </div>
@@ -380,26 +380,26 @@ const ModeSelectionScreen = () => {
                             onClick={() => {
                                 navigate('/ad-generator');
                             }}
-                            className="group relative bg-gradient-to-br from-indigo-900 to-purple-900 rounded-2xl p-5 hover:from-indigo-800 hover:to-purple-800 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-white/10 hover:border-white/30"
+                            className="group relative bg-white rounded-2xl p-5 hover:bg-orange-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-orange-100"
                         >
                             {/* Decorative Background */}
-                            <div className="absolute top-0 left-0 w-24 h-24 bg-white/10 rounded-br-full -translate-x-6 -translate-y-6 group-hover:scale-110 transition-transform" />
+                            <div className="absolute top-0 left-0 w-24 h-24 bg-orange-100 rounded-br-full -translate-x-6 -translate-y-6 group-hover:scale-110 transition-transform" />
 
                             {/* NEW Badge */}
-                            <div className="absolute top-3 left-3 bg-indigo-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
+                            <div className="absolute top-3 left-3 bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
                                 חדש
                             </div>
 
                             <div className="relative z-10 flex flex-col items-end">
                                 {/* Icon Container */}
                                 <div className="relative mb-3 group-hover:rotate-6 transition-transform">
-                                    <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                    <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-500 rounded-xl flex items-center justify-center text-white shadow-lg">
                                         <Palette size={24} strokeWidth={2.5} />
                                     </div>
                                 </div>
 
-                                <h2 className="text-xl font-black text-white mb-1">סטודיו פרסום</h2>
-                                <p className="text-white/80 text-sm leading-relaxed font-medium">
+                                <h2 className="text-xl font-black text-slate-900 mb-1">סטודיו פרסום</h2>
+                                <p className="text-slate-500 text-sm leading-relaxed font-medium">
                                     צור מודעות מקצועיות ברמת מוזיאון
                                 </p>
                             </div>
@@ -410,14 +410,14 @@ const ModeSelectionScreen = () => {
                     {isDriver && isAppVisible('driver') && (
                         <button
                             onClick={() => handleModeSelect('driver')}
-                            className="group relative bg-gray-800 rounded-2xl p-5 hover:bg-gray-700 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-purple-500"
+                            className="group relative bg-white rounded-2xl p-5 hover:bg-orange-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-orange-100"
                         >
-                            <div className="absolute top-0 left-0 w-20 h-20 bg-purple-900/50 rounded-br-full -translate-x-5 -translate-y-5 group-hover:scale-110 transition-transform" />
+                            <div className="absolute top-0 left-0 w-20 h-20 bg-orange-100 rounded-br-full -translate-x-5 -translate-y-5 group-hover:scale-110 transition-transform" />
                             <div className="relative z-10">
-                                <div className="w-10 h-10 bg-purple-600 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
+                                <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                     <Truck size={20} strokeWidth={2.5} />
                                 </div>
-                                <h2 className="text-xl font-black text-white mb-1">מסך נהג</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">מסך נהג</h2>
                                 <p className="text-slate-400 text-sm leading-relaxed font-medium">
                                     משלוחים מוכנים לאיסוף
                                 </p>
@@ -448,17 +448,17 @@ const ModeSelectionScreen = () => {
                     {(currentUser?.is_super_admin || currentUser?.role === 'admin' || isOwner) && (
                         <button
                             onClick={() => handleModeSelect('db-explorer')}
-                            className="group relative bg-slate-800 rounded-2xl p-5 hover:bg-slate-700 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-purple-500"
+                            className="group relative bg-white rounded-2xl p-5 hover:bg-orange-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-orange-200"
                         >
-                            <div className="absolute top-3 left-3 bg-purple-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                            <div className="absolute top-3 left-3 bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
                                 Admin / Owner
                             </div>
-                            <div className="absolute top-0 left-0 w-20 h-20 bg-purple-900/50 rounded-br-full -translate-x-5 -translate-y-5 group-hover:scale-110 transition-transform" />
+                            <div className="absolute top-0 left-0 w-20 h-20 bg-orange-100 rounded-br-full -translate-x-5 -translate-y-5 group-hover:scale-110 transition-transform" />
                             <div className="relative z-10">
-                                <div className="w-10 h-10 bg-purple-600 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
+                                <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                     <BarChart3 size={20} strokeWidth={2.5} />
                                 </div>
-                                <h2 className="text-xl font-black text-white mb-1">בסיס נתונים</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">בסיס נתונים</h2>
                                 <p className="text-slate-400 text-sm leading-relaxed font-medium">
                                     צפייה בטבלאות ו-SQL
                                 </p>
@@ -483,7 +483,7 @@ const ModeSelectionScreen = () => {
                                     logout();
                                 }
                             }}
-                            className="inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors px-4 py-2 rounded-lg hover:bg-white/10 text-sm"
+                            className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors px-4 py-2 rounded-lg hover:bg-slate-100 text-sm"
                         >
                             <LogOut size={16} />
                             <span>{currentUser?.is_impersonating ? 'חזרה לפורטל הראשי' : 'יציאה'}</span>

@@ -24,7 +24,7 @@ const IncomingOrdersList: React.FC<IncomingOrdersListProps> = ({
             <div className="px-8 py-8 flex items-center justify-between">
                 <div className="flex flex-col">
                     <h2 className="text-3xl font-black text-slate-900 mb-2 flex items-center gap-3">
-                        <Truck size={32} className="text-indigo-600" />
+                        <Truck size={32} className="text-orange-600" />
                         <span>משלוחים בדרך</span>
                     </h2>
                     <p className="text-slate-500 font-bold">הזמנות שנשלחו לספקים וממתינות לקבלה</p>
@@ -34,7 +34,7 @@ const IncomingOrdersList: React.FC<IncomingOrdersListProps> = ({
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={onStartScan}
-                    className="flex items-center gap-3 px-8 py-5 bg-indigo-600 text-white rounded-3xl font-bold text-lg shadow-xl shadow-indigo-100 hover:bg-indigo-700 transition-all"
+                    className="flex items-center gap-3 px-8 py-5 bg-orange-600 text-white rounded-3xl font-bold text-lg shadow-xl shadow-orange-100 hover:bg-orange-700 transition-all"
                 >
                     <Package size={24} />
                     <span>סרוק חשבונית חדשה</span>
@@ -44,7 +44,7 @@ const IncomingOrdersList: React.FC<IncomingOrdersListProps> = ({
             <div className="flex-1 overflow-y-auto px-8 pb-32 no-scrollbar">
                 {isLoading ? (
                     <div className="h-full flex items-center justify-center">
-                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600"></div>
                     </div>
                 ) : orders.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-slate-300 gap-6">
@@ -79,7 +79,7 @@ const IncomingOrdersList: React.FC<IncomingOrdersListProps> = ({
                                                 <span>נשלח בתאריך {new Date(order.created_at).toLocaleDateString('he-IL')}</span>
                                             </div>
                                         </div>
-                                        <div className="bg-indigo-50 text-indigo-600 p-3 rounded-2xl group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                                        <div className="bg-orange-50 text-orange-600 p-3 rounded-2xl group-hover:bg-orange-600 group-hover:text-white transition-colors">
                                             <ArrowRight size={20} className="rotate-180" />
                                         </div>
                                     </div>
@@ -92,7 +92,7 @@ const IncomingOrdersList: React.FC<IncomingOrdersListProps> = ({
                                             </div>
                                         ))}
                                         {order.items.length > 3 && (
-                                            <span className="text-xs text-indigo-500 font-black pt-2 block">
+                                            <span className="text-xs text-orange-500 font-black pt-2 block">
                                                 +{order.items.length - 3} פריטים נוספים...
                                             </span>
                                         )}

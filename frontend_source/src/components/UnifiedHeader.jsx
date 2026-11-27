@@ -95,7 +95,7 @@ const UnifiedHeader = ({
                     {!useDarkMusicTheme && isStandalone && (
                         <div className="flex flex-col mx-2 shrink-0 select-none items-start">
                             <span className="text-white font-black tracking-wider text-base leading-none">RanTunes</span>
-                            <span className="text-purple-400/60 text-[9px] font-extrabold uppercase tracking-widest mt-1">Standalone</span>
+                            <span className="text-orange-400/60 text-[9px] font-extrabold uppercase tracking-widest mt-1">Standalone</span>
                         </div>
                     )}
 
@@ -111,7 +111,7 @@ const UnifiedHeader = ({
                         <div className={`flex items-center gap-2 shrink-0 ${isLTR ? 'ml-4' : 'mr-4'}`}>
                             <div className="flex bg-slate-100/80 p-0.5 rounded-xl md:rounded-2xl gap-0.5 border border-slate-200 shadow-inner h-9 md:h-10 overflow-hidden items-center">
                                 {headerTabs.map(tab => {
-                                    const activeColor = tab.colorClass || 'text-blue-600';
+                                    const activeColor = tab.colorClass || 'text-orange-600';
                                     return (
                                         <button
                                             key={tab.id}

@@ -230,7 +230,7 @@ const ProfileSettings: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <Loader2 className="w-12 h-12 text-indigo-600 animate-spin" />
+        <Loader2 className="w-12 h-12 text-orange-600 animate-spin" />
       </div>
     );
   }
@@ -244,7 +244,7 @@ const ProfileSettings: React.FC = () => {
             onClick={() => navigate('/mode-selection')}
             className="p-3 hover:bg-white rounded-xl transition-all group"
           >
-            <Home className="w-6 h-6 text-slate-600 group-hover:text-indigo-600" />
+            <Home className="w-6 h-6 text-slate-600 group-hover:text-orange-600" />
           </button>
           <div>
             <h1 className="text-3xl font-black text-slate-900">הגדרות פרופיל</h1>
@@ -286,7 +286,7 @@ const ProfileSettings: React.FC = () => {
               {/* Basic Info */}
               <div>
                 <h3 className="text-lg font-black text-slate-900 mb-4 flex items-center gap-2">
-                  <User className="w-5 h-5 text-indigo-600" />
+                  <User className="w-5 h-5 text-orange-600" />
                   פרטים בסיסיים
                 </h3>
 
@@ -297,21 +297,21 @@ const ProfileSettings: React.FC = () => {
                       type="text"
                       value={form.name}
                       onChange={e => setForm({ ...form, name: e.target.value })}
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all font-medium"
+                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all font-medium"
                       placeholder="שם מלא"
                     />
                   </div>
 
                   <div>
                     <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                      <Mail className="w-4 h-4 text-indigo-500" />
+                      <Mail className="w-4 h-4 text-orange-500" />
                       אימייל
                     </label>
                     <input
                       type="email"
                       value={form.email}
                       onChange={e => setForm({ ...form, email: e.target.value })}
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all font-medium"
+                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all font-medium"
                       placeholder="email@example.com"
                       dir="ltr"
                     />
@@ -319,14 +319,14 @@ const ProfileSettings: React.FC = () => {
 
                   <div>
                     <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                      <Phone className="w-4 h-4 text-indigo-500" />
+                      <Phone className="w-4 h-4 text-orange-500" />
                       טלפון (אופציונלי)
                     </label>
                     <input
                       type="tel"
                       value={form.phone}
                       onChange={e => setForm({ ...form, phone: e.target.value })}
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all font-medium"
+                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all font-medium"
                       placeholder="050-1234567"
                       dir="ltr"
                     />
@@ -337,14 +337,14 @@ const ProfileSettings: React.FC = () => {
               {/* Security Settings */}
               <div className="pt-6 border-t border-slate-200">
                 <h3 className="text-lg font-black text-slate-900 mb-4 flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-indigo-600" />
+                  <Shield className="w-5 h-5 text-orange-600" />
                   אבטחה והתחברות
                 </h3>
 
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                      <Lock className="w-4 h-4 text-indigo-500" />
+                      <Lock className="w-4 h-4 text-orange-500" />
                       סיסמה נוכחית (רק אם משנים סיסמה)
                     </label>
                     <div className="relative">
@@ -352,14 +352,14 @@ const ProfileSettings: React.FC = () => {
                         type={showPasswords ? "text" : "password"}
                         value={form.currentPassword}
                         onChange={e => setForm({ ...form, currentPassword: e.target.value })}
-                        className="w-full pr-4 pl-12 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all font-medium"
+                        className="w-full pr-4 pl-12 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all font-medium"
                         placeholder="••••••••"
                         dir="ltr"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPasswords(!showPasswords)}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600"
+                        className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-orange-600"
                       >
                         {showPasswords ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                       </button>
@@ -373,7 +373,7 @@ const ProfileSettings: React.FC = () => {
                         type={showPasswords ? "text" : "password"}
                         value={form.newPassword}
                         onChange={e => setForm({ ...form, newPassword: e.target.value })}
-                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all font-medium"
+                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all font-medium"
                         placeholder="••••••••"
                         dir="ltr"
                       />
@@ -385,7 +385,7 @@ const ProfileSettings: React.FC = () => {
                         type={showPasswords ? "text" : "password"}
                         value={form.confirmPassword}
                         onChange={e => setForm({ ...form, confirmPassword: e.target.value })}
-                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all font-medium"
+                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all font-medium"
                         placeholder="••••••••"
                         dir="ltr"
                       />
@@ -394,7 +394,7 @@ const ProfileSettings: React.FC = () => {
 
                   <div>
                     <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                      <Key className="w-4 h-4 text-indigo-500" />
+                      <Key className="w-4 h-4 text-orange-500" />
                       קוד PIN חדש (לכניסה מהירה)
                     </label>
                     <input
@@ -404,7 +404,7 @@ const ProfileSettings: React.FC = () => {
                       maxLength={6}
                       value={form.pinCode}
                       onChange={e => setForm({ ...form, pinCode: e.target.value.replace(/\D/g, '') })}
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all font-black text-xl text-center tracking-[0.3em]"
+                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all font-black text-xl text-center tracking-[0.3em]"
                       placeholder="0000"
                     />
                   </div>
@@ -415,7 +415,7 @@ const ProfileSettings: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSaving}
-                className="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-black text-lg transition-all shadow-lg shadow-indigo-100 flex items-center justify-center gap-2"
+                className="w-full py-4 bg-gradient-to-r from-orange-600 to-orange-600 hover:from-orange-700 hover:to-orange-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-black text-lg transition-all shadow-lg shadow-orange-100 flex items-center justify-center gap-2"
               >
                 {isSaving ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
@@ -433,7 +433,7 @@ const ProfileSettings: React.FC = () => {
           <div className="lg:col-span-1">
             <div className="bg-white rounded-2xl shadow-sm p-6 sticky top-8">
               <h3 className="text-lg font-black text-slate-900 mb-4 flex items-center gap-2">
-                <Camera className="w-5 h-5 text-indigo-600" />
+                <Camera className="w-5 h-5 text-orange-600" />
                 זיהוי פנים ביומטרי
               </h3>
 
@@ -452,7 +452,7 @@ const ProfileSettings: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowFaceEnrollment(true)}
-                    className="w-full py-3 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-orange-100 hover:bg-orange-200 text-orange-700 rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
                   >
                     <Scan className="w-5 h-5" />
                     עדכן זיהוי פנים
@@ -470,7 +470,7 @@ const ProfileSettings: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setShowFaceEnrollment(true)}
-                        className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
+                        className="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
                       >
                         <Camera className="w-5 h-5" />
                         התחל רישום פנים
@@ -513,7 +513,7 @@ const ProfileSettings: React.FC = () => {
                           type="button"
                           onClick={handleSaveFaceEmbedding}
                           disabled={!faceEmbedding || isSaving}
-                          className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
+                          className="flex-1 py-3 bg-orange-600 hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
                         >
                           {isSaving ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -536,7 +536,7 @@ const ProfileSettings: React.FC = () => {
         {/* App Visibility Settings - Full Width Section */}
         <div className="bg-white rounded-2xl shadow-sm p-6 mt-6">
           <div className="flex items-center gap-2 mb-6">
-            <LayoutGrid className="w-5 h-5 text-indigo-600" />
+            <LayoutGrid className="w-5 h-5 text-orange-600" />
             <h2 className="text-xl font-black text-slate-900">התאמה אישית של מסך ראשי</h2>
           </div>
           <AppVisibilitySettings

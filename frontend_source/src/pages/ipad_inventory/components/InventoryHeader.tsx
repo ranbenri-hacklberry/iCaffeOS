@@ -17,8 +17,8 @@ const InventoryHeader: React.FC<InventoryHeaderProps> = ({ activeTab, setActiveT
             subtitle="ספירה וקבלת סחורה"
             onHome={onExit}
             headerTabs={[
-                { id: 'counts', label: 'ספירה', icon: <ClipboardList size={16} />, isActive: activeTab === 'counts', onClick: () => setActiveTab('counts'), colorClass: 'text-indigo-600' },
-                { id: 'shipping', label: 'קבלת סחורה', icon: <Truck size={16} />, isActive: activeTab === 'shipping', onClick: () => setActiveTab('shipping'), colorClass: 'text-indigo-600' }
+                { id: 'counts', label: 'ספירה', icon: <ClipboardList size={16} />, isActive: activeTab === 'counts', onClick: () => setActiveTab('counts'), colorClass: 'text-orange-600' },
+                { id: 'shipping', label: 'קבלת סחורה', icon: <Truck size={16} />, isActive: activeTab === 'shipping', onClick: () => setActiveTab('shipping'), colorClass: 'text-orange-600' }
             ]}
             leftTabContent={
                 activeTab === 'counts' ? (

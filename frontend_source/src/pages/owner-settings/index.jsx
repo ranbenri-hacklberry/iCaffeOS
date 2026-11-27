@@ -143,7 +143,7 @@ const OwnerSettings = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-900 p-6 font-heebo" dir="rtl">
+        <div className="min-h-screen bg-[#F8FAFC] p-6 font-heebo" dir="rtl">
             <div className="max-w-4xl mx-auto space-y-8">
 
                 {/* Header with Back Button */}
@@ -151,23 +151,23 @@ const OwnerSettings = () => {
                     <div className="flex items-center gap-4">
                         <button
                             onClick={() => navigate('/mode-selection')}
-                            className="p-2 hover:bg-white/10 rounded-full text-white transition-colors"
+                            className="p-2 hover:bg-slate-100 rounded-full text-slate-700 transition-colors"
                         >
                             <ArrowRight size={24} />
                         </button>
                         <div>
-                            <h1 className="text-3xl font-black text-white mb-1">{t('title')}</h1>
+                            <h1 className="text-3xl font-black text-slate-900 mb-1">{t('title')}</h1>
                             <p className="text-slate-400 text-lg">{t('subtitle')}</p>
                         </div>
                     </div>
 
                     {/* Language Selection Dropdown */}
                     <div className="flex items-center gap-2">
-                        <label className="text-white text-sm">{t('language')}:</label>
+                        <label className="text-slate-700 text-sm">{t('language')}:</label>
                         <select
                             value={currentLanguage}
                             onChange={(e) => handleLanguageChange(e.target.value)}
-                            className="bg-slate-800 border border-slate-600 text-white px-3 py-1 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="bg-white border border-slate-200 text-slate-900 px-3 py-1 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
                         >
                             <option value="he">עברית</option>
                             <option value="en">English</option>
@@ -204,23 +204,23 @@ const OwnerSettings = () => {
                     {/* Onboarding Wizard Entry */}
                     <div
                         onClick={() => navigate('/onboarding')}
-                        className="bg-gradient-to-br from-indigo-900/50 to-purple-900/50 rounded-xl border border-indigo-500/50 p-6 flex items-center justify-between cursor-pointer hover:scale-[1.02] transition-transform group"
+                        className="bg-orange-50 rounded-xl border border-orange-200 p-6 flex items-center justify-between cursor-pointer hover:scale-[1.02] transition-transform group"
                     >
                         <div className="flex items-center gap-4">
-                            <div className="p-3 bg-indigo-500/20 text-indigo-400 rounded-lg group-hover:bg-indigo-500 group-hover:text-white transition-colors">
+                            <div className="p-3 bg-orange-100 text-orange-600 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors">
                                 <Sparkles size={24} />
                             </div>
                             <div>
-                                <h3 className="text-white font-bold text-lg">Magic Menu Wizard</h3>
-                                <p className="text-indigo-200/60 text-sm">Launch AI Onboarding</p>
+                                <h3 className="text-slate-900 font-bold text-lg">Magic Menu Wizard</h3>
+                                <p className="text-slate-500 text-sm">Launch AI Onboarding</p>
                             </div>
                         </div>
-                        <ArrowRight className="text-indigo-400 group-hover:translate-x-1 transition-transform" />
+                        <ArrowRight className="text-orange-500 group-hover:translate-x-1 transition-transform" />
                     </div>
 
-                    <div className="bg-slate-800 rounded-xl border border-slate-700 p-6 flex items-center justify-between opacity-40 grayscale pointer-events-none">
-                        <span className="text-white font-medium">Wolt Integration</span>
-                        <span className="text-xs bg-slate-700 text-slate-300 px-2 py-1 rounded">{t('comingSoon')}</span>
+                    <div className="bg-white rounded-xl border border-slate-200 p-6 flex items-center justify-between opacity-40 grayscale pointer-events-none">
+                        <span className="text-slate-800 font-medium">Wolt Integration</span>
+                        <span className="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded">{t('comingSoon')}</span>
                     </div>
                 </div>
 

@@ -79,14 +79,14 @@ export const TripleCheckSession: React.FC<TripleCheckSessionProps> = ({
                 {/* Header */}
                 <div className="px-4 md:px-8 py-4 md:py-5 bg-white border-b border-slate-100 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-3.5">
-                        <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner shrink-0">
+                        <div className="w-12 h-12 bg-orange-50 text-orange-600 rounded-2xl flex items-center justify-center shadow-inner shrink-0">
                             <PackageCheck size={26} />
                         </div>
                         <div>
                             <div className="flex items-center gap-2.5 flex-wrap">
                                 <h2 className="text-xl md:text-2xl font-black text-slate-900">קבלת סחורה ובדיקת משלוח</h2>
                                 {session.supplierName && (
-                                    <span className="text-xs bg-indigo-50 text-indigo-700 font-bold px-3 py-0.5 rounded-full border border-indigo-100">
+                                    <span className="text-xs bg-orange-50 text-orange-700 font-bold px-3 py-0.5 rounded-full border border-orange-100">
                                         ספק: {session.supplierName}
                                     </span>
                                 )}
@@ -132,7 +132,7 @@ export const TripleCheckSession: React.FC<TripleCheckSessionProps> = ({
                     <div className="col-span-3 text-center text-emerald-700">
                         <span>2. כמה יש בפועל</span>
                     </div>
-                    <div className="col-span-2 text-center text-purple-700">
+                    <div className="col-span-2 text-center text-orange-700">
                         <span>3. כמה בחשבונית</span>
                     </div>
                 </div>
@@ -255,7 +255,7 @@ const ReceivingRow: React.FC<ReceivingRowProps> = ({
                     ? 'opacity-50 border-slate-200 bg-slate-50/50'
                     : hasDiscrepancy
                     ? 'border-amber-300 bg-amber-50/15'
-                    : 'border-slate-200/90 hover:border-indigo-200'
+                    : 'border-slate-200/90 hover:border-orange-200'
             }`}
         >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
@@ -296,7 +296,7 @@ const ReceivingRow: React.FC<ReceivingRowProps> = ({
                                     </span>
                                 )}
                                 {hasInvoicedDiff && (
-                                    <span className="bg-purple-100 text-purple-800 px-2 py-0.5 rounded-md">
+                                    <span className="bg-orange-100 text-orange-800 px-2 py-0.5 rounded-md">
                                         הפרש מחשבונית: {actualQty > invoicedQty ? `+${actualQty - invoicedQty}` : actualQty - invoicedQty}
                                     </span>
                                 )}
@@ -384,8 +384,8 @@ const ReceivingRow: React.FC<ReceivingRowProps> = ({
                     </div>
 
                     {/* Column 3: כמה מופיע בחשבונית (Invoiced) */}
-                    <div className="flex flex-col items-center justify-center p-1.5 bg-purple-50/70 border border-purple-200 rounded-2xl text-center">
-                        <span className="text-[10px] font-black text-purple-700 uppercase mb-1">בחשבונית</span>
+                    <div className="flex flex-col items-center justify-center p-1.5 bg-orange-50/70 border border-orange-200 rounded-2xl text-center">
+                        <span className="text-[10px] font-black text-orange-700 uppercase mb-1">בחשבונית</span>
                         <div className="flex items-center justify-center gap-1 w-full">
                             <input
                                 type="number"
@@ -393,7 +393,7 @@ const ReceivingRow: React.FC<ReceivingRowProps> = ({
                                 value={invoicedQty}
                                 onChange={(e) => onUpdateInvoicedQty?.(Math.max(0, parseFloat(e.target.value) || 0))}
                                 onFocus={(e) => e.target.select()}
-                                className="w-16 md:w-20 text-center font-black text-sm md:text-base text-purple-900 bg-white border border-purple-300 rounded-lg py-1 tabular-nums focus:outline-none focus:ring-1 focus:ring-purple-500 disabled:opacity-40"
+                                className="w-16 md:w-20 text-center font-black text-sm md:text-base text-orange-900 bg-white border border-orange-300 rounded-lg py-1 tabular-nums focus:outline-none focus:ring-1 focus:ring-orange-500 disabled:opacity-40"
                                 step={step}
                             />
                         </div>

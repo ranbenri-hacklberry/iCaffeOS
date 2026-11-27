@@ -2894,7 +2894,7 @@ const MenuOrderingInterface = () => {
             {/* Table Scan Mode Button */}
             <button
               onClick={() => setScanMode(true)}
-              className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all ${isDarkMode ? 'text-purple-400 hover:bg-slate-700' : 'text-slate-600 hover:bg-gray-100'}`}
+              className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all ${isDarkMode ? 'text-orange-400 hover:bg-slate-700' : 'text-slate-600 hover:bg-gray-100'}`}
               title="סריקת שולחן"
             >
               <Icon name="ScanLine" size={18} />
@@ -2992,7 +2992,7 @@ const MenuOrderingInterface = () => {
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl border-2 border-dashed shadow-lg transition-all duration-200 text-sm font-bold
                   ${isDarkMode
                     ? 'border-slate-600 text-slate-300 bg-slate-800/90 hover:border-sky-500 hover:text-sky-400 hover:bg-slate-800 backdrop-blur-sm'
-                    : 'border-slate-300 text-slate-500 bg-white/90 hover:border-purple-400 hover:text-purple-600 hover:bg-purple-50 backdrop-blur-sm'
+                    : 'border-slate-300 text-slate-500 bg-white/90 hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50 backdrop-blur-sm'
                   }
                 `}
                 title="הוסף קטגוריה חדשה"
@@ -3007,7 +3007,7 @@ const MenuOrderingInterface = () => {
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl border-2 border-dashed shadow-lg transition-all duration-200 text-sm font-bold
                   ${isDarkMode
                     ? 'border-slate-600 text-slate-300 bg-slate-800/90 hover:border-sky-500 hover:text-sky-400 hover:bg-slate-800 backdrop-blur-sm'
-                    : 'border-slate-300 text-slate-500 bg-white/90 hover:border-purple-400 hover:text-purple-600 hover:bg-purple-50 backdrop-blur-sm'
+                    : 'border-slate-300 text-slate-500 bg-white/90 hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50 backdrop-blur-sm'
                   }
                 `}
                 title="הוסף מוצר חדש לקטגוריה"
@@ -3267,7 +3267,7 @@ const MenuOrderingInterface = () => {
               }}
               placeholder="שם הקטגוריה..."
               dir="rtl"
-              className={`w-full px-4 py-3 rounded-xl border text-base mb-4 outline-none focus:ring-2 focus:ring-purple-500 ${isDarkMode ? 'bg-slate-700 border-slate-600 text-white placeholder-slate-400' : 'bg-gray-50 border-gray-300 text-gray-800 placeholder-gray-400'}`}
+              className={`w-full px-4 py-3 rounded-xl border text-base mb-4 outline-none focus:ring-2 focus:ring-orange-500 ${isDarkMode ? 'bg-slate-700 border-slate-600 text-white placeholder-slate-400' : 'bg-gray-50 border-gray-300 text-gray-800 placeholder-gray-400'}`}
             />
             <div className="flex gap-3">
               <button
@@ -3290,7 +3290,7 @@ const MenuOrderingInterface = () => {
                   }
                 }}
                 disabled={!newCategoryName.trim()}
-                className="flex-1 py-3 rounded-xl font-bold bg-purple-600 text-white hover:bg-purple-700 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 py-3 rounded-xl font-bold bg-orange-600 text-white hover:bg-orange-700 transition disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {editingCategory ? 'עדכן' : 'צור קטגוריה'}
               </button>

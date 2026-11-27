@@ -422,8 +422,8 @@ const SmartCart = ({
                                             <button
                                                 onClick={() => onSetDelivery()}
                                                 className={`px-3 py-2 rounded-lg border transition-all font-bold text-sm flex items-center gap-1.5 flex-grow justify-center sm:flex-grow-0 ${isDarkMode
-                                                    ? 'bg-purple-900/30 text-purple-300 border-purple-800/50 hover:bg-purple-900/50'
-                                                    : 'bg-purple-100 text-purple-700 border-purple-200 hover:bg-purple-200'
+                                                    ? 'bg-orange-900/30 text-orange-300 border-orange-800/50 hover:bg-orange-900/50'
+                                                    : 'bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-200'
                                                     }`}
                                             >
                                                 <Truck size={16} />

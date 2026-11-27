@@ -335,7 +335,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
   if (loading) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center min-h-[400px] gap-3">
-        <Loader2 className="animate-spin text-blue-600" size={40} />
+        <Loader2 className="animate-spin text-orange-600" size={40} />
         <span className="text-sm font-bold text-gray-500">טוען את המכירות ומכין את הדוח...</span>
       </div>
     );
@@ -349,7 +349,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
         <p className="text-sm text-gray-500 mt-1 max-w-sm">{error}</p>
         <button 
           onClick={() => setSelectedWeekOffset(selectedWeekOffset)} // Trigger refetch
-          className="mt-4 px-4 py-2 bg-blue-600 text-white font-bold rounded-xl text-sm shadow hover:bg-blue-700 active:scale-95 transition-all"
+          className="mt-4 px-4 py-2 bg-orange-500 text-white font-bold rounded-xl text-sm shadow hover:bg-orange-600 active:scale-95 transition-all"
         >
           נסה שוב
         </button>
@@ -404,7 +404,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
           }}
           className={`px-6 py-2 rounded-xl text-xs font-black transition-all ${
             reportMode === 'daily'
-              ? 'bg-blue-600 text-white shadow-sm'
+              ? 'bg-orange-500 text-white shadow-sm'
               : 'text-slate-600 hover:bg-white/50'
           }`}
         >
@@ -417,7 +417,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
           }}
           className={`px-6 py-2 rounded-xl text-xs font-black transition-all ${
             reportMode === 'weekly'
-              ? 'bg-blue-600 text-white shadow-sm'
+              ? 'bg-orange-500 text-white shadow-sm'
               : 'text-slate-600 hover:bg-white/50'
           }`}
         >
@@ -430,7 +430,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
           }}
           className={`px-6 py-2 rounded-xl text-xs font-black transition-all ${
             reportMode === 'monthly'
-              ? 'bg-blue-600 text-white shadow-sm'
+              ? 'bg-orange-500 text-white shadow-sm'
               : 'text-slate-600 hover:bg-white/50'
           }`}
         >
@@ -449,11 +449,11 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
       {/* ── SUMMARY KPI CARDS ── */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 print:grid-cols-3">
         {/* Card 1: Revenue with Navigation */}
-        <div className="col-span-2 sm:col-span-1 bg-gradient-to-br from-blue-600 to-blue-800 text-white rounded-2xl shadow-lg p-5 flex flex-col justify-between h-40 relative overflow-hidden border border-blue-500/20">
+        <div className="col-span-2 sm:col-span-1 bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-2xl shadow-lg p-5 flex flex-col justify-between h-40 relative overflow-hidden border border-orange-500/20">
           <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-8 -mt-8 pointer-events-none" />
           
           <div className="flex justify-between items-center relative z-10">
-            <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-blue-100">
+            <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-orange-100">
               {reportMode === 'monthly' ? 'סה"כ פדיון חודשי' : reportMode === 'daily' ? 'סה"כ פדיון יומי' : 'סה"כ פדיון שבועי'}
             </span>
             <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">
@@ -479,7 +479,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
               <div className="text-3xl font-black tracking-tight">
                 ₪{processedData.totalRevenue.toLocaleString('he-IL', { maximumFractionDigits: 0 })}
               </div>
-              <div className="text-[11px] text-blue-100 font-bold mt-1">
+              <div className="text-[11px] text-orange-100 font-bold mt-1">
                 {periodLabel}
               </div>
             </div>
@@ -547,7 +547,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
                   onClick={() => setSelectedCategory(category.name)}
                   className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all border ${
                     isActive
-                      ? 'bg-blue-600 border-blue-600 text-white shadow-sm font-black'
+                      ? 'bg-orange-500 border-blue-600 text-white shadow-sm font-black'
                       : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
@@ -584,7 +584,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
                     {activeItems.length} מנות פעילות
                   </span>
                 </h3>
-                <span className="text-xs sm:text-sm font-black text-blue-600">
+                <span className="text-xs sm:text-sm font-black text-orange-600">
                   סה"כ: ₪{category.totals.totalRev.toLocaleString('he-IL', { maximumFractionDigits: 0 })}
                 </span>
               </div>
@@ -610,7 +610,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
                           {/* Item Name */}
                           <td className="px-2 sm:px-5 py-3 font-bold text-slate-800 break-words max-w-[120px] sm:max-w-none">
                             <div>{item.name}</div>
-                            <div className="text-[9px] text-blue-600 font-black sm:hidden mt-0.5">
+                            <div className="text-[9px] text-orange-600 font-black sm:hidden mt-0.5">
                               {item.sales.totalQty} יח׳ | ₪{item.sales.totalRev.toLocaleString('he-IL', { maximumFractionDigits: 0 })}
                             </div>
                           </td>
@@ -657,7 +657,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
                       </td>
 
                       {/* Total Revenue */}
-                      <td className="px-2 sm:px-5 py-4 text-left bg-slate-100/80 text-blue-600">
+                      <td className="px-2 sm:px-5 py-4 text-left bg-slate-100/80 text-orange-600">
                         ₪{category.totals.totalRev.toLocaleString('he-IL', { maximumFractionDigits: 0 })}
                       </td>
                     </tr>

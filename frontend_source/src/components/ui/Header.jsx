@@ -282,7 +282,7 @@ const Header = memo(({
             <motion.button
               whileHover={{ scale: 1.1, rotate: [0, -5, 5, 0] }}
               whileTap={{ scale: 0.95 }}
-              className="flex items-center space-x-2 px-3 py-2 rounded-kiosk-sm bg-gradient-to-r from-purple-500/80 to-pink-500/80 hover:from-purple-500 hover:to-pink-500 transition-all duration-150 touch-target shadow-lg relative overflow-hidden"
+              className="flex items-center space-x-2 px-3 py-2 rounded-kiosk-sm bg-gradient-to-r from-orange-500/80 to-pink-500/80 hover:from-orange-500 hover:to-pink-500 transition-all duration-150 touch-target shadow-lg relative overflow-hidden"
               onClick={() => {
                 navigate('/maya');
               }}

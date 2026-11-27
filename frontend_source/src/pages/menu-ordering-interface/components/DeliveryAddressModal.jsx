@@ -281,12 +281,12 @@ const DeliveryAddressModal = ({
                 onClick={e => e.stopPropagation()}
             >
                 {/* Header - Compact */}
-                <div className={`${isDarkMode ? 'bg-purple-800' : 'bg-purple-600'} px-4 py-3 flex items-center justify-between transition-colors`}>
+                <div className={`${isDarkMode ? 'bg-orange-800' : 'bg-orange-600'} px-4 py-3 flex items-center justify-between transition-colors`}>
                     <div className="flex items-center gap-3">
                         <Truck size={20} className="text-white" />
                         <div>
                             <h2 className="text-base font-bold text-white">משלוח</h2>
-                            <p className="text-xs text-purple-200">
+                            <p className="text-xs text-orange-200">
                                 {step === 'phone' ? 'טלפון' : step === 'name' ? 'שם' : 'כתובת'}
                             </p>
                         </div>
@@ -303,9 +303,9 @@ const DeliveryAddressModal = ({
                     {step === 'phone' && (
                         <div className="space-y-2">
                             <label className={`text-sm font-bold flex items-center gap-2 ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                                <Phone size={14} className="text-purple-500" />
+                                <Phone size={14} className="text-orange-500" />
                                 מספר טלפון
-                                {isLookingUp && <Loader2 size={14} className="animate-spin text-purple-500" />}
+                                {isLookingUp && <Loader2 size={14} className="animate-spin text-orange-500" />}
                             </label>
                             <input
                                 ref={inputRef}
@@ -314,7 +314,7 @@ const DeliveryAddressModal = ({
                                 onChange={(e) => setCustomerPhone(e.target.value.replace(/[^0-9]/g, ''))}
                                 onKeyDown={handleKeyDown}
                                 placeholder="050-0000000"
-                                className={`w-full px-3 py-3 text-lg font-bold text-center border-2 rounded-xl focus:border-purple-500 outline-none transition-colors ${isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder:text-slate-600' : 'bg-white border-slate-200 text-slate-900 placeholder:text-slate-400'
+                                className={`w-full px-3 py-3 text-lg font-bold text-center border-2 rounded-xl focus:border-orange-500 outline-none transition-colors ${isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder:text-slate-600' : 'bg-white border-slate-200 text-slate-900 placeholder:text-slate-400'
                                     }`}
                                 dir="ltr"
                                 autoFocus
@@ -332,7 +332,7 @@ const DeliveryAddressModal = ({
                     {step === 'name' && (
                         <div className="space-y-2">
                             <label className={`text-sm font-bold flex items-center gap-2 ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                                <User size={14} className="text-purple-500" />
+                                <User size={14} className="text-orange-500" />
                                 שם הלקוח
                             </label>
                             <input
@@ -342,7 +342,7 @@ const DeliveryAddressModal = ({
                                 onChange={(e) => setCustomerName(e.target.value)}
                                 onKeyDown={handleKeyDown}
                                 placeholder="שם מלא"
-                                className={`w-full px-3 py-3 text-lg font-bold border-2 rounded-xl focus:border-purple-500 outline-none transition-colors ${isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder:text-slate-600' : 'bg-white border-slate-200 text-slate-900 placeholder:text-slate-400'
+                                className={`w-full px-3 py-3 text-lg font-bold border-2 rounded-xl focus:border-orange-500 outline-none transition-colors ${isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder:text-slate-600' : 'bg-white border-slate-200 text-slate-900 placeholder:text-slate-400'
                                     }`}
                                 autoFocus
                             />
@@ -354,17 +354,17 @@ const DeliveryAddressModal = ({
                         <>
                             {/* Customer summary */}
                             {(customerName || customerPhone) && (
-                                <div className={`px-3 py-2 rounded-lg flex items-center gap-2 text-sm ${isDarkMode ? 'bg-purple-900/30' : 'bg-purple-50'}`}>
-                                    <User size={14} className="text-purple-600" />
-                                    <span className={`font-bold ${isDarkMode ? 'text-purple-400' : 'text-purple-900'}`}>{customerName || initialData.name}</span>
-                                    <span className="text-purple-500 font-mono text-xs" dir="ltr">{customerPhone || initialData.phone}</span>
+                                <div className={`px-3 py-2 rounded-lg flex items-center gap-2 text-sm ${isDarkMode ? 'bg-orange-900/30' : 'bg-orange-50'}`}>
+                                    <User size={14} className="text-orange-600" />
+                                    <span className={`font-bold ${isDarkMode ? 'text-orange-400' : 'text-orange-900'}`}>{customerName || initialData.name}</span>
+                                    <span className="text-orange-500 font-mono text-xs" dir="ltr">{customerPhone || initialData.phone}</span>
                                 </div>
                             )}
 
                             {/* Address Input */}
                             <div className="space-y-2">
                                 <label className={`text-sm font-bold flex items-center gap-2 ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                                    <MapPin size={14} className="text-purple-500" />
+                                    <MapPin size={14} className="text-orange-500" />
                                     כתובת
                                 </label>
                                 <input
@@ -379,7 +379,7 @@ const DeliveryAddressModal = ({
                                     }}
                                     onKeyDown={handleKeyDown}
                                     placeholder={`רחוב ומספר, ${DEFAULT_CITY}`}
-                                    className={`w-full px-3 py-3 text-base font-bold border-2 rounded-xl focus:border-purple-500 outline-none transition-colors ${isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder:text-slate-600' : 'bg-white border-slate-200 text-slate-900 placeholder:text-slate-400'
+                                    className={`w-full px-3 py-3 text-base font-bold border-2 rounded-xl focus:border-orange-500 outline-none transition-colors ${isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder:text-slate-600' : 'bg-white border-slate-200 text-slate-900 placeholder:text-slate-400'
                                         }`}
                                     autoFocus
                                 />
@@ -394,7 +394,7 @@ const DeliveryAddressModal = ({
                                                     setDeliveryAddress(s);
                                                     setSuggestions([]);
                                                 }}
-                                                className={`px-2 py-1 text-xs rounded-lg transition-colors ${isDarkMode ? 'bg-slate-800 hover:bg-purple-900 text-slate-400 hover:text-white' : 'bg-slate-100 hover:bg-purple-100 text-slate-600'
+                                                className={`px-2 py-1 text-xs rounded-lg transition-colors ${isDarkMode ? 'bg-slate-800 hover:bg-orange-900 text-slate-400 hover:text-white' : 'bg-slate-100 hover:bg-orange-100 text-slate-600'
                                                     }`}
                                             >
                                                 {s.replace(`, ${DEFAULT_CITY}`, '')}
@@ -416,7 +416,7 @@ const DeliveryAddressModal = ({
                                                 key={note.id}
                                                 onClick={() => toggleNote(note.id)}
                                                 className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${isSelected
-                                                    ? 'bg-purple-600 text-white shadow-md'
+                                                    ? 'bg-orange-600 text-white shadow-md'
                                                     : (isDarkMode ? 'bg-slate-800 border border-slate-700 text-slate-400 hover:bg-slate-700' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50')
                                                     }`}
                                             >
@@ -429,9 +429,9 @@ const DeliveryAddressModal = ({
                             </div>
 
                             {/* Delivery Fee Display */}
-                            <div className={`px-3 py-2 rounded-lg flex items-center justify-between transition-colors ${isDarkMode ? 'bg-purple-900/20' : 'bg-purple-50'}`}>
-                                <span className={`text-sm font-bold ${isDarkMode ? 'text-purple-400' : 'text-purple-700'}`}>דמי משלוח</span>
-                                <span className={`text-lg font-black ${isDarkMode ? 'text-purple-300' : 'text-purple-900'}`}>₪{actualDeliveryFee}</span>
+                            <div className={`px-3 py-2 rounded-lg flex items-center justify-between transition-colors ${isDarkMode ? 'bg-orange-900/20' : 'bg-orange-50'}`}>
+                                <span className={`text-sm font-bold ${isDarkMode ? 'text-orange-400' : 'text-orange-700'}`}>דמי משלוח</span>
+                                <span className={`text-lg font-black ${isDarkMode ? 'text-orange-300' : 'text-orange-900'}`}>₪{actualDeliveryFee}</span>
                             </div>
                         </>
                     )}
@@ -453,7 +453,7 @@ const DeliveryAddressModal = ({
                         onClick={handleNext}
                         disabled={!canProceed}
                         className={`flex-1 py-3 font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 ${canProceed
-                            ? 'bg-purple-600 hover:bg-purple-700 text-white'
+                            ? 'bg-orange-600 hover:bg-orange-700 text-white'
                             : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                             }`}
                     >

@@ -83,7 +83,7 @@ const EditTrainingPanel = ({
                     isLatest
                       ? 'bg-emerald-400 scale-y-150 shadow-sm shadow-emerald-300'
                       : isFilled
-                        ? isFront ? 'bg-sky-400' : 'bg-indigo-400'
+                        ? isFront ? 'bg-sky-400' : 'bg-orange-400'
                         : 'bg-slate-200'
                   }`}
                 />
@@ -92,7 +92,7 @@ const EditTrainingPanel = ({
           </div>
           <div className="flex justify-between mt-1.5">
             <span className="text-[9px] text-sky-500 font-semibold">← חזית (5)</span>
-            <span className="text-[9px] text-indigo-500 font-semibold">גב (5) →</span>
+            <span className="text-[9px] text-orange-500 font-semibold">גב (5) →</span>
           </div>
         </div>
 
@@ -153,7 +153,7 @@ const EditTrainingPanel = ({
                   ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-200'
                   : vectorCount >= maxVectors
                     ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-200'
-                    : 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-lg shadow-sky-200 hover:shadow-xl'
+                    : 'bg-gradient-to-r from-sky-500 to-orange-500 text-white shadow-lg shadow-sky-200 hover:shadow-xl'
             }`}
           >
             {trainingStatus === 'idle' && vectorCount >= maxVectors && <><CheckCircle2 size={16} /> מלא! צלם להחלפה</>}

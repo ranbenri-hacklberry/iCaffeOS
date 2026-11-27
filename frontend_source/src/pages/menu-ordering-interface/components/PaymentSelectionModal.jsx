@@ -197,10 +197,10 @@ const PaymentSelectionModal = ({
       title: 'אישור תשלום באשראי',
       subtitle: 'הזן במכשיר סליקה',
       icon: CreditCard,
-      iconBg: 'bg-blue-50',
-      iconColor: 'text-blue-600',
-      amountBg: 'bg-blue-50 border-blue-200',
-      amountColor: 'text-blue-600',
+      iconBg: 'bg-orange-50',
+      iconColor: 'text-orange-600',
+      amountBg: 'bg-slate-50 border-slate-200',
+      amountColor: 'text-slate-900',
       instructions: [
         'הקש את הסכום במכשיר הסליקה',
         'העבר את כרטיס הלקוח',
@@ -212,10 +212,10 @@ const PaymentSelectionModal = ({
       title: 'תשלום במזומן',
       subtitle: 'רישום בקופה',
       icon: Banknote,
-      iconBg: 'bg-green-50',
-      iconColor: 'text-green-600',
-      amountBg: 'bg-green-50 border-green-200',
-      amountColor: 'text-green-600',
+      iconBg: 'bg-orange-50',
+      iconColor: 'text-orange-600',
+      amountBg: 'bg-slate-50 border-slate-200',
+      amountColor: 'text-slate-900',
       instructions: [
         'פתח עסקה בקופה הרושמת',
         'בחר אמצעי תשלום: מזומן',
@@ -227,10 +227,10 @@ const PaymentSelectionModal = ({
       title: 'תשלום בשובר/גיפט קארד',
       subtitle: 'רישום על השובר',
       icon: Gift,
-      iconBg: 'bg-purple-50',
-      iconColor: 'text-purple-600',
-      amountBg: 'bg-purple-50 border-purple-200',
-      amountColor: 'text-purple-600',
+      iconBg: 'bg-orange-50',
+      iconColor: 'text-orange-600',
+      amountBg: 'bg-slate-50 border-slate-200',
+      amountColor: 'text-slate-900',
       instructions: [
         'רשום על השובר את סכום הקנייה הנוכחית',
         'הפנה את הלקוח למשתלה',
@@ -244,8 +244,8 @@ const PaymentSelectionModal = ({
       icon: Star,
       iconBg: 'bg-orange-50',
       iconColor: 'text-orange-600',
-      amountBg: 'bg-orange-50 border-orange-200',
-      amountColor: 'text-orange-600',
+      amountBg: 'bg-slate-50 border-slate-200',
+      amountColor: 'text-slate-900',
       instructions: [
         'ההזמנה תירשם כ"על חשבון הבית"'
       ],
@@ -255,10 +255,10 @@ const PaymentSelectionModal = ({
       title: 'Bit - להעברה ל 055-6822072',
       subtitle: 'העברה באפליקציה',
       icon: CreditCard,
-      iconBg: 'bg-cyan-50',
-      iconColor: 'text-cyan-600',
-      amountBg: 'bg-cyan-50 border-cyan-200',
-      amountColor: 'text-cyan-600',
+      iconBg: 'bg-orange-50',
+      iconColor: 'text-orange-600',
+      amountBg: 'bg-slate-50 border-slate-200',
+      amountColor: 'text-slate-900',
       instructions: [
         '⚠️ חשוב! בקש מהלקוח להשאיר את שדה הסיבה ריק',
         'ודא שהלקוח שולח למספר: 055-6822072',
@@ -271,10 +271,10 @@ const PaymentSelectionModal = ({
       title: 'Paybox - להעברה ל 055-6822072',
       subtitle: 'העברה באפליקציה',
       icon: CreditCard,
-      iconBg: 'bg-pink-50',
-      iconColor: 'text-pink-600',
-      amountBg: 'bg-pink-50 border-pink-200',
-      amountColor: 'text-pink-600',
+      iconBg: 'bg-orange-50',
+      iconColor: 'text-orange-600',
+      amountBg: 'bg-slate-50 border-slate-200',
+      amountColor: 'text-slate-900',
       instructions: [
         'ודא שהלקוח שולח למספר: 055-6822072',
         'המתן לקבלת אישור העברה',
@@ -360,7 +360,7 @@ const PaymentSelectionModal = ({
               <button
                 onClick={handleConfirmPayment}
                 disabled={isProcessing}
-                className={`flex-[2] h-14 ${isRefund ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700'} text-white rounded-2xl font-bold text-xl transition shadow-lg disabled:opacity-50 flex items-center justify-center gap-2`}
+                className={`flex-[2] h-14 ${isRefund ? 'bg-red-600 hover:bg-red-700' : 'bg-slate-900 hover:bg-black'} text-white rounded-2xl font-bold text-xl transition shadow-lg disabled:opacity-50 flex items-center justify-center gap-2`}
               >
                 {isProcessing ? (
                   <span>מעבד...</span>
@@ -380,12 +380,12 @@ const PaymentSelectionModal = ({
 
   // Payment Methods for Selection Grid
   const PAYMENT_METHODS = [
-    { id: 'cash', label: 'מזומן', icon: Banknote, color: 'bg-green-100 text-green-700 hover:bg-green-200' },
-    { id: 'credit_card', label: 'אשראי', icon: CreditCard, color: 'bg-blue-100 text-blue-700 hover:bg-blue-200' },
-    { id: 'bit', label: 'ביט', icon: CreditCard, color: 'bg-cyan-100 text-cyan-700 hover:bg-cyan-200' },
-    { id: 'paybox', label: 'פייבוקס', icon: CreditCard, color: 'bg-pink-100 text-pink-700 hover:bg-pink-200' },
-    { id: 'gift_card', label: 'שובר', icon: Gift, color: 'bg-purple-100 text-purple-700 hover:bg-purple-200' },
-    { id: 'oth', label: 'OTH', icon: Star, color: 'bg-orange-100 text-orange-700 hover:bg-orange-200' },
+    { id: 'cash', label: 'מזומן', icon: Banknote, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
+    { id: 'credit_card', label: 'אשראי', icon: CreditCard, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
+    { id: 'bit', label: 'ביט', icon: CreditCard, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
+    { id: 'paybox', label: 'פייבוקס', icon: CreditCard, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
+    { id: 'gift_card', label: 'שובר', icon: Gift, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
+    { id: 'oth', label: 'OTH', icon: Star, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
   ];
 
   // Selection Screen - Compact Design (reduced 20%)
@@ -405,7 +405,7 @@ const PaymentSelectionModal = ({
         <div className={`p-4 border-b flex-shrink-0 transition-colors ${isDarkMode ? 'border-slate-800' : 'border-slate-100'}`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center border transition-colors ${isDarkMode ? 'bg-slate-800 text-blue-400 border-slate-700' : 'bg-blue-50 text-blue-600 border-blue-100'
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center border transition-colors ${isDarkMode ? 'bg-slate-800 text-orange-400 border-slate-700' : 'bg-orange-50 text-orange-600 border-orange-100'
                 }`}>
                 <CreditCard size={20} />
               </div>

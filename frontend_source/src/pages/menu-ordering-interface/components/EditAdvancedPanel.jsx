@@ -39,7 +39,7 @@ const EditAdvancedPanel = ({
                     isOn
                       ? opt.alwaysOn
                         ? 'bg-emerald-50 border-emerald-400 text-emerald-700 shadow-sm cursor-default'
-                        : 'bg-indigo-50 border-indigo-400 text-indigo-700 shadow-sm'
+                        : 'bg-orange-50 border-orange-400 text-orange-700 shadow-sm'
                       : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
                   }`}
                 >
@@ -66,7 +66,7 @@ const EditAdvancedPanel = ({
                 onClick={() => setEditKdsRouting(opt.key)}
                 className={`flex flex-col items-center gap-1 py-3 rounded-xl border-2 text-center transition-all active:scale-95 ${
                   editKdsRouting === opt.key
-                    ? 'bg-indigo-50 border-indigo-400 text-indigo-700 shadow-sm'
+                    ? 'bg-orange-50 border-orange-400 text-orange-700 shadow-sm'
                     : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
                 }`}
               >

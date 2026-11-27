@@ -10,7 +10,7 @@ const CompletedOrdersSection = ({ completedOrders = [], onMarkDelivered, onPayme
             <p className="text-gray-500">אין הזמנות שהושלמו</p>
           </div>
         ) : (
-          <div className="flex h-full flex-row-reverse justify-end gap-[5px] overflow-x-auto overflow-y-hidden whitespace-nowrap pb-4">
+          <div className="grid grid-cols-[repeat(auto-fill,310px)] auto-rows-[368px] gap-3.5 content-start justify-start overflow-auto pb-4">
             {completedOrders?.map((order) => (
               <div key={order?.id} className="flex-shrink-0">
                 <OrderCard
