@@ -8,8 +8,13 @@ import { supabase } from '../lib/supabase';
 
 const ConnectionContext = createContext(null);
 
-// Local Supabase URL (Docker)
-const LOCAL_SUPABASE_URL = import.meta.env.VITE_LOCAL_SUPABASE_URL || 'http://127.0.0.1:54321';
+// Local Supabase URL (Docker). On Tailscale 100.x use the Vite same-origin proxy.
+const getLocalSupabaseUrl = () => {
+    if (typeof window !== 'undefined' && window.location.hostname.startsWith('100.')) {
+        return `${window.location.origin}/supabase-api`;
+    }
+    return import.meta.env.VITE_LOCAL_SUPABASE_URL || 'http://127.0.0.1:54321';
+};
 
 export const ConnectionProvider = ({ children }) => {
     const [state, setState] = useState({
@@ -77,7 +82,7 @@ export const ConnectionProvider = ({ children }) => {
                 const localController = new AbortController();
                 const localTimeoutId = setTimeout(() => localController.abort(), 2000);
 
-                const localResp = await fetch(`${LOCAL_SUPABASE_URL}/rest/v1/`, {
+                const localResp = await fetch(`${getLocalSupabaseUrl()}/rest/v1/`, {
                     method: 'GET',
                     headers: { 'apikey': import.meta.env.VITE_LOCAL_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY },
                     signal: localController.signal

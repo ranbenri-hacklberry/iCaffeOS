@@ -23,6 +23,11 @@ const getLocalUrl = () => {
             const host = activeEndpoint.replace(/https?:\/\//, '').split(':')[0];
             return `http://${host}:54321`;
         }
+        // Tailscale 100.x: 54321 is localhost-only, so use the same-origin Vite proxy.
+        // Do not change localhost / LAN / app.icaffeos.com behaviour.
+        if (window.location.hostname.startsWith('100.')) {
+            return `${window.location.origin}/supabase-api`;
+        }
         return `${window.location.protocol}//${window.location.hostname}:54321`;
     }
     if (import.meta.env?.VITE_LOCAL_SUPABASE_URL) {
