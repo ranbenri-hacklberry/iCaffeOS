@@ -31,6 +31,7 @@ import {
   TrendingUp,
   Banknote
 } from 'lucide-react';
+import { tr } from '@/lib/i18n/tr';
 
 interface ClockInModalProps {
   employee: {
@@ -48,39 +49,39 @@ interface ClockInModalProps {
 const ROLES = [
   {
     id: 'Cashier',
-    label: 'קופאי',
+    label: tr("קופאי"),
     icon: Banknote,
     color: 'cyan',
     gradient: 'from-cyan-500 to-blue-500',
     glowColor: 'cyan-500',
-    description: 'ניהול קופה והזמנות'
+    description: tr("ניהול קופה והזמנות")
   },
   {
     id: 'Kitchen',
-    label: 'מטבח',
+    label: tr("מטבח"),
     icon: Utensils,
     color: 'orange',
     gradient: 'from-orange-500 to-red-500',
     glowColor: 'orange-500',
-    description: 'הכנת מנות ומטבח'
+    description: tr("הכנת מנות ומטבח")
   },
   {
     id: 'Barista',
-    label: 'בריסטה',
+    label: tr("בריסטה"),
     icon: Coffee,
     color: 'purple',
     gradient: 'from-purple-500 to-pink-500',
     glowColor: 'purple-500',
-    description: 'הכנת משקאות וקפה'
+    description: tr("הכנת משקאות וקפה")
   },
   {
     id: 'Checker',
-    label: 'צ׳קר',
+    label: tr("צ׳קר"),
     icon: ClipboardCheck,
     color: 'green',
     gradient: 'from-green-500 to-emerald-500',
     glowColor: 'green-500',
-    description: 'בדיקת איכות וסדר'
+    description: tr("בדיקת איכות וסדר")
   }
 ];
 
@@ -270,10 +271,10 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
               <Clock className="w-8 h-8 text-indigo-400" />
             </div>
             <h3 className="text-3xl font-black text-white mb-2">
-              שלום, {employee.name}! 👋
+              {tr("שלום,")}{" "}{employee.name}! 👋
             </h3>
             <p className="text-white/60 text-sm">
-              בחר את התפקיד שלך למשמרת הזו
+              {tr("בחר את התפקיד שלך למשמרת הזו")}
             </p>
 
             {/* Location Badge */}
@@ -294,7 +295,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
             className="flex flex-col items-center justify-center py-12"
           >
             <Loader2 className="w-12 h-12 text-cyan-400 animate-spin mb-4" />
-            <p className="text-white/60 text-sm">טוען נתונים...</p>
+            <p className="text-white/60 text-sm">{tr("טוען נתונים...")}</p>
           </motion.div>
         )}
 
@@ -311,10 +312,10 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
               <CheckCircle className="w-10 h-10 text-amber-400" />
             </div>
             <h4 className="text-2xl font-black text-white mb-3">
-              אתה כבר במשמרת! ⏰
+              {tr("אתה כבר במשמרת! ⏰")}
             </h4>
             <p className="text-white/60 text-center mb-8 max-w-md">
-              זוהה שאתה כבר עשית clock-in. אין צורך לעשות שוב.
+              {tr("זוהה שאתה כבר עשית clock-in. אין צורך לעשות שוב.")}
             </p>
             {onSkip && (
               <motion.button
@@ -323,7 +324,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
                 whileTap={{ scale: 0.95 }}
                 className="px-8 py-4 bg-gradient-to-r from-amber-500/30 to-orange-500/30 hover:from-amber-500/40 hover:to-orange-500/40 backdrop-blur-xl border border-amber-400/30 text-white font-bold rounded-xl transition-all shadow-lg shadow-amber-500/10"
               >
-                🚀 המשך לעבודה
+                {tr("🚀 המשך לעבודה")}
               </motion.button>
             )}
           </motion.div>
@@ -380,7 +381,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
                       className="absolute top-3 left-3 flex items-center gap-1 bg-gradient-to-r from-amber-500 to-orange-500 px-2 py-0.5 rounded-full z-10"
                     >
                       <Star size={10} className="text-white fill-white" />
-                      <span className="text-[9px] font-black text-white">מומלץ</span>
+                      <span className="text-[9px] font-black text-white">{tr("מומלץ")}</span>
                     </motion.div>
                   )}
 
@@ -421,7 +422,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
                       className="flex items-center justify-center gap-1 mt-3 text-[10px] text-white/40"
                     >
                       <TrendingUp size={10} />
-                      <span>שימוש אחרון</span>
+                      <span>{tr("שימוש אחרון")}</span>
                     </motion.div>
                   )}
                 </motion.button>
@@ -450,7 +451,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
                   <div className="text-4xl">✨</div>
                 </div>
                 <h3 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-400 mb-4">
-                  נרשמת בהצלחה!
+                  {tr("נרשמת בהצלחה!")}
                 </h3>
                 <p className="text-white/90 text-xl font-medium px-8 leading-relaxed">
                   "{completionComment}"
@@ -468,7 +469,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
                   <div className="w-full h-full rounded-full border-4 border-cyan-400/30 border-t-cyan-400" />
                 </motion.div>
 
-                <h3 className="text-2xl font-bold text-white mb-2">נרשם למשמרת...</h3>
+                <h3 className="text-2xl font-bold text-white mb-2">{tr("נרשם למשמרת...")}</h3>
                 <p className="text-white/60 text-sm">
                   {ROLES.find(r => r.id === selectedRole)?.label}
                 </p>
@@ -498,10 +499,10 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
                          transition-all duration-200
                          backdrop-blur-sm"
             >
-              🚀 דלג - כניסה ישירה
+              {tr("🚀 דלג - כניסה ישירה")}
             </motion.button>
             <p className="text-white/30 text-xs mt-2">
-              או בחר תפקיד לבדיקת המערכת
+              {tr("או בחר תפקיד לבדיקת המערכת")}
             </p>
           </motion.div>
         )}

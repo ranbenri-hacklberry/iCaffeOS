@@ -3,6 +3,7 @@ import { Plus, Disc, Music, ListMusic, User, X, Check, Search, Download, Loader2
 import { motion, AnimatePresence } from 'framer-motion';
 import YouTubeSearch from '../../pages/music/components/YouTubeSearch';
 import { getBackendApiUrl } from '@/utils/apiUtils';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 /**
  * Premium "Add New" component for RanTunes.
@@ -14,8 +15,8 @@ const AddMusicCard = ({ tabId, onAdd }) => {
     const config = {
         albums: {
             icon: Disc,
-            title: 'הוסף אלבום',
-            subtitle: 'חפש וייבא אלבום שלם',
+            title: tr("הוסף אלבום"),
+            subtitle: tr("חפש וייבא אלבום שלם"),
             gradient: 'from-purple-600/30 to-indigo-600/30',
             borderColor: 'border-purple-500/30',
             hoverBorder: 'hover:border-purple-400/60',
@@ -25,8 +26,8 @@ const AddMusicCard = ({ tabId, onAdd }) => {
         },
         singles: {
             icon: Music,
-            title: 'הוסף שיר',
-            subtitle: 'חפש וייבא שיר בודד',
+            title: tr("הוסף שיר"),
+            subtitle: tr("חפש וייבא שיר בודד"),
             gradient: 'from-emerald-600/30 to-teal-600/30',
             borderColor: 'border-emerald-500/30',
             hoverBorder: 'hover:border-emerald-400/60',
@@ -36,8 +37,8 @@ const AddMusicCard = ({ tabId, onAdd }) => {
         },
         playlists: {
             icon: ListMusic,
-            title: 'הוסף פלייליסט',
-            subtitle: 'ייבא פלייליסט מ-YouTube',
+            title: tr("הוסף פלייליסט"),
+            subtitle: tr("ייבא פלייליסט מ-YouTube"),
             gradient: 'from-amber-600/30 to-orange-600/30',
             borderColor: 'border-amber-500/30',
             hoverBorder: 'hover:border-amber-400/60',
@@ -47,8 +48,8 @@ const AddMusicCard = ({ tabId, onAdd }) => {
         },
         artists: {
             icon: User,
-            title: 'הוסף אמן',
-            subtitle: 'הוסף מוזיקה חדשה',
+            title: tr("הוסף אמן"),
+            subtitle: tr("הוסף מוזיקה חדשה"),
             gradient: 'from-pink-600/30 to-rose-600/30',
             borderColor: 'border-pink-500/30',
             hoverBorder: 'hover:border-pink-400/60',
@@ -157,7 +158,7 @@ const ImportModal = ({ type, onClose, onAdd, config }) => {
     };
 
     return (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-4 overflow-hidden" dir="rtl">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-4 overflow-hidden" dir={uiDir()}>
             <motion.div
                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -173,10 +174,10 @@ const ImportModal = ({ type, onClose, onAdd, config }) => {
                         </div>
                         <div>
                             <h2 className="text-2xl font-black text-white">
-                                {step === 'search' ? config.title : 'בחר שירים לייבוא'}
+                                {step === 'search' ? config.title : tr("בחר שירים לייבוא")}
                             </h2>
                             <p className="text-white/60 text-sm font-medium">
-                                {step === 'search' ? config.subtitle : `${selectedTracks.length} שירים נבחרו`}
+                                {step === 'search' ? config.subtitle : tr("{0} שירים נבחרו", selectedTracks.length)}
                             </p>
                         </div>
                     </div>
@@ -201,9 +202,9 @@ const ImportModal = ({ type, onClose, onAdd, config }) => {
                                     <div className={`w-5 h-5 rounded border ${selectedTracks.length === importData.tracks.length ? 'bg-red-500 border-red-500' : 'border-white/20'}`}>
                                         {selectedTracks.length === importData.tracks.length && <Check size={14} className="text-white" />}
                                     </div>
-                                    בחר הכל
+                                    {tr("בחר הכל")}
                                 </button>
-                                <button onClick={() => setStep('search')} className="text-white/40 hover:text-white text-sm">חזרה לחיפוש</button>
+                                <button onClick={() => setStep('search')} className="text-white/40 hover:text-white text-sm">{tr("חזרה לחיפוש")}</button>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -239,8 +240,8 @@ const ImportModal = ({ type, onClose, onAdd, config }) => {
                     {step === 'downloading' && (
                         <div className="flex flex-col items-center justify-center py-20 text-center">
                             <Loader2 className="w-16 h-16 text-white/20 animate-spin mb-6" />
-                            <h3 className="text-xl font-bold text-white mb-2">מייבא שירים...</h3>
-                            <p className="text-white/50">תהליך זה עלול לקחת מספר דקות</p>
+                            <h3 className="text-xl font-bold text-white mb-2">{tr("מייבא שירים...")}</h3>
+                            <p className="text-white/50">{tr("תהליך זה עלול לקחת מספר דקות")}</p>
                         </div>
                     )}
                 </div>
@@ -248,14 +249,14 @@ const ImportModal = ({ type, onClose, onAdd, config }) => {
                 {/* Footer */}
                 {step === 'select' && (
                     <div className="p-6 border-t border-white/10 flex justify-between items-center bg-black/20">
-                        <span className="text-white/40 text-sm">{selectedTracks.length} שירים לייבוא</span>
+                        <span className="text-white/40 text-sm">{selectedTracks.length}{" "}{tr("שירים לייבוא")}</span>
                         <button
                             disabled={selectedTracks.length === 0}
                             onClick={() => handleConfirmImport(selectedTracks)}
                             className="bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white px-8 py-3 rounded-2xl font-black shadow-xl shadow-red-600/20 transition-all flex items-center gap-2"
                         >
                             <Download size={20} />
-                            ייבא שירים נבחרים
+                            {tr("ייבא שירים נבחרים")}
                         </button>
                     </div>
                 )}

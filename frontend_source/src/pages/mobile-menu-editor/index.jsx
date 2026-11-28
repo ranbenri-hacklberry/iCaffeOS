@@ -9,6 +9,7 @@ import MenuCategoryFilter from '../menu-ordering-interface/components/MenuCatego
 import MenuItemCard from '../menu-ordering-interface/components/MenuItemCard';
 import ModifierModal from '../menu-ordering-interface/components/ModifierModal';
 import { supabase } from '@/lib/supabase';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const MobileMenuEditor = () => {
   const { currentUser } = useAuth();
@@ -201,7 +202,7 @@ const MobileMenuEditor = () => {
   }, [fetchCategories]);
 
   return (
-    <div className={`min-h-screen font-heebo pb-24 transition-colors duration-300 ${isDarkMode ? 'bg-[#0f172a] text-slate-100' : 'bg-[#f8fafc] text-slate-800'}`} dir="rtl">
+    <div className={`min-h-screen font-heebo pb-24 transition-colors duration-300 ${isDarkMode ? 'bg-[#0f172a] text-slate-100' : 'bg-[#f8fafc] text-slate-800'}`} dir={uiDir()}>
       
       {/* Sticky Header */}
       <header className={`sticky top-0 z-30 backdrop-blur-md border-b px-3 py-3 flex items-center justify-between ${isDarkMode ? 'bg-slate-900/80 border-slate-800' : 'bg-white/80 border-slate-100'} shadow-sm`}>
@@ -226,7 +227,7 @@ const MobileMenuEditor = () => {
               }`}
           >
             <Plus size={12} />
-            <span>קטגוריה</span>
+            <span>{tr("קטגוריה")}</span>
           </button>
 
           {/* Edit Categories Toggle */}
@@ -243,7 +244,7 @@ const MobileMenuEditor = () => {
               }`}
           >
             {isCategoryEditMode ? <Plus size={12} className="rotate-45" /> : <Edit size={10} />}
-            <span>{isCategoryEditMode ? 'סיום' : 'עריכה'}</span>
+            <span>{isCategoryEditMode ? tr("סיום") : tr("עריכה")}</span>
           </button>
         </div>
       </header>
@@ -263,7 +264,7 @@ const MobileMenuEditor = () => {
         {menuLoading && !isHydrated ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3">
             <Loader2 size={36} className="animate-spin text-orange-500" />
-            <p className="text-sm opacity-60">טוען את פריטי התפריט...</p>
+            <p className="text-sm opacity-60">{tr("טוען את פריטי התפריט...")}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4">
@@ -293,7 +294,7 @@ const MobileMenuEditor = () => {
                 <div className={`p-3 rounded-full ${isDarkMode ? 'bg-slate-800' : 'bg-orange-50/60'}`}>
                   <Plus size={20} className={isDarkMode ? 'text-slate-400' : 'text-orange-600'} />
                 </div>
-                <span className="text-sm font-bold">הוספת מנה</span>
+                <span className="text-sm font-bold">{tr("הוספת מנה")}</span>
               </motion.div>
             )}
           </div>
@@ -305,9 +306,9 @@ const MobileMenuEditor = () => {
             <div className={`p-4 rounded-3xl mb-4 ${isDarkMode ? 'bg-slate-800/40 text-slate-500' : 'bg-slate-100 text-slate-400'}`}>
               <FolderPlus size={36} />
             </div>
-            <h3 className="font-bold text-base mb-1">אין פריטים בקטגוריה זו</h3>
+            <h3 className="font-bold text-base mb-1">{tr("אין פריטים בקטגוריה זו")}</h3>
             <p className="text-xs opacity-60 max-w-[240px] leading-relaxed">
-              הקטגוריה הזו ריקה כרגע. לחץ על כפתור "הוספת מנה" כדי ליצור מנה ראשונה בקטגוריה.
+              {tr("הקטגוריה הזו ריקה כרגע. לחץ על כפתור \"הוספת מנה\" כדי ליצור מנה ראשונה בקטגוריה.")}
             </p>
           </div>
         )}
@@ -325,16 +326,16 @@ const MobileMenuEditor = () => {
               className={`w-full max-w-sm rounded-[2rem] overflow-hidden p-6 border shadow-2xl ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}
             >
               <h3 className="text-lg font-black mb-1">
-                {editingCategory ? '✏️ עריכת קטגוריה' : '➕ הוספת קטגוריה חדשה'}
+                {editingCategory ? tr("✏️ עריכת קטגוריה") : tr("➕ הוספת קטגוריה חדשה")}
               </h3>
-              <p className="text-xs opacity-60 mb-5">הזן שם עבור הקטגוריה בתפריט</p>
+              <p className="text-xs opacity-60 mb-5">{tr("הזן שם עבור הקטגוריה בתפריט")}</p>
               
               <input
                 autoFocus
                 type="text"
                 value={categoryName}
                 onChange={e => setCategoryName(e.target.value)}
-                placeholder="שם הקטגוריה (למשל: סלטים, קינוחים)"
+                placeholder={tr("שם הקטגוריה (למשל: סלטים, קינוחים)")}
                 onKeyDown={e => {
                   if (e.key === 'Enter' && categoryName.trim() && !isSavingCategory) {
                     handleSaveCategory();
@@ -352,7 +353,7 @@ const MobileMenuEditor = () => {
                   onClick={() => setShowCategoryModal(false)}
                   className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'}`}
                 >
-                  ביטול
+                  {tr("ביטול")}
                 </button>
                 <button
                   disabled={!categoryName.trim() || isSavingCategory}
@@ -360,7 +361,7 @@ const MobileMenuEditor = () => {
                   className="px-5 py-2.5 rounded-xl bg-orange-600 text-white hover:bg-orange-700 text-xs font-bold transition-all disabled:opacity-50 flex items-center gap-1.5"
                 >
                   {isSavingCategory && <Loader2 size={12} className="animate-spin" />}
-                  <span>שמור</span>
+                  <span>{tr("שמור")}</span>
                 </button>
               </div>
             </motion.div>

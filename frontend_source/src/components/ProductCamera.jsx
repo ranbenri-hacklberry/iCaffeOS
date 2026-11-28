@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Camera, ScanLine } from 'lucide-react';
+import { tr } from '@/lib/i18n/tr';
 
 /**
  * ProductCamera — visual camera component for AI product recognition.
@@ -10,10 +11,10 @@ import { X, Camera, ScanLine } from 'lucide-react';
  */
 
 const MOTION_BADGE_CONFIG = {
-  idle: { emoji: '👁️', label: 'מחכה...', bg: 'rgba(100,116,139,0.85)', border: 'rgba(148,163,184,0.5)' },
-  motion: { emoji: '🔄', label: 'תנועה', bg: 'rgba(234,179,8,0.85)', border: 'rgba(250,204,21,0.6)' },
-  settling: { emoji: '⏳', label: 'מתייצב...', bg: 'rgba(249,115,22,0.85)', border: 'rgba(251,146,60,0.6)' },
-  stable: { emoji: '📸', label: 'מנתח...', bg: 'rgba(34,197,94,0.85)', border: 'rgba(74,222,128,0.6)' },
+  idle: { emoji: '👁️', label: tr("מחכה..."), bg: 'rgba(100,116,139,0.85)', border: 'rgba(148,163,184,0.5)' },
+  motion: { emoji: '🔄', label: tr("תנועה"), bg: 'rgba(234,179,8,0.85)', border: 'rgba(250,204,21,0.6)' },
+  settling: { emoji: '⏳', label: tr("מתייצב..."), bg: 'rgba(249,115,22,0.85)', border: 'rgba(251,146,60,0.6)' },
+  stable: { emoji: '📸', label: tr("מנתח..."), bg: 'rgba(34,197,94,0.85)', border: 'rgba(74,222,128,0.6)' },
 };
 
 /**
@@ -121,7 +122,7 @@ const ProductCamera = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Camera size={16} style={{ color: '#38bdf8' }} />
                 <span style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>
-                  סורק מוצרים AI
+                  {tr("סורק מוצרים AI")}
                 </span>
               </div>
               <button

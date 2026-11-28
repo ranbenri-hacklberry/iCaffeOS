@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 import { useCachedImage } from '@/hooks/useCachedImage';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const ProductDetailModal = ({ isOpen, item, onClose, onAddToCart }) => {
     const { isDarkMode } = useTheme();
@@ -19,7 +20,7 @@ const ProductDetailModal = ({ isOpen, item, onClose, onAddToCart }) => {
 
     // WhatsApp link for Nati
     const whatsappNumber = "972502220475"; // Placeholder number, adjust if known
-    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`היי נתי, אשמח לקבל פרטים נוספים על ${item.name}`)}`;
+    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(tr("היי נתי, אשמח לקבל פרטים נוספים על {0}", item.name))}`;
 
     const handleAdd = () => {
         onAddToCart({ ...item, quantity });
@@ -27,10 +28,10 @@ const ProductDetailModal = ({ isOpen, item, onClose, onAddToCart }) => {
     };
 
     const careIcons = [
-        { id: 'sun', icon: Sun, label: 'אור', value: item.metadata?.sun || 'שמש חלקית' },
-        { id: 'water', icon: Droplets, label: 'השקיה', value: item.metadata?.water || 'פעם בשבוע' },
-        { id: 'difficulty', icon: Wind, label: 'קושי', value: item.metadata?.difficulty || 'קל לגידול' },
-        { id: 'temp', icon: Heart, label: 'עמידות', value: item.metadata?.temp || 'גבוהה' },
+        { id: 'sun', icon: Sun, label: tr("אור"), value: item.metadata?.sun || 'שמש חלקית' },
+        { id: 'water', icon: Droplets, label: tr("השקיה"), value: item.metadata?.water || 'פעם בשבוע' },
+        { id: 'difficulty', icon: Wind, label: tr("קושי"), value: item.metadata?.difficulty || 'קל לגידול' },
+        { id: 'temp', icon: Heart, label: tr("עמידות"), value: item.metadata?.temp || 'גבוהה' },
     ];
 
     return (
@@ -41,7 +42,7 @@ const ProductDetailModal = ({ isOpen, item, onClose, onAddToCart }) => {
                 exit={{ opacity: 0 }}
                 className="fixed inset-0 z-[1000] flex items-center justify-center p-4 md:p-8 lg:p-12 bg-black/80 backdrop-blur-md overflow-hidden"
                 onClick={onClose}
-                dir="rtl"
+                dir={uiDir()}
             >
                 <motion.div
                     initial={{ scale: 0.9, y: 20, opacity: 0 }}
@@ -74,7 +75,7 @@ const ProductDetailModal = ({ isOpen, item, onClose, onAddToCart }) => {
                         <div className="absolute top-6 right-6 hidden md:block">
                             <div className="bg-emerald-500/90 backdrop-blur-md text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-lg border border-emerald-400/30 flex items-center gap-2">
                                 <TreePine size={16} />
-                                {item.category || 'צמחיה'}
+                                {item.category || tr("צמחיה")}
                             </div>
                         </div>
                     </div>
@@ -85,7 +86,7 @@ const ProductDetailModal = ({ isOpen, item, onClose, onAddToCart }) => {
                         <div className="mb-8">
                             <div className="flex items-center gap-2 text-emerald-500 font-bold mb-2 md:hidden">
                                 <TreePine size={18} />
-                                <span>{item.category || 'צמחיה'}</span>
+                                <span>{item.category || tr("צמחיה")}</span>
                             </div>
                             <h1 className="text-4xl md:text-5xl font-black mb-4 leading-tight tracking-tight">
                                 {item.name}
@@ -121,7 +122,7 @@ const ProductDetailModal = ({ isOpen, item, onClose, onAddToCart }) => {
                                     <h3 className={`text-xl font-bold mb-4 flex items-center gap-2 ${isDarkMode ? 'text-white' : 'text-slate-800'
                                         }`}>
                                         <Info size={20} className="text-emerald-500" />
-                                        קצת על הצמח
+                                        {tr("קצת על הצמח")}
                                     </h3>
                                     <p className={`text-lg leading-relaxed ${isDarkMode ? 'text-slate-300' : 'text-slate-600'
                                         }`}>
@@ -136,10 +137,10 @@ const ProductDetailModal = ({ isOpen, item, onClose, onAddToCart }) => {
                                 <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mb-6 animate-bounce">
                                     <MessageCircle size={40} className="text-emerald-600 fill-emerald-600/20" />
                                 </div>
-                                <h3 className="text-2xl font-bold mb-3">פרטים נוספים עושים דרכם...</h3>
+                                <h3 className="text-2xl font-bold mb-3">{tr("פרטים נוספים עושים דרכם...")}</h3>
                                 <p className={`max-w-xs mb-8 text-lg ${isDarkMode ? 'text-slate-400' : 'text-slate-600'
                                     }`}>
-                                    עוד לא הספקנו להוציא תעודת זהות רשמית ל-{item.name}, אבל נתי מכיר כל עלה וכל ענף שלו!
+                                    {tr("עוד לא הספקנו להוציא תעודת זהות רשמית ל-")}{item.name}{tr(", אבל נתי מכיר כל עלה וכל ענף שלו!")}
                                 </p>
                                 <a
                                     href={whatsappUrl}
@@ -148,7 +149,7 @@ const ProductDetailModal = ({ isOpen, item, onClose, onAddToCart }) => {
                                     className="inline-flex items-center gap-3 px-8 py-4 bg-[#25D366] text-white rounded-2xl font-bold text-lg shadow-xl hover:scale-105 transition-transform active:scale-95"
                                 >
                                     <MessageCircle size={24} />
-                                    דברו עם נתי בווטסאפ
+                                    {tr("דברו עם נתי בווטסאפ")}
                                 </a>
                             </div>
                         )}
@@ -181,7 +182,7 @@ const ProductDetailModal = ({ isOpen, item, onClose, onAddToCart }) => {
                                 className="flex-1 w-full flex items-center justify-center gap-4 py-4 px-8 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-xl shadow-xl shadow-emerald-500/20 active:scale-95 transition-all"
                             >
                                 <ShoppingCart size={24} />
-                                הוספה לעגלה • {(item.price * quantity).toFixed(0)} ₪
+                                {tr("הוספה לעגלה •")}{" "}{(item.price * quantity).toFixed(0)} ₪
                             </button>
                         </div>
                     </div>

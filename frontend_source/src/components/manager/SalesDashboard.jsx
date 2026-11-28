@@ -7,14 +7,15 @@ import { liveQuery } from 'dexie';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell } from 'recharts';
 import { isKitchenPrep } from '@/utils/kdsUtils';
+import { tr, uiLocale, uiDir } from '@/lib/i18n/tr';
 
 const PAYMENT_LABELS = {
-  cash: '💵 מזומן',
-  credit: '💳 אשראי',
-  bit: '📱 ביט',
-  paybox: '📦 פייבוקס',
-  transfer: '🏦 העברה',
-  cibus: '🥗 סיבוס',
+  cash: tr("💵 מזומן"),
+  credit: tr("💳 אשראי"),
+  bit: tr("📱 ביט"),
+  paybox: tr("📦 פייבוקס"),
+  transfer: tr("🏦 העברה"),
+  cibus: tr("🥗 סיבוס"),
   givebite: '🎁 GivBite'
 };
 
@@ -555,7 +556,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
 
     } catch (err) {
       console.error('Error fetching sales:', err);
-      setError('שגיאה בטעינת נתוני מכירות והזמנות');
+      setError(tr("שגיאה בטעינת נתוני מכירות והזמנות"));
     } finally {
       setLoading(false);
     }
@@ -939,16 +940,16 @@ const SalesDashboard = ({ mode = 'orders' }) => {
 
   const getPeriodLabel = () => {
     const date = selectedDate;
-    if (viewMode === 'daily') return date.toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
-    return date.toLocaleDateString('he-IL');
+    if (viewMode === 'daily') return date.toLocaleDateString(uiLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
+    return date.toLocaleDateString(uiLocale());
   };
 
   const getComparisonLabel = () => {
     if (viewMode === 'daily') {
       const days = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
-      return `מול יום ${days[selectedDate.getDay()]} שעבר`;
+      return tr("מול יום {0} שעבר", days[selectedDate.getDay()]);
     }
-    return 'מול תקופה קודמת';
+    return tr("מול תקופה קודמת");
   }
 
   // Helper: Get descriptive label for partial comparison
@@ -959,15 +960,15 @@ const SalesDashboard = ({ mode = 'orders' }) => {
 
     if (viewMode === 'weekly') {
       if (isNextDisabled()) {
-        return `עד היום בשעה ${timeStr}`;
+        return tr("עד היום בשעה {0}", timeStr);
       } else {
-        return `עד יום ${days[now.getDay()]} ${timeStr}`;
+        return tr("עד יום {0} {1}", days[now.getDay()], timeStr);
       }
     } else if (viewMode === 'monthly') {
       if (isNextDisabled()) {
-        return `עד ה-${now.getDate()} בשעה ${timeStr}`;
+        return tr("עד ה-{0} בשעה {1}", now.getDate(), timeStr);
       } else {
-        return `עד ה-${now.getDate()} בחודש`;
+        return tr("עד ה-{0} בחודש", now.getDate());
       }
     }
     return '';
@@ -979,7 +980,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
     const d = new Date(selectedDate);
 
     if (viewMode === 'weekly') {
-      if (isNextDisabled()) return 'השבוע הנוכחי';
+      if (isNextDisabled()) return tr("השבוע הנוכחי");
       const start = new Date(d); start.setDate(start.getDate() - start.getDay()); start.setHours(0, 0, 0, 0);
       const end = new Date(start); end.setDate(end.getDate() + 6);
 
@@ -987,17 +988,17 @@ const SalesDashboard = ({ mode = 'orders' }) => {
       const oneWeekAgo = new Date(); oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
       const startOfLastWeek = new Date(oneWeekAgo); startOfLastWeek.setDate(startOfLastWeek.getDate() - startOfLastWeek.getDay()); startOfLastWeek.setHours(0, 0, 0, 0);
       if (start.getTime() === startOfLastWeek.getTime()) {
-        return `שבוע שעבר (${formatDate(start)} - ${formatDate(end)})`;
+        return tr("שבוע שעבר ({0} - {1})", formatDate(start), formatDate(end));
       }
       return `${formatDate(start)} - ${formatDate(end)}`;
     } else if (viewMode === 'monthly') {
-      if (isNextDisabled()) return selectedDate.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' });
+      if (isNextDisabled()) return selectedDate.toLocaleDateString(uiLocale(), { month: 'long', year: 'numeric' });
       // Check if it's last month
       const lastMonth = new Date(); lastMonth.setMonth(lastMonth.getMonth() - 1);
       if (d.getMonth() === lastMonth.getMonth() && d.getFullYear() === lastMonth.getFullYear()) {
-        return `חודש שעבר (${d.toLocaleDateString('he-IL', { month: 'long' })})`;
+        return tr("חודש שעבר ({0})", d.toLocaleDateString(uiLocale(), { month: 'long' }));
       }
-      return d.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' });
+      return d.toLocaleDateString(uiLocale(), { month: 'long', year: 'numeric' });
     }
     return '';
   };
@@ -1042,21 +1043,21 @@ const SalesDashboard = ({ mode = 'orders' }) => {
   };
 
   const getSmsTooltip = (smsInfo) => {
-    if (!smsInfo) return 'לא נשלחה הודעה';
-    if (smsInfo.loading) return 'טוען סטטוס...';
+    if (!smsInfo) return tr("לא נשלחה הודעה");
+    if (smsInfo.loading) return tr("טוען סטטוס...");
     if (smsInfo.status === 'success' || smsInfo.status === 'sent') {
-      const time = smsInfo.sentAt ? new Date(smsInfo.sentAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) : '';
-      return `נשלח בהצלחה${time ? ` ב-${time}` : ''}`;
+      const time = smsInfo.sentAt ? new Date(smsInfo.sentAt).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' }) : '';
+      return tr("נשלח בהצלחה{0}", time ? ` ב-${time}` : '');
     }
-    if (smsInfo.status === 'offline') return 'אופליין - ההודעה ממתינה ברשת המקומית';
-    if (smsInfo.status === 'failed') return `נכשל: ${smsInfo.error || 'שגיאת ספק'}`;
-    if (smsInfo.status === 'pending_order') return 'ממתין לסיום ההזמנה';
-    return 'לא נשלחה הודעה';
+    if (smsInfo.status === 'offline') return tr("אופליין - ההודעה ממתינה ברשת המקומית");
+    if (smsInfo.status === 'failed') return tr("נכשל: {0}", smsInfo.error || 'שגיאת ספק');
+    if (smsInfo.status === 'pending_order') return tr("ממתין לסיום ההזמנה");
+    return tr("לא נשלחה הודעה");
   };
 
   const renderOrderCard = (order) => {
     const isExpanded = expandedOrderIds.has(order.id);
-    const timeStr = new Date(order.created_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+    const timeStr = new Date(order.created_at).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' });
     const orderNum = order.order_number || (order.id?.toString() || '').slice(-4) || 'N/A';
     const status = order.order_status || order.orderStatus || 'completed';
     
@@ -1083,7 +1084,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="font-black text-gray-900 text-base">
-                  {order.customer_name || order.customerName || 'לקוח מזדמן'}
+                  {order.customer_name || order.customerName || tr("לקוח מזדמן")}
                 </span>
                 {order.order_origin && (
                   <span className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-[9px] font-bold text-slate-500">
@@ -1104,7 +1105,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                   </div>
                 ) : (
                   <span className="px-1.5 py-0.5 bg-slate-50 border border-slate-200 rounded text-[10px] font-bold text-slate-400">
-                    👤 ללא טלפון
+                    {tr("👤 ללא טלפון")}
                   </span>
                 )}
               </div>
@@ -1119,7 +1120,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                     return (
                       <div className="mt-0.5">
                         <span className="px-1.5 py-0.5 bg-orange-50 border border-orange-100 rounded text-[10px] font-black text-orange-600 inline-flex items-center gap-0.5">
-                          <span>⏱️ {diffMins} דק׳ הכנה</span>
+                          <span>⏱️ {diffMins}{" "}{tr("דק׳ הכנה")}</span>
                         </span>
                       </div>
                     );
@@ -1160,9 +1161,9 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                   <table className="w-full text-right text-xs">
                     <thead className="bg-gray-50 text-gray-500 font-bold border-b border-gray-200">
                       <tr>
-                        <th className="py-2 px-3 text-right">פריט</th>
-                        <th className="py-2 px-3 text-center">כמות</th>
-                        <th className="py-2 px-3 text-left">מחיר</th>
+                        <th className="py-2 px-3 text-right">{tr("פריט")}</th>
+                        <th className="py-2 px-3 text-center">{tr("כמות")}</th>
+                        <th className="py-2 px-3 text-left">{tr("מחיר")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
@@ -1173,7 +1174,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                             <td className="py-3 px-3">
                               <div className="flex flex-col">
                                 <span className="font-bold text-gray-800 text-sm">
-                                  {item.menu_items?.name || 'פריט לא ידוע'}
+                                  {item.menu_items?.name || tr("פריט לא ידוע")}
                                 </span>
                                 {/* Modifiers List - Badges Wrap */}
                                 {itemMods.length > 0 && (
@@ -1187,7 +1188,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                                 )}
                                 {item.notes && (
                                   <span className="text-[10px] text-orange-600 mt-1 font-bold">
-                                    📝 הערה: {item.notes}
+                                    {tr("📝 הערה:")}{" "}{item.notes}
                                   </span>
                                 )}
                               </div>
@@ -1208,7 +1209,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                 {/* SMS Notification Log Detail */}
                 {cleanPhone && (
                   <div className="space-y-1">
-                    <span className="text-xs text-gray-400 font-bold uppercase tracking-wider block mr-1">סטטוס מסרון ללקוח:</span>
+                    <span className="text-xs text-gray-400 font-bold uppercase tracking-wider block mr-1">{tr("סטטוס מסרון ללקוח:")}</span>
                     
                     {(() => {
                       if (!smsInfo) {
@@ -1216,7 +1217,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                           <div className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 text-gray-400 rounded-xl">
                             <div className="flex items-center gap-2">
                               <span className="text-base animate-pulse">⏳</span>
-                              <span className="text-xs font-bold">טוען סטטוס מסרון...</span>
+                              <span className="text-xs font-bold">{tr("טוען סטטוס מסרון...")}</span>
                             </div>
                           </div>
                         );
@@ -1227,7 +1228,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                           <div className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 text-gray-400 rounded-xl">
                             <div className="flex items-center gap-2">
                               <RefreshCcw size={14} className="animate-spin text-gray-500" />
-                              <span className="text-xs font-bold">מתעדכן מול השרת...</span>
+                              <span className="text-xs font-bold">{tr("מתעדכן מול השרת...")}</span>
                             </div>
                           </div>
                         );
@@ -1238,28 +1239,28 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                           <div className="flex items-center gap-2 p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl">
                             <span className="text-base">⚠️</span>
                             <div className="flex flex-col">
-                              <span className="font-bold text-xs">אורח אנונימי (הזמנה מקיוסק/טאבלט)</span>
-                              <span className="text-[10px] opacity-85">הלקוח לא הזין מספר טלפון, לכן לא נשלח מסרון.</span>
+                              <span className="font-bold text-xs">{tr("אורח אנונימי (הזמנה מקיוסק/טאבלט)")}</span>
+                              <span className="text-[10px] opacity-85">{tr("הלקוח לא הזין מספר טלפון, לכן לא נשלח מסרון.")}</span>
                             </div>
                           </div>
                         );
                       }
 
                       if (smsInfo.status === 'success' || smsInfo.status === 'sent') {
-                        const time = smsInfo.sentAt ? new Date(smsInfo.sentAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) : 'היום';
+                        const time = smsInfo.sentAt ? new Date(smsInfo.sentAt).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' }) : tr("היום");
                         return (
                           <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 text-green-800 rounded-xl">
                             <div className="flex items-center gap-2">
                               <span className="text-base">✅</span>
                               <div className="flex flex-col">
-                                <span className="font-bold text-xs">מסרון נשלח בהצלחה!</span>
-                                <span className="text-[10px] opacity-85">נשלח בהצלחה בשעה {time} למספר {cleanPhone}</span>
+                                <span className="font-bold text-xs">{tr("מסרון נשלח בהצלחה!")}</span>
+                                <span className="text-[10px] opacity-85">{tr("נשלח בהצלחה בשעה")}{" "}{time}{" "}{tr("למספר")}{" "}{cleanPhone}</span>
                               </div>
                             </div>
                             <button 
                               onClick={(e) => { e.stopPropagation(); fetchSmsStatus(cleanPhone, status, true); }}
                               className="p-1.5 bg-green-100 hover:bg-green-200 rounded-lg text-green-800 transition-all cursor-pointer"
-                              title="רענן"
+                              title={tr("רענן")}
                             >
                               <RefreshCcw size={12} />
                             </button>
@@ -1273,14 +1274,14 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                             <div className="flex items-center gap-2">
                               <span className="text-base">🔌</span>
                               <div className="flex flex-col">
-                                <span className="font-bold text-xs">מצב אופליין (צומת מקומי ללא אינטרנט)</span>
-                                <span className="text-[10px] opacity-85">אין חיבור רשת חיצוני בסניף. ההודעה ממתינה ותישלח אוטומטית ברגע שהאינטרנט יחזור.</span>
+                                <span className="font-bold text-xs">{tr("מצב אופליין (צומת מקומי ללא אינטרנט)")}</span>
+                                <span className="text-[10px] opacity-85">{tr("אין חיבור רשת חיצוני בסניף. ההודעה ממתינה ותישלח אוטומטית ברגע שהאינטרנט יחזור.")}</span>
                               </div>
                             </div>
                             <button 
                               onClick={(e) => { e.stopPropagation(); fetchSmsStatus(cleanPhone, status, true); }}
                               className="p-1.5 bg-yellow-100 hover:bg-yellow-200 rounded-lg text-yellow-800 transition-all cursor-pointer"
-                              title="רענן"
+                              title={tr("רענן")}
                             >
                               <RefreshCcw size={12} />
                             </button>
@@ -1294,14 +1295,14 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                             <div className="flex items-center gap-2">
                               <span className="text-base">❌</span>
                               <div className="flex flex-col">
-                                <span className="font-bold text-xs">שגיאה בשליחת מסרון</span>
-                                <span className="text-[10px] opacity-85">השליחה נכשלה. סיבה: {smsInfo.error || 'שגיאת ספק'}</span>
+                                <span className="font-bold text-xs">{tr("שגיאה בשליחת מסרון")}</span>
+                                <span className="text-[10px] opacity-85">{tr("השליחה נכשלה. סיבה:")}{" "}{smsInfo.error || tr("שגיאת ספק")}</span>
                               </div>
                             </div>
                             <button 
                               onClick={(e) => { e.stopPropagation(); fetchSmsStatus(cleanPhone, status, true); }}
                               className="p-1.5 bg-red-100 hover:bg-red-200 rounded-lg text-red-800 transition-all cursor-pointer"
-                              title="נסה שוב"
+                              title={tr("נסה שוב")}
                             >
                               <RefreshCcw size={12} />
                             </button>
@@ -1315,14 +1316,14 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                             <div className="flex items-center gap-2">
                               <span className="text-base">⏳</span>
                               <div className="flex flex-col">
-                                <span className="font-bold text-xs">ההזמנה עדיין בהכנה</span>
-                                <span className="text-[10px] opacity-85">מסרון מוכנות יישלח אוטומטית ברגע שההזמנה תסומן כהושלמה במטבח.</span>
+                                <span className="font-bold text-xs">{tr("ההזמנה עדיין בהכנה")}</span>
+                                <span className="text-[10px] opacity-85">{tr("מסרון מוכנות יישלח אוטומטית ברגע שההזמנה תסומן כהושלמה במטבח.")}</span>
                               </div>
                             </div>
                             <button 
                               onClick={(e) => { e.stopPropagation(); fetchSmsStatus(cleanPhone, status, true); }}
                               className="p-1.5 bg-gray-200 hover:bg-gray-300 rounded-lg text-gray-600 transition-all cursor-pointer"
-                              title="רענן"
+                              title={tr("רענן")}
                             >
                               <RefreshCcw size={12} />
                             </button>
@@ -1335,14 +1336,14 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                           <div className="flex items-center gap-2">
                             <span className="text-base">💬</span>
                             <div className="flex flex-col">
-                              <span className="font-bold text-xs">לא נשלחה הודעה</span>
-                              <span className="text-[10px] opacity-85">לא נמצאו לוגים של מסרונים למספר {cleanPhone} עבור הזמנה זו.</span>
+                              <span className="font-bold text-xs">{tr("לא נשלחה הודעה")}</span>
+                              <span className="text-[10px] opacity-85">{tr("לא נמצאו לוגים של מסרונים למספר")}{" "}{cleanPhone}{" "}{tr("עבור הזמנה זו.")}</span>
                             </div>
                           </div>
                           <button 
                             onClick={(e) => { e.stopPropagation(); fetchSmsStatus(cleanPhone, status, true); }}
                             className="p-1.5 bg-gray-200 hover:bg-gray-300 rounded-lg text-gray-500 transition-all cursor-pointer"
-                            title="רענן"
+                            title={tr("רענן")}
                           >
                             <RefreshCcw size={12} />
                           </button>
@@ -1361,7 +1362,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                       onClick={(e) => e.stopPropagation()}
                     >
                       <Phone size={14} />
-                      התקשר ללקוח ({cleanPhone})
+                      {tr("התקשר ללקוח (")}{cleanPhone})
                     </a>
                   </div>
                 )}
@@ -1391,7 +1392,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
   const smsSentCount = todaySmsLogs.filter(log => log.status === 'success' || log.status === 'sent').length;
 
   return (
-    <div className="space-y-4 pb-20 p-4 font-heebo" dir="rtl">
+    <div className="space-y-4 pb-20 p-4 font-heebo" dir={uiDir()}>
       {/* Top Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         
@@ -1400,14 +1401,14 @@ const SalesDashboard = ({ mode = 'orders' }) => {
           <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-8 -mt-8 pointer-events-none" />
           
           <div className="flex justify-between items-center relative z-10">
-            <span className="text-xs font-black uppercase tracking-wider text-blue-200">מחזור המכירות של היום</span>
-            <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">יומי</span>
+            <span className="text-xs font-black uppercase tracking-wider text-blue-200">{tr("מחזור המכירות של היום")}</span>
+            <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">{tr("יומי")}</span>
           </div>
 
           <div className="flex items-center justify-between my-2 relative z-10">
             <button
               onClick={goToPreviousPeriod}
-              aria-label="יום קודם"
+              aria-label={tr("יום קודם")}
               className="p-2 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all active:scale-90"
             >
               <ChevronRight size={20} />
@@ -1421,7 +1422,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
             <button
               onClick={goToNextPeriod}
               disabled={isNextDisabled()}
-              aria-label="יום הבא"
+              aria-label={tr("יום הבא")}
               className={`p-2 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all active:scale-90 ${isNextDisabled() ? 'opacity-20 pointer-events-none' : ''}`}
             >
               <ChevronLeft size={20} />
@@ -1429,31 +1430,31 @@ const SalesDashboard = ({ mode = 'orders' }) => {
           </div>
 
           <div className="text-center text-[10px] text-blue-200/70 border-t border-white/10 pt-2 relative z-10">
-            השוואה ליום מקביל שבוע שעבר: {formatCurrency(previousStats.total)} ({percentageChange >= 0 ? '+' : ''}{percentageChange.toFixed(1)}%)
+            {tr("השוואה ליום מקביל שבוע שעבר:")}{" "}{formatCurrency(previousStats.total)} ({percentageChange >= 0 ? '+' : ''}{percentageChange.toFixed(1)}%)
           </div>
         </div>
 
         {/* Orders & SMS Summary Metrics Card */}
         <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm flex flex-col justify-between h-44">
-          <span className="text-xs font-black text-slate-400 uppercase tracking-wider">נתוני הזמנות ומסרונים</span>
+          <span className="text-xs font-black text-slate-400 uppercase tracking-wider">{tr("נתוני הזמנות ומסרונים")}</span>
           
           <div className="grid grid-cols-3 gap-2 text-center py-2">
             <div className="flex flex-col items-center border-l border-slate-100 last:border-0">
               <span className="text-3xl font-black text-amber-500">{activeOrdersCount}</span>
-              <span className="text-[10px] text-slate-500 font-black mt-1">על הפס</span>
+              <span className="text-[10px] text-slate-500 font-black mt-1">{tr("על הפס")}</span>
             </div>
             <div className="flex flex-col items-center border-l border-slate-100 last:border-0">
               <span className="text-3xl font-black text-emerald-500">{completedOrdersCount}</span>
-              <span className="text-[10px] text-slate-500 font-black mt-1">הושלמו</span>
+              <span className="text-[10px] text-slate-500 font-black mt-1">{tr("הושלמו")}</span>
             </div>
             <div className="flex flex-col items-center">
               <span className="text-3xl font-black text-cyan-500">{smsSentCount}</span>
-              <span className="text-[10px] text-slate-500 font-black mt-1">נשלחו SMS</span>
+              <span className="text-[10px] text-slate-500 font-black mt-1">{tr("נשלחו SMS")}</span>
             </div>
           </div>
 
           <div className="text-[10px] text-slate-400 text-center border-t border-slate-50 pt-2 font-bold">
-            נכון ליום {getPeriodLabel()}
+            {tr("נכון ליום")}{" "}{getPeriodLabel()}
           </div>
         </div>
 
@@ -1464,12 +1465,12 @@ const SalesDashboard = ({ mode = 'orders' }) => {
         {/* Chart 1: Sales by Hour */}
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col justify-center h-40">
           <h3 className="font-bold text-gray-800 mb-1 text-sm px-2 flex justify-between items-center h-6">
-            <span>מכירות לפי שעות</span>
+            <span>{tr("מכירות לפי שעות")}</span>
             <BarChart3 size={16} className="text-blue-500" />
           </h3>
           <div className="flex-1 w-full min-h-0 text-xs mt-1">
             {graphData.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-gray-400 text-xs text-center border border-dashed border-gray-100 rounded-lg">אין נתונים להצגה</div>
+              <div className="h-full flex items-center justify-center text-gray-400 text-xs text-center border border-dashed border-gray-100 rounded-lg">{tr("אין נתונים להצגה")}</div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={graphData} margin={{ top: 5, right: 10, left: -25, bottom: 0 }}>
@@ -1500,12 +1501,12 @@ const SalesDashboard = ({ mode = 'orders' }) => {
         {/* Chart 2: Average Prep Time by Hour */}
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col justify-center h-40">
           <h3 className="font-bold text-gray-800 mb-1 text-sm px-2 flex justify-between items-center h-6">
-            <span>זמני הכנה ממוצעים לפי שעות</span>
+            <span>{tr("זמני הכנה ממוצעים לפי שעות")}</span>
             <Clock size={16} className="text-amber-500" />
           </h3>
           <div className="flex-1 w-full min-h-0 text-xs mt-1">
             {hourlyMetrics.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-gray-400 text-xs text-center border border-dashed border-gray-100 rounded-lg">אין נתונים להצגה</div>
+              <div className="h-full flex items-center justify-center text-gray-400 text-xs text-center border border-dashed border-gray-100 rounded-lg">{tr("אין נתונים להצגה")}</div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={hourlyMetrics} margin={{ top: 5, right: 10, left: -25, bottom: 0 }}>
@@ -1520,7 +1521,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                     fontSize={9}
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={val => `${val} דק׳`}
+                    tickFormatter={val => tr("{0} דק׳", val)}
                   />
                   <Bar
                     dataKey="avgPrepTime"
@@ -1538,9 +1539,9 @@ const SalesDashboard = ({ mode = 'orders' }) => {
       <div className="flex justify-center gap-2 pt-2 pb-1">
         <div className="flex bg-gray-100 p-1 rounded-xl w-full max-w-lg border border-slate-200/50 shadow-inner">
           {[
-            { id: 'in_progress', label: 'בהכנה', count: activeOrders.length, color: 'text-amber-600', activeBg: 'bg-amber-500 text-white shadow-sm font-black' },
-            { id: 'ready', label: 'מוכנות', count: readyOrders.length, color: 'text-green-600', activeBg: 'bg-green-600 text-white shadow-sm font-black' },
-            { id: 'completed', label: 'הושלמו', count: completedOrders.length, color: 'text-slate-650', activeBg: 'bg-slate-600 text-white shadow-sm font-black' }
+            { id: 'in_progress', label: tr("בהכנה"), count: activeOrders.length, color: 'text-amber-600', activeBg: 'bg-amber-500 text-white shadow-sm font-black' },
+            { id: 'ready', label: tr("מוכנות"), count: readyOrders.length, color: 'text-green-600', activeBg: 'bg-green-600 text-white shadow-sm font-black' },
+            { id: 'completed', label: tr("הושלמו"), count: completedOrders.length, color: 'text-slate-650', activeBg: 'bg-slate-600 text-white shadow-sm font-black' }
           ].map(pill => {
             const isActive = selectedStatusFilter === pill.id;
             return (
@@ -1570,14 +1571,14 @@ const SalesDashboard = ({ mode = 'orders' }) => {
             completedOrders;
 
           const labelStr = 
-            selectedStatusFilter === 'in_progress' ? 'בהכנה' :
-            selectedStatusFilter === 'ready' ? 'מוכנות' :
-            'שהושלמו';
+            selectedStatusFilter === 'in_progress' ? tr("בהכנה") :
+            selectedStatusFilter === 'ready' ? tr("מוכנות") :
+            tr("שהושלמו");
 
           if (filteredOrders.length === 0) {
             return (
               <div className="text-center py-12 text-slate-400 border border-dashed border-slate-200 rounded-2xl text-sm bg-white/50">
-                אין הזמנות {labelStr} כעת
+                {tr("אין הזמנות")}{" "}{labelStr}{" "}{tr("כעת")}
               </div>
             );
           }

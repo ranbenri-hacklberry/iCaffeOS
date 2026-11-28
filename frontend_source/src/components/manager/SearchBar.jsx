@@ -1,7 +1,8 @@
 import React from 'react';
 import { Search, X } from 'lucide-react';
+import { tr } from '@/lib/i18n/tr';
 
-const SearchBar = ({ value, onChange, placeholder = 'חיפוש לפי שם או קטגוריה' }) => {
+const SearchBar = ({ value, onChange, placeholder = tr("חיפוש לפי שם או קטגוריה") }) => {
   return (
     <div className="w-full mb-6">
       <div className="relative">
@@ -16,7 +17,7 @@ const SearchBar = ({ value, onChange, placeholder = 'חיפוש לפי שם או
           <button
             onClick={() => onChange('')}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 bg-gray-100 rounded-full p-0.5"
-            aria-label="נקה חיפוש"
+            aria-label={tr("נקה חיפוש")}
           >
             <X size={14} />
           </button>

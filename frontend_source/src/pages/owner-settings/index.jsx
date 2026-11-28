@@ -10,6 +10,7 @@ import AccountantAccess from '@/components/settings/AccountantAccess';
 import WhatsAppConnect from '@/components/settings/WhatsAppConnect';
 import ApiValidationSettings from '@/components/settings/ApiValidationSettings';
 import SecuritySettings from '@/components/settings/SecuritySettings';
+import { tr, uiDir, getLang, setLang, LANGUAGES } from '@/lib/i18n/tr';
 
 const OwnerSettings = () => {
     const navigate = useNavigate();
@@ -18,13 +19,13 @@ const OwnerSettings = () => {
 
     const t = (key) => {
         const translations = {
-            'title': 'הגדרות בעלים (Owner)',
-            'subtitle': 'ניהול חיבורים ושירותים רגישים',
-            'geminiSaveSuccess': '✅ מפתח Gemini נשמר בהצלחה!',
-            'grokSaveSuccess': '✅ מפתח Grok נשמר בהצלחה!',
-            'saveError': '❌ שגיאה בשמירת המפתח',
-            'comingSoon': 'בקרוב',
-            'language': 'שפה'
+            'title': tr("הגדרות בעלים (Owner)"),
+            'subtitle': tr("ניהול חיבורים ושירותים רגישים"),
+            'geminiSaveSuccess': tr("✅ מפתח Gemini נשמר בהצלחה!"),
+            'grokSaveSuccess': tr("✅ מפתח Grok נשמר בהצלחה!"),
+            'saveError': tr("❌ שגיאה בשמירת המפתח"),
+            'comingSoon': tr("בקרוב"),
+            'language': tr("שפה")
         };
         return translations[key] || key;
     };
@@ -37,7 +38,7 @@ const OwnerSettings = () => {
     const [isSavingGemini, setIsSavingGemini] = useState(false);
     const [isSavingGrok, setIsSavingGrok] = useState(false);
     const [folderId, setFolderId] = useState(null);
-    const [currentLanguage, setCurrentLanguage] = useState('he');
+    const [currentLanguage, setCurrentLanguage] = useState(getLang());
 
     useEffect(() => {
         const fetchData = async () => {
@@ -56,10 +57,7 @@ const OwnerSettings = () => {
                 if (bizError) throw bizError;
                 setGoogleStatus(bizData?.is_google_connected ? 'connected' : 'disconnected');
 
-                // Set current language from business config
-                if (bizData?.language) {
-                    setCurrentLanguage(bizData.language);
-                }
+                // Interface language is per device (localStorage), see LanguageSwitcher
 
                 // Check key existence from business_secrets (RLS-protected)
                 const { data: secretsData } = await supabase
@@ -126,24 +124,14 @@ const OwnerSettings = () => {
         }
     };
 
-    const handleLanguageChange = async (language) => {
-        try {
-            // Save language preference to business_config table
-            const { error } = await supabase
-                .from('businesses')
-                .update({ language })
-                .eq('id', currentUser.business_id);
-
-            if (error) throw error;
-
-            setCurrentLanguage(language);
-        } catch (err) {
-            console.error('Error saving language preference:', err);
-        }
+    // Interface language is a per-device preference (localStorage), not a business setting.
+    const handleLanguageChange = (language) => {
+        setCurrentLanguage(language);
+        setLang(language);
     };
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC] p-6 font-heebo" dir="rtl">
+        <div className="min-h-screen bg-[#F8FAFC] p-6 font-heebo" dir={uiDir()}>
             <div className="max-w-4xl mx-auto space-y-8">
 
                 {/* Header with Back Button */}
@@ -169,8 +157,7 @@ const OwnerSettings = () => {
                             onChange={(e) => handleLanguageChange(e.target.value)}
                             className="bg-white border border-slate-200 text-slate-900 px-3 py-1 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
                         >
-                            <option value="he">עברית</option>
-                            <option value="en">English</option>
+                            {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.label}</option>)}
                         </select>
                     </div>
                 </div>

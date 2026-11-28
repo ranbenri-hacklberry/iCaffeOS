@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { X, Check } from 'lucide-react';
 import { db } from '@/db/database';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const LiteModifierModal = ({ item, onClose, onConfirm }) => {
     const [loading, setLoading] = useState(true);
@@ -101,7 +102,7 @@ const LiteModifierModal = ({ item, onClose, onConfirm }) => {
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200" dir="rtl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200" dir={uiDir()}>
             <div className="bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden border border-slate-700 flex flex-col max-h-[90vh]">
 
                 {/* Header */}
@@ -110,7 +111,7 @@ const LiteModifierModal = ({ item, onClose, onConfirm }) => {
                         <h2 className="text-xl font-black text-white">{item.name}</h2>
                         {item.current_stock !== null && item.current_stock !== undefined && (
                             <p className="text-xs font-bold text-emerald-400">
-                                {item.inventory_settings?.prepType === 'defrost' ? 'מופשרים:' : 'מוכנים:'} {item.current_stock}
+                                {item.inventory_settings?.prepType === 'defrost' ? tr("מופשרים:") : tr("מוכנים:")} {item.current_stock}
                             </p>
                         )}
                     </div>
@@ -123,7 +124,7 @@ const LiteModifierModal = ({ item, onClose, onConfirm }) => {
                 <div className="p-4 overflow-y-auto flex-1 custom-scrollbar space-y-6">
                     {groups.length === 0 ? (
                         <div className="text-center py-10 text-slate-500">
-                            אין אפשרויות בחירה לפריט זה
+                            {tr("אין אפשרויות בחירה לפריט זה")}
                         </div>
                     ) : (
                         groups.map(group => (
@@ -165,7 +166,7 @@ const LiteModifierModal = ({ item, onClose, onConfirm }) => {
                         className="w-full py-3.5 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-black rounded-xl text-lg shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2"
                     >
                         <Check size={24} />
-                        <span>הוסף להזמנה</span>
+                        <span>{tr("הוסף להזמנה")}</span>
                     </button>
                 </div>
 

@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 class ErrorBoundary extends Component {
     constructor(props) {
@@ -22,22 +23,22 @@ class ErrorBoundary extends Component {
     render() {
         if (this.state.hasError) {
             return (
-                <div className="flex flex-col items-center justify-center min-h-[200px] p-8 bg-red-50 rounded-xl border border-red-200 text-center" dir="rtl">
+                <div className="flex flex-col items-center justify-center min-h-[200px] p-8 bg-red-50 rounded-xl border border-red-200 text-center" dir={uiDir()}>
                     <AlertTriangle className="text-red-500 mb-4" size={48} />
-                    <h2 className="text-xl font-bold text-red-800 mb-2">משהו השתבש</h2>
+                    <h2 className="text-xl font-bold text-red-800 mb-2">{tr("משהו השתבש")}</h2>
                     <p className="text-sm text-red-600 mb-4">
-                        {this.props.fallbackMessage || 'אירעה שגיאה בטעינת הרכיב. נסה שוב או פנה לתמיכה.'}
+                        {this.props.fallbackMessage || tr("אירעה שגיאה בטעינת הרכיב. נסה שוב או פנה לתמיכה.")}
                     </p>
                     <button
                         onClick={this.handleRetry}
                         className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition font-bold"
                     >
                         <RefreshCw size={16} />
-                        נסה שוב
+                        {tr("נסה שוב")}
                     </button>
                     {process.env.NODE_ENV === 'development' && this.state.error && (
                         <details className="mt-4 text-left text-xs text-red-700 bg-red-100 p-2 rounded max-w-full overflow-auto">
-                            <summary className="cursor-pointer font-bold">פרטים טכניים</summary>
+                            <summary className="cursor-pointer font-bold">{tr("פרטים טכניים")}</summary>
                             <pre className="mt-2 whitespace-pre-wrap">{this.state.error.toString()}</pre>
                         </details>
                     )}

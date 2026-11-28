@@ -3,6 +3,7 @@ import { Eye, EyeOff, Copy, Check, Lock, Loader2, Key, Edit2, ExternalLink, Aler
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
+import { tr } from '@/lib/i18n/tr';
 
 const maskKey = (key) => {
     if (!key || key.length < 8) return key;
@@ -63,7 +64,7 @@ const ApiKeyField = ({
                         <Key size={18} className="text-blue-400" />
                         <h3 className="text-lg font-bold text-slate-900">
                             {label}
-                            {optional && <span className="text-sm text-slate-500 mr-2">(אופציונלי)</span>}
+                            {optional && <span className="text-sm text-slate-500 mr-2">{tr("(אופציונלי)")}</span>}
                         </h3>
                     </div>
                     <p className="text-slate-400 text-sm leading-relaxed mb-3">{description}</p>
@@ -91,7 +92,7 @@ const ApiKeyField = ({
                         className="inline-flex items-center gap-2 text-emerald-400 hover:text-emerald-300 text-sm font-medium transition-colors group"
                     >
                         <DollarSign size={14} className="group-hover:translate-x-0.5 transition-transform" />
-                        מחירון מלא
+                        {tr("מחירון מלא")}
                     </a>
                 )}
             </div>
@@ -119,7 +120,7 @@ const ApiKeyField = ({
                         type={isEditing ? "text" : "password"}
                         value={displayValue || ''}
                         onChange={(e) => onChange(fieldKey, e.target.value)}
-                        placeholder={placeholder || "הזן מפתח API..."}
+                        placeholder={placeholder || tr("הזן מפתח API...")}
                         disabled={!isEditing}
                         className={`w-full bg-slate-50 text-slate-900 px-4 py-3.5 rounded-xl border transition-all font-mono text-sm tracking-wide ${isEditing
                             ? 'border-orange-400 ring-2 ring-orange-500/20'
@@ -139,7 +140,7 @@ const ApiKeyField = ({
                         ? 'bg-green-500/20 border-green-500/50 text-green-400 hover:bg-green-500/30'
                         : 'bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-900 border-slate-200 hover:border-slate-300'
                         } ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}
-                    title={isEditing ? "שמור שינויים" : "ערוך מפתח"}
+                    title={isEditing ? tr("שמור שינויים") : tr("ערוך מפתח")}
                 >
                     {isSaving ? (
                         <Loader2 size={20} className="animate-spin" />
@@ -156,7 +157,7 @@ const ApiKeyField = ({
                     onClick={handleCopy}
                     disabled={!value}
                     className="bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-900 p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed w-14 flex items-center justify-center"
-                    title="העתק מפתח"
+                    title={tr("העתק מפתח")}
                 >
                     <AnimatePresence mode='wait'>
                         {isCopied ? (
@@ -240,7 +241,7 @@ export default function ApiValidationSettings() {
                     kling_access_key: accessKeyMatch[1].trim(),
                     kling_secret_key: secretKeyMatch[1].trim()
                 }));
-                setMessage({ type: 'success', text: 'שני מפתחות Kling זוהו והופרדו אוטומטית! ✨' });
+                setMessage({ type: 'success', text: tr("שני מפתחות Kling זוהו והופרדו אוטומטית! ✨") });
                 setTimeout(() => setMessage(null), 3000);
                 return;
             }
@@ -261,11 +262,11 @@ export default function ApiValidationSettings() {
 
             if (error) throw error;
 
-            setMessage({ type: 'success', text: `${field} נשמר בהצלחה` });
+            setMessage({ type: 'success', text: tr("{0} נשמר בהצלחה", field) });
             setTimeout(() => setMessage(null), 2000);
         } catch (err) {
             console.error('Error saving field:', err);
-            setMessage({ type: 'error', text: 'שגיאה בשמירת המפתח' });
+            setMessage({ type: 'error', text: tr("שגיאה בשמירת המפתח") });
         }
     };
 
@@ -283,20 +284,20 @@ export default function ApiValidationSettings() {
             const result = await window.electron.youtube.testApiKey(keys.youtube_api_key);
 
             if (result.success) {
-                setMessage({ type: 'success', text: 'חיבור ל-YouTube עבר בהצלחה! ✅' });
+                setMessage({ type: 'success', text: tr("חיבור ל-YouTube עבר בהצלחה! ✅") });
             } else {
                 // Distinguish errors
-                let msg = 'שגיאה בחיבור ל-YouTube';
-                if (result.errorType === 'QUOTA') msg = 'המכסה היומית נגמרה (Quota Exceeded) ⚠️';
-                else if (result.errorType === 'AUTH') msg = 'מפתח API שגוי או לא פעיל ❌';
-                else if (result.errorType === 'NETWORK') msg = 'שגיאת רשת - בדוק חיבור אינטרנט 🌐';
-                else msg = `שגיאה: ${result.message}`;
+                let msg = tr("שגיאה בחיבור ל-YouTube");
+                if (result.errorType === 'QUOTA') msg = tr("המכסה היומית נגמרה (Quota Exceeded) ⚠️");
+                else if (result.errorType === 'AUTH') msg = tr("מפתח API שגוי או לא פעיל ❌");
+                else if (result.errorType === 'NETWORK') msg = tr("שגיאת רשת - בדוק חיבור אינטרנט 🌐");
+                else msg = tr("שגיאה: {0}", result.message);
 
                 setMessage({ type: 'error', text: msg });
             }
         } catch (err) {
             console.error('Test failed:', err);
-            setMessage({ type: 'error', text: 'שגיאה בבדיקת החיבור' });
+            setMessage({ type: 'error', text: tr("שגיאה בבדיקת החיבור") });
         } finally {
             setIsTestingYouTube(false);
         }
@@ -323,8 +324,8 @@ export default function ApiValidationSettings() {
                             <Lock className="w-8 h-8" />
                         </div>
                         <div>
-                            <h2 className="text-3xl font-bold text-slate-900 mb-2">מפתחות API ומערכת</h2>
-                            <p className="text-slate-400 text-base">נהל את הגישה לשירותים חיצוניים (AI, SMS, WhatsApp) בצורה מאובטחת</p>
+                            <h2 className="text-3xl font-bold text-slate-900 mb-2">{tr("מפתחות API ומערכת")}</h2>
+                            <p className="text-slate-400 text-base">{tr("נהל את הגישה לשירותים חיצוניים (AI, SMS, WhatsApp) בצורה מאובטחת")}</p>
                         </div>
                     </div>
                 </div>
@@ -337,11 +338,11 @@ export default function ApiValidationSettings() {
                         onChange={handleChange}
                         onSave={handleFieldSave}
                         placeholder="AIza..."
-                        description="מפתח Google Gemini משמש להפעלת Maya - העוזרת הדיגיטלית המבוססת בינה מלאכותית. Maya יכולה לנהל צ'אטים עם לקוחות, לבנות אפליקציות פשוטות, ליצור תמונות ווידאו, ולתת תובנות עסקיות חכמות."
-                        linkText="קבל מפתח API חינם מ-Google AI Studio"
+                        description={tr("מפתח Google Gemini משמש להפעלת Maya - העוזרת הדיגיטלית המבוססת בינה מלאכותית. Maya יכולה לנהל צ'אטים עם לקוחות, לבנות אפליקציות פשוטות, ליצור תמונות ווידאו, ולתת תובנות עסקיות חכמות.")}
+                        linkText={tr("קבל מפתח API חינם מ-Google AI Studio")}
                         linkUrl="https://aistudio.google.com/app/apikey"
                         pricingUrl="https://ai.google.dev/pricing"
-                        costInfo="מכסה חינמית: 60 בקשות לדקה (1,500 ליום). טקסט: $0.075/$0.30 למיליון tokens. תמונות: $0.00025 לתמונה. וידאו: $0.0002 לשנייה."
+                        costInfo={tr("מכסה חינמית: 60 בקשות לדקה (1,500 ליום). טקסט: $0.075/$0.30 למיליון tokens. תמונות: $0.00025 לתמונה. וידאו: $0.0002 לשנייה.")}
                     />
 
                     <ApiKeyField
@@ -351,11 +352,11 @@ export default function ApiValidationSettings() {
                         onChange={handleChange}
                         onSave={handleFieldSave}
                         placeholder="sk-ant-..."
-                        description="מפתח Claude API מ-Anthropic - מודל ה-AI המתקדם ביותר לשיחות מורכבות, כתיבה יצירתית, ניתוח מסמכים, וקידוד. Claude מצטיין בהבנת הקשר ובמשימות שדורשות חשיבה מעמיקה."
-                        linkText="קבל מפתח API מ-Anthropic Console"
+                        description={tr("מפתח Claude API מ-Anthropic - מודל ה-AI המתקדם ביותר לשיחות מורכבות, כתיבה יצירתית, ניתוח מסמכים, וקידוד. Claude מצטיין בהבנת הקשר ובמשימות שדורשות חשיבה מעמיקה.")}
+                        linkText={tr("קבל מפתח API מ-Anthropic Console")}
                         linkUrl="https://console.anthropic.com/"
                         pricingUrl="https://www.anthropic.com/api"
-                        costInfo="Claude Haiku: $0.25/$1.25 למיליון tokens. Claude Sonnet: $3/$15 למיליון tokens. Claude Opus: $15/$75 למיליון tokens. תמיכה בתמונות, מסמכים, וניתוח קוד."
+                        costInfo={tr("Claude Haiku: $0.25/$1.25 למיליון tokens. Claude Sonnet: $3/$15 למיליון tokens. Claude Opus: $15/$75 למיליון tokens. תמיכה בתמונות, מסמכים, וניתוח קוד.")}
                     />
 
                     <ApiKeyField
@@ -365,12 +366,12 @@ export default function ApiValidationSettings() {
                         onChange={handleChange}
                         onSave={handleFieldSave}
                         placeholder="xai-..."
-                        description="מפתח xAI Grok משמש כגיבוי חכם למודלי AI אחרים. Grok מצטיין בניתוח נתונים בזמן אמת, הבנת טרנדים עסקיים, ומתן תובנות מבוססות מידע עדכני מהאינטרנט."
-                        linkText="קבל מפתח API מ-xAI Console"
+                        description={tr("מפתח xAI Grok משמש כגיבוי חכם למודלי AI אחרים. Grok מצטיין בניתוח נתונים בזמן אמת, הבנת טרנדים עסקיים, ומתן תובנות מבוססות מידע עדכני מהאינטרנט.")}
+                        linkText={tr("קבל מפתח API מ-xAI Console")}
                         linkUrl="https://console.x.ai/"
                         pricingUrl="https://docs.x.ai/docs/overview#pricing"
-                        costInfo="Grok Beta: $5 למיליון tokens קלט, $15 למיליון tokens פלט. גישה לנתונים בזמן אמת מ-X/Twitter."
-                        availability="שים לב: שירות xAI עדיין בשלבי Beta ולא תמיד זמין לכולם. ייתכנו רשימות המתנה."
+                        costInfo={tr("Grok Beta: $5 למיליון tokens קלט, $15 למיליון tokens פלט. גישה לנתונים בזמן אמת מ-X/Twitter.")}
+                        availability={tr("שים לב: שירות xAI עדיין בשלבי Beta ולא תמיד זמין לכולם. ייתכנו רשימות המתנה.")}
                     />
 
                     <ApiKeyField
@@ -380,11 +381,11 @@ export default function ApiValidationSettings() {
                         onChange={handleChange}
                         onSave={handleFieldSave}
                         placeholder="AQE...BgMY"
-                        description="Access Key של Kling AI - נדרש יחד עם Secret Key ליצירת סרטונים מתקדמים מטקסט."
-                        linkText="הירשם ל-Kling AI"
+                        description={tr("Access Key של Kling AI - נדרש יחד עם Secret Key ליצירת סרטונים מתקדמים מטקסט.")}
+                        linkText={tr("הירשם ל-Kling AI")}
                         linkUrl="https://klingai.com/"
                         pricingUrl="https://klingai.com/pricing"
-                        costInfo="תוכנית חינמית: 66 קרדיטים ליום. Standard: $8/חודש (660 קרדיטים). Pro: $28/חודש (3,300 קרדיטים). וידאו 5 שניות = 10 קרדיטים."
+                        costInfo={tr("תוכנית חינמית: 66 קרדיטים ליום. Standard: $8/חודש (660 קרדיטים). Pro: $28/חודש (3,300 קרדיטים). וידאו 5 שניות = 10 קרדיטים.")}
                         optional={true}
                     />
 
@@ -395,8 +396,8 @@ export default function ApiValidationSettings() {
                         onChange={handleChange}
                         onSave={handleFieldSave}
                         placeholder="GN...NP"
-                        description="Secret Key של Kling AI - נדרש יחד עם Access Key. מושלם ליצירת תוכן שיווקי, הדמיות מוצר, וסרטוני פרסום מקצועיים."
-                        linkText="הירשם ל-Kling AI"
+                        description={tr("Secret Key של Kling AI - נדרש יחד עם Access Key. מושלם ליצירת תוכן שיווקי, הדמיות מוצר, וסרטוני פרסום מקצועיים.")}
+                        linkText={tr("הירשם ל-Kling AI")}
                         linkUrl="https://klingai.com/"
                         optional={true}
                     />
@@ -407,12 +408,12 @@ export default function ApiValidationSettings() {
                         value={keys.global_sms_api_key}
                         onChange={handleChange}
                         onSave={handleFieldSave}
-                        placeholder="מפתח ספק SMS..."
-                        description="מפתח SMS משמש לשליחת התראות והודעות ללקוחות - אישורי הזמנה, קודי אימות, עדכוני סטטוס. חיוני לתקשורת אוטומטית עם לקוחות."
-                        linkText="הירשם ל-Global SMS (או ספק SMS ישראלי אחר)"
+                        placeholder={tr("מפתח ספק SMS...")}
+                        description={tr("מפתח SMS משמש לשליחת התראות והודעות ללקוחות - אישורי הזמנה, קודי אימות, עדכוני סטטוס. חיוני לתקשורת אוטומטית עם לקוחות.")}
+                        linkText={tr("הירשם ל-Global SMS (או ספק SMS ישראלי אחר)")}
                         linkUrl="https://www.globalsms.co.il/"
                         pricingUrl="https://www.globalsms.co.il/pricing"
-                        costInfo="עלות משתנה לפי ספק - בדרך כלל 0.15-0.40 ₪ להודעה. בדוק חבילות מנוי לחיסכון."
+                        costInfo={tr("עלות משתנה לפי ספק - בדרך כלל 0.15-0.40 ₪ להודעה. בדוק חבילות מנוי לחיסכון.")}
                     />
 
                     <ApiKeyField
@@ -421,12 +422,12 @@ export default function ApiValidationSettings() {
                         value={keys.whatsapp_api_key}
                         onChange={handleChange}
                         onSave={handleFieldSave}
-                        placeholder="לשימוש ב-Cloud API בלבד"
-                        description="מפתח WhatsApp Cloud API מאפשר שליחת הודעות ישירות ב-WhatsApp ללקוחות. אופציונלי - רק אם בחרת בגישת Cloud API במקום WhatsApp Web סטנדרטי."
-                        linkText="הגדר WhatsApp Business API דרך Meta"
+                        placeholder={tr("לשימוש ב-Cloud API בלבד")}
+                        description={tr("מפתח WhatsApp Cloud API מאפשר שליחת הודעות ישירות ב-WhatsApp ללקוחות. אופציונלי - רק אם בחרת בגישת Cloud API במקום WhatsApp Web סטנדרטי.")}
+                        linkText={tr("הגדר WhatsApp Business API דרך Meta")}
                         linkUrl="https://business.facebook.com/latest/whatsapp_manager"
                         pricingUrl="https://developers.facebook.com/docs/whatsapp/pricing"
-                        costInfo="1,000 השיחות הראשונות בחודש חינם, אחר כך ~$0.005-0.09 להודעה (משתנה לפי מדינה)."
+                        costInfo={tr("1,000 השיחות הראשונות בחודש חינם, אחר כך ~$0.005-0.09 להודעה (משתנה לפי מדינה).")}
                         optional={true}
                     />
                 </div>
@@ -437,9 +438,9 @@ export default function ApiValidationSettings() {
                         <div className="w-8 h-8 rounded-lg bg-red-500/20 text-red-500 flex items-center justify-center">
                             <span className="text-xs font-black">YT</span>
                         </div>
-                        שירותי מדיה (מוזיקה ווידאו)
+                        {tr("שירותי מדיה (מוזיקה ווידאו)")}
                     </h3>
-                    <p className="text-slate-400 text-sm">הגדרות עבור נגן המוזיקה החכם והורדת תכנים</p>
+                    <p className="text-slate-400 text-sm">{tr("הגדרות עבור נגן המוזיקה החכם והורדת תכנים")}</p>
                 </div>
 
                 <div className="space-y-6">
@@ -448,7 +449,7 @@ export default function ApiValidationSettings() {
                             <div>
                                 <h3 className="text-lg font-bold text-slate-900 mb-1">YouTube Data API Key</h3>
                                 <p className="text-slate-400 text-sm leading-relaxed mb-3">
-                                    נדרש עבור החיפוש החכם בנגן המוזיקה ("Smart Search") וניהול מכסות.
+                                    {tr("נדרש עבור החיפוש החכם בנגן המוזיקה (\"Smart Search\") וניהול מכסות.")}
                                 </p>
                             </div>
                             <div className="flex gap-2">
@@ -458,7 +459,7 @@ export default function ApiValidationSettings() {
                                     rel="noreferrer"
                                     className="text-xs bg-slate-50 hover:bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg border border-slate-200 transition-colors"
                                 >
-                                    השג מפתח
+                                    {tr("השג מפתח")}
                                 </a>
                             </div>
                         </div>
@@ -477,7 +478,7 @@ export default function ApiValidationSettings() {
                             <button
                                 onClick={() => handleFieldSave('youtube_api_key', keys.youtube_api_key)}
                                 className="bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-900 p-3.5 rounded-xl border border-slate-200 transition-all active:scale-95"
-                                title="שמור מפתח"
+                                title={tr("שמור מפתח")}
                             >
                                 <Check size={20} />
                             </button>
@@ -486,14 +487,14 @@ export default function ApiValidationSettings() {
                                 disabled={!keys.youtube_api_key || isTestingYouTube}
                                 className="bg-red-600 hover:bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed text-white px-4 py-3.5 rounded-xl font-medium transition-all active:scale-95 flex items-center gap-2"
                             >
-                                {isTestingYouTube ? <Loader2 size={18} className="animate-spin" /> : 'בדוק חיבור'}
+                                {isTestingYouTube ? <Loader2 size={18} className="animate-spin" /> : tr("בדוק חיבור")}
                             </button>
                         </div>
 
                         <div className="flex items-start gap-2 bg-slate-50 border border-slate-200 rounded-lg p-3">
                             <AlertTriangle size={16} className="text-yellow-500 mt-0.5 flex-shrink-0" />
                             <p className="text-slate-400 text-xs">
-                                המערכת מוגבלת ל-9,000 יחידות ליום. במידה והמכסה תגמר, החיפוש יעבור למצב "Offline" באופן אוטומטי עד לחצות.
+                                {tr("המערכת מוגבלת ל-9,000 יחידות ליום. במידה והמכסה תגמר, החיפוש יעבור למצב \"Offline\" באופן אוטומטי עד לחצות.")}
                             </p>
                         </div>
                     </div>

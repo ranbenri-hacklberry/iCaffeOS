@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { CreditCard, Banknote, Gift, X } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const LitePaymentModal = ({ total, onClose, onPaymentComplete }) => {
     const [isProcessing, setIsProcessing] = React.useState(false);
@@ -14,7 +15,7 @@ const LitePaymentModal = ({ total, onClose, onPaymentComplete }) => {
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in zoom-in duration-200" dir="rtl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in zoom-in duration-200" dir={uiDir()}>
             <div className="bg-slate-900 w-full max-w-sm rounded-[2rem] shadow-2xl overflow-hidden border border-slate-700 flex flex-col max-h-[90vh]">
 
                 <div className="bg-slate-800 p-6 text-center border-b border-slate-700 relative shrink-0">
@@ -25,7 +26,7 @@ const LitePaymentModal = ({ total, onClose, onPaymentComplete }) => {
                     >
                         <X size={20} />
                     </button>
-                    <h2 className="text-slate-400 text-sm font-bold uppercase tracking-wider mb-1">סכום לתשלום</h2>
+                    <h2 className="text-slate-400 text-sm font-bold uppercase tracking-wider mb-1">{tr("סכום לתשלום")}</h2>
                     <div className="text-5xl font-black text-white">
                         ₪{total}
                     </div>
@@ -35,17 +36,17 @@ const LitePaymentModal = ({ total, onClose, onPaymentComplete }) => {
                     {/* Customer Details Inputs */}
                     <div className="mb-6 space-y-3">
                         <div>
-                            <label className="block text-slate-400 text-xs font-bold mb-1 mr-1">שם הלקוח (אופציונלי)</label>
+                            <label className="block text-slate-400 text-xs font-bold mb-1 mr-1">{tr("שם הלקוח (אופציונלי)")}</label>
                             <input
                                 type="text"
                                 value={customerName}
                                 onChange={(e) => setCustomerName(e.target.value)}
                                 className="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-3 text-white focus:border-amber-500 focus:outline-none transition-colors text-right font-bold"
-                                placeholder="הכנס שם..."
+                                placeholder={tr("הכנס שם...")}
                             />
                         </div>
                         <div>
-                            <label className="block text-slate-400 text-xs font-bold mb-1 mr-1">מספר טלפון (ל-SMS)</label>
+                            <label className="block text-slate-400 text-xs font-bold mb-1 mr-1">{tr("מספר טלפון (ל-SMS)")}</label>
                             <input
                                 type="tel"
                                 value={phoneNumber}
@@ -68,7 +69,7 @@ const LitePaymentModal = ({ total, onClose, onPaymentComplete }) => {
                                     <CreditCard size={24} />
                                 </div>
                                 <div className="text-right">
-                                    <div className="text-white font-bold text-lg">כרטיס אשראי</div>
+                                    <div className="text-white font-bold text-lg">{tr("כרטיס אשראי")}</div>
                                 </div>
                             </div>
                         </button>
@@ -83,7 +84,7 @@ const LitePaymentModal = ({ total, onClose, onPaymentComplete }) => {
                                     <Banknote size={24} />
                                 </div>
                                 <div className="text-right">
-                                    <div className="text-white font-bold text-lg">מזומן</div>
+                                    <div className="text-white font-bold text-lg">{tr("מזומן")}</div>
                                 </div>
                             </div>
                         </button>
@@ -98,7 +99,7 @@ const LitePaymentModal = ({ total, onClose, onPaymentComplete }) => {
                                     <Gift size={24} />
                                 </div>
                                 <div className="text-right">
-                                    <div className="text-white font-bold text-lg">אחר</div>
+                                    <div className="text-white font-bold text-lg">{tr("אחר")}</div>
                                 </div>
                             </div>
                         </button>

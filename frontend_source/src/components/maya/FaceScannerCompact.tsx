@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Webcam from 'react-webcam';
 import * as faceapi from 'face-api.js';
 import { Camera, CheckCircle, Loader2, AlertCircle } from 'lucide-react';
+import { tr } from '@/lib/i18n/tr';
 
 interface FaceScannerCompactProps {
   onScanComplete: (embedding: Float32Array, confidence: number) => void;
@@ -157,7 +158,7 @@ export const FaceScannerCompact: React.FC<FaceScannerCompactProps> = ({
             className="flex flex-col items-center gap-3"
           >
             <Loader2 className="w-10 h-10 text-cyan-400 animate-spin" />
-            <p className="text-white/70 text-sm">טוען מודלים...</p>
+            <p className="text-white/70 text-sm">{tr("טוען מודלים...")}</p>
           </motion.div>
         )}
 
@@ -171,7 +172,7 @@ export const FaceScannerCompact: React.FC<FaceScannerCompactProps> = ({
             className="flex flex-col items-center gap-4 w-full"
           >
             {/* Title */}
-            <h3 className="text-base font-bold text-white">התמקם מול המצלמה</h3>
+            <h3 className="text-base font-bold text-white">{tr("התמקם מול המצלמה")}</h3>
 
             {/* Webcam with Ring */}
             <div className="relative">
@@ -238,7 +239,7 @@ export const FaceScannerCompact: React.FC<FaceScannerCompactProps> = ({
 
             {/* Progress Text */}
             <p className="text-white/60 text-xs">
-              {embeddings.length > 0 ? `צילום ${embeddings.length}/${FRAMES_TO_CAPTURE}...` : 'מחפש פנים...'}
+              {embeddings.length > 0 ? tr("צילום {0}/{1}...", embeddings.length, FRAMES_TO_CAPTURE) : tr("מחפש פנים...")}
             </p>
           </motion.div>
         )}
@@ -258,9 +259,9 @@ export const FaceScannerCompact: React.FC<FaceScannerCompactProps> = ({
             >
               <CheckCircle className="w-16 h-16 text-green-400" />
             </motion.div>
-            <h3 className="text-lg font-bold text-white">זוהה בהצלחה! ✓</h3>
+            <h3 className="text-lg font-bold text-white">{tr("זוהה בהצלחה! ✓")}</h3>
             <p className="text-white/60 text-xs">
-              {(detectionScore * 100).toFixed(0)}% דיוק
+              {(detectionScore * 100).toFixed(0)}{tr("% דיוק")}
             </p>
           </motion.div>
         )}
@@ -274,8 +275,8 @@ export const FaceScannerCompact: React.FC<FaceScannerCompactProps> = ({
             className="flex flex-col items-center gap-3"
           >
             <AlertCircle className="w-12 h-12 text-red-400" />
-            <h3 className="text-base font-bold text-white">שגיאה</h3>
-            <p className="text-red-400 text-xs">לא ניתן לטעון זיהוי פנים</p>
+            <h3 className="text-base font-bold text-white">{tr("שגיאה")}</h3>
+            <p className="text-red-400 text-xs">{tr("לא ניתן לטעון זיהוי פנים")}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -289,7 +290,7 @@ export const FaceScannerCompact: React.FC<FaceScannerCompactProps> = ({
           onClick={onSwitchToPIN}
           className="mt-2 text-white/50 hover:text-white/80 text-xs font-medium transition"
         >
-          או השתמש ב-PIN
+          {tr("או השתמש ב-PIN")}
         </motion.button>
       )}
     </div>

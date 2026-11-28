@@ -4,6 +4,7 @@ import { X, Plus, Minus, Trash2, Save, Pencil, Check, ChevronDown } from "lucide
 import { supabase } from "@/lib/supabase";
 import { InventoryItem, Supplier, PackagingLevel } from "@/pages/ipad_inventory/types";
 import { sanitizeNumeric } from "@/pages/ipad_inventory/utils/packagingUtils";
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const MotionDiv = motion.div as any;
 
@@ -84,23 +85,23 @@ const isLiquidUnit = (u: string) => ["מ\"ל", "ליטר", "L"].includes(u);
 const getAvailableCountSteps = (unit: string) => {
     if (unit === "גרם" || unit === "grams") {
         return [
-            { label: "100 גרם", value: 100 },
-            { label: "50 גרם", value: 50 },
-            { label: "10 גרם", value: 10 },
-            { label: "1 גרם", value: 1 }
+            { label: tr("100 גרם"), value: 100 },
+            { label: tr("50 גרם"), value: 50 },
+            { label: tr("10 גרם"), value: 10 },
+            { label: tr("1 גרם"), value: 1 }
         ];
     }
     if (unit === "ק\"ג" || unit === "ליטר" || unit === "L") {
         return [
-            { label: "1 שלם", value: 1 },
-            { label: "½ חצי (0.5)", value: 0.5 },
-            { label: "0.1 (100 גרם/מ״ל)", value: 0.1 }
+            { label: tr("1 שלם"), value: 1 },
+            { label: tr("½ חצי (0.5)"), value: 0.5 },
+            { label: tr("0.1 (100 גרם/מ״ל)"), value: 0.1 }
         ];
     }
     return [
-        { label: "1 שלם", value: 1 },
-        { label: "½ חצי", value: 0.5 },
-        { label: "¼ רבע", value: 0.25 }
+        { label: tr("1 שלם"), value: 1 },
+        { label: tr("½ חצי"), value: 0.5 },
+        { label: tr("¼ רבע"), value: 0.25 }
     ];
 };
 
@@ -136,7 +137,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
     // ─── Form State ──────────────────────────────────────────────────────────
     const buildInitialFormData = (): FormData => {
         if (item) {
-            const currentUnit = item.unit || (item.base_unit && item.base_unit !== "g" && item.base_unit !== "ml" ? item.base_unit : "יח׳");
+            const currentUnit = item.unit || (item.base_unit && item.base_unit !== "g" && item.base_unit !== "ml" ? item.base_unit : tr("יח׳"));
             const pkg = item.packaging || item.settings?.packaging;
             const levels: PackagingLevel[] = pkg?.levels?.length
                 ? pkg.levels
@@ -164,7 +165,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                 order_step: item.order_step || "",
             };
         }
-        const initialUnit = initialData?.unit || "יח׳";
+        const initialUnit = initialData?.unit || tr("יח׳");
         const defaultRecipeStep = isWeightUnit(initialUnit) ? 10 : 1;
         return {
             name: "",
@@ -285,36 +286,36 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
 
         switch (priceViewMode) {
             case "kg": {
-                if (unit === "גרם" || unit === "grams") return { price: cpu * 1000, label: "לק\"ג" };
-                if (unit === "מ\"ל") return { price: cpu * 1000, label: "לליטר" };
-                if (isLiquid) return { price: cpu, label: "לליטר" };
-                if (wpu > 0 && !isWeight) return { price: cpu / (wpu / 1000), label: "לק\"ג" };
-                return { price: cpu, label: "לק\"ג" };
+                if (unit === "גרם" || unit === "grams") return { price: cpu * 1000, label: tr("לק\"ג") };
+                if (unit === "מ\"ל") return { price: cpu * 1000, label: tr("לליטר") };
+                if (isLiquid) return { price: cpu, label: tr("לליטר") };
+                if (wpu > 0 && !isWeight) return { price: cpu / (wpu / 1000), label: tr("לק\"ג") };
+                return { price: cpu, label: tr("לק\"ג") };
             }
 
             case "package": {
                 const pkgLabel = (() => {
-                    if (baseQty <= 1) return `ל${unit}`;
+                    if (baseQty <= 1) return tr("ל{0}", unit);
                     if ((unit === "גרם" || unit === "grams") && baseQty >= 1000)
-                        return `לאריזה (${(baseQty / 1000).toFixed(2)} ק\"ג)`;
+                        return tr("לאריזה ({0} ק\"ג)", (baseQty / 1000).toFixed(2));
                     if (unit === "מ\"ל" && baseQty >= 1000)
-                        return `לאריזה (${(baseQty / 1000).toFixed(2)} ליטר)`;
-                    return `לאריזה (${baseQty} ${unit})`;
+                        return tr("לאריזה ({0} ליטר)", (baseQty / 1000).toFixed(2));
+                    return tr("לאריזה ({0} {1})", baseQty, unit);
                 })();
                 return { price: pkgPrice, label: pkgLabel };
             }
 
             case "gram":
-                if (unit === "ק\"ג") return { price: cpu / 1000, label: "לגרם" };
-                if (unit === "גרם" || unit === "grams") return { price: cpu, label: "לגרם" };
-                if (unit === "L" || unit === "ליטר") return { price: cpu / 1000, label: "למ\"ל" };
-                if (unit === "מ\"ל") return { price: cpu, label: "למ\"ל" };
-                if (wpu > 0) return { price: cpu / wpu, label: "לגרם" };
-                return { price: cpu, label: "לגרם" };
+                if (unit === "ק\"ג") return { price: cpu / 1000, label: tr("לגרם") };
+                if (unit === "גרם" || unit === "grams") return { price: cpu, label: tr("לגרם") };
+                if (unit === "L" || unit === "ליטר") return { price: cpu / 1000, label: tr("למ\"ל") };
+                if (unit === "מ\"ל") return { price: cpu, label: tr("למ\"ל") };
+                if (wpu > 0) return { price: cpu / wpu, label: tr("לגרם") };
+                return { price: cpu, label: tr("לגרם") };
 
             case "unit":
             default:
-                return { price: cpu, label: `ל${unit}` };
+                return { price: cpu, label: tr("ל{0}", unit) };
         }
     };
 
@@ -329,22 +330,22 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
         const levels = formData.packaging_levels;
 
         if (isWeight) {
-            modes.push({ key: "kg", label: isLiquid ? "ליטר" : "ק\"ג", price: (unit === "גרם" || unit === "מ\"ל") ? cpuLocal * 1000 : cpuLocal });
+            modes.push({ key: "kg", label: isLiquid ? tr("ליטר") : tr("ק\"ג"), price: (unit === "גרם" || unit === "מ\"ל") ? cpuLocal * 1000 : cpuLocal });
             for (let i = levels.length - 1; i >= 1; i--) {
                 const l = levels[i];
                 if (l.name) modes.push({ key: `pkg_${i}`, label: l.name, price: cpuLocal * l.qty, subLabel: `${l.qty} ${levels[0].name}` });
             }
-            modes.push({ key: "gram", label: isLiquid ? "מ\"ל" : "גרם", price: (unit === "ק\"ג" || unit === "L" || unit === "ליטר") ? cpuLocal / 1000 : cpuLocal });
+            modes.push({ key: "gram", label: isLiquid ? tr("מ\"ל") : tr("גרם"), price: (unit === "ק\"ג" || unit === "L" || unit === "ליטר") ? cpuLocal / 1000 : cpuLocal });
         } else {
             // Discrete item (יח׳, שקית, מארז...)
-            modes.push({ key: "unit", label: `ל${unit}`, price: cpuLocal });
+            modes.push({ key: "unit", label: tr("ל{0}", unit), price: cpuLocal });
             for (let i = levels.length - 1; i >= 1; i--) {
                 const l = levels[i];
                 if (l.name) modes.push({ key: `pkg_${i}`, label: l.name, price: cpuLocal * l.qty, subLabel: `${l.qty} ${levels[0].name}` });
             }
             if (wpu > 0 && cpuLocal > 0) {
                 const pricePerKg = cpuLocal / (wpu / 1000);
-                modes.push({ key: "kg", label: "לק\"ג", price: pricePerKg, subLabel: `${wpu} גרם ל${unit}` });
+                modes.push({ key: "kg", label: tr("לק\"ג"), price: pricePerKg, subLabel: tr("{0} גרם ל{1}", wpu, unit) });
             }
         }
 
@@ -425,7 +426,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
             .insert({ name: newSupplierName.trim(), business_id: businessId })
             .select("id")
             .single();
-        if (error) { alert("שגיאה ביצירת ספק: " + error.message); return; }
+        if (error) { alert(tr("שגיאה ביצירת ספק: ") + error.message); return; }
         if (data) {
             updateField("supplier_id", String(data.id));
             setIsCreatingSupplier(false);
@@ -437,10 +438,10 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
 
     const validatePackaging = (): string | null => {
         const levels = formData.packaging_levels;
-        if (!Number.isInteger(levels[0].qty) || levels[0].qty <= 0) return "רמת בסיס: הכמות חייבת להיות מספר שלם וחיובי";
+        if (!Number.isInteger(levels[0].qty) || levels[0].qty <= 0) return tr("רמת בסיס: הכמות חייבת להיות מספר שלם וחיובי");
         for (let i = 1; i < levels.length; i++) {
-            if (!levels[i].name.trim()) return `רמה ${i + 1}: יש להזין שם`;
-            if (!Number.isInteger(levels[i].qty) || levels[i].qty <= 0) return `רמה ${i + 1}: הכמות חייבת להיות מספר שלם וחיובי`;
+            if (!levels[i].name.trim()) return tr("רמה {0}: יש להזין שם", i + 1);
+            if (!Number.isInteger(levels[i].qty) || levels[i].qty <= 0) return tr("רמה {0}: הכמות חייבת להיות מספר שלם וחיובי", i + 1);
         }
         return null;
     };
@@ -448,7 +449,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
     // ─── Save ────────────────────────────────────────────────────────────────
 
     const handleSave = async () => {
-        if (!formData.name.trim()) { alert("יש להזין שם פריט"); return; }
+        if (!formData.name.trim()) { alert(tr("יש להזין שם פריט")); return; }
 
         const packagingError = validatePackaging();
         if (packagingError) { alert(packagingError); return; }
@@ -513,7 +514,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
             onClose();
         } catch (err: any) {
             console.error("❌ [InventoryModal] Save error:", err);
-            alert("שגיאה בשמירה: " + (err?.message || "שגיאה לא ידועה"));
+            alert(tr("שגיאה בשמירה: ") + (err?.message || tr("שגיאה לא ידועה")));
         } finally {
             setIsSaving(false);
         }
@@ -523,14 +524,14 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
 
     const handleDelete = async () => {
         if (!item) return;
-        if (!window.confirm(`האם למחוק את "${item.name}" מהמלאי? פעולה זו בלתי הפיכה.`)) return;
+        if (!window.confirm(tr("האם למחוק את \"{0}\" מהמלאי? פעולה זו בלתי הפיכה.", item.name))) return;
         try {
             const { error } = await supabase.from("inventory_items").delete().eq("id", item.id);
             if (error) throw error;
             onSaved();
             onClose();
         } catch (err: any) {
-            alert("שגיאה במחיקה: " + err.message);
+            alert(tr("שגיאה במחיקה: ") + err.message);
         }
     };
 
@@ -543,29 +544,29 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
 
     const yieldNum = Number(formData.yield_percentage) || 100;
     const yieldHint = yieldNum < 100
-        ? `${100 - yieldNum}% פחת — מ-1 ק\"ג תשתמש ב-${yieldNum * 10} גרם`
-        : "ללא פחת — 100% מהמוצר בשימוש";
+        ? tr("{0}% פחת — מ-1 ק\"ג תשתמש ב-{1} גרם", 100 - yieldNum, yieldNum * 10)
+        : tr("ללא פחת — 100% מהמוצר בשימוש");
 
     const isWeight = isWeightUnit(formData.unit);
     const recipeSteps = isWeight
-        ? [{ label: "1 גרם", value: 1 }, { label: "5 גרם", value: 5 }, { label: "10 גרם", value: 10 }]
+        ? [{ label: tr("1 גרם"), value: 1 }, { label: tr("5 גרם"), value: 5 }, { label: tr("10 גרם"), value: 10 }]
         : [{ label: `1 ${formData.unit}`, value: 1 }, { label: `0.5 ${formData.unit}`, value: 0.5 }, { label: `0.25 ${formData.unit}`, value: 0.25 }];
 
-    const countStepHint = `ספירה באייפד תעלה/תרד בקפיצות של ${formData.count_step} ${formData.unit}`;
+    const countStepHint = tr("ספירה באייפד תעלה/תרד בקפיצות של {0} {1}", formData.count_step, formData.unit);
     const recipeStepHint = isWeight
-        ? `מתכונים יחשבו בקפיצות של ${formData.recipe_step} גרם`
-        : `מתכונים יחשבו בקפיצות של ${formData.recipe_step} ${formData.unit}`;
+        ? tr("מתכונים יחשבו בקפיצות של {0} גרם", formData.recipe_step)
+        : tr("מתכונים יחשבו בקפיצות של {0} {1}", formData.recipe_step, formData.unit);
 
     const wpuNum = Number(formData.weight_per_unit) || 0;
     const cpu = Number(formData.cost_per_unit) || 0;
     const wpuHint = (() => {
-        if (wpuNum <= 0) return "💡 הגדר משקל/תכולה ליחידה לצורך דיוק בפודקוסט ובמתכונים";
+        if (wpuNum <= 0) return tr("💡 הגדר משקל/תכולה ליחידה לצורך דיוק בפודקוסט ובמתכונים");
         if (cpu > 0) {
             const pricePerKg = cpu / (wpuNum / 1000);
             const agorotPerGram = (pricePerKg / 1000) * 100;
-            return `💡 משקל יחידה: ${wpuNum} ${isLiquidUnit(formData.unit) ? "מ״ל" : "גרם"} • = ₪${pricePerKg.toFixed(2)} לק\"ג (${agorotPerGram.toFixed(1)} אג׳ לגרם)`;
+            return tr("💡 משקל יחידה: {0} {1} • = ₪{2} לק\"ג ({3} אג׳ לגרם)", wpuNum, isLiquidUnit(formData.unit) ? "מ״ל" : "גרם", pricePerKg.toFixed(2), agorotPerGram.toFixed(1));
         }
-        return `💡 משקל יחידה: ${wpuNum} ${isLiquidUnit(formData.unit) ? "מ״ל" : "גרם"} (הספירה עצמה מתבצעת ב${formData.unit})`;
+        return tr("💡 משקל יחידה: {0} {1} (הספירה עצמה מתבצעת ב{2})", wpuNum, isLiquidUnit(formData.unit) ? "מ״ל" : "גרם", formData.unit);
     })();
 
     // ─── Render helpers ──────────────────────────────────────────────────────
@@ -649,7 +650,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                         transition={{ duration: 0.2 }}
                         onClick={(e: React.MouseEvent) => e.stopPropagation()}
                         className="w-full h-full md:w-full md:max-w-2xl md:h-auto md:max-h-[90vh] bg-slate-50 md:rounded-3xl md:shadow-2xl flex flex-col overflow-hidden"
-                        dir="rtl"
+                        dir={uiDir()}
                     >
                         {/* ─── Sticky Header ───────────────────────────── */}
                         <div className="sticky top-0 z-10 bg-white border-b border-slate-100 shadow-sm shrink-0 px-4 md:px-5 pt-3 md:pt-4 pb-3">
@@ -658,7 +659,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                     type="text"
                                     value={formData.name}
                                     onChange={e => updateField("name", e.target.value)}
-                                    placeholder={isEditMode ? "שם הפריט" : "שם הפריט החדש *"}
+                                    placeholder={isEditMode ? tr("שם הפריט") : tr("שם הפריט החדש *")}
                                     className="flex-1 text-lg md:text-xl font-black text-slate-900 bg-transparent border-none outline-none placeholder:text-slate-300 min-w-0"
                                     autoFocus={!isEditMode}
                                 />
@@ -679,10 +680,10 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                             {isPriceEditing && (
                                 <div className="mb-2 bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-3">
                                     <div>
-                                        <span className="text-xs font-black text-emerald-700 block mb-2">מחיר קנייה ואריזה ראשית</span>
+                                        <span className="text-xs font-black text-emerald-700 block mb-2">{tr("מחיר קנייה ואריזה ראשית")}</span>
                                         <div className="grid grid-cols-3 gap-2">
                                             <div>
-                                                <label className="block text-[10px] font-bold text-emerald-600 mb-1">סוג אריזה</label>
+                                                <label className="block text-[10px] font-bold text-emerald-600 mb-1">{tr("סוג אריזה")}</label>
                                                 <SelectWrapper>
                                                     <select
                                                         value={formData.packaging_levels.length > 1 ? (formData.packaging_levels[formData.packaging_levels.length - 1]?.name || "") : ""}
@@ -697,13 +698,13 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                         }}
                                                         className="w-full h-10 bg-white border border-emerald-300 rounded-lg pr-2 pl-8 text-sm font-bold text-slate-700 focus:outline-none focus:border-emerald-500 appearance-none"
                                                     >
-                                                        <option value="">ללא אריזת אב</option>
+                                                        <option value="">{tr("ללא אריזת אב")}</option>
                                                         {PACKAGING_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                                                     </select>
                                                 </SelectWrapper>
                                             </div>
                                             <div>
-                                                <label className="block text-[10px] font-bold text-emerald-600 mb-1">כמות ב{formData.unit}</label>
+                                                <label className="block text-[10px] font-bold text-emerald-600 mb-1">{tr("כמות ב")}{formData.unit}</label>
                                                 <input
                                                     type="number"
                                                     inputMode="numeric"
@@ -720,7 +721,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                 />
                                             </div>
                                             <div>
-                                                <label className="block text-[10px] font-bold text-emerald-600 mb-1">מחיר לאריזה (₪)</label>
+                                                <label className="block text-[10px] font-bold text-emerald-600 mb-1">{tr("מחיר לאריזה (₪)")}</label>
                                                 <input
                                                     type="number"
                                                     inputMode="decimal"
@@ -733,13 +734,13 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                         </div>
                                         {Number(editPkgPrice) > 0 && Number(editPkgQty) > 0 && (
                                             <p className="text-xs text-emerald-600 font-medium mt-1">
-                                                = ₪{(Number(editPkgPrice) / Number(editPkgQty)).toFixed(2)} ל{formData.unit}
+                                                = ₪{(Number(editPkgPrice) / Number(editPkgQty)).toFixed(2)}{" "}{tr("ל")}{formData.unit}
                                             </p>
                                         )}
                                     </div>
 
                                     <div className="border-t border-emerald-200 pt-3">
-                                        <span className="text-xs font-black text-teal-700 block mb-2">תת-אריזות (אופציונלי)</span>
+                                        <span className="text-xs font-black text-teal-700 block mb-2">{tr("תת-אריזות (אופציונלי)")}</span>
                                         {formData.packaging_levels.slice(1, -1).map((level, idx) => {
                                             const realIdx = idx + 1;
                                             const cpu = Number(formData.cost_per_unit) || (Number(editPkgPrice) / (Number(editPkgQty) || 1));
@@ -748,12 +749,12 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                 <div key={realIdx} className="grid grid-cols-3 gap-2 mb-2 items-center">
                                                     <SelectWrapper>
                                                         <select value={level.name} onChange={e => updatePackagingLevel(realIdx, "name", e.target.value)} className="w-full h-10 bg-white border border-teal-200 rounded-lg pr-2 pl-8 text-sm font-bold text-slate-700 focus:outline-none focus:border-teal-400 appearance-none">
-                                                            <option value="">בחר...</option>
+                                                            <option value="">{tr("בחר...")}</option>
                                                             {PACKAGING_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                                                         </select>
                                                     </SelectWrapper>
                                                     <div className="flex items-center gap-1">
-                                                        <input type="number" inputMode="numeric" value={level.qty || ""} onChange={e => updatePackagingLevel(realIdx, "qty", e.target.value)} placeholder="כמות" className="w-full h-10 bg-white border border-teal-200 rounded-lg px-2 text-sm font-bold text-slate-700 [appearance:textfield] focus:outline-none focus:border-teal-400" />
+                                                        <input type="number" inputMode="numeric" value={level.qty || ""} onChange={e => updatePackagingLevel(realIdx, "qty", e.target.value)} placeholder={tr("כמות")} className="w-full h-10 bg-white border border-teal-200 rounded-lg px-2 text-sm font-bold text-slate-700 [appearance:textfield] focus:outline-none focus:border-teal-400" />
                                                         <span className="text-[10px] text-slate-400 shrink-0">{formData.packaging_levels[0]?.name}</span>
                                                     </div>
                                                     <div className="flex items-center gap-1">
@@ -770,16 +771,16 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                 newLevels.splice(insertIdx, 0, { name: "", qty: 0, count_step: 1 });
                                                 updateField("packaging_levels", newLevels);
                                             }} className="w-full h-8 flex items-center justify-center gap-1.5 text-teal-600 font-bold text-xs bg-teal-50 hover:bg-teal-100 rounded-lg border border-dashed border-teal-200 transition">
-                                                <Plus size={14} /> הוסף תת-אריזה
+                                                <Plus size={14} />{" "}{tr("הוסף תת-אריזה")}
                                             </button>
                                         )}
                                     </div>
 
                                     <div className="flex gap-2 pt-1">
                                         <button onClick={confirmPriceEdit} className="h-9 px-4 bg-emerald-600 text-white rounded-lg font-black text-sm flex items-center gap-1.5 hover:bg-emerald-700 transition">
-                                            <Check size={14} /> אישור
+                                            <Check size={14} />{" "}{tr("אישור")}
                                         </button>
-                                        <button onClick={() => setIsPriceEditing(false)} className="h-9 px-3 text-slate-500 rounded-lg font-bold text-sm hover:bg-white transition">ביטול</button>
+                                        <button onClick={() => setIsPriceEditing(false)} className="h-9 px-3 text-slate-500 rounded-lg font-bold text-sm hover:bg-white transition">{tr("ביטול")}</button>
                                     </div>
                                 </div>
                             )}
@@ -789,13 +790,13 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                     onClick={() => setActiveTab("details")}
                                     className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === "details" ? "bg-orange-600 text-white shadow-md" : "text-slate-500 hover:bg-slate-50"}`}
                                 >
-                                    פרטים
+                                    {tr("פרטים")}
                                 </button>
                                 <button
                                     onClick={() => setActiveTab("advanced")}
                                     className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === "advanced" ? "bg-orange-600 text-white shadow-md" : "text-slate-500 hover:bg-slate-50"}`}
                                 >
-                                    מתקדם
+                                    {tr("מתקדם")}
                                 </button>
                             </div>
                         </div>
@@ -807,7 +808,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                 /* ═══ DETAILS TAB ═══ */
                                 <>
                                     {/* Supplier product names */}
-                                    <FieldLabel label="שמות בתעודות ספק" helper="כדי לזהות את הפריט אוטומטית מתעודות משלוח">
+                                    <FieldLabel label={tr("שמות בתעודות ספק")} helper={tr("כדי לזהות את הפריט אוטומטית מתעודות משלוח")}>
                                         <div className="flex flex-wrap gap-1.5 mb-1.5">
                                             {parseSupplierProductNames(formData.supplier_product_name).map((tag, i) => (
                                                 <span key={i} className="inline-flex items-center gap-1 bg-orange-50 text-orange-700 px-2.5 py-1 rounded-full text-xs font-bold border border-orange-100">
@@ -817,42 +818,42 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                             ))}
                                         </div>
                                         <div className="flex gap-1.5">
-                                            <input type="text" value={newTagInput} onChange={e => setNewTagInput(e.target.value)} onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag())} placeholder="הוסף שם..." className="modal-input flex-1 !h-10 text-xs" />
+                                            <input type="text" value={newTagInput} onChange={e => setNewTagInput(e.target.value)} onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag())} placeholder={tr("הוסף שם...")} className="modal-input flex-1 !h-10 text-xs" />
                                             <button onClick={addTag} className="h-10 px-3 bg-orange-50 text-orange-600 rounded-xl font-bold text-sm hover:bg-orange-100 transition shrink-0"><Plus size={14} /></button>
                                         </div>
                                     </FieldLabel>
 
                                     {/* Row: Supplier + Category */}
                                     <div className="grid grid-cols-2 gap-3">
-                                        <FieldLabel label="ספק">
+                                        <FieldLabel label={tr("ספק")}>
                                             {!isCreatingSupplier ? (
                                                 <SelectWrapper>
                                                     <select value={formData.supplier_id} onChange={e => { if (e.target.value === "__new__") { setIsCreatingSupplier(true); return; } updateField("supplier_id", e.target.value); }} className="modal-input appearance-none pr-4 pl-10">
-                                                        <option value="">ללא ספק</option>
+                                                        <option value="">{tr("ללא ספק")}</option>
                                                         {suppliers.map(s => <option key={s.id} value={String(s.id)}>{s.name}</option>)}
-                                                        <option value="__new__">+ הוסף ספק חדש</option>
+                                                        <option value="__new__">{tr("+ הוסף ספק חדש")}</option>
                                                     </select>
                                                 </SelectWrapper>
                                             ) : (
                                                 <div className="flex gap-1.5">
-                                                    <input type="text" value={newSupplierName} onChange={e => setNewSupplierName(e.target.value)} onKeyDown={e => e.key === "Enter" && handleCreateSupplier()} placeholder="שם הספק..." className="modal-input flex-1" autoFocus />
-                                                    <button onClick={handleCreateSupplier} className="h-12 px-4 bg-amber-500 text-white rounded-xl font-black text-sm shrink-0">צור</button>
+                                                    <input type="text" value={newSupplierName} onChange={e => setNewSupplierName(e.target.value)} onKeyDown={e => e.key === "Enter" && handleCreateSupplier()} placeholder={tr("שם הספק...")} className="modal-input flex-1" autoFocus />
+                                                    <button onClick={handleCreateSupplier} className="h-12 px-4 bg-amber-500 text-white rounded-xl font-black text-sm shrink-0">{tr("צור")}</button>
                                                     <button onClick={() => setIsCreatingSupplier(false)} className="h-12 px-2 text-slate-400 rounded-xl text-sm shrink-0">✕</button>
                                                 </div>
                                             )}
                                         </FieldLabel>
-                                        <FieldLabel label="קטגוריה">
+                                        <FieldLabel label={tr("קטגוריה")}>
                                             {!showCustomCategory ? (
                                                 <SelectWrapper>
                                                     <select value={formData.category} onChange={e => handleCategoryChange(e.target.value)} className="modal-input appearance-none pr-4 pl-10">
-                                                        <option value="">בחר קטגוריה...</option>
+                                                        <option value="">{tr("בחר קטגוריה...")}</option>
                                                         {allCategories.map(c => <option key={c} value={c}>{c}</option>)}
-                                                        <option value="__custom__">+ חדשה</option>
+                                                        <option value="__custom__">{tr("+ חדשה")}</option>
                                                     </select>
                                                 </SelectWrapper>
                                             ) : (
                                                 <div className="flex gap-1.5">
-                                                    <input type="text" value={customCategory} onChange={e => setCustomCategory(e.target.value)} placeholder="שם הקטגוריה..." className="modal-input flex-1" autoFocus />
+                                                    <input type="text" value={customCategory} onChange={e => setCustomCategory(e.target.value)} placeholder={tr("שם הקטגוריה...")} className="modal-input flex-1" autoFocus />
                                                     <button onClick={() => setShowCustomCategory(false)} className="h-12 px-2 text-slate-400 rounded-xl text-sm shrink-0">✕</button>
                                                 </div>
                                             )}
@@ -861,7 +862,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
 
                                     {/* Row: Basic Unit + Weight / Volume per unit */}
                                     <div className="grid grid-cols-2 gap-3 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm">
-                                        <FieldLabel label="יחידת ספירה" helper="היחידה בה נספר המלאי באייפד">
+                                        <FieldLabel label={tr("יחידת ספירה")} helper={tr("היחידה בה נספר המלאי באייפד")}>
                                             <SelectWrapper>
                                                 <select
                                                     value={formData.unit}
@@ -874,8 +875,8 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                         </FieldLabel>
 
                                         <FieldLabel
-                                            label="משקל / תכולה ליחידה"
-                                            helper={isLiquidUnit(formData.unit) ? "במ״ל (לחישוב פודקוסט)" : "בגרמים (לחישוב פודקוסט)"}
+                                            label={tr("משקל / תכולה ליחידה")}
+                                            helper={isLiquidUnit(formData.unit) ? tr("במ״ל (לחישוב פודקוסט)") : tr("בגרמים (לחישוב פודקוסט)")}
                                         >
                                             <div className="relative">
                                                 <input
@@ -887,7 +888,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                     className="modal-input [appearance:textfield] font-black text-slate-800 pr-3 pl-12"
                                                 />
                                                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-black text-slate-400 select-none">
-                                                    {isLiquidUnit(formData.unit) ? "מ״ל" : "גרם"}
+                                                    {isLiquidUnit(formData.unit) ? tr("מ״ל") : tr("גרם")}
                                                 </span>
                                             </div>
                                         </FieldLabel>
@@ -901,7 +902,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                     {/* Counting Steps Steppers */}
                                     <div className="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm space-y-2">
                                         <div className="flex items-center justify-between">
-                                            <span className="text-xs font-bold text-slate-600">קפיצת ספירה באייפד</span>
+                                            <span className="text-xs font-bold text-slate-600">{tr("קפיצת ספירה באייפד")}</span>
                                             <span className="text-[11px] font-bold text-orange-600">
                                                 {countStepHint}
                                             </span>
@@ -929,7 +930,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
 
                                     {/* Row: Current Stock & Location */}
                                     <div className="grid grid-cols-2 gap-3 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm">
-                                        <FieldLabel label="מלאי נוכחי בספירה" helper="ניתן לערוך ישירות או לאפס">
+                                        <FieldLabel label={tr("מלאי נוכחי בספירה")} helper={tr("ניתן לערוך ישירות או לאפס")}>
                                             <div className="flex items-center gap-2">
                                                 <div className="relative flex-1">
                                                     <input
@@ -948,19 +949,19 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                     type="button"
                                                     onClick={() => updateField("current_stock", 0)}
                                                     className="h-12 px-3 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-500 rounded-xl font-bold text-xs transition"
-                                                    title="אפס מלאי ל-0"
+                                                    title={tr("אפס מלאי ל-0")}
                                                 >
-                                                    איפוס
+                                                    {tr("איפוס")}
                                                 </button>
                                             </div>
                                         </FieldLabel>
 
-                                        <FieldLabel label="מיקום במחסן">
+                                        <FieldLabel label={tr("מיקום במחסן")}>
                                             <input
                                                 type="text"
                                                 value={formData.location}
                                                 onChange={e => updateField("location", e.target.value)}
-                                                placeholder="מקרר 1, מקפיא פירות, מדף יבשים..."
+                                                placeholder={tr("מקרר 1, מקפיא פירות, מדף יבשים...")}
                                                 className="modal-input font-medium"
                                             />
                                         </FieldLabel>
@@ -970,7 +971,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                 /* ═══ ADVANCED TAB ═══ */
                                 <>
                                     <div className="grid grid-cols-2 gap-3">
-                                        <FieldLabel label="קפיצת מתכון" helper={recipeStepHint}>
+                                        <FieldLabel label={tr("קפיצת מתכון")} helper={recipeStepHint}>
                                             <div className="flex gap-1 flex-wrap">
                                                 {recipeSteps.map(s => (
                                                     <button key={s.value} type="button" onClick={() => updateField("recipe_step", s.value)} className={`flex-1 min-w-[40px] h-10 rounded-xl text-xs font-black transition ${formData.recipe_step === s.value ? "bg-orange-600 text-white shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
@@ -979,7 +980,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                 ))}
                                             </div>
                                         </FieldLabel>
-                                        <FieldLabel label="אחוז ניצולת %" helper={yieldHint}>
+                                        <FieldLabel label={tr("אחוז ניצולת %")} helper={yieldHint}>
                                             <input type="number" inputMode="decimal" value={formData.yield_percentage} onChange={e => updateField("yield_percentage", e.target.value)} placeholder="100" className="modal-input [appearance:textfield]" />
                                         </FieldLabel>
                                     </div>
@@ -988,7 +989,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                     <div className="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm space-y-3">
                                         {formData.packaging_levels.length > 1 && (
                                             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                                                <span className="text-xs font-bold text-slate-500">יחידת מידה להגדרות מלאי</span>
+                                                <span className="text-xs font-bold text-slate-500">{tr("יחידת מידה להגדרות מלאי")}</span>
                                                 <div className="flex gap-1 bg-slate-100 p-1 rounded-xl">
                                                     {formData.packaging_levels.map((level, idx) => (
                                                         <button
@@ -997,7 +998,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                             onClick={() => setAdvPillLevel(idx)}
                                                             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${advPillLevel === idx ? "bg-orange-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-200"}`}
                                                         >
-                                                            {level.name || `רמה ${idx + 1}`}
+                                                            {level.name || tr("רמה {0}", idx + 1)}
                                                         </button>
                                                     ))}
                                                 </div>
@@ -1005,7 +1006,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                         )}
                                         <div className="grid grid-cols-2 gap-3">
                                             <StepperInput
-                                                label="מלאי מינימום (סף התראה)"
+                                                label={tr("מלאי מינימום (סף התראה)")}
                                                 value={displayedThreshold}
                                                 onChange={handleThresholdChange}
                                                 step={1}
@@ -1013,7 +1014,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                 suffix={currentLvl.name || formData.unit}
                                             />
                                             <StepperInput
-                                                label="מלאי יעד להשלמה (Par Level)"
+                                                label={tr("מלאי יעד להשלמה (Par Level)")}
                                                 value={displayedTarget}
                                                 onChange={handleTargetChange}
                                                 step={1}
@@ -1022,14 +1023,14 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                             />
                                         </div>
                                         <p className="text-[11px] text-slate-400 font-medium">
-                                            💡 מלאי היעד ישמש להפקת הזמנות רכש אוטומטיות מול הספק לפי ספירת המלאי (כמות להזמנה = יעד פחות מלאי נוכחי והזמנות פתוחות).
+                                            {tr("💡 מלאי היעד ישמש להפקת הזמנות רכש אוטומטיות מול הספק לפי ספירת המלאי (כמות להזמנה = יעד פחות מלאי נוכחי והזמנות פתוחות).")}
                                         </p>
                                     </div>
 
                                     {/* Row 2: Min order and Order step steppers */}
                                     <div className="grid grid-cols-2 gap-3 bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
                                         <StepperInput
-                                            label="מינימום הזמנה מספק"
+                                            label={tr("מינימום הזמנה מספק")}
                                             value={displayedMinOrder}
                                             onChange={handleMinOrderChange}
                                             step={1}
@@ -1037,7 +1038,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                             suffix={maxLvl.name || formData.unit}
                                         />
                                         <StepperInput
-                                            label="קפיצת הזמנה (מכפיל)"
+                                            label={tr("קפיצת הזמנה (מכפיל)")}
                                             value={displayedOrderStep}
                                             onChange={handleOrderStepChange}
                                             step={1}
@@ -1054,14 +1055,14 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                             {isEditMode && (
                                 <button onClick={handleDelete} className="h-10 px-3 bg-rose-50 text-rose-600 rounded-xl font-bold text-sm hover:bg-rose-100 transition flex items-center gap-2">
                                     <Trash2 size={16} />
-                                    <span className="hidden md:inline">מחק</span>
+                                    <span className="hidden md:inline">{tr("מחק")}</span>
                                 </button>
                             )}
                             <div className="flex-1" />
-                            <button onClick={onClose} className="h-10 px-4 text-slate-500 rounded-xl font-bold text-sm hover:bg-slate-100 transition">ביטול</button>
+                            <button onClick={onClose} className="h-10 px-4 text-slate-500 rounded-xl font-bold text-sm hover:bg-slate-100 transition">{tr("ביטול")}</button>
                             <button onClick={handleSave} disabled={isSaving} className="h-10 px-6 bg-orange-600 text-white rounded-xl font-black text-sm hover:bg-orange-700 transition flex items-center gap-2 shadow-sm active:scale-95 disabled:opacity-50">
                                 {isSaving ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Save size={16} />}
-                                {isEditMode ? "שמור" : "צור פריט"}
+                                {isEditMode ? tr("שמור") : tr("צור פריט")}
                             </button>
                         </div>
                     </MotionDiv>

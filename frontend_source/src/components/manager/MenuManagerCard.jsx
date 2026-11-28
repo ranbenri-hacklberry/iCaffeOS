@@ -1,5 +1,6 @@
 import React from 'react';
 import { Edit2, Image as ImageIcon, Eye, EyeOff, Flame, ShoppingBag, GitBranch } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const MenuManagerCard = ({
     item = null,
@@ -10,7 +11,7 @@ const MenuManagerCard = ({
     if (!item) {
         return (
             <div className="w-full h-20 bg-gray-100 rounded-xl animate-pulse flex items-center justify-center">
-                <span className="text-gray-400 text-sm">פריט חסר</span>
+                <span className="text-gray-400 text-sm">{tr("פריט חסר")}</span>
             </div>
         );
     }
@@ -68,8 +69,8 @@ const MenuManagerCard = ({
             const remainingHours = diffHours % 24;
 
             let timeLabel = '';
-            if (diffDays > 0) timeLabel = `${diffDays} ימים ו-${remainingHours} שעות`;
-            else timeLabel = `${diffHours} שעות`;
+            if (diffDays > 0) timeLabel = tr("{0} ימים ו-{1} שעות", diffDays, remainingHours);
+            else timeLabel = tr("{0} שעות", diffHours);
 
             return { state: 'future', timeLabel, price: safeItem.sale_price };
         } else if ((!start || now >= start) && (!end || now <= end)) {
@@ -94,7 +95,7 @@ const MenuManagerCard = ({
                     ? 'opacity-60 bg-gray-50'
                     : 'hover:shadow-md hover:border-blue-200 hover:bg-blue-50/50'
                 }`}
-            dir="rtl"
+            dir={uiDir()}
             role="button"
             tabIndex={0}
             onClick={handleCardClick}
@@ -103,7 +104,7 @@ const MenuManagerCard = ({
                     handleCardClick();
                 }
             }}
-            aria-label={`ניהול פריט: ${safeItem.name}`}
+            aria-label={tr("ניהול פריט: {0}", safeItem.name)}
         >
             {/* 🖼️ Image Section */}
             <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0 relative">
@@ -130,7 +131,7 @@ const MenuManagerCard = ({
                 )}
                 {saleInfo.state === 'future' && (
                     <div className="absolute top-0 right-0 bg-amber-500 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-bl-lg">
-                        בקרוב
+                        {tr("בקרוב")}
                     </div>
                 )}
 
@@ -139,21 +140,21 @@ const MenuManagerCard = ({
                     const routing = safeItem.kds_routing_logic;
                     if (routing === 'MADE_TO_ORDER') {
                         return (
-                            <div className="absolute bottom-0 right-0 bg-orange-500/90 backdrop-blur-sm text-white p-1 rounded-tl-lg shadow-sm" title="דורש הכנה">
+                            <div className="absolute bottom-0 right-0 bg-orange-500/90 backdrop-blur-sm text-white p-1 rounded-tl-lg shadow-sm" title={tr("דורש הכנה")}>
                                 <Flame size={10} strokeWidth={3} />
                             </div>
                         );
                     }
                     if (routing === 'GRAB_AND_GO') {
                         return (
-                            <div className="absolute bottom-0 right-0 bg-emerald-500/90 backdrop-blur-sm text-white p-1 rounded-tl-lg shadow-sm" title="מוכן להגשה (Grab & Go)">
+                            <div className="absolute bottom-0 right-0 bg-emerald-500/90 backdrop-blur-sm text-white p-1 rounded-tl-lg shadow-sm" title={tr("מוכן להגשה (Grab & Go)")}>
                                 <ShoppingBag size={10} strokeWidth={3} />
                             </div>
                         );
                     }
                     if (routing === 'CONDITIONAL') {
                         return (
-                            <div className="absolute bottom-0 right-0 bg-purple-500/90 backdrop-blur-sm text-white p-1 rounded-tl-lg shadow-sm" title="מותנה (לפי בחירת קופאי)">
+                            <div className="absolute bottom-0 right-0 bg-purple-500/90 backdrop-blur-sm text-white p-1 rounded-tl-lg shadow-sm" title={tr("מותנה (לפי בחירת קופאי)")}>
                                 <GitBranch size={10} strokeWidth={3} />
                             </div>
                         );
@@ -186,7 +187,7 @@ const MenuManagerCard = ({
                                 ₪{Number(safeItem.price).toFixed(2)}
                             </span>
                             <span className="text-[10px] text-amber-600 font-bold block mt-0.5">
-                                ₪{saleInfo.price} בעוד {saleInfo.timeLabel}
+                                ₪{saleInfo.price}{" "}{tr("בעוד")}{" "}{saleInfo.timeLabel}
                             </span>
                         </div>
                     ) : (
@@ -206,8 +207,8 @@ const MenuManagerCard = ({
                             ? 'bg-green-50 text-green-600 hover:bg-green-100 border border-green-200'
                             : 'bg-red-50 text-red-600 hover:bg-red-100 border border-red-200'
                         }`}
-                    title={isAvailable ? 'הסתר פריט' : 'הצג פריט'}
-                    aria-label={isAvailable ? 'הסתר פריט' : 'הצג פריט'}
+                    title={isAvailable ? tr("הסתר פריט") : tr("הצג פריט")}
+                    aria-label={isAvailable ? tr("הסתר פריט") : tr("הצג פריט")}
                 >
                     {isAvailable ? <Eye size={16} /> : <EyeOff size={16} />}
                 </button>

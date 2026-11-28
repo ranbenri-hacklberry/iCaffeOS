@@ -11,15 +11,16 @@ import {
     Package, Clock, ChefHat, CheckCircle, Truck,
     Home, RefreshCw, MapPin, Phone
 } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 // Status steps for timeline
 const STATUS_STEPS = [
-    { key: 'new', label: 'התקבלה', icon: Package },
-    { key: 'pending', label: 'מאושרת', icon: Clock },
-    { key: 'in_prep', label: 'בהכנה', icon: ChefHat },
-    { key: 'ready', label: 'מוכנה', icon: CheckCircle },
-    { key: 'shipped', label: 'בדרך אליך', icon: Truck },
-    { key: 'delivered', label: 'נמסרה', icon: Home }
+    { key: 'new', label: tr("התקבלה"), icon: Package },
+    { key: 'pending', label: tr("מאושרת"), icon: Clock },
+    { key: 'in_prep', label: tr("בהכנה"), icon: ChefHat },
+    { key: 'ready', label: tr("מוכנה"), icon: CheckCircle },
+    { key: 'shipped', label: tr("בדרך אליך"), icon: Truck },
+    { key: 'delivered', label: tr("נמסרה"), icon: Home }
 ];
 
 export default function OrderTrackingPage() {
@@ -31,7 +32,7 @@ export default function OrderTrackingPage() {
     // Fetch order by UUID
     useEffect(() => {
         if (!id) {
-            setError('מזהה הזמנה חסר');
+            setError(tr("מזהה הזמנה חסר"));
             setIsLoading(false);
             return;
         }
@@ -49,7 +50,7 @@ export default function OrderTrackingPage() {
                 setOrder(data);
             } catch (err) {
                 console.error('Order fetch error:', err);
-                setError('ההזמנה לא נמצאה');
+                setError(tr("ההזמנה לא נמצאה"));
             } finally {
                 setIsLoading(false);
             }
@@ -84,10 +85,10 @@ export default function OrderTrackingPage() {
     // Loading state
     if (isLoading) {
         return (
-            <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white flex items-center justify-center font-heebo" dir="rtl">
+            <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white flex items-center justify-center font-heebo" dir={uiDir()}>
                 <div className="flex flex-col items-center gap-4">
                     <RefreshCw size={40} className="animate-spin text-blue-500" />
-                    <span className="text-gray-600 font-bold">טוען הזמנה...</span>
+                    <span className="text-gray-600 font-bold">{tr("טוען הזמנה...")}</span>
                 </div>
             </div>
         );
@@ -96,12 +97,12 @@ export default function OrderTrackingPage() {
     // Error state
     if (error) {
         return (
-            <div className="min-h-screen bg-gradient-to-b from-red-50 to-white flex items-center justify-center font-heebo" dir="rtl">
+            <div className="min-h-screen bg-gradient-to-b from-red-50 to-white flex items-center justify-center font-heebo" dir={uiDir()}>
                 <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md text-center">
                     <div className="text-6xl mb-4">😕</div>
                     <h2 className="text-xl font-black text-gray-800 mb-2">{error}</h2>
                     <p className="text-gray-600">
-                        נסה לבדוק את הקישור או פנה לעסק
+                        {tr("נסה לבדוק את הקישור או פנה לעסק")}
                     </p>
                 </div>
             </div>
@@ -109,12 +110,12 @@ export default function OrderTrackingPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white font-heebo" dir="rtl">
+        <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white font-heebo" dir={uiDir()}>
             {/* Header */}
             <header className="bg-white shadow-sm border-b border-gray-100 px-4 py-4">
                 <div className="max-w-lg mx-auto text-center">
-                    <h1 className="text-lg font-black text-gray-800">מעקב הזמנה</h1>
-                    <p className="text-sm text-gray-500">הזמנה #{order?.order_number}</p>
+                    <h1 className="text-lg font-black text-gray-800">{tr("מעקב הזמנה")}</h1>
+                    <p className="text-sm text-gray-500">{tr("הזמנה #")}{order?.order_number}</p>
                 </div>
             </header>
 
@@ -129,10 +130,10 @@ export default function OrderTrackingPage() {
                             {React.createElement(STATUS_STEPS[currentStepIndex]?.icon || Package, { size: 40 })}
                         </div>
                         <h2 className="text-2xl font-black text-gray-800 mb-1">
-                            {STATUS_STEPS[currentStepIndex]?.label || 'בתהליך'}
+                            {STATUS_STEPS[currentStepIndex]?.label || tr("בתהליך")}
                         </h2>
                         {order.customer_name && (
-                            <p className="text-gray-600">שלום, {order.customer_name}!</p>
+                            <p className="text-gray-600">{tr("שלום,")}{" "}{order.customer_name}!</p>
                         )}
                     </div>
 
@@ -178,7 +179,7 @@ export default function OrderTrackingPage() {
                                 <MapPin size={20} className="text-purple-600" />
                             </div>
                             <div>
-                                <p className="text-xs text-gray-500 font-bold">כתובת למשלוח</p>
+                                <p className="text-xs text-gray-500 font-bold">{tr("כתובת למשלוח")}</p>
                                 <p className="text-gray-800 font-bold">{order.delivery_address}</p>
                             </div>
                         </div>
@@ -188,7 +189,7 @@ export default function OrderTrackingPage() {
                 {/* Order Summary */}
                 <div className="bg-white rounded-2xl shadow-lg p-4">
                     <div className="flex justify-between items-center">
-                        <span className="text-gray-600">סה״כ לתשלום</span>
+                        <span className="text-gray-600">{tr("סה״כ לתשלום")}</span>
                         <span className="text-2xl font-black text-gray-800">
                             ₪{order.total_amount?.toFixed(2) || '0.00'}
                         </span>
@@ -196,7 +197,7 @@ export default function OrderTrackingPage() {
                     {order.is_paid && (
                         <div className="mt-2 text-center">
                             <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">
-                                ✓ שולם
+                                {tr("✓ שולם")}
                             </span>
                         </div>
                     )}

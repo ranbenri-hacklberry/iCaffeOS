@@ -5,6 +5,7 @@ import { useMayaAuth } from '@/context/MayaAuthContext';
 import { Monitor, ChefHat, LogOut, BarChart3, Coffee, Users, Music, ShieldAlert, Package, List, LayoutGrid, Truck, ShoppingCart, Settings, MessageSquare, ExternalLink, Film, Palette, UserCircle, Database } from 'lucide-react';
 import WhatsNewModal from '@/components/WhatsNewModal';
 import SmsBalanceWidget from '@/components/SmsBalanceWidget';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const ModeSelectionScreen = () => {
     const navigate = useNavigate();
@@ -75,11 +76,11 @@ const ModeSelectionScreen = () => {
 
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6 pt-16 font-heebo" dir="rtl">
+        <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6 pt-16 font-heebo" dir={uiDir()}>
             <div className="max-w-5xl w-full">
                 <div className="text-center mb-8">
                     <h1 className="text-2xl font-black text-slate-900 mb-2">
-                        שלום, {user?.name || 'עובד'} 👋
+                        {tr("שלום,")}{" "}{user?.name || tr("עובד")} 👋
                     </h1>
 
                     <SmsBalanceWidget />
@@ -104,9 +105,9 @@ const ModeSelectionScreen = () => {
                                 <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                     <BarChart3 size={20} strokeWidth={2.5} />
                                 </div>
-                                <h2 className="text-xl font-black text-slate-900 mb-1">הקוקפיט (Dashboard)</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">{tr("הקוקפיט (Dashboard)")}</h2>
                                 <p className="text-slate-500 text-sm leading-relaxed font-medium">
-                                    מכירות, תפריט, מלאי ומשימות
+                                    {tr("מכירות, תפריט, מלאי ומשימות")}
                                 </p>
                             </div>
                         </button>
@@ -122,9 +123,9 @@ const ModeSelectionScreen = () => {
                             <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-12 transition-transform">
                                 <Music size={20} strokeWidth={2.5} />
                             </div>
-                            <h2 className="text-xl font-black text-slate-900 mb-1">iMusic (נגן)</h2>
+                            <h2 className="text-xl font-black text-slate-900 mb-1">{tr("iMusic (נגן)")}</h2>
                             <p className="text-slate-500 text-sm leading-relaxed font-medium">
-                                ניהול מוזיקה ואווירה
+                                {tr("ניהול מוזיקה ואווירה")}
                             </p>
                         </div>
                     </button>
@@ -141,9 +142,9 @@ const ModeSelectionScreen = () => {
                             <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                 <UserCircle size={20} strokeWidth={2.5} />
                             </div>
-                            <h2 className="text-xl font-black text-slate-900 mb-1">הגדרות פרופיל</h2>
+                            <h2 className="text-xl font-black text-slate-900 mb-1">{tr("הגדרות פרופיל")}</h2>
                             <p className="text-slate-500 text-sm leading-relaxed font-medium">
-                                סיסמה, PIN, טלפון וזיהוי פנים
+                                {tr("סיסמה, PIN, טלפון וזיהוי פנים")}
                             </p>
                         </div>
                     </button>
@@ -159,9 +160,9 @@ const ModeSelectionScreen = () => {
                                 <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                     <Coffee size={20} strokeWidth={2.5} />
                                 </div>
-                                <h2 className="text-xl font-black text-slate-900 mb-1">עמדת קופה</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">{tr("עמדת קופה")}</h2>
                                 <p className="text-slate-500 text-sm leading-relaxed font-medium">
-                                    הקלדת הזמנות ומכירות
+                                    {tr("הקלדת הזמנות ומכירות")}
                                 </p>
                             </div>
                         </button>
@@ -178,9 +179,9 @@ const ModeSelectionScreen = () => {
                                 <div className="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                     <Monitor size={20} strokeWidth={2.5} />
                                 </div>
-                                <h2 className="text-xl font-black text-slate-900 mb-1">סרוויס (KDS)</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">{tr("סרוויס (KDS)")}</h2>
                                 <p className="text-slate-500 text-sm leading-relaxed font-medium">
-                                    ניהול הזמנות ומשימות
+                                    {tr("ניהול הזמנות ומשימות")}
                                 </p>
                             </div>
                         </button>
@@ -193,16 +194,16 @@ const ModeSelectionScreen = () => {
                             className="group relative bg-white rounded-2xl p-5 hover:bg-orange-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-orange-100"
                         >
                             <div className="absolute top-3 left-3 bg-orange-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
-                                חדש
+                                {tr("חדש")}
                             </div>
                             <div className="absolute top-0 left-0 w-20 h-20 bg-orange-100 rounded-br-full -translate-x-5 -translate-y-5 group-hover:scale-110 transition-transform" />
                             <div className="relative z-10">
                                 <div className="w-10 h-10 bg-orange-600 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                     <List size={20} strokeWidth={2.5} />
                                 </div>
-                                <h2 className="text-xl font-black text-slate-900 mb-1">הכנות ומשימות</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">{tr("הכנות ומשימות")}</h2>
                                 <p className="text-slate-500 text-sm leading-relaxed font-medium">
-                                    פתיחה, סגירה ומשימות יום
+                                    {tr("פתיחה, סגירה ומשימות יום")}
                                 </p>
                             </div>
                         </button>
@@ -215,16 +216,16 @@ const ModeSelectionScreen = () => {
                             className="group relative bg-white rounded-2xl p-5 hover:bg-blue-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-blue-100"
                         >
                             <div className="absolute top-3 left-3 bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
-                                חדש
+                                {tr("חדש")}
                             </div>
                             <div className="absolute top-0 left-0 w-20 h-20 bg-blue-100 rounded-br-full -translate-x-5 -translate-y-5 group-hover:scale-110 transition-transform" />
                             <div className="relative z-10">
                                 <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                     <Package size={20} strokeWidth={2.5} />
                                 </div>
-                                <h2 className="text-xl font-black text-slate-900 mb-1">ניהול מלאי</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">{tr("ניהול מלאי")}</h2>
                                 <p className="text-slate-500 text-sm leading-relaxed font-medium">
-                                    ספירות מלאי והזמנות רכש
+                                    {tr("ספירות מלאי והזמנות רכש")}
                                 </p>
                             </div>
                         </button>
@@ -241,9 +242,9 @@ const ModeSelectionScreen = () => {
                                 <div className="w-10 h-10 bg-rose-600 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                     <Palette size={20} strokeWidth={2.5} />
                                 </div>
-                                <h2 className="text-xl font-black text-slate-900 mb-1">עריכת תפריט</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">{tr("עריכת תפריט")}</h2>
                                 <p className="text-slate-500 text-sm leading-relaxed font-medium">
-                                    עדכון פריטים, מחירים ותמונות
+                                    {tr("עדכון פריטים, מחירים ותמונות")}
                                 </p>
                             </div>
                         </button>
@@ -273,16 +274,16 @@ const ModeSelectionScreen = () => {
                             className="hidden md:block group relative bg-white rounded-2xl p-5 hover:bg-teal-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl text-right overflow-hidden border-2 border-transparent hover:border-teal-100"
                         >
                             <div className="absolute top-3 left-3 bg-teal-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
-                                חדש
+                                {tr("חדש")}
                             </div>
                             <div className="absolute top-0 left-0 w-20 h-20 bg-teal-100 rounded-br-full -translate-x-5 -translate-y-5 group-hover:scale-110 transition-transform" />
                             <div className="relative z-10">
                                 <div className="w-10 h-10 bg-teal-600 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                     <LayoutGrid size={20} strokeWidth={2.5} />
                                 </div>
-                                <h2 className="text-xl font-black text-slate-900 mb-1">קנבן הזמנות</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">{tr("קנבן הזמנות")}</h2>
                                 <p className="text-slate-500 text-sm leading-relaxed font-medium">
-                                    ניהול הזמנות ומשלוחים
+                                    {tr("ניהול הזמנות ומשלוחים")}
                                 </p>
                             </div>
                         </button>
@@ -302,9 +303,9 @@ const ModeSelectionScreen = () => {
                                 <div className="w-10 h-10 bg-yellow-500 rounded-xl flex items-center justify-center text-slate-900 mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                     <Settings size={20} strokeWidth={2.5} />
                                 </div>
-                                <h2 className="text-xl font-black text-slate-900 mb-1">הגדרות עסק</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">{tr("הגדרות עסק")}</h2>
                                 <p className="text-slate-400 text-sm leading-relaxed font-medium">
-                                    ניהול חיבורים והגדרות ראשיות
+                                    {tr("ניהול חיבורים והגדרות ראשיות")}
                                 </p>
                             </div>
                         </button>
@@ -334,9 +335,9 @@ const ModeSelectionScreen = () => {
                                     </div>
                                 </div>
 
-                                <h2 className="text-xl font-black text-slate-900 mb-1">עריכת תפריט</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">{tr("עריכת תפריט")}</h2>
                                 <p className="text-slate-500 text-sm leading-relaxed font-medium">
-                                    עריכת מנות ויצירת תמונות AI
+                                    {tr("עריכת מנות ויצירת תמונות AI")}
                                 </p>
                             </div>
                         </button>
@@ -355,7 +356,7 @@ const ModeSelectionScreen = () => {
 
                             {/* NEW Badge */}
                             <div className="absolute top-3 left-3 bg-pink-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
-                                חדש
+                                {tr("חדש")}
                             </div>
 
                             <div className="relative z-10 flex flex-col items-end">
@@ -366,9 +367,9 @@ const ModeSelectionScreen = () => {
                                     </div>
                                 </div>
 
-                                <h2 className="text-xl font-black text-slate-900 mb-1">יצירת סרטון AI</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">{tr("יצירת סרטון AI")}</h2>
                                 <p className="text-slate-500 text-sm leading-relaxed font-medium">
-                                    צור סרטונים מדהימים עם Kling AI
+                                    {tr("צור סרטונים מדהימים עם Kling AI")}
                                 </p>
                             </div>
                         </button>
@@ -387,7 +388,7 @@ const ModeSelectionScreen = () => {
 
                             {/* NEW Badge */}
                             <div className="absolute top-3 left-3 bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
-                                חדש
+                                {tr("חדש")}
                             </div>
 
                             <div className="relative z-10 flex flex-col items-end">
@@ -398,9 +399,9 @@ const ModeSelectionScreen = () => {
                                     </div>
                                 </div>
 
-                                <h2 className="text-xl font-black text-slate-900 mb-1">סטודיו פרסום</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">{tr("סטודיו פרסום")}</h2>
                                 <p className="text-slate-500 text-sm leading-relaxed font-medium">
-                                    צור מודעות מקצועיות ברמת מוזיאון
+                                    {tr("צור מודעות מקצועיות ברמת מוזיאון")}
                                 </p>
                             </div>
                         </button>
@@ -417,9 +418,9 @@ const ModeSelectionScreen = () => {
                                 <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                     <Truck size={20} strokeWidth={2.5} />
                                 </div>
-                                <h2 className="text-xl font-black text-slate-900 mb-1">מסך נהג</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">{tr("מסך נהג")}</h2>
                                 <p className="text-slate-400 text-sm leading-relaxed font-medium">
-                                    משלוחים מוכנים לאיסוף
+                                    {tr("משלוחים מוכנים לאיסוף")}
                                 </p>
                             </div>
                         </button>
@@ -436,9 +437,9 @@ const ModeSelectionScreen = () => {
                                 <div className="w-10 h-10 bg-cyan-500 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                     <BarChart3 size={20} strokeWidth={2.5} />
                                 </div>
-                                <h2 className="text-xl font-black text-slate-900 mb-1">מידע מתקדם (קוקפיט)</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">{tr("מידע מתקדם (קוקפיט)")}</h2>
                                 <p className="text-slate-500 text-sm leading-relaxed font-medium">
-                                    דוחות מכירות, רשימת הזמנות והגדרות
+                                    {tr("דוחות מכירות, רשימת הזמנות והגדרות")}
                                 </p>
                             </div>
                         </button>
@@ -458,9 +459,9 @@ const ModeSelectionScreen = () => {
                                 <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg group-hover:rotate-6 transition-transform">
                                     <BarChart3 size={20} strokeWidth={2.5} />
                                 </div>
-                                <h2 className="text-xl font-black text-slate-900 mb-1">בסיס נתונים</h2>
+                                <h2 className="text-xl font-black text-slate-900 mb-1">{tr("בסיס נתונים")}</h2>
                                 <p className="text-slate-400 text-sm leading-relaxed font-medium">
-                                    צפייה בטבלאות ו-SQL
+                                    {tr("צפייה בטבלאות ו-SQL")}
                                 </p>
                             </div>
                         </button>
@@ -486,7 +487,7 @@ const ModeSelectionScreen = () => {
                             className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors px-4 py-2 rounded-lg hover:bg-slate-100 text-sm"
                         >
                             <LogOut size={16} />
-                            <span>{currentUser?.is_impersonating ? 'חזרה לפורטל הראשי' : 'יציאה'}</span>
+                            <span>{currentUser?.is_impersonating ? tr("חזרה לפורטל הראשי") : tr("יציאה")}</span>
                         </button>
 
                         {/* Super Admin Access Button (Bottom) */}
@@ -496,7 +497,7 @@ const ModeSelectionScreen = () => {
                                 className="inline-flex items-center gap-2 text-pink-400 hover:text-pink-300 transition-colors px-4 py-2 rounded-lg hover:bg-pink-500/10 text-sm border border-pink-500/30"
                             >
                                 <ShieldAlert size={16} />
-                                <span>פורטל Super Admin</span>
+                                <span>{tr("פורטל Super Admin")}</span>
                             </button>
                         )}
 
@@ -507,7 +508,7 @@ const ModeSelectionScreen = () => {
                                 className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 transition-colors px-4 py-2 rounded-lg hover:bg-cyan-500/10 text-sm border border-cyan-500/30 font-bold"
                             >
                                 <Database size={16} />
-                                <span>סנכרון מסד נתונים</span>
+                                <span>{tr("סנכרון מסד נתונים")}</span>
                             </button>
                         )}
 
@@ -532,7 +533,7 @@ const ModeSelectionScreen = () => {
                             className="inline-flex items-center gap-2 text-amber-400 hover:text-amber-300 transition-colors px-4 py-2 rounded-lg hover:bg-amber-500/10 text-sm border border-amber-500/30"
                         >
                             <Users size={16} />
-                            <span>כניסה מחדש</span>
+                            <span>{tr("כניסה מחדש")}</span>
                         </button>
                     </div>
                     <div className="text-[10px] text-slate-500 font-mono opacity-50">
@@ -553,8 +554,8 @@ const ModeSelectionScreen = () => {
                                 <ShieldAlert size={32} className="text-red-500 animate-pulse" />
                             </div>
                             <div>
-                                <h3 className="text-xl font-black text-white">נדרשת פעולה: שגיאות מערכת</h3>
-                                <p className="text-red-200 text-sm">נמצאו בעיות בחיבור לשירותים חיצוניים</p>
+                                <h3 className="text-xl font-black text-white">{tr("נדרשת פעולה: שגיאות מערכת")}</h3>
+                                <p className="text-red-200 text-sm">{tr("נמצאו בעיות בחיבור לשירותים חיצוניים")}</p>
                             </div>
                         </div>
 
@@ -566,7 +567,7 @@ const ModeSelectionScreen = () => {
                                             <span className="bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider">
                                                 {err.service}
                                             </span>
-                                            <span className="text-white font-bold">שגיאת חיבור</span>
+                                            <span className="text-white font-bold">{tr("שגיאת חיבור")}</span>
                                         </div>
                                         <p className="text-slate-400 text-sm font-mono break-all">{err.message}</p>
                                     </div>
@@ -577,7 +578,7 @@ const ModeSelectionScreen = () => {
                                             target="_blank"
                                             rel="noreferrer"
                                             className="p-2 bg-white/5 hover:bg-white/10 rounded-lg text-white hover:text-blue-400 transition-colors border border-white/5"
-                                            title="פתח לוח בקרה"
+                                            title={tr("פתח לוח בקרה")}
                                         >
                                             <ExternalLink size={18} />
                                         </a>
@@ -595,14 +596,14 @@ const ModeSelectionScreen = () => {
                                 }}
                                 className="px-6 py-2.5 bg-slate-700 hover:bg-slate-600 text-white text-sm font-bold rounded-xl transition-all"
                             >
-                                בדוק שוב (Reload)
+                                {tr("בדוק שוב (Reload)")}
                             </button>
 
                             <button
                                 onClick={() => setIntegrationErrors(null)}
                                 className="text-slate-500 hover:text-white text-sm underline underline-offset-4"
                             >
-                                התעלם והמשך
+                                {tr("התעלם והמשך")}
                             </button>
                         </div>
                     </div>

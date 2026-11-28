@@ -2,6 +2,7 @@ import React, { useState, useCallback, memo, useMemo } from 'react';
 import { Clock, Edit, MapPin, Package, Phone, Truck, Eye, AlertCircle, Image as ImageIcon, Check } from 'lucide-react';
 import { sortItems } from '@/utils/kdsUtils';
 import { getShortName, getModColorClass } from '@/config/modifierShortNames';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const KanbanOrderCard = memo(({
   order,
@@ -125,19 +126,19 @@ const KanbanOrderCard = memo(({
           {/* Kanban Info Badges */}
           {order.payment_screenshot_url && (
             <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border flex items-center gap-1 ${isPaid ? 'bg-green-100 text-green-700 border-green-200' : 'bg-orange-100 text-orange-700 border-orange-200'}`}>
-              <ImageIcon size={10} /> {isPaid ? 'תשלום אושר' : 'הועבר אישור'}
+              <ImageIcon size={10} /> {isPaid ? tr("תשלום אושר") : tr("הועבר אישור")}
             </span>
           )}
           {orderType === 'delivery' && (
             <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border flex items-center gap-1 ${deliveryAddress?.includes('איסוף עצמי') ? 'bg-orange-100 text-orange-700 border-orange-200' : 'bg-blue-100 text-blue-700 border-blue-200'}`}>
-              <Truck size={10} /> {deliveryAddress?.includes('איסוף עצמי') ? 'איסוף עצמי' : 'משלוח'}
+              <Truck size={10} /> {deliveryAddress?.includes(tr("איסוף עצמי")) ? tr("איסוף עצמי") : tr("משלוח")}
             </span>
           )}
           {!isPaid && !order.payment_screenshot_url && (
-            <span className="bg-red-100 text-red-700 text-[10px] px-2 py-0.5 rounded-full font-bold border border-red-200">לא שולם</span>
+            <span className="bg-red-100 text-red-700 text-[10px] px-2 py-0.5 rounded-full font-bold border border-red-200">{tr("לא שולם")}</span>
           )}
           {order.isSecondCourse && (
-            <span className="bg-purple-100 text-purple-700 text-[10px] px-2 py-0.5 rounded-full font-bold border border-purple-200">מנה שניה</span>
+            <span className="bg-purple-100 text-purple-700 text-[10px] px-2 py-0.5 rounded-full font-bold border border-purple-200">{tr("מנה שניה")}</span>
           )}
         </div>
 
@@ -160,7 +161,7 @@ const KanbanOrderCard = memo(({
 
       {/* Delivery Details */}
       {displayAddress && (
-        <div className="mb-2 bg-slate-50 p-2 rounded-lg border border-slate-100 text-sm text-right" dir="rtl">
+        <div className="mb-2 bg-slate-50 p-2 rounded-lg border border-slate-100 text-sm text-right" dir={uiDir()}>
           <div className="flex items-start gap-2 text-slate-800 font-bold">
             <MapPin size={14} className="mt-0.5 shrink-0 text-purple-500" />
             <span className="line-clamp-2">{displayAddress}</span>
@@ -190,9 +191,9 @@ const KanbanOrderCard = memo(({
             <div className="flex justify-between items-center">
               <span className={`text-[10px] font-bold flex items-center gap-1 ${isPaid ? 'text-green-600' : 'text-orange-600'}`}>
                 {isPaid ? <Check size={12} /> : <AlertCircle size={12} />}
-                {isPaid ? 'התשלום אומת' : 'ממתין לאישור תשלום'}
+                {isPaid ? tr("התשלום אומת") : tr("ממתין לאישור תשלום")}
               </span>
-              <span className="text-[10px] text-gray-400 font-mono">{order.payment_method || 'העברה'}</span>
+              <span className="text-[10px] text-gray-400 font-mono">{order.payment_method || tr("העברה")}</span>
             </div>
 
             <div className="flex gap-2 items-center">
@@ -210,14 +211,14 @@ const KanbanOrderCard = memo(({
                     onPointerDown={(e) => e.stopPropagation()}
                     className="flex-1 py-1.5 bg-green-600 text-white font-bold text-[10px] rounded-lg hover:bg-green-700 shadow-sm flex items-center justify-center gap-1"
                   >
-                    אשר
+                    {tr("אשר")}
                   </button>
                   <button
                     onClick={(e) => { e.stopPropagation(); onPaymentProofAction?.(order.id, 'reject'); }}
                     onPointerDown={(e) => e.stopPropagation()}
                     className="flex-1 py-1.5 bg-white text-red-600 border border-red-200 font-bold text-[10px] rounded-lg hover:bg-red-50 flex items-center justify-center gap-1"
                   >
-                    דחה
+                    {tr("דחה")}
                   </button>
                 </div>
               )}
@@ -240,7 +241,7 @@ const KanbanOrderCard = memo(({
               className="w-full py-2.5 bg-blue-600 text-white rounded-xl font-black text-lg shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 mt-1"
             >
               <Check size={20} />
-              <span>{isUpdating ? 'מעדכן...' : 'ראיתי!'}</span>
+              <span>{isUpdating ? tr("מעדכן...") : tr("ראיתי!")}</span>
             </button>
           )}
 
@@ -251,7 +252,7 @@ const KanbanOrderCard = memo(({
               className="flex-1 py-2 bg-purple-600 text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-purple-200 hover:bg-purple-700 active:scale-95 transition-all"
             >
               <Truck size={16} />
-              <span>מסור לשליח</span>
+              <span>{tr("מסור לשליח")}</span>
             </button>
           )}
 
@@ -261,7 +262,7 @@ const KanbanOrderCard = memo(({
               onPointerDown={(e) => e.stopPropagation()} // 🛑 Prevent drag
               className="flex-1 py-2 bg-green-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-green-700 active:scale-95 transition-all"
             >
-              סמן כנמסר
+              {tr("סמן כנמסר")}
             </button>
           )}
         </div>

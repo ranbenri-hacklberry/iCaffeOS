@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Truck, ChevronLeft, Calendar, Package, ScanLine, FileText } from 'lucide-react';
 import { IncomingOrder } from '@/pages/ipad_inventory/types';
+import { tr, uiLocale } from '@/lib/i18n/tr';
 
 const MotionButton = motion.button as any;
 
@@ -46,7 +47,7 @@ const IncomingOrdersSidebar: React.FC<IncomingOrdersSidebarProps> = ({
             <div className="p-6">
                 <h2 className="text-xl font-black text-slate-900 mb-4 flex items-center gap-2">
                     <Truck size={22} className="text-orange-600" />
-                    <span>קבלת סחורה</span>
+                    <span>{tr("קבלת סחורה")}</span>
                 </h2>
 
                 {/* Scan Invoice Button */}
@@ -72,10 +73,10 @@ const IncomingOrdersSidebar: React.FC<IncomingOrdersSidebarProps> = ({
                     </div>
                     <div className="flex flex-col items-start">
                         <span className="font-black text-sm text-orange-700">
-                            {isScanning ? 'סורק חשבונית...' : 'סרוק חשבונית'}
+                            {isScanning ? tr("סורק חשבונית...") : tr("סרוק חשבונית")}
                         </span>
                         <span className="text-[10px] text-orange-400 font-bold leading-tight">
-                            {isScanning ? 'ה-AI מנתח את הפריטים...' : 'מומלץ: בחר באפשרות "סרוק מסמך"'}
+                            {isScanning ? tr("ה-AI מנתח את הפריטים...") : tr("מומלץ: בחר באפשרות \"סרוק מסמך\"")}
                         </span>
                     </div>
                 </MotionButton>
@@ -92,7 +93,7 @@ const IncomingOrdersSidebar: React.FC<IncomingOrdersSidebarProps> = ({
                 {orders.length > 0 && (
                     <div className="flex items-center gap-3 mb-4">
                         <div className="flex-1 h-px bg-slate-200" />
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">הזמנות פתוחות</span>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{tr("הזמנות פתוחות")}</span>
                         <div className="flex-1 h-px bg-slate-200" />
                     </div>
                 )}
@@ -102,8 +103,8 @@ const IncomingOrdersSidebar: React.FC<IncomingOrdersSidebarProps> = ({
                         <div className="w-14 h-14 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3">
                             <FileText size={28} className="text-slate-300" />
                         </div>
-                        <p className="text-slate-400 font-bold text-xs">אין הזמנות פתוחות</p>
-                        <p className="text-slate-300 text-[10px] mt-1">ניתן לקבל סחורה ע"י סריקת חשבונית</p>
+                        <p className="text-slate-400 font-bold text-xs">{tr("אין הזמנות פתוחות")}</p>
+                        <p className="text-slate-300 text-[10px] mt-1">{tr("ניתן לקבל סחורה ע\"י סריקת חשבונית")}</p>
                     </div>
                 ) : (
                     <div className="space-y-3">
@@ -129,17 +130,17 @@ const IncomingOrdersSidebar: React.FC<IncomingOrdersSidebarProps> = ({
                                             <span className={`font-bold transition-colors truncate ${
                                                 isActive ? 'text-orange-600' : 'text-slate-800'
                                             }`}>
-                                                {order.supplier_name || 'ספק לא ידוע'}
+                                                {order.supplier_name || tr("ספק לא ידוע")}
                                             </span>
                                         </div>
                                         <div className="flex items-center gap-3 text-[10px] text-slate-500 font-medium">
                                             <span className="flex items-center gap-1">
                                                 <Calendar size={10} />
-                                                {orderDate.toLocaleDateString('he-IL')}
+                                                {orderDate.toLocaleDateString(uiLocale())}
                                             </span>
                                             <span className="flex items-center gap-1">
                                                 <Package size={10} />
-                                                {itemCount} פריטים
+                                                {itemCount}{" "}{tr("פריטים")}
                                             </span>
                                         </div>
                                     </div>

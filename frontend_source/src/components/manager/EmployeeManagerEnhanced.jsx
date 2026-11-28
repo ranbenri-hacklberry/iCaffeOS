@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { sendSms } from '@/services/smsService';
 import FaceScannerReusable from '@/components/maya/FaceScannerReusable';
+import { tr, uiLocale } from '@/lib/i18n/tr';
 
 const EmployeeManager = () => {
     const { currentUser } = useAuth();
@@ -89,7 +90,7 @@ const EmployeeManager = () => {
 
         setFaceEmbedding(Array.from(embedding)); // Convert Float32Array to regular array
         setFaceConfidence(confidence);
-        showToast('זיהוי פנים הושלם בהצלחה!');
+        showToast(tr("זיהוי פנים הושלם בהצלחה!"));
     };
 
     // 🆕 Enhanced add employee with face embedding
@@ -111,7 +112,7 @@ const EmployeeManager = () => {
 
             if (error) {
                 console.error('❌ Supabase RPC Error:', error);
-                throw new Error(error.message || 'שגיאה בשרת');
+                throw new Error(error.message || tr("שגיאה בשרת"));
             }
 
             const empId = data.id;
@@ -135,7 +136,7 @@ const EmployeeManager = () => {
                 if (!response.ok) {
                     console.error('❌ Face enrollment failed:', result);
                     // Don't fail the whole operation - just warn
-                    showToast('העובד נוסף אך זיהוי הפנים לא נשמר', 'error');
+                    showToast(tr("העובד נוסף אך זיהוי הפנים לא נשמר"), 'error');
                 } else {
                     console.log('✅ Face embedding saved:', result);
                 }
@@ -147,15 +148,15 @@ const EmployeeManager = () => {
             const baseUrl = isLocal ? prodUrl : window.location.origin;
 
             const inviteLink = `${baseUrl}/complete-profile?id=${empId}`;
-            const message = `שלום ${empName}, הוזמנת להצטרף לצוות של ${currentUser.business_name || 'העסק'}. להשלמת הגדרת החשבון שלך לחץ כאן: ${inviteLink}`;
+            const message = tr("שלום {0}, הוזמנת להצטרף לצוות של {1}. להשלמת הגדרת החשבון שלך לחץ כאן: {2}", empName, currentUser.business_name || 'העסק', inviteLink);
 
             // 4. Send SMS
             const smsResult = await sendSms(form.phone, message);
 
             if (smsResult.success) {
-                showToast(`העובד נוסף בהצלחה ${faceEmbedding ? 'עם זיהוי פנים' : ''} והזמנה נשלחה ל-${form.phone}`);
+                showToast(tr("העובד נוסף בהצלחה {0} והזמנה נשלחה ל-{1}", faceEmbedding ? 'עם זיהוי פנים' : '', form.phone));
             } else {
-                showToast(`העובד נוסף, אך חלה שגיאה בשליחת הסמס: ${smsResult.error}`, 'error');
+                showToast(tr("העובד נוסף, אך חלה שגיאה בשליחת הסמס: {0}", smsResult.error), 'error');
             }
 
             // Reset form
@@ -168,14 +169,14 @@ const EmployeeManager = () => {
 
         } catch (err) {
             console.error('❌ Error adding employee:', err);
-            showToast(err.message || 'שגיאה בהוספת עובד', 'error');
+            showToast(err.message || tr("שגיאה בהוספת עובד"), 'error');
         } finally {
             setIsSaving(false);
         }
     };
 
     const handleDeleteEmployee = async (id, name) => {
-        if (!window.confirm(`האם אתה בטוח שברצונך למחוק את העסקת ${name}?`)) return;
+        if (!window.confirm(tr("האם אתה בטוח שברצונך למחוק את העסקת {0}?", name))) return;
 
         try {
             const { error } = await supabase
@@ -184,11 +185,11 @@ const EmployeeManager = () => {
                 .eq('id', id);
 
             if (error) throw error;
-            showToast('העובד נמחק בהצלחה');
+            showToast(tr("העובד נמחק בהצלחה"));
             fetchEmployees();
         } catch (err) {
             console.error('Error deleting employee:', err);
-            showToast('שגיאה במחיקת עובד', 'error');
+            showToast(tr("שגיאה במחיקת עובד"), 'error');
         }
     };
 
@@ -199,16 +200,16 @@ const EmployeeManager = () => {
     );
 
     const getAccessLevelBadge = (level, isAdmin) => {
-        if (isAdmin) return <span className="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-[10px] font-black uppercase">אדמין</span>;
+        if (isAdmin) return <span className="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-[10px] font-black uppercase">{tr("אדמין")}</span>;
 
         const config = {
-            'Admin': { label: 'מנהל', color: 'bg-orange-100 text-orange-700' },
-            'Manager': { label: 'אחמ"ש', color: 'bg-orange-100 text-orange-700' },
-            'Worker': { label: 'עובד', color: 'bg-blue-100 text-blue-700' },
-            'Software Architect': { label: 'ארכיטקט', color: 'bg-cyan-100 text-cyan-700' },
-            'Chef': { label: 'שף', color: 'bg-orange-100 text-orange-700' },
-            'Barista': { label: 'בריסטה', color: 'bg-amber-100 text-amber-700' },
-            'Checker': { label: 'צ׳קר', color: 'bg-teal-100 text-teal-700' }
+            'Admin': { label: tr("מנהל"), color: 'bg-orange-100 text-orange-700' },
+            'Manager': { label: tr("אחמ\"ש"), color: 'bg-orange-100 text-orange-700' },
+            'Worker': { label: tr("עובד"), color: 'bg-blue-100 text-blue-700' },
+            'Software Architect': { label: tr("ארכיטקט"), color: 'bg-cyan-100 text-cyan-700' },
+            'Chef': { label: tr("שף"), color: 'bg-orange-100 text-orange-700' },
+            'Barista': { label: tr("בריסטה"), color: 'bg-amber-100 text-amber-700' },
+            'Checker': { label: tr("צ׳קר"), color: 'bg-teal-100 text-teal-700' }
         };
 
         const item = config[level] || config.Worker;
@@ -225,8 +226,8 @@ const EmployeeManager = () => {
                             <UserPlus size={24} />
                         </div>
                         <div>
-                            <h1 className="text-xl font-black text-slate-800 leading-none">ניהול עובדים</h1>
-                            <p className="text-sm text-slate-500 font-medium mt-1">נהל את צוות העובדים והרשאות מערכת</p>
+                            <h1 className="text-xl font-black text-slate-800 leading-none">{tr("ניהול עובדים")}</h1>
+                            <p className="text-sm text-slate-500 font-medium mt-1">{tr("נהל את צוות העובדים והרשאות מערכת")}</p>
                         </div>
                     </div>
 
@@ -235,7 +236,7 @@ const EmployeeManager = () => {
                             <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                             <input
                                 type="text"
-                                placeholder="חיפוש לפי שם, טלפון..."
+                                placeholder={tr("חיפוש לפי שם, טלפון...")}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="w-full pr-10 pl-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all font-bold text-slate-700"
@@ -246,7 +247,7 @@ const EmployeeManager = () => {
                             className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-5 py-2.5 rounded-xl font-black transition-all shadow-lg shadow-orange-100 active:scale-95"
                         >
                             <PlusCircle size={20} />
-                            <span className="hidden sm:inline">הוסף עובד</span>
+                            <span className="hidden sm:inline">{tr("הוסף עובד")}</span>
                         </button>
                     </div>
                 </div>
@@ -258,20 +259,20 @@ const EmployeeManager = () => {
                     {loading ? (
                         <div className="flex flex-col items-center justify-center py-20 gap-4">
                             <div className="w-12 h-12 border-4 border-orange-600 border-t-transparent rounded-full animate-spin" />
-                            <p className="font-bold text-slate-500">טוען רשימת עובדים...</p>
+                            <p className="font-bold text-slate-500">{tr("טוען רשימת עובדים...")}</p>
                         </div>
                     ) : filteredEmployees.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border-2 border-dashed border-slate-200 text-center">
                             <div className="bg-slate-50 p-6 rounded-full mb-4">
                                 <User className="text-slate-300" size={48} />
                             </div>
-                            <h3 className="text-xl font-black text-slate-800 mb-2">לא נמצאו עובדים</h3>
-                            <p className="text-slate-500 max-w-xs mx-auto mb-6">לא מצאנו עובדים התואמים לחיפוש שלך או שעדיין לא הוספת עובדים לעסק.</p>
+                            <h3 className="text-xl font-black text-slate-800 mb-2">{tr("לא נמצאו עובדים")}</h3>
+                            <p className="text-slate-500 max-w-xs mx-auto mb-6">{tr("לא מצאנו עובדים התואמים לחיפוש שלך או שעדיין לא הוספת עובדים לעסק.")}</p>
                             <button
                                 onClick={() => setShowAddModal(true)}
                                 className="text-orange-600 font-black hover:underline flex items-center gap-2"
                             >
-                                <PlusCircle size={18} /> הוסף עובד ראשון
+                                <PlusCircle size={18} />{" "}{tr("הוסף עובד ראשון")}
                             </button>
                         </div>
                     ) : (
@@ -295,7 +296,7 @@ const EmployeeManager = () => {
                                                 <h3 className="font-black text-slate-800 text-lg leading-none">{emp.name}</h3>
                                                 <div className="flex items-center gap-2 mt-1.5">
                                                     {getAccessLevelBadge(emp.access_level, emp.is_admin)}
-                                                    {emp.is_driver && <span className="bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full text-[10px] font-black uppercase">נהג</span>}
+                                                    {emp.is_driver && <span className="bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full text-[10px] font-black uppercase">{tr("נהג")}</span>}
                                                 </div>
                                             </div>
                                         </div>
@@ -303,7 +304,7 @@ const EmployeeManager = () => {
                                             <button
                                                 onClick={() => handleDeleteEmployee(emp.id, emp.name)}
                                                 className="p-2 text-red-400 hover:bg-red-50 rounded-lg transition-colors active:scale-95"
-                                                title="מחק עובד"
+                                                title={tr("מחק עובד")}
                                             >
                                                 <Trash2 size={18} />
                                             </button>
@@ -317,14 +318,14 @@ const EmployeeManager = () => {
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-2 text-slate-700">
                                                 <Phone size={14} className="text-orange-500" />
-                                                <span className="text-base font-black tracking-wider">{emp.phone || emp.whatsapp_phone || 'חסר טלפון'}</span>
+                                                <span className="text-base font-black tracking-wider">{emp.phone || emp.whatsapp_phone || tr("חסר טלפון")}</span>
                                             </div>
 
                                             <div className="flex items-center gap-2">
                                                 <a
                                                     href={`tel:${emp.phone || emp.whatsapp_phone}`}
                                                     className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center hover:bg-blue-100 transition-colors active:scale-90"
-                                                    title="התקשר לעובד"
+                                                    title={tr("התקשר לעובד")}
                                                 >
                                                     <Phone size={18} />
                                                 </a>
@@ -333,7 +334,7 @@ const EmployeeManager = () => {
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="w-10 h-10 bg-green-50 text-green-600 rounded-xl flex items-center justify-center hover:bg-green-100 transition-colors active:scale-90"
-                                                    title="שלח וואטסאפ"
+                                                    title={tr("שלח וואטסאפ")}
                                                 >
                                                     <MessageSquare size={18} />
                                                 </a>
@@ -351,14 +352,14 @@ const EmployeeManager = () => {
                                         {emp.face_embedding && (
                                             <div className="flex items-center gap-2 text-cyan-600 bg-cyan-50 px-2 py-1 rounded-lg border border-cyan-100">
                                                 <Fingerprint size={14} />
-                                                <span className="text-xs font-bold">זיהוי פנים רשום ✓</span>
+                                                <span className="text-xs font-bold">{tr("זיהוי פנים רשום ✓")}</span>
                                             </div>
                                         )}
 
                                         {emp.pin_code && (
                                             <div className="flex items-center gap-2 text-slate-500">
                                                 <Key size={14} className="opacity-40" />
-                                                <span className="text-xs font-bold text-slate-400">קוד פין מוגדר ✓</span>
+                                                <span className="text-xs font-bold text-slate-400">{tr("קוד פין מוגדר ✓")}</span>
                                             </div>
                                         )}
                                     </div>
@@ -367,25 +368,25 @@ const EmployeeManager = () => {
                                         {!emp.auth_user_id ? (
                                             <div className="flex items-center gap-1.5 text-amber-600 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-100 w-full animate-pulse-slow">
                                                 <AlertCircle size={14} />
-                                                <span className="text-xs font-black">ממתין להשלמת פרטים</span>
+                                                <span className="text-xs font-black">{tr("ממתין להשלמת פרטים")}</span>
                                                 <button
                                                     onClick={async () => {
                                                         const inviteLink = `${window.location.origin}/complete-profile?id=${emp.id}`;
-                                                        const message = `תזכורת: השלם את פרטי החשבון שלך ב-${currentUser.business_name}: ${inviteLink}`;
+                                                        const message = tr("תזכורת: השלם את פרטי החשבון שלך ב-{0}: {1}", currentUser.business_name, inviteLink);
                                                         const res = await sendSms(emp.phone, message);
-                                                        if (res.success) showToast('תזכורת נשלחה בסמס');
+                                                        if (res.success) showToast(tr("תזכורת נשלחה בסמס"));
                                                     }}
                                                     className="mr-auto text-[10px] bg-amber-600 text-white px-2 py-0.5 rounded-lg hover:bg-amber-700 transition-colors"
                                                 >
-                                                    שלח שוב
+                                                    {tr("שלח שוב")}
                                                 </button>
                                             </div>
                                         ) : (
                                             <div className="flex items-center gap-1.5 text-green-600 bg-green-50 px-3 py-1.5 rounded-xl border border-green-100 w-full">
                                                 <ShieldCheck size={14} />
-                                                <span className="text-xs font-black">פעיל ומחובר</span>
+                                                <span className="text-xs font-black">{tr("פעיל ומחובר")}</span>
                                                 <span className="mr-auto text-[10px] opacity-60">
-                                                    נוסף ב-{new Date(emp.created_at).toLocaleDateString('he-IL')}
+                                                    {tr("נוסף ב-")}{new Date(emp.created_at).toLocaleDateString(uiLocale())}
                                                 </span>
                                             </div>
                                         )}
@@ -436,9 +437,9 @@ const EmployeeManager = () => {
                                         {currentStep === 1 ? <UserPlus size={32} /> : <Fingerprint size={32} />}
                                     </div>
                                     <div>
-                                        <h3 className="text-2xl font-black">הוספת עובד חדש</h3>
+                                        <h3 className="text-2xl font-black">{tr("הוספת עובד חדש")}</h3>
                                         <p className="text-white/80 font-medium">
-                                            {currentStep === 1 ? 'פרטים בסיסיים' : 'רישום ביומטרי (אופציונלי)'}
+                                            {currentStep === 1 ? tr("פרטים בסיסיים") : tr("רישום ביומטרי (אופציונלי)")}
                                         </p>
                                     </div>
                                 </div>
@@ -464,7 +465,7 @@ const EmployeeManager = () => {
                                                 className="space-y-5"
                                             >
                                                 <div className="space-y-1.5">
-                                                    <label className="text-sm font-black text-slate-700 mr-1">שם מלא</label>
+                                                    <label className="text-sm font-black text-slate-700 mr-1">{tr("שם מלא")}</label>
                                                     <div className="relative">
                                                         <User className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                                                         <input
@@ -473,13 +474,13 @@ const EmployeeManager = () => {
                                                             value={form.name}
                                                             onChange={e => setForm({ ...form, name: e.target.value })}
                                                             className="w-full pr-12 pl-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all font-bold"
-                                                            placeholder="לדוגמה: ישראל ישראלי"
+                                                            placeholder={tr("לדוגמה: ישראל ישראלי")}
                                                         />
                                                     </div>
                                                 </div>
 
                                                 <div className="space-y-1.5">
-                                                    <label className="text-sm font-black text-slate-700 mr-1">מספר טלפון (WhatsApp)</label>
+                                                    <label className="text-sm font-black text-slate-700 mr-1">{tr("מספר טלפון (WhatsApp)")}</label>
                                                     <div className="relative">
                                                         <Smartphone className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                                                         <input
@@ -491,27 +492,27 @@ const EmployeeManager = () => {
                                                             placeholder="05X-XXXXXXX"
                                                         />
                                                     </div>
-                                                    <p className="text-[10px] text-slate-400 font-bold px-1 italic">העובד יקבל סמס עם קישור להגדרת החשבון שלו</p>
+                                                    <p className="text-[10px] text-slate-400 font-bold px-1 italic">{tr("העובד יקבל סמס עם קישור להגדרת החשבון שלו")}</p>
                                                 </div>
 
                                                 {/* 🆕 Enhanced Role Selection with New Roles */}
                                                 <div className="space-y-1.5">
-                                                    <label className="text-sm font-black text-slate-700 mr-1">תפקיד במערכת</label>
+                                                    <label className="text-sm font-black text-slate-700 mr-1">{tr("תפקיד במערכת")}</label>
                                                     <select
                                                         value={form.access_level}
                                                         onChange={e => setForm({ ...form, access_level: e.target.value })}
                                                         className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all font-bold"
                                                     >
-                                                        <optgroup label="תפקידי ניהול">
-                                                            <option value="Admin">מנהל (Admin)</option>
-                                                            <option value="Manager">אחראי משמרת (Manager)</option>
-                                                            <option value="Software Architect">ארכיטקט תוכנה (Software Architect)</option>
+                                                        <optgroup label={tr("תפקידי ניהול")}>
+                                                            <option value="Admin">{tr("מנהל (Admin)")}</option>
+                                                            <option value="Manager">{tr("אחראי משמרת (Manager)")}</option>
+                                                            <option value="Software Architect">{tr("ארכיטקט תוכנה (Software Architect)")}</option>
                                                         </optgroup>
-                                                        <optgroup label="תפקידי צוות">
-                                                            <option value="Worker">עובד כללי (Worker)</option>
-                                                            <option value="Chef">שף (Chef)</option>
-                                                            <option value="Barista">בריסטה (Barista)</option>
-                                                            <option value="Checker">צ׳קר (Checker)</option>
+                                                        <optgroup label={tr("תפקידי צוות")}>
+                                                            <option value="Worker">{tr("עובד כללי (Worker)")}</option>
+                                                            <option value="Chef">{tr("שף (Chef)")}</option>
+                                                            <option value="Barista">{tr("בריסטה (Barista)")}</option>
+                                                            <option value="Checker">{tr("צ׳קר (Checker)")}</option>
                                                         </optgroup>
                                                     </select>
                                                 </div>
@@ -524,7 +525,7 @@ const EmployeeManager = () => {
                                                         >
                                                             <div className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-all ${form.is_driver ? 'right-1' : 'left-1'}`} />
                                                         </div>
-                                                        <span className="text-sm font-bold text-slate-600 group-hover:text-orange-600">נהג שליחויות?</span>
+                                                        <span className="text-sm font-bold text-slate-600 group-hover:text-orange-600">{tr("נהג שליחויות?")}</span>
                                                     </label>
                                                 </div>
 
@@ -534,7 +535,7 @@ const EmployeeManager = () => {
                                                         onClick={() => setCurrentStep(2)}
                                                         className="flex-1 py-3.5 bg-gradient-to-r from-orange-600 to-orange-600 text-white rounded-2xl font-black text-lg transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
                                                     >
-                                                        המשך לזיהוי פנים
+                                                        {tr("המשך לזיהוי פנים")}
                                                         <ChevronLeft size={20} />
                                                     </button>
                                                 </div>
@@ -544,7 +545,7 @@ const EmployeeManager = () => {
                                                     onClick={() => setCurrentStep(2)}
                                                     className="w-full text-center text-sm text-slate-500 hover:text-slate-700 font-medium mt-2"
                                                 >
-                                                    דלג על זיהוי פנים (אפשר להוסיף מאוחר יותר)
+                                                    {tr("דלג על זיהוי פנים (אפשר להוסיף מאוחר יותר)")}
                                                 </button>
                                             </motion.div>
                                         )}
@@ -561,11 +562,10 @@ const EmployeeManager = () => {
                                                 <div className="text-center mb-6">
                                                     <div className="inline-flex items-center gap-2 bg-cyan-50 text-cyan-700 px-4 py-2 rounded-full border border-cyan-200 mb-4">
                                                         <Scan size={16} />
-                                                        <span className="text-sm font-bold">רישום ביומטרי אופציונלי</span>
+                                                        <span className="text-sm font-bold">{tr("רישום ביומטרי אופציונלי")}</span>
                                                     </div>
                                                     <p className="text-slate-600 text-sm max-w-md mx-auto">
-                                                        סרוק את פני העובד כעת כדי לאפשר כניסה מהירה למערכת.
-                                                        אפשר גם לדלג ולהוסיף מאוחר יותר.
+                                                        {tr("סרוק את פני העובד כעת כדי לאפשר כניסה מהירה למערכת. אפשר גם לדלג ולהוסיף מאוחר יותר.")}
                                                     </p>
                                                 </div>
 
@@ -588,7 +588,7 @@ const EmployeeManager = () => {
                                                         className="px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-bold transition-all flex items-center gap-2"
                                                     >
                                                         <ChevronRight size={20} />
-                                                        חזור
+                                                        {tr("חזור")}
                                                     </button>
 
                                                     <button
@@ -601,7 +601,7 @@ const EmployeeManager = () => {
                                                         ) : (
                                                             <>
                                                                 <Share2 size={20} />
-                                                                {faceEmbedding ? 'שמור עם זיהוי פנים' : 'שמור בלי זיהוי פנים'}
+                                                                {faceEmbedding ? tr("שמור עם זיהוי פנים") : tr("שמור בלי זיהוי פנים")}
                                                             </>
                                                         )}
                                                     </button>
@@ -611,7 +611,7 @@ const EmployeeManager = () => {
                                                     <div className="flex items-center justify-center gap-2 text-green-600 bg-green-50 px-4 py-2 rounded-xl border border-green-200">
                                                         <CheckCircle size={16} />
                                                         <span className="text-sm font-bold">
-                                                            זיהוי פנים הושלם ({(faceConfidence * 100).toFixed(0)}% דיוק)
+                                                            {tr("זיהוי פנים הושלם (")}{(faceConfidence * 100).toFixed(0)}{tr("% דיוק)")}
                                                         </span>
                                                     </div>
                                                 )}

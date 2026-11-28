@@ -1,6 +1,7 @@
 
 import React, { useState, useCallback, useMemo } from 'react';
 import { Flame } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 // Lite version of MenuItemCard - stripped of heavy motion args but keeping visual class
 const LiteMenuItemCard = ({ item, onAddToCart }) => {
@@ -46,7 +47,7 @@ const LiteMenuItemCard = ({ item, onAddToCart }) => {
             {item?.available === false && (
                 <div className="absolute inset-0 z-20 bg-black/60 backdrop-blur-[2px] flex items-center justify-center">
                     <div className="bg-red-500/90 text-white px-4 py-2 rounded-xl font-bold shadow-lg border border-red-400/30">
-                        לא זמין
+                        {tr("לא זמין")}
                     </div>
                 </div>
             )}
@@ -59,7 +60,7 @@ const LiteMenuItemCard = ({ item, onAddToCart }) => {
                         {item?.isPopular && (
                             <div className="px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 text-white text-xs font-bold shadow-lg flex items-center gap-1 backdrop-blur-md border border-white/20">
                                 <Flame size={12} className="fill-white" />
-                                פופולרי
+                                {tr("פופולרי")}
                             </div>
                         )}
                     </div>
@@ -71,14 +72,14 @@ const LiteMenuItemCard = ({ item, onAddToCart }) => {
                         <div className="mb-2">
                             <div className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-white text-[10px] font-black backdrop-blur-md border shadow-lg ${item.current_stock === 0 ? 'bg-rose-500/90 border-rose-400/30' : 'bg-emerald-500/90 border-emerald-400/30'}`}>
                                 <span className="opacity-80">
-                                    {item.inventory_settings?.prepType === 'defrost' ? 'מופשרים:' : 'מוכנים:'}
+                                    {item.inventory_settings?.prepType === 'defrost' ? tr("מופשרים:") : tr("מוכנים:")}
                                 </span>
                                 <span className="font-mono text-xs">{item.current_stock}</span>
                             </div>
                         </div>
                     )}
 
-                    <div className="flex items-baseline justify-between gap-3" dir="rtl">
+                    <div className="flex items-baseline justify-between gap-3" dir={uiDir()}>
                         <h3 className="text-xl font-bold text-white leading-tight drop-shadow-lg truncate flex-1 tracking-wide">
                             {item?.name}
                         </h3>

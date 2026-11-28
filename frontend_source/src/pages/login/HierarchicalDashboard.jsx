@@ -19,6 +19,7 @@ import HeroCard from '../../components/HeroCard';
 import { PosWireframe, KdsWireframe } from '../../components/DashboardWireframes';
 import PinCodeModal from '../../components/PinCodeModal';
 import SmsBalanceWidget from '../../components/SmsBalanceWidget';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const HierarchicalDashboard = () => {
     const navigate = useNavigate();
@@ -131,12 +132,12 @@ const HierarchicalDashboard = () => {
         : (currentUser?.business_name || 'iCaffe');
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4 sm:p-6 font-heebo" dir="rtl">
+        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4 sm:p-6 font-heebo" dir={uiDir()}>
             <div className="max-w-7xl w-full">
                 {/* Header */}
                 <div className="text-center mb-4 sm:mb-8">
                     <h1 className="text-2xl sm:text-3xl font-black text-white mb-2">
-                        שלום, {displayName} 👋
+                        {tr("שלום,")}{" "}{displayName} 👋
                     </h1>
                     <SmsBalanceWidget />
                     <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-500/20 border border-green-500/30 rounded-full">
@@ -168,8 +169,8 @@ const HierarchicalDashboard = () => {
                     {/* Manager Cockpit - FIRST ON MOBILE */}
                     {isMobile && isAppVisible('manager') && (
                         <HeroCard
-                            title="הקוקפיט"
-                            subtitle="ניהול מלא מהנייד 🚀"
+                            title={tr("הקוקפיט")}
+                            subtitle={tr("ניהול מלא מהנייד 🚀")}
                             icon={Layout}
                             Pattern={() => (
                                 <div className="absolute inset-0 flex items-center justify-center opacity-10">
@@ -188,7 +189,7 @@ const HierarchicalDashboard = () => {
                     {!isMobile && isAppVisible('kiosk') && (
                         <HeroCard
                             title="POS"
-                            subtitle="מערכת הזמנות ותשלום"
+                            subtitle={tr("מערכת הזמנות ותשלום")}
                             icon={MonitorPlay}
                             Pattern={PosWireframe}
                             gradient="bg-gradient-to-br from-orange-400 via-red-500 to-pink-600"
@@ -204,11 +205,11 @@ const HierarchicalDashboard = () => {
                     {isAppVisible('kds') && (
                         <HeroCard
                             title="KDS"
-                            subtitle={!liveData.loading ? `מסך מטבח • ${liveData.kds.activeOrders} בהכנה` : "טוען..."}
+                            subtitle={!liveData.loading ? tr("מסך מטבח • {0} בהכנה", liveData.kds.activeOrders) : tr("טוען...")}
                             icon={isMobile ? Smartphone : ChefHat}
                             Pattern={KdsWireframe}
                             gradient="bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600"
-                            stats={!liveData.loading ? `${liveData.kds.activeOrders + liveData.kds.readyOrders} פעילות` : "טוען..."}
+                            stats={!liveData.loading ? tr("{0} פעילות", liveData.kds.activeOrders + liveData.kds.readyOrders) : tr("טוען...")}
                             delay={0.2}
                             onClick={() => {
                                 if (isMobile) {
@@ -225,7 +226,7 @@ const HierarchicalDashboard = () => {
                     {isAppVisible('music') && (
                         <HeroCard
                             title="iMusic"
-                            subtitle="ניהול אווירה ופלייליסטים"
+                            subtitle={tr("ניהול אווירה ופלייליסטים")}
                             icon={Music}
                             Pattern={() => (
                                 <div className="absolute inset-0 flex items-center justify-center opacity-10">
@@ -269,7 +270,7 @@ const HierarchicalDashboard = () => {
                             <div className="absolute bottom-2 left-2 w-8 h-8 bg-indigo-200/30 rounded-full group-hover:translate-y-[-4px] transition-transform duration-700" />
                             <div className="absolute top-1/2 -left-2 w-6 h-6 bg-purple-100/40 rounded-full" />
 
-                            <div className="relative z-10" dir="rtl">
+                            <div className="relative z-10" dir={uiDir()}>
                                 <div className="flex items-center justify-between mb-3">
                                     <div className="w-12 h-12 bg-gradient-to-br from-violet-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-violet-400/30 group-hover:rotate-[-6deg] transition-transform duration-300">
                                         <ChefHat size={24} className="text-white" />
@@ -287,19 +288,19 @@ const HierarchicalDashboard = () => {
                                         </motion.div>
                                     )}
                                 </div>
-                                <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-black text-slate-800`}>הכנות/משימות</h3>
+                                <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-black text-slate-800`}>{tr("הכנות/משימות")}</h3>
 
                                 {/* Breakdown tags */}
                                 {!liveData.loading && liveData.tasks.openTasks > 0 && (
                                     <div className="flex flex-wrap gap-1 mt-2">
                                         {liveData.tasks.opening > 0 && (
-                                            <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-full">{liveData.tasks.opening} פתיחה</span>
+                                            <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-full">{liveData.tasks.opening}{" "}{tr("פתיחה")}</span>
                                         )}
                                         {liveData.tasks.preps > 0 && (
-                                            <span className="text-[10px] font-bold text-violet-700 bg-violet-50 border border-violet-200/60 px-2 py-0.5 rounded-full">{liveData.tasks.preps} הכנות</span>
+                                            <span className="text-[10px] font-bold text-violet-700 bg-violet-50 border border-violet-200/60 px-2 py-0.5 rounded-full">{liveData.tasks.preps}{" "}{tr("הכנות")}</span>
                                         )}
                                         {liveData.tasks.closing > 0 && (
-                                            <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/60 px-2 py-0.5 rounded-full">{liveData.tasks.closing} סגירה</span>
+                                            <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/60 px-2 py-0.5 rounded-full">{liveData.tasks.closing}{" "}{tr("סגירה")}</span>
                                         )}
                                     </div>
                                 )}
@@ -339,19 +340,19 @@ const HierarchicalDashboard = () => {
                                 </div>
                             )}
 
-                            <div className="relative z-10" dir="rtl">
+                            <div className="relative z-10" dir={uiDir()}>
                                 <div className="flex items-center justify-between mb-3">
                                     <div className={`w-12 h-12 bg-gradient-to-br from-sky-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-sky-400/30 group-hover:rotate-[-6deg] transition-transform duration-300`}>
                                         <Package size={24} className="text-white" />
                                     </div>
                                 </div>
-                                <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-black text-slate-800`}>ניהול מלאי</h3>
+                                <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-black text-slate-800`}>{tr("ניהול מלאי")}</h3>
                                 {!liveData.loading && liveData.inventory.hasAlert ? (
-                                    <p className="text-[10px] font-bold text-red-500 mt-1">{liveData.inventory.lowStockCount} מתחת למינימום ⚠️</p>
+                                    <p className="text-[10px] font-bold text-red-500 mt-1">{liveData.inventory.lowStockCount}{" "}{tr("מתחת למינימום ⚠️")}</p>
                                 ) : (
                                     <div className="flex items-center gap-1.5 mt-1">
                                         <CheckCircle size={10} className="text-emerald-500" />
-                                        <p className="text-[10px] text-emerald-600 font-bold">מלאי תקין 👍</p>
+                                        <p className="text-[10px] text-emerald-600 font-bold">{tr("מלאי תקין 👍")}</p>
                                     </div>
                                 )}
                             </div>
@@ -361,7 +362,7 @@ const HierarchicalDashboard = () => {
                     {/* Advanced Info - PIN Protected */}
                     {isAppVisible('manager') && (
                         <motion.button
-                            onClick={() => handleAdminFeature('/data-manager-interface', 'הקוקפיט (מידע מתקדם)', 'manager')}
+                            onClick={() => handleAdminFeature('/data-manager-interface', tr("הקוקפיט (מידע מתקדם)"), 'manager')}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.5, duration: 0.5 }}
@@ -384,14 +385,14 @@ const HierarchicalDashboard = () => {
                             <div className="absolute bottom-2 left-2 w-8 h-8 bg-cyan-200/30 rounded-full group-hover:translate-y-[-4px] transition-transform duration-700" />
                             <div className="absolute top-1/2 -left-2 w-6 h-6 bg-emerald-100/40 rounded-full" />
 
-                            <div className="relative z-10" dir="rtl">
+                            <div className="relative z-10" dir={uiDir()}>
                                 <div className="flex items-center justify-between mb-3">
                                     <div className="w-12 h-12 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl flex items-center justify-center shadow-lg shadow-teal-400/30 group-hover:rotate-[-6deg] transition-transform duration-300">
                                         <BarChart3 size={24} className="text-white" />
                                     </div>
                                 </div>
-                                <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-black text-slate-800`}>מידע מתקדם</h3>
-                                <p className="text-[10px] text-slate-400 font-bold mt-1">דוחות וסטטיסטיקות 📊</p>
+                                <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-black text-slate-800`}>{tr("מידע מתקדם")}</h3>
+                                <p className="text-[10px] text-slate-400 font-bold mt-1">{tr("דוחות וסטטיסטיקות 📊")}</p>
 
                             </div>
                         </motion.button>
@@ -400,7 +401,7 @@ const HierarchicalDashboard = () => {
                     {/* Menu Editor - Admin Locked */}
                     {isAppVisible('menu-editor') && (
                         <motion.button
-                            onClick={() => handleAdminFeature('/menu-editor', 'עריכת תפריט', 'menu-editor')}
+                            onClick={() => handleAdminFeature('/menu-editor', tr("עריכת תפריט"), 'menu-editor')}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.6, duration: 0.5 }}
@@ -423,14 +424,14 @@ const HierarchicalDashboard = () => {
                                 </div>
                             )}
 
-                            <div className="relative z-10" dir="rtl">
+                            <div className="relative z-10" dir={uiDir()}>
                                 <div className="flex items-center justify-between mb-3">
                                     <div className="w-12 h-12 bg-gradient-to-br from-rose-500 to-pink-600 rounded-2xl flex items-center justify-center shadow-lg shadow-rose-400/30 group-hover:rotate-[-6deg] transition-transform duration-300">
                                         <Palette size={24} className="text-white" />
                                     </div>
                                 </div>
-                                <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-black text-slate-800`}>עריכת תפריט</h3>
-                                <p className="text-[10px] text-slate-400 font-bold mt-1">פריטים וקטגוריות 🎨</p>
+                                <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-black text-slate-800`}>{tr("עריכת תפריט")}</h3>
+                                <p className="text-[10px] text-slate-400 font-bold mt-1">{tr("פריטים וקטגוריות 🎨")}</p>
 
                             </div>
                         </motion.button>
@@ -446,7 +447,7 @@ const HierarchicalDashboard = () => {
                         onClick={() => navigate('/profile-settings')}
                         whileTap={{ scale: 0.95 }}
                         className="w-12 h-12 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl flex items-center justify-center"
-                        title="הגדרות פרופיל"
+                        title={tr("הגדרות פרופיל")}
                     >
                         <UserCircle size={20} className="text-white" />
                     </motion.button>
@@ -469,7 +470,7 @@ const HierarchicalDashboard = () => {
                             onClick={() => navigate('/super-admin/db')}
                             whileTap={{ scale: 0.95 }}
                             className="w-12 h-12 bg-cyan-500/20 backdrop-blur-sm border border-cyan-400/30 rounded-xl flex items-center justify-center"
-                            title="סנכרון מסד נתונים"
+                            title={tr("סנכרון מסד נתונים")}
                         >
                             <Database size={20} className="text-cyan-400" />
                         </motion.button>
@@ -481,12 +482,12 @@ const HierarchicalDashboard = () => {
                             if (isAdmin || sudoAccess) {
                                 showQrCode();
                             } else {
-                                setPinModal({ isOpen: true, targetRoute: 'show_qr', featureName: 'הגדרות רשת QR' });
+                                setPinModal({ isOpen: true, targetRoute: 'show_qr', featureName: tr("הגדרות רשת QR") });
                             }
                         }}
                         whileTap={{ scale: 0.95 }}
                         className="w-12 h-12 bg-indigo-500/20 backdrop-blur-sm border border-indigo-400/30 rounded-xl flex items-center justify-center transition-all hover:bg-indigo-500/30 active:scale-95"
-                        title="QR Code הגדרות רשת"
+                        title={tr("QR Code הגדרות רשת")}
                     >
                         <QrCode size={20} className="text-indigo-400" />
                     </motion.button>
@@ -496,7 +497,7 @@ const HierarchicalDashboard = () => {
                         onClick={() => navigate('/hotel/staff')}
                         whileTap={{ scale: 0.95 }}
                         className="w-12 h-12 bg-emerald-500/20 backdrop-blur-sm border border-emerald-400/30 rounded-xl flex items-center justify-center transition-all hover:bg-emerald-500/30 active:scale-95"
-                        title="לוח בקרה למלון"
+                        title={tr("לוח בקרה למלון")}
                     >
                         <Hotel size={20} className="text-emerald-400" />
                     </motion.button>
@@ -507,7 +508,7 @@ const HierarchicalDashboard = () => {
                             onClick={() => navigate('/hotel/admin')}
                             whileTap={{ scale: 0.95 }}
                             className="w-12 h-12 bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 rounded-xl flex items-center justify-center transition-all hover:bg-blue-500/30 active:scale-95"
-                            title="ניהול מלון (מנהלים)"
+                            title={tr("ניהול מלון (מנהלים)")}
                         >
                             <Building size={20} className="text-blue-400" />
                         </motion.button>
@@ -515,10 +516,10 @@ const HierarchicalDashboard = () => {
 
                     {/* Settings */}
                     <motion.button
-                        onClick={() => handleAdminFeature('/owner-settings', 'הגדרות', 'owner-settings')}
+                        onClick={() => handleAdminFeature('/owner-settings', tr("הגדרות"), 'owner-settings')}
                         whileTap={{ scale: 0.95 }}
                         className="w-12 h-12 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl flex items-center justify-center transition-all hover:bg-white/20 active:scale-95"
-                        title="הגדרות מערכת"
+                        title={tr("הגדרות מערכת")}
                     >
                         <Settings size={20} className="text-white" />
                     </motion.button>
@@ -528,7 +529,7 @@ const HierarchicalDashboard = () => {
                         onClick={logout}
                         whileTap={{ scale: 0.95 }}
                         className="w-12 h-12 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl flex items-center justify-center transition-all hover:bg-white/20 active:scale-95"
-                        title="התנתק"
+                        title={tr("התנתק")}
                     >
                         <LogOut size={20} className="text-white" />
                     </motion.button>
@@ -560,8 +561,8 @@ const HierarchicalDashboard = () => {
                             className="w-full max-w-[400px] bg-slate-900 border border-cyan-500/30 rounded-3xl p-6 text-center shadow-2xl shadow-cyan-500/10"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <h3 className="text-xl font-bold text-white mb-2">QR קוד הגדרות מכשיר</h3>
-                            <p className="text-xs text-slate-400 mb-6">סרוק את ה-QR קוד באמצעות אפליקציית הטאבלט/טלפון כדי להגדיר חיבור רשת אוטומטי לעסק.</p>
+                            <h3 className="text-xl font-bold text-white mb-2">{tr("QR קוד הגדרות מכשיר")}</h3>
+                            <p className="text-xs text-slate-400 mb-6">{tr("סרוק את ה-QR קוד באמצעות אפליקציית הטאבלט/טלפון כדי להגדיר חיבור רשת אוטומטי לעסק.")}</p>
                             
                             <div className="bg-white p-4 rounded-2xl inline-block mb-6 shadow-lg">
                                 <img
@@ -579,7 +580,7 @@ const HierarchicalDashboard = () => {
                                 onClick={() => setShowQrModal(false)}
                                 className="w-full py-2.5 bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-bold rounded-xl transition-colors"
                             >
-                                סגור
+                                {tr("סגור")}
                             </button>
                         </motion.div>
                     </motion.div>

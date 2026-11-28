@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { compressAndToBase64, fileToBase64 } from '@/utils/imageUtils';
 import { processInvoiceOCR } from '@/services/ocrService';
+import { tr } from '@/lib/i18n/tr';
 
 export const useInvoiceOCR = () => {
     const [isProcessing, setIsProcessing] = useState(false);
@@ -19,7 +20,7 @@ export const useInvoiceOCR = () => {
             return result;
         } catch (err: any) {
             console.error('OCR Error:', err);
-            setError(err.message || 'שגיאה בעיבוד החשבונית');
+            setError(err.message || tr("שגיאה בעיבוד החשבונית"));
         } finally {
             setIsProcessing(false);
         }

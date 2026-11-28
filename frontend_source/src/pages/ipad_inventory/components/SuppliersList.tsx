@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ShoppingBag, ChevronLeft } from 'lucide-react';
 import { Supplier } from '@/pages/ipad_inventory/types';
+import { tr } from '@/lib/i18n/tr';
 
 const MotionButton = motion.button as any;
 
@@ -102,7 +103,7 @@ const SuppliersList: React.FC<SuppliersListProps> = ({
             <div className="p-6">
                 <h2 className="text-xl font-black text-slate-900 mb-6 flex items-center gap-2">
                     <ShoppingBag size={22} className="text-orange-600" />
-                    <span>ספקים</span>
+                    <span>{tr("ספקים")}</span>
                 </h2>
 
                 {/* Regular Suppliers */}
@@ -129,22 +130,22 @@ const SuppliersList: React.FC<SuppliersListProps> = ({
                                     </span>
                                     <div className="flex items-center gap-2">
                                         <span className="text-xs text-slate-500 font-medium">
-                                            {count} פריטים
+                                            {count}{" "}{tr("פריטים")}
                                         </span>
                                         {(supplierShortageCounts[String(supplier.id)] || 0) > 0 && (
                                             <span className="text-[10px] font-black bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full border border-rose-200">
-                                                📦 {supplierShortageCounts[String(supplier.id)]} להזמנה
+                                                📦 {supplierShortageCounts[String(supplier.id)]}{" "}{tr("להזמנה")}
                                             </span>
                                         )}
                                     </div>
                                     {info?.status === 'order_today' && (
                                         <span className="text-xs font-bold text-amber-600 mt-0.5">
-                                            🚛 אספקה יום {info.deliveryDay} · הזמנה עד {info.cutoff || '—'}
+                                            {tr("🚛 אספקה יום")}{" "}{info.deliveryDay}{" "}{tr("· הזמנה עד")}{" "}{info.cutoff || '—'}
                                         </span>
                                     )}
                                     {info?.status === 'upcoming' && (
                                         <span className="text-xs text-slate-400 mt-0.5">
-                                            אספקה {info.deliveryDay} · הזמנה {info.orderDay}{info.cutoff ? ` עד ${info.cutoff}` : ''}
+                                            {tr("אספקה")}{" "}{info.deliveryDay}{" "}{tr("· הזמנה")}{" "}{info.orderDay}{info.cutoff ? tr(" עד {0}", info.cutoff) : ''}
                                         </span>
                                     )}
                                 </div>
@@ -163,7 +164,7 @@ const SuppliersList: React.FC<SuppliersListProps> = ({
                 {/* Preparations & Defrosting - Special Section - More Prominent */}
                 <div className="space-y-3">
                     <h3 className="text-xs font-black text-teal-600 uppercase tracking-wider mb-3 px-2">
-                        מעקב הכנות
+                        {tr("מעקב הכנות")}
                     </h3>
                     <MotionButton
                         onClick={() => onSelectSupplier('prepared')}
@@ -176,10 +177,10 @@ const SuppliersList: React.FC<SuppliersListProps> = ({
                     >
                         <div className="flex flex-col items-start">
                             <span className={`font-black text-lg transition-colors ${selectedSupplierId === 'prepared' ? 'text-white' : 'text-white'}`}>
-                                הכנות והפשרות
+                                {tr("הכנות והפשרות")}
                             </span>
                             <span className="text-sm text-white/90 font-bold">
-                                {supplierCounts['prepared'] || 0} פריטים
+                                {supplierCounts['prepared'] || 0}{" "}{tr("פריטים")}
                             </span>
                         </div>
                         <ChevronLeft

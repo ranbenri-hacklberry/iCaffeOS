@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { History, CreditCard, CheckCircle, Info } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const DONT_SHOW_KEY = 'kds_history_info_dismissed';
 
@@ -31,7 +32,7 @@ const HistoryInfoModal = ({ isOpen, onClose, orderNumber }) => {
     return (
         <div
             className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 font-heebo"
-            dir="rtl"
+            dir={uiDir()}
             onClick={handleClose}
         >
             <div
@@ -43,8 +44,8 @@ const HistoryInfoModal = ({ isOpen, onClose, orderNumber }) => {
                     <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
                         <Info size={32} />
                     </div>
-                    <h2 className="text-2xl font-black mb-1">הועבר להיסטוריה</h2>
-                    {orderNumber && <p className="text-blue-100 font-bold">הזמנה מספר: #{orderNumber}</p>}
+                    <h2 className="text-2xl font-black mb-1">{tr("הועבר להיסטוריה")}</h2>
+                    {orderNumber && <p className="text-blue-100 font-bold">{tr("הזמנה מספר: #")}{orderNumber}</p>}
                 </div>
 
                 {/* Content */}
@@ -52,8 +53,8 @@ const HistoryInfoModal = ({ isOpen, onClose, orderNumber }) => {
                     <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex gap-4 items-center">
                         <CreditCard className="text-amber-600 shrink-0" size={24} />
                         <div>
-                            <p className="font-bold text-amber-900 text-lg">חסר תשלום!</p>
-                            <p className="text-amber-800">ההזמנה תמתין בטאב ההיסטוריה לגביית תשלום.</p>
+                            <p className="font-bold text-amber-900 text-lg">{tr("חסר תשלום!")}</p>
+                            <p className="text-amber-800">{tr("ההזמנה תמתין בטאב ההיסטוריה לגביית תשלום.")}</p>
                         </div>
                     </div>
                 </div>
@@ -71,14 +72,14 @@ const HistoryInfoModal = ({ isOpen, onClose, orderNumber }) => {
                             <div className="w-5 h-5 border-2 border-slate-300 rounded-md peer-checked:bg-blue-600 peer-checked:border-blue-600 transition-all"></div>
                             <CheckCircle className="absolute inset-0 text-white opacity-0 peer-checked:opacity-100 transition-opacity" size={16} style={{ margin: 'auto' }} />
                         </div>
-                        <span className="text-slate-500 font-medium group-hover:text-slate-700">אל תציג שוב</span>
+                        <span className="text-slate-500 font-medium group-hover:text-slate-700">{tr("אל תציג שוב")}</span>
                     </label>
 
                     <button
                         onClick={handleClose}
                         className="w-full py-4 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-black text-xl transition-all active:scale-[0.98] shadow-lg"
                     >
-                        הבנתי
+                        {tr("הבנתי")}
                     </button>
                 </div>
             </div>

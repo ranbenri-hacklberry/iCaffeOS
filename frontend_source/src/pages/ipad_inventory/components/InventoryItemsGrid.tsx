@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Search, Plus, Minus, AlertTriangle, Check, Package, ChevronLeft, ShoppingBag } from "lucide-react";
 import { InventoryItem, Supplier } from "@/pages/ipad_inventory/types";
 import { convertToBase, convertFromBase, getPackagingLevels } from "@/pages/ipad_inventory/utils/packagingUtils";
+import { tr, uiLocale } from '@/lib/i18n/tr';
 
 const MotionDiv = motion.div as any;
 
@@ -34,7 +35,7 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
     onCreateSupplierOrder
 }) => {
     const [searchQuery, setSearchQuery] = useState("");
-    const [selectedCategory, setSelectedCategory] = useState<string | null>("הכל");
+    const [selectedCategory, setSelectedCategory] = useState<string | null>(tr("הכל"));
 
     const categories = useMemo(() => {
         const allCats = new Set<string>();
@@ -46,16 +47,16 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
                     
                     const lower = trimmed.toLowerCase();
                     if (lower === "dairy" || lower === "חלב" || lower === "מוצרי חלב") {
-                        trimmed = "מוצרי חלב";
+                        trimmed = tr("מוצרי חלב");
                     } else if (trimmed === "שימורים" || trimmed === "רטבים" || trimmed === "יבשים") {
-                        trimmed = "יבשים";
+                        trimmed = tr("יבשים");
                     }
                     
                     allCats.add(trimmed);
                 });
             }
         });
-        return ["הכל", ...Array.from(allCats).sort()];
+        return [tr("הכל"), ...Array.from(allCats).sort()];
     }, [items]);
 
     const filteredItems = items.filter(item => {
@@ -63,8 +64,8 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
             const itemCats = item.category?.split(",").map(c => {
                 const trimmed = c.trim();
                 const lower = trimmed.toLowerCase();
-                if (lower === "dairy" || lower === "חלב" || lower === "מוצרי חלב") return "מוצרי חלב";
-                if (trimmed === "שימורים" || trimmed === "רטבים" || trimmed === "יבשים") return "יבשים";
+                if (lower === "dairy" || lower === "חלב" || lower === "מוצרי חלב") return tr("מוצרי חלב");
+                if (trimmed === "שימורים" || trimmed === "רטבים" || trimmed === "יבשים") return tr("יבשים");
                 return trimmed;
             }) || [];
             if (!itemCats.includes(selectedCategory)) return false;
@@ -84,7 +85,7 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
                         className="md:hidden w-full flex items-center gap-2 text-orange-600 font-bold text-sm active:opacity-70"
                     >
                         <ChevronLeft size={18} className="rotate-180" />
-                        <span>חזרה לרשימת ספקים</span>
+                        <span>{tr("חזרה לרשימת ספקים")}</span>
                     </button>
                 )}
                 
@@ -92,7 +93,7 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
                 <div className="flex-1 w-full overflow-hidden">
                     <div className="flex bg-slate-100/80 p-1 rounded-2xl gap-1 border border-slate-200 shadow-inner overflow-x-auto no-scrollbar max-w-full">
                         {categories.length === 0 && (
-                            <div className="px-4 py-2 text-sm font-bold text-slate-400 italic">ללא קטגוריות</div>
+                            <div className="px-4 py-2 text-sm font-bold text-slate-400 italic">{tr("ללא קטגוריות")}</div>
                         )}
                         {categories.map(cat => (
                             <button
@@ -117,10 +118,10 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
                             type="button"
                             onClick={onCreateSupplierOrder}
                             className="px-3.5 py-2 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-xl text-xs md:text-sm font-black flex items-center gap-1.5 shadow-sm shadow-orange-500/20 active:scale-95 transition shrink-0"
-                            title="פתח מודאל הזמנת רכש מבוסס מלאי יעד לספק זה"
+                            title={tr("פתח מודאל הזמנת רכש מבוסס מלאי יעד לספק זה")}
                         >
                             <ShoppingBag size={15} />
-                            <span>הזמנה לספק</span>
+                            <span>{tr("הזמנה לספק")}</span>
                         </button>
                     )}
 
@@ -128,7 +129,7 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
                         <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                         <input
                             type="text"
-                            placeholder={emptyMode ? "חיפוש פריט בכל המלאי..." : "חיפוש מהיר..."}
+                            placeholder={emptyMode ? tr("חיפוש פריט בכל המלאי...") : tr("חיפוש מהיר...")}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             className={`w-full border border-slate-200 rounded-xl py-2 pr-10 pl-4 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 shadow-sm transition-all ${emptyMode ? "bg-white py-3 text-base" : "bg-slate-50"}`}
@@ -149,8 +150,8 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
                             <Package size={56} className="text-slate-300" />
                         </div>
                         <div className="text-center">
-                            <span className="text-lg md:text-2xl font-black text-slate-400 block mb-0.5 md:mb-1">בחר ספק</span>
-                            <span className="text-slate-300 font-medium text-xs md:text-sm block">או חפש פריט ספציפי בשורת החיפוש למעלה</span>
+                            <span className="text-lg md:text-2xl font-black text-slate-400 block mb-0.5 md:mb-1">{tr("בחר ספק")}</span>
+                            <span className="text-slate-300 font-medium text-xs md:text-sm block">{tr("או חפש פריט ספציפי בשורת החיפוש למעלה")}</span>
                         </div>
 
                         {suppliers && onSelectSupplier && (
@@ -167,7 +168,7 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
                                             >
                                                 <div className="flex flex-col items-start gap-0.5">
                                                     <span className="font-bold text-slate-800">{supplier.name}</span>
-                                                    <span className="text-xs text-slate-400 font-medium">{count} פריטים</span>
+                                                    <span className="text-xs text-slate-400 font-medium">{count}{" "}{tr("פריטים")}</span>
                                                 </div>
                                                 <ChevronLeft size={18} className="text-slate-300" />
                                             </button>
@@ -179,8 +180,8 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
                                         className="w-full flex items-center justify-between p-3.5 md:p-4 bg-white hover:bg-orange-50 rounded-2xl border border-slate-100 hover:border-orange-200 transition-all shadow-sm active:scale-[0.98]"
                                     >
                                         <div className="flex flex-col items-start gap-0.5">
-                                            <span className="font-bold text-slate-800">כללי / ללא ספק</span>
-                                            <span className="text-xs text-slate-400 font-medium">{supplierCounts?.["uncategorized"] || 0} פריטים</span>
+                                            <span className="font-bold text-slate-800">{tr("כללי / ללא ספק")}</span>
+                                            <span className="text-xs text-slate-400 font-medium">{supplierCounts?.["uncategorized"] || 0}{" "}{tr("פריטים")}</span>
                                         </div>
                                         <ChevronLeft size={18} className="text-slate-300" />
                                     </button>
@@ -193,7 +194,7 @@ const InventoryItemsGrid: React.FC<InventoryItemsGridProps> = ({
                         <div className="p-6 bg-slate-100 rounded-full">
                             <Search size={48} />
                         </div>
-                        <span className="text-xl font-bold">לא נמצאו פריטים תואמים</span>
+                        <span className="text-xl font-bold">{tr("לא נמצאו פריטים תואמים")}</span>
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -354,18 +355,18 @@ const InventoryItemCard: React.FC<{
                 {Number(item.target_stock) > 0 && !isDirty && (
                     <div className="flex items-center gap-1.5 mt-1 text-[10.5px] font-bold flex-wrap">
                         <span className="text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded-md">
-                            יעד: {item.target_stock} {levels[0]?.name || item.unit || "יח׳"}
+                            {tr("יעד:")}{" "}{item.target_stock} {levels[0]?.name || item.unit || tr("יח׳")}
                         </span>
                         {localStock < Number(item.target_stock) && (
                             <span className="text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-md">
-                                חסר: {Number(item.target_stock) - localStock}
+                                {tr("חסר:")}{" "}{Number(item.target_stock) - localStock}
                             </span>
                         )}
                     </div>
                 )}
                 {lastCountedDate && !isDirty && (
                     <div className="text-[10px] text-slate-400 font-bold mt-0.5">
-                        נספר: {new Date(lastCountedDate).toLocaleDateString("he-IL")}
+                        {tr("נספר:")}{" "}{new Date(lastCountedDate).toLocaleDateString(uiLocale())}
                     </div>
                 )}
             </div>
@@ -405,7 +406,7 @@ const InventoryItemCard: React.FC<{
                                 ))}
                             </select>
                         ) : (
-                            <span className="text-[9px] text-slate-400 font-bold uppercase mt-0.5 select-none">{levels[0]?.name || item?.unit || "יח׳"}</span>
+                            <span className="text-[9px] text-slate-400 font-bold uppercase mt-0.5 select-none">{levels[0]?.name || item?.unit || tr("יח׳")}</span>
                         )}
                     </div>
                     <button

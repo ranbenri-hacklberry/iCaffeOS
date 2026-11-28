@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { tr, uiDir, uiLocale } from '@/lib/i18n/tr';
 
 const DateScroller = ({ selectedDate, onDateChange }) => {
     const containerRef = useRef(null);
@@ -117,7 +118,7 @@ const DateScroller = ({ selectedDate, onDateChange }) => {
                 className="flex items-center w-full h-full overflow-x-auto hide-scrollbar snap-x snap-mandatory"
                 // Center padding allows first/last items to reach middle
                 style={{ paddingInline: 'calc(50% - 50px)', scrollBehavior: 'smooth' }}
-                dir="rtl"
+                dir={uiDir()}
                 onScroll={handleScroll}
                 onTouchStart={handleManualInteraction}
                 onMouseDown={handleManualInteraction}
@@ -143,17 +144,17 @@ const DateScroller = ({ selectedDate, onDateChange }) => {
                         >
                             <div className={`h-20 flex flex-col items-center justify-center rounded-xl px-2 transition-colors`}>
                                 <span className={`text-sm font-medium ${isSelectedDate ? 'text-blue-600' : 'text-slate-400'}`}>
-                                    {date.toLocaleDateString('he-IL', { weekday: 'short' })}
+                                    {date.toLocaleDateString(uiLocale(), { weekday: 'short' })}
                                 </span>
                                 <span className={`text-3xl font-black leading-none my-0.5 ${isSelectedDate ? 'text-slate-800' : 'text-slate-400'}`}>
                                     {date.getDate()}
                                 </span>
                                 <span className={`text-[10px] uppercase font-bold ${isSelectedDate ? 'text-slate-500' : 'text-slate-300'}`}>
-                                    {date.toLocaleDateString('he-IL', { month: 'short' })}
+                                    {date.toLocaleDateString(uiLocale(), { month: 'short' })}
                                 </span>
                             </div>
 
-                            {isToday && <div className="absolute bottom-1 px-2 py-0.5 bg-blue-500 text-white text-[9px] rounded-full font-bold shadow-sm">היום</div>}
+                            {isToday && <div className="absolute bottom-1 px-2 py-0.5 bg-blue-500 text-white text-[9px] rounded-full font-bold shadow-sm">{tr("היום")}</div>}
                         </button>
                     );
                 })}

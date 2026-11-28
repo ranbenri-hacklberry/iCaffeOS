@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useOnboardingStore } from '@/pages/onboarding/store/useOnboardingStore';
+import { tr } from '@/lib/i18n/tr';
 
 interface HumorousLoaderProps {
     variant?: 'full' | 'mini';
@@ -10,7 +11,7 @@ const HumorousLoader = ({ variant = 'full' }: HumorousLoaderProps) => {
     const [msgIndex, setMsgIndex] = useState(0);
     const [percent, setPercent] = useState(0);
 
-    const isNursery = businessContext?.toLowerCase().includes('nursery') || businessContext?.toLowerCase().includes('משתלה');
+    const isNursery = businessContext?.toLowerCase().includes('nursery') || businessContext?.toLowerCase().includes(tr("משתלה"));
 
     const COFFEE_MESSAGES = [
         "מנתח את מבנה המשקה...", "בוחר זווית צילום...", "מחשב מרקם קצף...", "מגדיר תאורה רכה...",

@@ -3,6 +3,7 @@ import { Wand2, Package, RefreshCw, Check, AlertCircle, X, Plus, Trash2, Upload,
 import { AnimatePresence, motion } from 'framer-motion';
 import { OnboardingItem, AtmosphereSeed } from '@/pages/onboarding/types/onboardingTypes';
 import { compressImageToBlob } from '@/pages/onboarding/logic/onboardingLogic';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 interface TabVisualsAIProps {
     localItem: OnboardingItem;
@@ -68,7 +69,7 @@ const TabVisualsAI = ({
     const isAiImage = !!localItem.imageUrl;
 
     return (
-        <div className="space-y-4 h-full flex flex-col pt-2" dir="rtl">
+        <div className="space-y-4 h-full flex flex-col pt-2" dir={uiDir()}>
 
             {/* Premium Progress Overlay (v7.0) */}
             {(localItem.status === 'generating' || localItem.status === 'preparing') && !isOverlayDismissed && (
@@ -92,7 +93,7 @@ const TabVisualsAI = ({
                     </motion.div>
                     
                     <div className="flex flex-col items-center gap-3 text-center">
-                        <h2 className="text-2xl font-black text-slate-800 tracking-tight">אנחנו מייצרים את התמונה...</h2>
+                        <h2 className="text-2xl font-black text-slate-800 tracking-tight">{tr("אנחנו מייצרים את התמונה...")}</h2>
                         <div className="flex flex-col items-center gap-2">
                             <p className="text-[11px] font-mono text-orange-500 font-bold bg-orange-50 px-4 py-1.5 rounded-full border border-orange-100 opacity-80 animate-pulse">
                                 {TECHNICAL_LOADING_PHRASES[loadingIndex]}
@@ -108,7 +109,7 @@ const TabVisualsAI = ({
                         onClick={() => setIsOverlayDismissed(true)} 
                         className="mt-4 text-[10px] font-black uppercase tracking-[0.15em] text-slate-400 hover:text-orange-500 transition-colors py-2 px-6 border border-slate-100 rounded-xl hover:border-orange-100 hover:bg-orange-50/30"
                     >
-                        המשך לערוך בזמן הג׳ינרוט
+                        {tr("המשך לערוך בזמן הג׳ינרוט")}
                     </button>
                 </div>
             )}
@@ -116,7 +117,7 @@ const TabVisualsAI = ({
             {/* Preview Section */}
             <div className="flex flex-col gap-3 bg-slate-50/50 p-4 rounded-3xl border border-slate-200/50">
                 <div className="flex items-center justify-between px-1">
-                    <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">תצוגה</label>
+                    <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{tr("תצוגה")}</label>
                     {localItem.powerSource && isAiImage && (
                         <div className="flex items-center gap-1 text-emerald-600">
                             <Wand2 size={10} />
@@ -131,7 +132,7 @@ const TabVisualsAI = ({
                         {(localItem.status === 'generating' || localItem.status === 'preparing') ? (
                             <div className="w-full h-full bg-slate-50 flex flex-col items-center justify-center relative overflow-hidden">
                                 <RefreshCw size={24} className="text-indigo-400 animate-spin mb-2" />
-                                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest animate-pulse">מעבד...</span>
+                                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest animate-pulse">{tr("מעבד...")}</span>
                             </div>
                         ) : displayImage ? (
                             <>
@@ -153,7 +154,7 @@ const TabVisualsAI = ({
                                 }} />
                             </label>
                         )}
-                        <div className="absolute bottom-2 right-2 bg-white/70 backdrop-blur px-1.5 py-0.5 rounded text-[8px] font-black text-slate-400 uppercase tracking-widest pointer-events-none">תוצאה</div>
+                        <div className="absolute bottom-2 right-2 bg-white/70 backdrop-blur px-1.5 py-0.5 rounded text-[8px] font-black text-slate-400 uppercase tracking-widest pointer-events-none">{tr("תוצאה")}</div>
                     </div>
 
                     {/* Seed */}
@@ -163,7 +164,7 @@ const TabVisualsAI = ({
                                 <img src={localItem.originalImageUrls[0]} className="w-full h-full object-cover opacity-60 grayscale" />
                                 <div className="absolute bottom-2 left-2 right-2">
                                     <label className="w-full py-1 bg-white/95 text-slate-900 rounded-lg shadow-sm cursor-pointer hover:bg-white transition-all flex items-center justify-center gap-1.5 font-black text-[9px] uppercase border border-slate-100">
-                                        <Upload size={10} className="text-indigo-600" /> החלף
+                                        <Upload size={10} className="text-indigo-600" />{" "}{tr("החלף")}
                                         <input type="file" className="hidden" onChange={async (e) => {
                                             if (e.target.files?.[0]) {
                                                 const file = e.target.files[0];
@@ -178,7 +179,7 @@ const TabVisualsAI = ({
                         ) : (
                             <label className="w-full h-full flex flex-col items-center justify-center text-slate-200 gap-1.5 p-4 text-center cursor-pointer">
                                 <Package size={20} strokeWidth={1} />
-                                <span className="text-[9px] font-bold opacity-60 uppercase">העלה מקור</span>
+                                <span className="text-[9px] font-bold opacity-60 uppercase">{tr("העלה מקור")}</span>
                                 <input type="file" className="hidden" onChange={async (e) => {
                                     if (e.target.files?.[0]) {
                                         const file = e.target.files[0];
@@ -189,7 +190,7 @@ const TabVisualsAI = ({
                                 }} />
                             </label>
                         )}
-                        <div className="absolute bottom-2 left-2 bg-white/70 backdrop-blur px-1.5 py-0.5 rounded text-[8px] font-black text-slate-400 uppercase tracking-widest pointer-events-none">מקור</div>
+                        <div className="absolute bottom-2 left-2 bg-white/70 backdrop-blur px-1.5 py-0.5 rounded text-[8px] font-black text-slate-400 uppercase tracking-widest pointer-events-none">{tr("מקור")}</div>
                     </div>
                 </div>
 
@@ -208,18 +209,18 @@ const TabVisualsAI = ({
                         {isAiImage && (
                             <>
                                 <button
-                                    onClick={() => confirm('חזור לתמונה המקורית?') && setLocalItem(p => ({ ...p, imageUrl: undefined }))}
+                                    onClick={() => confirm(tr("חזור לתמונה המקורית?")) && setLocalItem(p => ({ ...p, imageUrl: undefined }))}
                                     className="flex-1 h-11 bg-white text-slate-600 font-bold rounded-xl border border-slate-200 hover:bg-slate-50 transition-all text-[10px] flex items-center justify-center gap-1.5 shadow-sm"
                                 >
                                     <RefreshCw size={12} />
-                                    <span>חזור למקור</span>
+                                    <span>{tr("חזור למקור")}</span>
                                 </button>
                                 <button
-                                    onClick={() => confirm('למחוק את התמונה?') && setLocalItem(p => ({ ...p, imageUrl: undefined, originalImageUrls: [] }))}
+                                    onClick={() => confirm(tr("למחוק את התמונה?")) && setLocalItem(p => ({ ...p, imageUrl: undefined, originalImageUrls: [] }))}
                                     className="flex-1 h-11 bg-red-50 text-red-500 font-bold rounded-xl border border-red-100 hover:bg-red-100 transition-all text-[10px] flex items-center justify-center gap-1.5 shadow-sm"
                                 >
                                     <Trash2 size={12} />
-                                    <span>מחק תמונה</span>
+                                    <span>{tr("מחק תמונה")}</span>
                                 </button>
                             </>
                         )}
@@ -229,14 +230,14 @@ const TabVisualsAI = ({
                         >
                             <Wand2 size={14} className={(localItem.status === 'generating' || localItem.status === 'preparing') ? 'hidden' : ''} />
                             <RefreshCw size={14} className={(localItem.status === 'generating' || localItem.status === 'preparing') ? 'animate-spin' : ''} />
-                            <span>{localItem.imageUrl ? 'ג׳נרט מחדש' : 'צור תמונת AI'}</span>
+                            <span>{localItem.imageUrl ? tr("ג׳נרט מחדש") : tr("צור תמונת AI")}</span>
                         </button>
                     </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 pb-2">
                     <div className="space-y-1.5">
-                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest px-1">רקע (Background)</label>
+                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest px-1">{tr("רקע (Background)")}</label>
                         <div className="flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
                             <label className="relative w-12 h-12 shrink-0 rounded-xl border-2 border-dashed border-slate-200 flex flex-col items-center justify-center cursor-pointer hover:border-indigo-300 hover:bg-indigo-50 transition-all text-slate-300">
                                 <Plus size={14} />
@@ -254,7 +255,7 @@ const TabVisualsAI = ({
                     </div>
 
                     <div className="space-y-1.5">
-                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest px-1">כלי (Serving)</label>
+                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest px-1">{tr("כלי (Serving)")}</label>
                         <div className="flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
                             <label className="relative w-12 h-12 shrink-0 rounded-xl border-2 border-dashed border-slate-200 flex flex-col items-center justify-center cursor-pointer hover:border-indigo-300 hover:bg-indigo-50 transition-all text-slate-300">
                                 <Plus size={14} />
@@ -273,12 +274,12 @@ const TabVisualsAI = ({
                 </div>
 
                 {/* Advanced Prompt Section */}
-                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm mt-1 text-right" dir="rtl">
+                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm mt-1 text-right" dir={uiDir()}>
                     <button
                         onClick={() => setIsPromptOpen(!isPromptOpen)}
                         className="w-full p-3 bg-slate-50/80 hover:bg-slate-50 flex items-center justify-between text-[10px] font-black text-slate-500 transition-colors uppercase tracking-tight"
                     >
-                        <span className="flex items-center gap-2"><Settings size={12} className="text-slate-400" /> פרומפט מתקדם</span>
+                        <span className="flex items-center gap-2"><Settings size={12} className="text-slate-400" />{" "}{tr("פרומפט מתקדם")}</span>
                         {isPromptOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                     </button>
                     <AnimatePresence>
@@ -295,12 +296,12 @@ const TabVisualsAI = ({
                                             {localItem.lastPrompt && (
                                                 <button onClick={handleCopyPrompt} className="flex items-center gap-1 text-[9px] font-black text-indigo-500 hover:text-indigo-600 transition-colors bg-indigo-50 px-2 py-0.5 rounded-md">
                                                     {copied ? <Check size={10} /> : <Copy size={10} />}
-                                                    {copied ? 'הועתק!' : 'העתק'}
+                                                    {copied ? tr("הועתק!") : tr("העתק")}
                                                 </button>
                                             )}
                                         </div>
                                         <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl text-[9px] font-mono text-slate-500 leading-relaxed break-words max-h-32 overflow-y-auto custom-scrollbar shadow-inner ltr text-left" dir="ltr">
-                                            {localItem.lastPrompt || 'טרם נוצר פרומפט...'}
+                                            {localItem.lastPrompt || tr("טרם נוצר פרומפט...")}
                                         </div>
 
                                         <div className="pt-1">

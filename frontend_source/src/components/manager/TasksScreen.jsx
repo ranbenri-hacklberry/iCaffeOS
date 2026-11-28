@@ -2,13 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { supabase } from '@/lib/supabase';
 import { createManagerOrder, updateManagerOrder } from '@/lib/managerApi';
+import { tr, uiDir, uiLocale } from '@/lib/i18n/tr';
 
 const ORDER_STATUSES = [
-  { value: 'pending', label: 'ממתין' },
-  { value: 'in_progress', label: 'בהכנה' },
-  { value: 'ready', label: 'מוכן' },
-  { value: 'completed', label: 'הושלם' },
-  { value: 'cancelled', label: 'בוטל' },
+  { value: 'pending', label: tr("ממתין") },
+  { value: 'in_progress', label: tr("בהכנה") },
+  { value: 'ready', label: tr("מוכן") },
+  { value: 'completed', label: tr("הושלם") },
+  { value: 'cancelled', label: tr("בוטל") },
 ];
 
 const TasksScreen = () => {
@@ -39,7 +40,7 @@ const TasksScreen = () => {
       if (supabaseError) throw supabaseError;
       setOrders(data || []);
     } catch (err) {
-      setError(err?.message || 'שגיאה בטעינת הזמנות');
+      setError(err?.message || tr("שגיאה בטעינת הזמנות"));
     } finally {
       setLoading(false);
     }
@@ -69,16 +70,16 @@ const TasksScreen = () => {
           order.id === orderId ? { ...order, status } : order
         )
       );
-      setStatusMessage('סטטוס ההזמנה עודכן בהצלחה (Cloud Run)');
+      setStatusMessage(tr("סטטוס ההזמנה עודכן בהצלחה (Cloud Run)"));
     } catch (err) {
-      setError(err?.message || 'שגיאה בעדכון ההזמנה');
+      setError(err?.message || tr("שגיאה בעדכון ההזמנה"));
     }
   };
 
   const handleManualOrder = async (event) => {
     event.preventDefault();
     if (!manualOrder.customer_name || !manualOrder.items_summary) {
-      setError('מלא שם לקוח וסיכום פריטים');
+      setError(tr("מלא שם לקוח וסיכום פריטים"));
       return;
     }
     try {
@@ -90,25 +91,25 @@ const TasksScreen = () => {
         source: 'manager-dashboard',
       });
       setManualOrder({ customer_name: '', items_summary: '', total: '' });
-      setStatusMessage('הזמנה חדשה נוצרה ידנית ונשלחה ל-Cloud Run');
+      setStatusMessage(tr("הזמנה חדשה נוצרה ידנית ונשלחה ל-Cloud Run"));
       fetchOrders();
     } catch (err) {
-      setError(err?.message || 'שגיאה ביצירת ההזמנה');
+      setError(err?.message || tr("שגיאה ביצירת ההזמנה"));
     }
   };
 
   return (
-    <div className="bg-white rounded-xl shadow px-6 py-6 space-y-6" dir="rtl">
+    <div className="bg-white rounded-xl shadow px-6 py-6 space-y-6" dir={uiDir()}>
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">הזמנות / KDS</h2>
-          <p className="text-sm text-gray-500">עדכוני הזמנות דרך שירות Cloud Run</p>
+          <h2 className="text-2xl font-bold text-gray-900">{tr("הזמנות / KDS")}</h2>
+          <p className="text-sm text-gray-500">{tr("עדכוני הזמנות דרך שירות Cloud Run")}</p>
         </div>
         <div className="flex gap-2">
           {[
-            { id: 'active', label: 'פעילות' },
-            { id: 'completed', label: 'הושלמו' },
-            { id: 'all', label: 'הכל' },
+            { id: 'active', label: tr("פעילות") },
+            { id: 'completed', label: tr("הושלמו") },
+            { id: 'all', label: tr("הכל") },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -132,10 +133,10 @@ const TasksScreen = () => {
       )}
 
       {loading ? (
-        <p className="text-sm text-gray-500">טוען הזמנות...</p>
+        <p className="text-sm text-gray-500">{tr("טוען הזמנות...")}</p>
       ) : filteredOrders.length === 0 ? (
         <div className="text-center text-gray-500 py-10">
-          אין הזמנות להצגה במסנן הנוכחי.
+          {tr("אין הזמנות להצגה במסנן הנוכחי.")}
         </div>
       ) : (
         <motion.div
@@ -152,10 +153,10 @@ const TasksScreen = () => {
               <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-lg font-semibold">
-                    {order.customer_name || 'לקוח אנונימי'}
+                    {order.customer_name || tr("לקוח אנונימי")}
                   </p>
                   <p className="text-xs text-gray-400">
-                    #{order.id} • {new Date(order.created_at).toLocaleTimeString('he-IL')}
+                    #{order.id} • {new Date(order.created_at).toLocaleTimeString(uiLocale())}
                   </p>
                 </div>
                 <div className="flex gap-2 items-center">
@@ -187,13 +188,13 @@ const TasksScreen = () => {
         onSubmit={handleManualOrder}
         className="border border-blue-100 rounded-lg p-4 space-y-3 bg-blue-50/40"
       >
-        <h3 className="text-lg font-semibold text-blue-900">יצירת הזמנה ידנית</h3>
+        <h3 className="text-lg font-semibold text-blue-900">{tr("יצירת הזמנה ידנית")}</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <input
             value={manualOrder.customer_name}
             onChange={(e) => setManualOrder({ ...manualOrder, customer_name: e.target.value })}
             className="px-3 py-2 border border-gray-200 rounded-lg"
-            placeholder="שם לקוח"
+            placeholder={tr("שם לקוח")}
           />
           <input
             type="number"
@@ -201,13 +202,13 @@ const TasksScreen = () => {
             value={manualOrder.total}
             onChange={(e) => setManualOrder({ ...manualOrder, total: e.target.value })}
             className="px-3 py-2 border border-gray-200 rounded-lg text-right"
-            placeholder={'סה"כ (₪)'}
+            placeholder={tr("סה\"כ (₪)")}
           />
           <textarea
             value={manualOrder.items_summary}
             onChange={(e) => setManualOrder({ ...manualOrder, items_summary: e.target.value })}
             className="px-3 py-2 border border-gray-200 rounded-lg md:col-span-3"
-            placeholder="פירוט ההזמנה"
+            placeholder={tr("פירוט ההזמנה")}
             rows={2}
           />
         </div>
@@ -217,13 +218,13 @@ const TasksScreen = () => {
             onClick={() => setManualOrder({ customer_name: '', items_summary: '', total: '' })}
             className="px-4 py-2 text-sm text-gray-600 underline"
           >
-            איפוס
+            {tr("איפוס")}
           </button>
           <button
             type="submit"
             className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
           >
-            צור הזמנה בענן
+            {tr("צור הזמנה בענן")}
           </button>
         </div>
       </form>

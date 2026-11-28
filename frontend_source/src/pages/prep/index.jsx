@@ -12,6 +12,7 @@ import { db } from '@/db/database';
 import UnifiedHeader from '@/components/UnifiedHeader';
 import TaskManagementView from '@/components/kds/TaskManagementView';
 import { isCategoryMatch, getCategoryAliases, TASK_CATEGORIES } from '@/config/taskCategories';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const PrepPage = () => {
     const navigate = useNavigate();
@@ -148,7 +149,7 @@ const PrepPage = () => {
             }
         } catch (e) {
             console.error('Failed to clear stale orders:', e);
-            alert('שגיאה בניקוי הזמנות ישנות: ' + e.message);
+            alert(tr("שגיאה בניקוי הזמנות ישנות: ") + e.message);
         }
     };
 
@@ -204,7 +205,7 @@ const PrepPage = () => {
             console.log(`✅ Task "${task.name}" completed and removed from view`);
         } catch (err) {
             console.error('Error completing task:', err);
-            setError('שגיאה ברישום השלמת משימה');
+            setError(tr("שגיאה ברישום השלמת משימה"));
         }
     };
 
@@ -544,7 +545,7 @@ const PrepPage = () => {
                     id: `implicit_prep_${item.id}`,
                     menu_item_id: item.id,
                     name: item.name,
-                    description: item.description || 'פריט דורש הכנה',
+                    description: item.description || tr("פריט דורש הכנה"),
                     category: item.category,
                     image_url: item.image_url,
                     logic_type: 'production',
@@ -584,7 +585,7 @@ const PrepPage = () => {
                     id: `inv-count-${s.id}`,
                     supplier_id: s.id,
                     name: `ספירת מלאי: ${s.name}`,
-                    description: `הספק מגיע מחר. יש לבצע ספירת מלאי.`,
+                    description: tr("הספק מגיע מחר. יש לבצע ספירת מלאי."),
                     target_qty: 1,
                     category: 'prep',
                     is_supplier_task: true
@@ -664,7 +665,7 @@ const PrepPage = () => {
 
         } catch (err) {
             console.error('Error fetching data from local DB:', err);
-            setError('שגיאה בטעינת נתונים מקומיים.');
+            setError(tr("שגיאה בטעינת נתונים מקומיים."));
         } finally {
             setLoading(false);
         }
@@ -735,7 +736,7 @@ const PrepPage = () => {
                         <h4 className="font-black text-slate-800 text-sm leading-tight truncate">{item.name}</h4>
                         {item.target_qty > 0 && (
                             <span className="text-[10px] text-slate-400 font-bold bg-slate-50 px-1.5 py-0.5 rounded-md shrink-0">
-                                יעד: {item.target_qty}
+                                {tr("יעד:")}{" "}{item.target_qty}
                             </span>
                         )}
                         {/* Status changed indicator */}
@@ -757,7 +758,7 @@ const PrepPage = () => {
                         <span className={`text-sm font-black ${hasChange ? 'text-indigo-600' : 'text-slate-600'}`}>
                             {currentVal}
                         </span>
-                        <span className="text-[9px] text-slate-400 font-bold">{item.unit || 'יח\''}</span>
+                        <span className="text-[9px] text-slate-400 font-bold">{item.unit || tr("יח'")}</span>
                     </div>
                     <button
                         onClick={() => setStockUpdates(p => ({ ...p, [item.id]: Math.max(0, (p[item.id] ?? initialSuggestion) - 1) }))}
@@ -866,7 +867,7 @@ const PrepPage = () => {
             setSupplierTasks(prev => prev.filter(t => t.id !== item.id));
 
             // Trigger Info/Success Message
-            setSuccessItemName(item.name || item.menu_item?.name || 'הפריט');
+            setSuccessItemName(item.name || item.menu_item?.name || tr("הפריט"));
             if (hidePrepInfo) {
                 setShowSuccess(true);
                 setTimeout(() => setShowSuccess(false), 3000);
@@ -878,7 +879,7 @@ const PrepPage = () => {
             // fetchAllData(); dont fetch immediately to avoid flicker, let local state handle UI
         } catch (err) {
             console.error('Error updating stock:', err);
-            setError('שגיאה בעדכון המלאי.');
+            setError(tr("שגיאה בעדכון המלאי."));
         }
     };
 
@@ -888,20 +889,20 @@ const PrepPage = () => {
     const isAllEmpty = !loading && tasksList.length === 0 && prepList.length === 0 && defrostList.length === 0;
 
     return (
-        <div className="flex flex-col h-[100dvh] bg-[#F8FAFC] overflow-hidden font-heebo" dir="rtl">
+        <div className="flex flex-col h-[100dvh] bg-[#F8FAFC] overflow-hidden font-heebo" dir={uiDir()}>
 
             <UnifiedHeader
-                title="משימות והכנות"
-                subtitle="ניהול משימות יומיות, הכנות והפשרות"
+                title={tr("משימות והכנות")}
+                subtitle={tr("ניהול משימות יומיות, הכנות והפשרות")}
                 headerTabs={[
-                    { id: 'opening', label: 'פתיחה', icon: <Sunrise size={16} strokeWidth={2.5} />, isActive: tasksSubTab === 'opening', onClick: () => setTasksSubTab('opening'), count: getCountsForShift('opening'), colorClass: 'text-emerald-600' },
-                    { id: 'pre_closing', label: 'הכנות', icon: <Utensils size={16} strokeWidth={2.5} />, isActive: tasksSubTab === 'pre_closing', onClick: () => setTasksSubTab('pre_closing'), count: getCountsForShift('pre_closing'), colorClass: 'text-orange-600' },
-                    { id: 'closing', label: 'סגירה', icon: <Sunset size={16} strokeWidth={2.5} />, isActive: tasksSubTab === 'closing', onClick: () => setTasksSubTab('closing'), count: getCountsForShift('closing'), colorClass: 'text-purple-600' }
+                    { id: 'opening', label: tr("פתיחה"), icon: <Sunrise size={16} strokeWidth={2.5} />, isActive: tasksSubTab === 'opening', onClick: () => setTasksSubTab('opening'), count: getCountsForShift('opening'), colorClass: 'text-emerald-600' },
+                    { id: 'pre_closing', label: tr("הכנות"), icon: <Utensils size={16} strokeWidth={2.5} />, isActive: tasksSubTab === 'pre_closing', onClick: () => setTasksSubTab('pre_closing'), count: getCountsForShift('pre_closing'), colorClass: 'text-orange-600' },
+                    { id: 'closing', label: tr("סגירה"), icon: <Sunset size={16} strokeWidth={2.5} />, isActive: tasksSubTab === 'closing', onClick: () => setTasksSubTab('closing'), count: getCountsForShift('closing'), colorClass: 'text-purple-600' }
                 ]}
             />
 
             {/* Main Content Area */}
-            <main className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-6 text-right" dir="rtl">
+            <main className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-6 text-right" dir={uiDir()}>
                 {isAllEmpty ? (
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95 }}
@@ -916,12 +917,12 @@ const PrepPage = () => {
                         </div>
 
                         <h2 className="text-4xl md:text-5xl font-black text-slate-800 tracking-tight mb-4 text-center">
-                            הכל מוכן! עבודה מצוינת.
+                            {tr("הכל מוכן! עבודה מצוינת.")}
                         </h2>
                         <p className="text-xl font-medium text-slate-400 max-w-md text-center leading-relaxed">
-                            אין משימות פתוחות כרגע.
+                            {tr("אין משימות פתוחות כרגע.")}
                             <br />
-                            זה הזמן לקחת הפסקה קצרה או לעזור בעמדות אחרות.
+                            {tr("זה הזמן לקחת הפסקה קצרה או לעזור בעמדות אחרות.")}
                         </p>
                     </motion.div>
                 ) : (
@@ -931,7 +932,7 @@ const PrepPage = () => {
                             <div className="flex items-center justify-between px-2">
                                 <h4 className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
                                     <ClipboardList size={14} />
-                                    משימות שוטפות
+                                    {tr("משימות שוטפות")}
                                 </h4>
                                 <span className="text-[10px] font-black bg-slate-100 text-slate-400 px-2 py-0.5 rounded-full">
                                     {tasksList.length}
@@ -950,7 +951,7 @@ const PrepPage = () => {
                             <div className="flex items-center justify-between px-2">
                                 <h4 className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
                                     <ChefHat size={14} />
-                                    הכנות לייצור
+                                    {tr("הכנות לייצור")}
                                 </h4>
                                 <div className="flex items-center gap-2">
                                     <span className="text-[10px] font-black bg-slate-100 text-slate-400 px-2 py-0.5 rounded-full">
@@ -973,7 +974,7 @@ const PrepPage = () => {
                                                 <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-200 mb-2">
                                                     <ChefHat size={24} />
                                                 </div>
-                                                <p className="font-black text-[10px] text-slate-300 uppercase tracking-widest">אין הכנות פתוחות</p>
+                                                <p className="font-black text-[10px] text-slate-300 uppercase tracking-widest">{tr("אין הכנות פתוחות")}</p>
                                             </div>
                                         )}
                                     </>
@@ -986,7 +987,7 @@ const PrepPage = () => {
                             <div className="flex items-center justify-between px-2">
                                 <h4 className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
                                     <Snowflake size={14} />
-                                    הפשרות
+                                    {tr("הפשרות")}
                                 </h4>
                                 <span className="text-[10px] font-black bg-slate-100 text-slate-400 px-2 py-0.5 rounded-full">
                                     {defrostList.length}
@@ -1007,7 +1008,7 @@ const PrepPage = () => {
                                                 <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-200 mb-2">
                                                     <Snowflake size={24} />
                                                 </div>
-                                                <p className="font-black text-[10px] text-slate-300 uppercase tracking-widest">אין הפשרות פתוחות</p>
+                                                <p className="font-black text-[10px] text-slate-300 uppercase tracking-widest">{tr("אין הפשרות פתוחות")}</p>
                                             </div>
                                         )}
                                     </>
@@ -1031,15 +1032,15 @@ const PrepPage = () => {
                                 <Info size={40} />
                             </div>
 
-                            <h2 className="text-2xl font-black text-slate-800 text-center mb-4">השלמת הכנה / הפשרה</h2>
+                            <h2 className="text-2xl font-black text-slate-800 text-center mb-4">{tr("השלמת הכנה / הפשרה")}</h2>
 
                             <div className="bg-slate-50 p-6 rounded-3xl space-y-4 mb-8 text-center">
                                 <p className="font-bold text-slate-600 leading-relaxed italic">
-                                    "ניתן לעדכן את המלאי בכל עת במסך המלאי הראשי תחת כפתור <span className="text-indigo-600">'מלאי הכנות'</span> (מימין למטה)"
+                                    {tr("\"ניתן לעדכן את המלאי בכל עת במסך המלאי הראשי תחת כפתור")}{" "}<span className="text-indigo-600">{tr("'מלאי הכנות'")}</span>{" "}{tr("(מימין למטה)\"")}
                                 </p>
                                 <div className="h-px bg-slate-200 w-24 mx-auto" />
                                 <p className="text-sm text-slate-400 font-bold">
-                                    הפריט יוסר כעת מרשימת המשימות ויועדכן בקופה.
+                                    {tr("הפריט יוסר כעת מרשימת המשימות ויועדכן בקופה.")}
                                 </p>
                             </div>
 
@@ -1048,7 +1049,7 @@ const PrepPage = () => {
                                     onClick={() => setShowInfoModal(false)}
                                     className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-black text-lg shadow-xl shadow-indigo-100 hover:bg-indigo-700 active:scale-95 transition-all outline-none"
                                 >
-                                    הבנתי, בצע!
+                                    {tr("הבנתי, בצע!")}
                                 </button>
 
                                 <label className="flex items-center justify-center gap-2 cursor-pointer group">
@@ -1062,7 +1063,7 @@ const PrepPage = () => {
                                         }}
                                         className="w-5 h-5 rounded-lg border-slate-300 text-indigo-600 focus:ring-indigo-500"
                                     />
-                                    <span className="text-sm font-bold text-slate-400 group-hover:text-slate-600 transition-colors">אל תראה מודעה זו שוב</span>
+                                    <span className="text-sm font-bold text-slate-400 group-hover:text-slate-600 transition-colors">{tr("אל תראה מודעה זו שוב")}</span>
                                 </label>
                             </div>
                         </motion.div>
@@ -1086,18 +1087,18 @@ const PrepPage = () => {
                                 <Utensils size={40} strokeWidth={2.5} />
                             </div>
 
-                            <h2 className="text-3xl font-black text-slate-800 mb-2">רגע אחד!</h2>
+                            <h2 className="text-3xl font-black text-slate-800 mb-2">{tr("רגע אחד!")}</h2>
                             <div className="flex flex-col gap-1 mb-6">
                                 <p className="text-lg font-bold text-slate-600">
-                                    ישנן <span className="text-orange-600 font-black text-xl mx-1">{openOrdersCount}</span> הזמנות פתוחות.
+                                    {tr("ישנן")}{" "}<span className="text-orange-600 font-black text-xl mx-1">{openOrdersCount}</span>{" "}{tr("הזמנות פתוחות.")}
                                 </p>
                                 {staleOrdersCount > 0 && (
                                     <p className="text-sm font-bold text-slate-400">
-                                        מתוכן <span className="text-rose-500">{staleOrdersCount}</span> הזמנות משמרות קודמות ("זומבים")
+                                        {tr("מתוכן")}{" "}<span className="text-rose-500">{staleOrdersCount}</span>{" "}{tr("הזמנות משמרות קודמות (\"זומבים\")")}
                                     </p>
                                 )}
                                 <p className="text-sm text-slate-400 font-medium mt-1">
-                                    לפני סגירת המשמרת, מומלץ לסיים את הטיפול בהן.
+                                    {tr("לפני סגירת המשמרת, מומלץ לסיים את הטיפול בהן.")}
                                 </p>
                             </div>
 
@@ -1107,7 +1108,7 @@ const PrepPage = () => {
                                     className="w-full py-5 bg-slate-900 text-white rounded-[1.5rem] font-black text-xl shadow-xl shadow-slate-200 hover:bg-slate-800 active:scale-[0.98] transition-all flex items-center justify-center gap-3 group"
                                 >
                                     <ChefHat className="group-hover:rotate-12 transition-transform" />
-                                    מעבר למסך מטבח
+                                    {tr("מעבר למסך מטבח")}
                                 </button>
 
                                 {staleOrdersCount > 0 && (
@@ -1116,7 +1117,7 @@ const PrepPage = () => {
                                         className="w-full py-4 bg-rose-50 text-rose-600 rounded-[1.2rem] font-black text-lg hover:bg-rose-100 active:scale-[0.98] transition-all flex items-center justify-center gap-2 border-2 border-rose-100"
                                     >
                                         <RotateCcw size={20} />
-                                        נקה {staleOrdersCount} הזמנות ישנות
+                                        {tr("נקה")}{" "}{staleOrdersCount}{" "}{tr("הזמנות ישנות")}
                                     </button>
                                 )}
 
@@ -1124,7 +1125,7 @@ const PrepPage = () => {
                                     onClick={() => setShowOpenOrdersModal(false)}
                                     className="w-full py-3 text-slate-400 font-bold hover:text-slate-600 transition-colors bg-white hover:bg-slate-50 rounded-2xl"
                                 >
-                                    התעלם והמשך בסגירה
+                                    {tr("התעלם והמשך בסגירה")}
                                 </button>
                             </div>
                         </motion.div>
@@ -1145,11 +1146,11 @@ const PrepPage = () => {
                             <CheckCircle size={32} strokeWidth={3} />
                         </div>
                         <div className="flex-1">
-                            <h3 className="text-white font-black text-xl mb-1">עודכן בהצלחה!</h3>
+                            <h3 className="text-white font-black text-xl mb-1">{tr("עודכן בהצלחה!")}</h3>
                             <p className="text-slate-400 text-sm font-bold leading-relaxed">
-                                מלאי <span className="text-emerald-400">"{successItemName}"</span> עודכן.
+                                {tr("מלאי")}{" "}<span className="text-emerald-400">"{successItemName}"</span>{" "}{tr("עודכן.")}
                                 <br />
-                                ניתן לערוך את המלאי במסך מלאי בכפתור <span className="text-white">"ספירה ודיווח"</span> מימין למטה.
+                                {tr("ניתן לערוך את המלאי במסך מלאי בכפתור")}{" "}<span className="text-white">{tr("\"ספירה ודיווח\"")}</span>{" "}{tr("מימין למטה.")}
                             </p>
                         </div>
                     </motion.div>

@@ -4,6 +4,7 @@ import {
     Minus, Plus, GripHorizontal
 } from 'lucide-react';
 import AnimatedSection from '@/components/manager/menu-editor/AnimatedSection';
+import { tr } from '@/lib/i18n/tr';
 
 const ModifiersSection = ({
     allGroups,
@@ -38,9 +39,9 @@ const ModifiersSection = ({
                         <GripHorizontal size={24} strokeWidth={1.5} />
                     </div>
                     <div className="flex flex-col min-w-0">
-                        <h3 className="font-black text-gray-800 text-base truncate leading-tight">תוספות ושדרוגים</h3>
+                        <h3 className="font-black text-gray-800 text-base truncate leading-tight">{tr("תוספות ושדרוגים")}</h3>
                         <div className="flex items-center gap-2 mt-1">
-                            <span className="text-xs font-bold text-gray-500">ניהול אפשרויות ללקוח</span>
+                            <span className="text-xs font-bold text-gray-500">{tr("ניהול אפשרויות ללקוח")}</span>
                         </div>
                     </div>
                 </div>
@@ -48,7 +49,7 @@ const ModifiersSection = ({
                 <div className="flex items-center gap-3 pl-1">
                     {!showModifiersSection && selectedGroupIds.size > 0 && (
                         <div className="flex flex-col items-center justify-center px-3 py-1.5 rounded-xl border min-w-[3.5rem] bg-blue-50 border-blue-100 text-blue-600">
-                            <span className="text-[9px] font-bold text-blue-400 leading-none mb-0.5">קבוצות</span>
+                            <span className="text-[9px] font-bold text-blue-400 leading-none mb-0.5">{tr("קבוצות")}</span>
                             <span className="font-black text-lg leading-none">{selectedGroupIds.size}</span>
                         </div>
                     )}
@@ -91,7 +92,7 @@ const ModifiersSection = ({
                                         onChange={(e) => handleUpdateGroup(group.id, { is_required: e.target.checked })}
                                         className="w-4 h-4 accent-blue-600 rounded"
                                     />
-                                    <span className="text-xs font-bold text-gray-600">חובה לבחור</span>
+                                    <span className="text-xs font-bold text-gray-600">{tr("חובה לבחור")}</span>
                                 </label>
                                 <label className="flex items-center gap-2 cursor-pointer select-none">
                                     <input
@@ -100,7 +101,7 @@ const ModifiersSection = ({
                                         onChange={(e) => handleUpdateGroup(group.id, { is_multiple_select: e.target.checked })}
                                         className="w-4 h-4 accent-blue-600 rounded"
                                     />
-                                    <span className="text-xs font-bold text-gray-600">אפשר כמה בחירות</span>
+                                    <span className="text-xs font-bold text-gray-600">{tr("אפשר כמה בחירות")}</span>
                                 </label>
                             </div>
 
@@ -129,7 +130,7 @@ const ModifiersSection = ({
                                                     <div className="flex flex-col sm:flex-row items-start gap-6">
                                                         <div className="flex flex-col gap-4 flex-1">
                                                             <div className="flex items-center justify-between gap-2">
-                                                                <span className="text-sm font-bold text-gray-500 w-20 shrink-0">תוספת מחיר</span>
+                                                                <span className="text-sm font-bold text-gray-500 w-20 shrink-0">{tr("תוספת מחיר")}</span>
                                                                 <div className="flex items-center gap-1">
                                                                     <button
                                                                         type="button"
@@ -164,7 +165,7 @@ const ModifiersSection = ({
                                                                 onClick={() => handleDeleteOption(ov.id)}
                                                                 className="flex items-center justify-center gap-2 text-red-500 bg-red-50 hover:bg-red-100 border border-red-100 py-3 rounded-xl text-sm font-bold transition-colors w-full px-4"
                                                             >
-                                                                <Trash2 size={16} /> מחק תוספת
+                                                                <Trash2 size={16} />{" "}{tr("מחק תוספת")}
                                                             </button>
                                                         </div>
                                                     </div>
@@ -178,7 +179,7 @@ const ModifiersSection = ({
                                     onClick={() => openPickerForGroup(group.id)}
                                     className="w-full py-2 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-xl text-xs font-bold border border-blue-100 border-dashed flex items-center justify-center gap-1 transition-colors mt-2"
                                 >
-                                    <Plus size={14} /> הוסף תוספת
+                                    <Plus size={14} />{" "}{tr("הוסף תוספת")}
                                 </button>
                             </div>
                         </div>
@@ -190,7 +191,7 @@ const ModifiersSection = ({
                             onClick={openPickerForNewGroup}
                             className="w-full py-4 bg-blue-600 text-white rounded-2xl text-sm font-black hover:bg-blue-700 transition-all shadow-lg flex items-center justify-center gap-2"
                         >
-                            <PlusCircle size={20} /> צור רשימת תוספות חדשה
+                            <PlusCircle size={20} />{" "}{tr("צור רשימת תוספות חדשה")}
                         </button>
                     </div>
                 </div>

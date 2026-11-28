@@ -16,18 +16,19 @@ import {
     Upload, Check, RefreshCw, Settings2, ChevronLeft, Wand2, UtensilsCrossed
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { tr } from '@/lib/i18n/tr';
 
 // Post types with dimensions
 const POST_TYPES = [
-    { id: 'story', label: 'סטורי', icon: RectangleVertical, ratio: '9:16', width: 1080, height: 1920, desc: 'אינסטגרם / פייסבוק סטורי' },
-    { id: 'post', label: 'פוסט', icon: Square, ratio: '1:1', width: 1080, height: 1080, desc: 'פוסט מרובע לפיד' },
-    { id: 'wide', label: 'באנר', icon: RectangleHorizontal, ratio: '16:9', width: 1920, height: 1080, desc: 'באנר רחב לאתר/פייסבוק' },
-    { id: 'portrait', label: 'פורטרט', icon: RectangleVertical, ratio: '4:5', width: 1080, height: 1350, desc: 'פורטרט לאינסטגרם' }
+    { id: 'story', label: tr("סטורי"), icon: RectangleVertical, ratio: '9:16', width: 1080, height: 1920, desc: tr("אינסטגרם / פייסבוק סטורי") },
+    { id: 'post', label: tr("פוסט"), icon: Square, ratio: '1:1', width: 1080, height: 1080, desc: tr("פוסט מרובע לפיד") },
+    { id: 'wide', label: tr("באנר"), icon: RectangleHorizontal, ratio: '16:9', width: 1920, height: 1080, desc: tr("באנר רחב לאתר/פייסבוק") },
+    { id: 'portrait', label: tr("פורטרט"), icon: RectangleVertical, ratio: '4:5', width: 1080, height: 1350, desc: tr("פורטרט לאינסטגרם") }
 ];
 
 // Providers
 const PROVIDERS = [
-    { id: 'local', label: 'מקומי', icon: '🖥️' },
+    { id: 'local', label: tr("מקומי"), icon: '🖥️' },
     { id: 'gemini', label: 'Gemini', icon: '✨' },
     { id: 'grok', label: 'Grok', icon: '🚀' }
 ];
@@ -128,7 +129,7 @@ const PostCreator = ({ businessId, onClose }) => {
         setIsEnhancing(true);
         try {
             const context = selectedMenuItem
-                ? `מנה: ${selectedMenuItem.name}. ${selectedMenuItem.description || ''}`
+                ? tr("מנה: {0}. {1}", selectedMenuItem.name, selectedMenuItem.description || '')
                 : title;
 
             const res = await fetch(`${BACKEND_URL}/api/maya/marketing`, {
@@ -156,7 +157,7 @@ const PostCreator = ({ businessId, onClose }) => {
             }
         } catch (err) {
             console.error('Text enhancement error:', err);
-            setError('שגיאה בשיפור הטקסט');
+            setError(tr("שגיאה בשיפור הטקסט"));
         } finally {
             setIsEnhancing(false);
         }
@@ -249,7 +250,7 @@ const PostCreator = ({ businessId, onClose }) => {
             }
         } catch (err) {
             console.error('Logo upload error:', err);
-            setError('שגיאה בהעלאת הלוגו');
+            setError(tr("שגיאה בהעלאת הלוגו"));
         } finally {
             setLoading(false);
         }
@@ -293,7 +294,7 @@ const PostCreator = ({ businessId, onClose }) => {
             }
         } catch (err) {
             console.error('Background upload error:', err);
-            setError('שגיאה בהעלאת הרקע');
+            setError(tr("שגיאה בהעלאת הרקע"));
         } finally {
             setLoading(false);
         }
@@ -302,7 +303,7 @@ const PostCreator = ({ businessId, onClose }) => {
     // Generate post
     const handleGenerate = async () => {
         if (!title.trim()) {
-            setError('נא להזין כותרת');
+            setError(tr("נא להזין כותרת"));
             return;
         }
 
@@ -327,7 +328,7 @@ const PostCreator = ({ businessId, onClose }) => {
                     });
                 } catch (e) {
                     console.error('Failed to load menu item image:', e);
-                    throw new Error('לא ניתן לטעון את תמונת המנה');
+                    throw new Error(tr("לא ניתן לטעון את תמונת המנה"));
                 }
             } else {
                 // No menu item - use AI generation
@@ -374,7 +375,7 @@ const PostCreator = ({ businessId, onClose }) => {
 
                 if (!res.ok) {
                     const err = await res.json();
-                    throw new Error(err.error || 'שגיאה ביצירת התמונה');
+                    throw new Error(err.error || tr("שגיאה ביצירת התמונה"));
                 }
 
                 const data = await res.json();
@@ -409,7 +410,7 @@ const PostCreator = ({ businessId, onClose }) => {
 
         } catch (err) {
             console.error('Generation error:', err);
-            setError(err.message || 'שגיאה ביצירת התמונה');
+            setError(err.message || tr("שגיאה ביצירת התמונה"));
             setStep('create');
         } finally {
             setIsGenerating(false);
@@ -460,10 +461,10 @@ const PostCreator = ({ businessId, onClose }) => {
                             </button>
                         )}
                         <h2 className="text-white font-bold text-lg">
-                            {step === 'select' && 'יצירת פוסט חדש'}
+                            {step === 'select' && tr("יצירת פוסט חדש")}
                             {step === 'create' && POST_TYPES.find(t => t.id === selectedType)?.label}
-                            {step === 'generating' && 'יוצר...'}
-                            {step === 'done' && 'מוכן! 🎉'}
+                            {step === 'generating' && tr("יוצר...")}
+                            {step === 'done' && tr("מוכן! 🎉")}
                         </h2>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors">
@@ -515,7 +516,7 @@ const PostCreator = ({ businessId, onClose }) => {
                                     <div>
                                         <label className="text-slate-300 text-sm mb-2 flex items-center gap-2">
                                             <UtensilsCrossed className="w-4 h-4" />
-                                            בחר מנה מהתפריט
+                                            {tr("בחר מנה מהתפריט")}
                                         </label>
                                         <div className="flex gap-2 overflow-x-auto pb-2">
                                             {menuItems.map((item) => (
@@ -537,32 +538,32 @@ const PostCreator = ({ businessId, onClose }) => {
                                 {/* Title with AI Enhancement */}
                                 <div>
                                     <label className="text-slate-300 text-sm mb-1 flex items-center justify-between">
-                                        <span>כותרת *</span>
+                                        <span>{tr("כותרת *")}</span>
                                         <button
                                             onClick={handleEnhanceText}
                                             disabled={isEnhancing || (!title.trim() && !selectedMenuItem)}
                                             className="text-purple-400 hover:text-purple-300 text-xs flex items-center gap-1 disabled:opacity-50"
                                         >
                                             {isEnhancing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Wand2 className="w-3 h-3" />}
-                                            שפר עם AI
+                                            {tr("שפר עם AI")}
                                         </button>
                                     </label>
                                     <input
                                         type="text"
                                         value={title}
                                         onChange={(e) => setTitle(e.target.value)}
-                                        placeholder="מבצע השבוע!"
+                                        placeholder={tr("מבצע השבוע!")}
                                         className="w-full bg-white/5 border border-white/20 rounded-xl p-3 text-white placeholder-slate-500 focus:border-purple-500 transition-all"
                                     />
                                 </div>
 
                                 {/* Body Text */}
                                 <div>
-                                    <label className="text-slate-300 text-sm mb-1 block">טקסט נוסף (אופציונלי)</label>
+                                    <label className="text-slate-300 text-sm mb-1 block">{tr("טקסט נוסף (אופציונלי)")}</label>
                                     <textarea
                                         value={bodyText}
                                         onChange={(e) => setBodyText(e.target.value)}
-                                        placeholder="פרטים נוספים..."
+                                        placeholder={tr("פרטים נוספים...")}
                                         rows={2}
                                         className="w-full bg-white/5 border border-white/20 rounded-xl p-3 text-white placeholder-slate-500 focus:border-purple-500 transition-all resize-none"
                                     />
@@ -571,7 +572,7 @@ const PostCreator = ({ businessId, onClose }) => {
                                 {/* Background Selection - Only show if NO menu item selected */}
                                 {!selectedMenuItem?.image_url && (
                                     <div>
-                                        <label className="text-slate-300 text-sm mb-2 block">סגנון רקע</label>
+                                        <label className="text-slate-300 text-sm mb-2 block">{tr("סגנון רקע")}</label>
                                         <div className="flex gap-2 flex-wrap">
                                             {backgrounds.slice(0, 8).map((bg) => (
                                                 <button
@@ -610,8 +611,8 @@ const PostCreator = ({ businessId, onClose }) => {
                                 {/* Logo Selection */}
                                 <div>
                                     <label className="text-slate-300 text-sm mb-2 flex items-center justify-between">
-                                        <span>לוגו</span>
-                                        <span className="text-xs text-slate-500">העלה לוגו עם רקע שקוף (PNG)</span>
+                                        <span>{tr("לוגו")}</span>
+                                        <span className="text-xs text-slate-500">{tr("העלה לוגו עם רקע שקוף (PNG)")}</span>
                                     </label>
                                     <div className="flex gap-2 flex-wrap">
                                         {logos.map((logo) => (
@@ -639,7 +640,7 @@ const PostCreator = ({ businessId, onClose }) => {
                                 {/* Provider Selection - Only show if NO menu item selected */}
                                 {!selectedMenuItem?.image_url && (
                                     <div>
-                                        <label className="text-slate-300 text-sm mb-2 block">מנוע יצירה</label>
+                                        <label className="text-slate-300 text-sm mb-2 block">{tr("מנוע יצירה")}</label>
                                         <div className="flex gap-2">
                                             {PROVIDERS.map((p) => {
                                                 const status = providerStatus[p.id];
@@ -669,7 +670,7 @@ const PostCreator = ({ businessId, onClose }) => {
                                 {/* Info when menu item selected */}
                                 {selectedMenuItem?.image_url && (
                                     <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-3 text-green-300 text-sm">
-                                        ✨ תמונת המנה תשמש כבסיס - רק נוסיף כותרות
+                                        {tr("✨ תמונת המנה תשמש כבסיס - רק נוסיף כותרות")}
                                     </div>
                                 )}
 
@@ -689,12 +690,12 @@ const PostCreator = ({ businessId, onClose }) => {
                                     {isGenerating ? (
                                         <>
                                             <Loader2 className="w-5 h-5 animate-spin" />
-                                            {selectedMenuItem?.image_url ? 'מוסיף כותרות...' : 'יוצר...'}
+                                            {selectedMenuItem?.image_url ? tr("מוסיף כותרות...") : tr("יוצר...")}
                                         </>
                                     ) : (
                                         <>
                                             <Sparkles className="w-5 h-5" />
-                                            {selectedMenuItem?.image_url ? 'הוסף כותרות' : 'צור תמונה'}
+                                            {selectedMenuItem?.image_url ? tr("הוסף כותרות") : tr("צור תמונה")}
                                         </>
                                     )}
                                 </button>
@@ -710,8 +711,8 @@ const PostCreator = ({ businessId, onClose }) => {
                                 className="flex flex-col items-center justify-center py-12"
                             >
                                 <Loader2 className="w-16 h-16 text-purple-500 animate-spin mb-4" />
-                                <p className="text-white font-medium">יוצר את התמונה...</p>
-                                <p className="text-slate-400 text-sm">זה יכול לקחת כמה שניות</p>
+                                <p className="text-white font-medium">{tr("יוצר את התמונה...")}</p>
+                                <p className="text-slate-400 text-sm">{tr("זה יכול לקחת כמה שניות")}</p>
                             </motion.div>
                         )}
 
@@ -733,14 +734,14 @@ const PostCreator = ({ businessId, onClose }) => {
                                         className="flex-1 py-3 bg-purple-600 hover:bg-purple-500 rounded-xl font-bold text-white flex items-center justify-center gap-2"
                                     >
                                         <Download className="w-5 h-5" />
-                                        הורד
+                                        {tr("הורד")}
                                     </button>
                                     <button
                                         onClick={handleNewPost}
                                         className="flex-1 py-3 bg-white/10 hover:bg-white/20 rounded-xl font-bold text-white flex items-center justify-center gap-2"
                                     >
                                         <RefreshCw className="w-5 h-5" />
-                                        חדש
+                                        {tr("חדש")}
                                     </button>
                                 </div>
                             </motion.div>

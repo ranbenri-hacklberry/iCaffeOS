@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import LiteMenuItemCard from '@/pages/lite/components/LiteMenuItemCard';
 import { Search } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const LiteMenuGrid = ({ items = [], onAddToCart, isLoading = false }) => {
     const isDarkMode = true;
@@ -9,10 +10,10 @@ const LiteMenuGrid = ({ items = [], onAddToCart, isLoading = false }) => {
     // Simple category derivation for tabs
     const categories = useMemo(() => {
         const cats = new Set(items.map(i => i.category || 'כללי').filter(Boolean));
-        return ['הכל', ...Array.from(cats).sort()];
+        return [tr("הכל"), ...Array.from(cats).sort()];
     }, [items]);
 
-    const [activeCategory, setActiveCategory] = useState('הכל');
+    const [activeCategory, setActiveCategory] = useState(tr("הכל"));
     const [searchTerm, setSearchTerm] = useState('');
 
     const filteredItems = useMemo(() => {
@@ -41,11 +42,11 @@ const LiteMenuGrid = ({ items = [], onAddToCart, isLoading = false }) => {
     };
 
     if (isLoading) {
-        return <div className="p-10 text-center text-white text-xl animate-pulse">טוען תפריט...</div>;
+        return <div className="p-10 text-center text-white text-xl animate-pulse">{tr("טוען תפריט...")}</div>;
     }
 
     return (
-        <div className="flex flex-col h-full bg-slate-900 border-l border-slate-800" dir="rtl">
+        <div className="flex flex-col h-full bg-slate-900 border-l border-slate-800" dir={uiDir()}>
             {/* Search & Filter Header (Sticky) */}
             <div className="p-4 bg-slate-900 sticky top-0 z-20 shadow-lg shrink-0">
                 {/* Search */}
@@ -55,7 +56,7 @@ const LiteMenuGrid = ({ items = [], onAddToCart, isLoading = false }) => {
                         type="text"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        placeholder="חיפוש בתפריט..."
+                        placeholder={tr("חיפוש בתפריט...")}
                         className="w-full bg-slate-800 text-white rounded-xl py-3 pr-10 pl-4 border border-slate-700 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-all placeholder:text-slate-500 font-medium"
                     />
                 </div>
@@ -82,7 +83,7 @@ const LiteMenuGrid = ({ items = [], onAddToCart, isLoading = false }) => {
                 {filteredItems.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-64 text-slate-500">
                         <Search size={48} className="mb-2 opacity-50" />
-                        <p>לא נמצאו פריטים</p>
+                        <p>{tr("לא נמצאו פריטים")}</p>
                     </div>
                 ) : (
                     <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 pb-20">

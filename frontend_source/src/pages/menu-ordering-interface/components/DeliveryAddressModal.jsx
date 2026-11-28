@@ -13,13 +13,14 @@ import { X, Truck, MapPin, Phone, User, Check, Home, Dog, Users, Building2, Load
 import { getAddressSuggestions, DEFAULT_CITY } from '@/data/israelAddresses';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/context/ThemeContext';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 // Delivery note options (like payment method buttons)
 const DELIVERY_NOTES_OPTIONS = [
-    { id: 'door', label: 'להניח ליד הדלת', icon: Home },
-    { id: 'dog', label: 'כלב נובח לא נושך', icon: Dog },
-    { id: 'neighbor', label: 'להשאיר אצל השכן', icon: Users },
-    { id: 'elevator', label: 'יש מעלית', icon: Building2 }
+    { id: 'door', label: tr("להניח ליד הדלת"), icon: Home },
+    { id: 'dog', label: tr("כלב נובח לא נושך"), icon: Dog },
+    { id: 'neighbor', label: tr("להשאיר אצל השכן"), icon: Users },
+    { id: 'elevator', label: tr("יש מעלית"), icon: Building2 }
 ];
 
 const DeliveryAddressModal = ({
@@ -272,7 +273,7 @@ const DeliveryAddressModal = ({
     return (
         <div
             className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-            dir="rtl"
+            dir={uiDir()}
             onClick={onClose}
         >
             {/* Modal - Fixed width */}
@@ -285,9 +286,9 @@ const DeliveryAddressModal = ({
                     <div className="flex items-center gap-3">
                         <Truck size={20} className="text-white" />
                         <div>
-                            <h2 className="text-base font-bold text-white">משלוח</h2>
+                            <h2 className="text-base font-bold text-white">{tr("משלוח")}</h2>
                             <p className="text-xs text-orange-200">
-                                {step === 'phone' ? 'טלפון' : step === 'name' ? 'שם' : 'כתובת'}
+                                {step === 'phone' ? tr("טלפון") : step === 'name' ? tr("שם") : tr("כתובת")}
                             </p>
                         </div>
                     </div>
@@ -304,7 +305,7 @@ const DeliveryAddressModal = ({
                         <div className="space-y-2">
                             <label className={`text-sm font-bold flex items-center gap-2 ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
                                 <Phone size={14} className="text-orange-500" />
-                                מספר טלפון
+                                {tr("מספר טלפון")}
                                 {isLookingUp && <Loader2 size={14} className="animate-spin text-orange-500" />}
                             </label>
                             <input
@@ -322,7 +323,7 @@ const DeliveryAddressModal = ({
                             {foundCustomer && (
                                 <div className={`border rounded-lg p-2 flex items-center gap-2 ${isDarkMode ? 'bg-green-900/20 border-green-900/30' : 'bg-green-50 border-green-200'}`}>
                                     <Check size={16} className="text-green-600" />
-                                    <span className={`text-sm font-bold ${isDarkMode ? 'text-green-400' : 'text-green-700'}`}>לקוח קיים: {foundCustomer.name}</span>
+                                    <span className={`text-sm font-bold ${isDarkMode ? 'text-green-400' : 'text-green-700'}`}>{tr("לקוח קיים:")}{" "}{foundCustomer.name}</span>
                                 </div>
                             )}
                         </div>
@@ -333,7 +334,7 @@ const DeliveryAddressModal = ({
                         <div className="space-y-2">
                             <label className={`text-sm font-bold flex items-center gap-2 ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
                                 <User size={14} className="text-orange-500" />
-                                שם הלקוח
+                                {tr("שם הלקוח")}
                             </label>
                             <input
                                 ref={inputRef}
@@ -341,7 +342,7 @@ const DeliveryAddressModal = ({
                                 value={customerName}
                                 onChange={(e) => setCustomerName(e.target.value)}
                                 onKeyDown={handleKeyDown}
-                                placeholder="שם מלא"
+                                placeholder={tr("שם מלא")}
                                 className={`w-full px-3 py-3 text-lg font-bold border-2 rounded-xl focus:border-orange-500 outline-none transition-colors ${isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder:text-slate-600' : 'bg-white border-slate-200 text-slate-900 placeholder:text-slate-400'
                                     }`}
                                 autoFocus
@@ -365,7 +366,7 @@ const DeliveryAddressModal = ({
                             <div className="space-y-2">
                                 <label className={`text-sm font-bold flex items-center gap-2 ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
                                     <MapPin size={14} className="text-orange-500" />
-                                    כתובת
+                                    {tr("כתובת")}
                                 </label>
                                 <input
                                     ref={addressInputRef}
@@ -378,7 +379,7 @@ const DeliveryAddressModal = ({
                                         setSuggestions(suggestions.slice(0, 4));
                                     }}
                                     onKeyDown={handleKeyDown}
-                                    placeholder={`רחוב ומספר, ${DEFAULT_CITY}`}
+                                    placeholder={tr("רחוב ומספר, {0}", DEFAULT_CITY)}
                                     className={`w-full px-3 py-3 text-base font-bold border-2 rounded-xl focus:border-orange-500 outline-none transition-colors ${isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder:text-slate-600' : 'bg-white border-slate-200 text-slate-900 placeholder:text-slate-400'
                                         }`}
                                     autoFocus
@@ -406,7 +407,7 @@ const DeliveryAddressModal = ({
 
                             {/* Delivery Notes - Toggle Buttons (like payment methods) */}
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-slate-500">הערות למשלוח</label>
+                                <label className="text-xs font-bold text-slate-500">{tr("הערות למשלוח")}</label>
                                 <div className="grid grid-cols-2 gap-2">
                                     {DELIVERY_NOTES_OPTIONS.map(note => {
                                         const Icon = note.icon;
@@ -430,7 +431,7 @@ const DeliveryAddressModal = ({
 
                             {/* Delivery Fee Display */}
                             <div className={`px-3 py-2 rounded-lg flex items-center justify-between transition-colors ${isDarkMode ? 'bg-orange-900/20' : 'bg-orange-50'}`}>
-                                <span className={`text-sm font-bold ${isDarkMode ? 'text-orange-400' : 'text-orange-700'}`}>דמי משלוח</span>
+                                <span className={`text-sm font-bold ${isDarkMode ? 'text-orange-400' : 'text-orange-700'}`}>{tr("דמי משלוח")}</span>
                                 <span className={`text-lg font-black ${isDarkMode ? 'text-orange-300' : 'text-orange-900'}`}>₪{actualDeliveryFee}</span>
                             </div>
                         </>
@@ -445,7 +446,7 @@ const DeliveryAddressModal = ({
                             className={`px-4 py-3 font-bold rounded-xl transition-colors ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:bg-slate-700' : 'bg-slate-100 text-slate-600'
                                 }`}
                         >
-                            חזרה
+                            {tr("חזרה")}
                         </button>
                     )}
 
@@ -460,10 +461,10 @@ const DeliveryAddressModal = ({
                         {step === 'address' ? (
                             <>
                                 <Truck size={18} />
-                                <span>אישור משלוח • ₪{actualDeliveryFee}</span>
+                                <span>{tr("אישור משלוח • ₪")}{actualDeliveryFee}</span>
                             </>
                         ) : (
-                            <span>המשך</span>
+                            <span>{tr("המשך")}</span>
                         )}
                     </button>
                 </div>

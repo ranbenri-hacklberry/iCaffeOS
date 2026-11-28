@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import { tr } from '@/lib/i18n/tr';
 
 interface LoyaltyPopupProps {
   phone?: string | null;
@@ -54,7 +55,7 @@ export default function LoyaltyPopup({ phone, onClose }: LoyaltyPopupProps) {
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl p-8 max-w-md w-full text-center">
         <h3 className="text-xl font-bold mb-4">
-          {remaining === 0 ? '🎉 הקפה הבא שלך חינם!' : `עוד ${remaining} כוסות והקפה עלינו!`}
+          {remaining === 0 ? tr("🎉 הקפה הבא שלך חינם!") : tr("עוד {0} כוסות והקפה עלינו!", remaining)}
         </h3>
 
         <div className="relative w-32 h-32 mx-auto mb-6">
@@ -73,14 +74,14 @@ export default function LoyaltyPopup({ phone, onClose }: LoyaltyPopupProps) {
         </div>
 
         {count === TOTAL_REQUIRED - 1 && (
-          <p className="text-green-600 font-medium">עוד כוס אחת ותקבל קפה חינם!</p>
+          <p className="text-green-600 font-medium">{tr("עוד כוס אחת ותקבל קפה חינם!")}</p>
         )}
 
         <button
           onClick={onClose}
           className="mt-6 w-full bg-primary text-white py-3 rounded-xl font-medium"
         >
-          להמשיך
+          {tr("להמשיך")}
         </button>
       </div>
     </div>

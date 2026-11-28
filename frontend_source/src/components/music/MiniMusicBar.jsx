@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Play, Pause, SkipForward, Music, Plus, Minus } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
+import { tr } from '@/lib/i18n/tr';
 
 /**
  * Compact Mini Music Bar for iCaffe Headers
@@ -241,7 +242,7 @@ const MiniMusicBar = ({ className = '' }) => {
                     onClick={() => sendCommand(playback.is_playing ? 'pause' : 'play')}
                     disabled={isLoading}
                     className="w-7 h-7 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center transition-all"
-                    title={playback.is_playing ? 'השהה' : 'נגן'}
+                    title={playback.is_playing ? tr("השהה") : tr("נגן")}
                 >
                     {playback.is_playing ? (
                         <Pause className="w-3 h-3 text-gray-700 fill-gray-700" />
@@ -255,7 +256,7 @@ const MiniMusicBar = ({ className = '' }) => {
                     <button
                         onClick={() => handleVolumeChange('down')}
                         className="w-5 h-5 rounded-full hover:bg-gray-300 flex items-center justify-center transition-all text-gray-600 hover:text-gray-900"
-                        title="החלש ווליום בשרת"
+                        title={tr("החלש ווליום בשרת")}
                     >
                         <Minus className="w-2.5 h-2.5" />
                     </button>
@@ -265,7 +266,7 @@ const MiniMusicBar = ({ className = '' }) => {
                     <button
                         onClick={() => handleVolumeChange('up')}
                         className="w-5 h-5 rounded-full hover:bg-gray-300 flex items-center justify-center transition-all text-gray-600 hover:text-gray-900"
-                        title="הגבר ווליום בשרת"
+                        title={tr("הגבר ווליום בשרת")}
                     >
                         <Plus className="w-2.5 h-2.5" />
                     </button>
@@ -276,7 +277,7 @@ const MiniMusicBar = ({ className = '' }) => {
                     onClick={() => sendCommand('next')}
                     disabled={isLoading}
                     className="w-6 h-6 rounded-full text-gray-500 hover:text-gray-700 hover:bg-gray-200 flex items-center justify-center transition-all"
-                    title="שיר הבא"
+                    title={tr("שיר הבא")}
                 >
                     <SkipForward className="w-3 h-3" />
                 </button>

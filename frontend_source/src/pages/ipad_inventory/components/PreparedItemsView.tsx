@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChefHat, Snowflake, Package, Plus, Minus, AlertTriangle, Check } from 'lucide-react';
 import { InventoryItem } from '@/pages/ipad_inventory/types';
+import { tr, uiLocale } from '@/lib/i18n/tr';
 
 const MotionDiv = motion.div as any;
 
@@ -45,9 +46,9 @@ const PreparedItemsView: React.FC<PreparedItemsViewProps> = ({ items, onUpdateSt
                     <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-300 mb-4">
                         <Package size={32} />
                     </div>
-                    <h3 className="text-lg font-bold text-slate-400">אין פריטים למעקב</h3>
+                    <h3 className="text-lg font-bold text-slate-400">{tr("אין פריטים למעקב")}</h3>
                     <p className="text-slate-400 max-w-xs mx-auto mt-2 text-sm">
-                        רק פריטים שהוגדרו עם ניהול מלאי הקשור להכנות והפשרות מופיעים כאן.
+                        {tr("רק פריטים שהוגדרו עם ניהול מלאי הקשור להכנות והפשרות מופיעים כאן.")}
                     </p>
                 </div>
             ) : (
@@ -57,7 +58,7 @@ const PreparedItemsView: React.FC<PreparedItemsViewProps> = ({ items, onUpdateSt
                         <div className="flex items-center justify-between px-2">
                             <h4 className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
                                 <ChefHat size={14} />
-                                הכנות וייצור
+                                {tr("הכנות וייצור")}
                             </h4>
                             <span className="text-[10px] font-black bg-slate-100/80 text-slate-400 px-2 py-0.5 rounded-full">
                                 {prepItems.length}
@@ -69,7 +70,7 @@ const PreparedItemsView: React.FC<PreparedItemsViewProps> = ({ items, onUpdateSt
                                     <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-200 mb-2">
                                         <ChefHat size={24} />
                                     </div>
-                                    <p className="font-black text-[10px] text-slate-300 uppercase tracking-widest">אין הכנות</p>
+                                    <p className="font-black text-[10px] text-slate-300 uppercase tracking-widest">{tr("אין הכנות")}</p>
                                 </div>
                             ) : (
                                 prepItems.map(item => (
@@ -88,7 +89,7 @@ const PreparedItemsView: React.FC<PreparedItemsViewProps> = ({ items, onUpdateSt
                         <div className="flex items-center justify-between px-2">
                             <h4 className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
                                 <Snowflake size={14} />
-                                הפשרה
+                                {tr("הפשרה")}
                             </h4>
                             <span className="text-[10px] font-black bg-slate-100/80 text-slate-400 px-2 py-0.5 rounded-full">
                                 {defrostItems.length}
@@ -100,7 +101,7 @@ const PreparedItemsView: React.FC<PreparedItemsViewProps> = ({ items, onUpdateSt
                                     <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-200 mb-2">
                                         <Snowflake size={24} />
                                     </div>
-                                    <p className="font-black text-[10px] text-slate-300 uppercase tracking-widest">אין הפשרות</p>
+                                    <p className="font-black text-[10px] text-slate-300 uppercase tracking-widest">{tr("אין הפשרות")}</p>
                                 </div>
                             ) : (
                                 defrostItems.map(item => (
@@ -193,7 +194,7 @@ const PreparedItemCard: React.FC<{ item: InventoryItem, onUpdateStock: (itemId: 
                 </div>
                 {lastCountedDate && !isDirty && (
                     <div className="text-[9px] text-slate-400 font-bold mt-1">
-                        נספר: {new Date(lastCountedDate).toLocaleDateString('he-IL')}
+                        {tr("נספר:")}{" "}{new Date(lastCountedDate).toLocaleDateString(uiLocale())}
                     </div>
                 )}
             </div>
@@ -210,7 +211,7 @@ const PreparedItemCard: React.FC<{ item: InventoryItem, onUpdateStock: (itemId: 
                     <span className={`text-sm font-black ${isDirty ? 'text-orange-600' : 'text-slate-600'} tabular-nums`}>
                         {displayStock % 1 === 0 ? displayStock : displayStock.toFixed(2)}
                     </span>
-                    <span className="text-[9px] text-slate-400 font-bold">{item.base_unit || 'יח\''}</span>
+                    <span className="text-[9px] text-slate-400 font-bold">{item.base_unit || tr("יח'")}</span>
                 </div>
                 <button
                     onClick={handleDecrement}

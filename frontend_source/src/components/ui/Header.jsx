@@ -5,6 +5,7 @@ import Icon from '@/components/AppIcon';
 import { recordTimeClockEvent, getEmployeeClockStatus } from '@/services/timeClockService';
 import { safeJsonParse } from '@/utils';
 import { APP_VERSION } from '@/config/version';
+import { tr, uiLocale } from '@/lib/i18n/tr';
 
 const Header = memo(({
   primaryAction = null,
@@ -78,11 +79,11 @@ const Header = memo(({
         navigate('/login');
       } else {
         console.error('Clock out failed:', result?.error);
-        alert('שגיאה ביציאה מהעבודה. אנא נסה שוב.');
+        alert(tr("שגיאה ביציאה מהעבודה. אנא נסה שוב."));
       }
     } catch (error) {
       console.error('Clock out error:', error);
-      alert('שגיאה ביציאה מהעבודה. אנא נסה שוב.');
+      alert(tr("שגיאה ביציאה מהעבודה. אנא נסה שוב."));
     } finally {
       setIsClockingOut(false);
     }
@@ -113,7 +114,7 @@ const Header = memo(({
             onContextMenu={(e) => e.preventDefault()}
             onTouchStart={(e) => {
               const timer = setTimeout(() => {
-                const confirmed = window.confirm('האם ברצונך לצאת ולחזור לבחירת מצב?');
+                const confirmed = window.confirm(tr("האם ברצונך לצאת ולחזור לבחירת מצב?"));
                 if (confirmed) navigate('/mode-selection');
               }, 3000);
               e.currentTarget.dataset.logoutTimer = timer;
@@ -123,7 +124,7 @@ const Header = memo(({
             }}
             onMouseDown={(e) => {
               const timer = setTimeout(() => {
-                const confirmed = window.confirm('האם ברצונך לצאת ולחזור לבחירת מצב?');
+                const confirmed = window.confirm(tr("האם ברצונך לצאת ולחזור לבחירת מצב?"));
                 if (confirmed) navigate('/mode-selection');
               }, 3000);
               e.currentTarget.dataset.logoutTimer = timer;
@@ -163,7 +164,7 @@ const Header = memo(({
               className="flex-1 text-center"
             >
               <div className="text-lg font-semibold text-primary-foreground/90">
-                {isEditMode ? `עדכון הזמנה - ${customerName}` : `הזמנה חדשה - ${customerName}`}
+                {isEditMode ? tr("עדכון הזמנה - {0}", customerName) : tr("הזמנה חדשה - {0}", customerName)}
               </div>
             </motion.div>
           )}
@@ -181,7 +182,7 @@ const Header = memo(({
               <div className="text-sm">
                 <div className="font-medium">{employeeSession?.name}</div>
                 <div className="text-xs text-primary-foreground/80">
-                  {employeeSession?.accessLevel} • {isClockedIn ? 'פעיל' : 'לא פעיל'}
+                  {employeeSession?.accessLevel} • {isClockedIn ? tr("פעיל") : tr("לא פעיל")}
                 </div>
               </div>
             </div>
@@ -206,7 +207,7 @@ const Header = memo(({
           <div className="hidden sm:flex items-center space-x-2 text-sm">
             <Icon name="Clock" size={16} color="currentColor" />
             <span className="font-mono">
-              {currentTime?.toLocaleTimeString('he-IL', {
+              {currentTime?.toLocaleTimeString(uiLocale(), {
                 hour: '2-digit',
                 minute: '2-digit'
               })}
@@ -231,7 +232,7 @@ const Header = memo(({
                   >
                     <Icon name="LogOut" size={18} color="currentColor" />
                     <span className="hidden sm:inline text-sm font-medium">
-                      {isClockingOut ? 'יוצא...' : 'יציאה'}
+                      {isClockingOut ? tr("יוצא...") : tr("יציאה")}
                     </span>
                   </motion.button>
                 )}
@@ -246,7 +247,7 @@ const Header = memo(({
                   className="flex items-center space-x-2 px-3 py-2 rounded-kiosk-sm bg-orange-500/80 hover:bg-orange-500 transition-colors duration-150 touch-target"
                 >
                   <Icon name="X" size={18} color="currentColor" />
-                  <span className="hidden sm:inline text-sm font-medium">סיום</span>
+                  <span className="hidden sm:inline text-sm font-medium">{tr("סיום")}</span>
                 </motion.button>
               )}
             </div>
@@ -286,7 +287,7 @@ const Header = memo(({
               onClick={() => {
                 navigate('/maya');
               }}
-              title="מאיה - העוזרת האישית"
+              title={tr("מאיה - העוזרת האישית")}
             >
               <motion.span
                 className="text-lg relative z-10"
@@ -295,7 +296,7 @@ const Header = memo(({
               >
                 🌸
               </motion.span>
-              <span className="hidden sm:inline text-sm font-medium relative z-10">מאיה</span>
+              <span className="hidden sm:inline text-sm font-medium relative z-10">{tr("מאיה")}</span>
 
               {/* Shine effect */}
               <motion.div

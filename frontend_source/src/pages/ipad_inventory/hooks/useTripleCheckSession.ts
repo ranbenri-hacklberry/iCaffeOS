@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { InventoryItem, ReceivingSession, ReceivingSessionItem } from '@/pages/ipad_inventory/types';
+import { tr } from '@/lib/i18n/tr';
 
 const parseCaseQuantityFromName = (name: string, matchedItem: any) => {
     let caseQuantity = matchedItem?.case_quantity || 1;
@@ -28,7 +29,7 @@ export const useTripleCheckSession = (items: InventoryItem[], businessId?: strin
 
         const sessionItems: ReceivingSessionItem[] = [
             ...itemsList.map((ocrItem: any) => {
-                const name = ocrItem.name || ocrItem.description || 'פריט ללא שם';
+                const name = ocrItem.name || ocrItem.description || tr("פריט ללא שם");
                 const invoicedQty = Number(ocrItem.quantity || ocrItem.amount || 0);
                 const unitPrice = Number(ocrItem.price || ocrItem.cost_per_unit || 0);
 
@@ -60,7 +61,7 @@ export const useTripleCheckSession = (items: InventoryItem[], businessId?: strin
                 };
             }),
             ...unmatchedList.map((ocrItem: any) => {
-                const name = ocrItem.raw_name || ocrItem.name || 'פריט חדש';
+                const name = ocrItem.raw_name || ocrItem.name || tr("פריט חדש");
                 const invoicedQty = Number(ocrItem.quantity || ocrItem.amount || 0);
                 const unitPrice = Number(ocrItem.price || ocrItem.cost_per_unit || 0);
 

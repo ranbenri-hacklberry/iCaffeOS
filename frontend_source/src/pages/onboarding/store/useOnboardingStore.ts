@@ -7,6 +7,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { supabase } from '@/lib/supabase';
 // @ts-ignore
 import { queueAction } from '@/services/offlineQueue';
+import { tr } from '@/lib/i18n/tr';
 
 interface OnboardingState {
     sessionId: number | null;
@@ -262,7 +263,7 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
             console.log(`✅ [initSession] Complete. Loaded ${finalItems.length} items.`);
         } catch (err) {
             console.error('❌ [initSession] Error:', err);
-            set({ error: 'שגיאה בטעינת הנתונים מהשרת. נסה לרענן.' });
+            set({ error: tr("שגיאה בטעינת הנתונים מהשרת. נסה לרענן.") });
         } finally {
             set({ isLoading: false });
         }
@@ -394,11 +395,11 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
                         // alert('נשמר במצב אופליין (יסונכרן כשהשרת יחזור)');
                     } catch (qErr: any) {
                         console.error('Failed to queue offline action:', qErr);
-                        alert(`שגיאה בשמירת פריט "${item.name}": ${err.message || 'תקשורת נכשלה'}`);
+                        alert(tr("שגיאה בשמירת פריט \"{0}\": {1}", item.name, err.message || 'תקשורת נכשלה'));
                     }
                 } else {
                     // Creating new item offline is tricky with IDs. For now, alert user.
-                    alert(`שגיאה בשמירת פריט חדש "${item.name}": חיבור לשרת נכשל.`);
+                    alert(tr("שגיאה בשמירת פריט חדש \"{0}\": חיבור לשרת נכשל.", item.name));
                 }
             }
         }

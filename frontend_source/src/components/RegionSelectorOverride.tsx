@@ -1,10 +1,11 @@
 import React from 'react';
 import { useLocationCluster } from '@/hooks/useLocationCluster';
+import { tr } from '@/lib/i18n/tr';
 
 const regionLocalization: Record<string, string> = {
-  'Jordan Valley': 'בקעת הירדן 🌾',
-  'Sharon': 'השרון 🌳',
-  'Poleg': 'פולג 🌊'
+  'Jordan Valley': tr("בקעת הירדן 🌾"),
+  'Sharon': tr("השרון 🌳"),
+  'Poleg': tr("פולג 🌊")
 };
 
 const getLocalizedName = (name: string) => regionLocalization[name] || name;
@@ -16,7 +17,7 @@ export const RegionSelectorOverride: React.FC = () => {
     return (
       <div className="flex items-center gap-2 p-4 bg-[#1c1a19] border border-stone-800 rounded-2xl">
         <div className="w-4 h-4 rounded-full border-2 border-amber-500 border-t-transparent animate-spin"></div>
-        <span className="text-stone-400 text-sm font-medium">מזהה מיקום...</span>
+        <span className="text-stone-400 text-sm font-medium">{tr("מזהה מיקום...")}</span>
       </div>
     );
   }
@@ -25,14 +26,14 @@ export const RegionSelectorOverride: React.FC = () => {
     <div className="flex flex-col gap-3 p-4 bg-[#1c1a19] border border-stone-800 rounded-2xl shadow-lg w-full max-w-sm">
       <div className="flex justify-between items-center">
         <span className="text-white font-medium text-sm">
-          אזור פעיל: <span className="text-amber-500 font-bold">{getLocalizedName(selectedRegion?.name || 'לא נבחר')}</span>
+          {tr("אזור פעיל:")}{" "}<span className="text-amber-500 font-bold">{getLocalizedName(selectedRegion?.name || tr("לא נבחר"))}</span>
         </span>
         {isOverridden && (
           <button 
             onClick={clearOverride}
             className="text-xs text-amber-500 hover:text-amber-400 underline transition focus:outline-none"
           >
-            חזור לזיהוי אוטומטי 🔄
+            {tr("חזור לזיהוי אוטומטי 🔄")}
           </button>
         )}
       </div>
@@ -56,7 +57,7 @@ export const RegionSelectorOverride: React.FC = () => {
       
       {!isOverridden && (
         <span className="text-[10px] text-emerald-400 flex items-center gap-1 font-bold">
-          📍 מזהה מיקום אוטומטי פעיל
+          {tr("📍 מזהה מיקום אוטומטי פעיל")}
         </span>
       )}
     </div>

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Sparkles, X, Edit, MousePointer2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAbraHat, useMagicSDK } from '@/context/AbraHatContext';
+import { tr } from '@/lib/i18n/tr';
 
 const AbraInspector = () => {
     const { inspectorActive, toggleInspector, isWearingHat, wearHat } = useAbraHat();
@@ -193,7 +194,7 @@ const AbraInspector = () => {
                                     value={requestInput}
                                     onChange={e => setRequestInput(e.target.value)}
                                     className="w-full text-right p-3 border border-slate-200 rounded-xl text-sm focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none resize-none h-24"
-                                    placeholder="דוגמה: תעשה את הכפתור הזה ירוק..."
+                                    placeholder={tr("דוגמה: תעשה את הכפתור הזה ירוק...")}
                                     autoFocus
                                 />
                             </div>

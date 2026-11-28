@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { tr } from '@/lib/i18n/tr';
 
 export const useRecipe = (businessId) => {
     const [loading, setLoading] = useState(false);
@@ -86,7 +87,7 @@ export const useRecipe = (businessId) => {
 
         } catch (err) {
             console.error('Error loading recipe:', err);
-            setError('שגיאה בטעינת מתכון');
+            setError(tr("שגיאה בטעינת מתכון"));
             return [];
         } finally {
             setLoading(false);

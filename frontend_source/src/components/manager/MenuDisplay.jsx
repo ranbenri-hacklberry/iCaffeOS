@@ -8,6 +8,7 @@ import {
   ArrowRight, Plus, X, Soup, Pizza, Salad, Cake, Wine, Beer,
   Sparkles, Flame, Package
 } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const MenuEditModal = lazy(() => import('./MenuEditModal'));
 const CategoryManager = lazy(() => import('./CategoryManager'));
@@ -120,7 +121,7 @@ const MenuDisplay = () => {
     try {
       await supabase.from('menu_items').update({ is_in_stock: newStatus }).eq('id', item.id);
       setItems(prev => prev.map(i => i.id === item.id ? { ...i, is_in_stock: newStatus } : i));
-    } catch (e) { alert('שגיאה בעדכון זמינות'); }
+    } catch (e) { alert(tr("שגיאה בעדכון זמינות")); }
   };
 
   const handleSelectCategory = (cat) => {
@@ -163,7 +164,7 @@ const MenuDisplay = () => {
 
   const groupedCategories = useMemo(() => {
     return items.reduce((acc, item) => {
-      const cat = item.category || 'אחר';
+      const cat = item.category || tr("אחר");
       if (!acc[cat]) acc[cat] = [];
       acc[cat].push(item);
       return acc;
@@ -213,7 +214,7 @@ const MenuDisplay = () => {
   const ActiveIcon = activeCategory ? getCategoryIcon(activeCategory) : null;
 
   return (
-    <div className="space-y-4 pb-24 relative min-h-screen font-heebo" dir="rtl">
+    <div className="space-y-4 pb-24 relative min-h-screen font-heebo" dir={uiDir()}>
 
       {/* Sticky Header with Permanent Search */}
       <div className="bg-gray-100/95 backdrop-blur-sm sticky top-0 z-30 transition-all pb-3 pt-2 px-2 shadow-sm border-b border-gray-200/50">
@@ -237,7 +238,7 @@ const MenuDisplay = () => {
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
               className="w-full bg-white border border-gray-200/80 rounded-2xl pr-11 pl-4 py-3.5 shadow-sm focus:shadow-md focus:border-blue-500/50 focus:ring-4 focus:ring-blue-500/10 outline-none font-bold text-slate-700 placeholder-gray-400 transition-all text-base"
-              placeholder={activeCategory ? `חיפוש ב${activeCategory}...` : "חיפוש בתפריט..."}
+              placeholder={activeCategory ? tr("חיפוש ב{0}...", activeCategory) : tr("חיפוש בתפריט...")}
             />
             {searchTerm && (
               <button
@@ -253,9 +254,9 @@ const MenuDisplay = () => {
           <button
             onClick={() => activeCategory ? handleAddItem() : setShowCategoryManager(true)}
             className="bg-blue-600 text-white p-3.5 rounded-2xl shadow-lg shadow-blue-500/25 hover:bg-blue-700 hover:shadow-blue-600/30 active:scale-95 transition-all border border-blue-500"
-            title={activeCategory ? "הוסף פריט" : "ניהול קטגוריות"}
+            title={activeCategory ? tr("הוסף פריט") : tr("ניהול קטגוריות")}
           >
-            {activeCategory ? <Plus size={24} strokeWidth={3} /> : <span className="text-sm font-black px-1">עריכה</span>}
+            {activeCategory ? <Plus size={24} strokeWidth={3} /> : <span className="text-sm font-black px-1">{tr("עריכה")}</span>}
           </button>
         </div>
       </div>
@@ -266,7 +267,7 @@ const MenuDisplay = () => {
         {/* Search results header */}
         {searchTerm && !activeCategory && (
           <div className="mb-4 text-sm text-gray-500 font-medium">
-            תוצאות חיפוש עבור: <span className="text-gray-800 font-bold">"{searchTerm}" (נמצאו {displayItems.length})</span>
+            {tr("תוצאות חיפוש עבור:")}{" "}<span className="text-gray-800 font-bold">"{searchTerm}{tr("\" (נמצאו")}{" "}{displayItems.length})</span>
           </div>
         )}
 
@@ -302,7 +303,7 @@ const MenuDisplay = () => {
                       {cat.name}
                     </h3>
                     <span className="text-xs text-blue-600 font-bold mt-0.5">
-                      {count} פריטים
+                      {count}{" "}{tr("פריטים")}
                     </span>
                   </div>
                 </button>
@@ -319,7 +320,7 @@ const MenuDisplay = () => {
                   value={newCategoryName}
                   onChange={e => setNewCategoryName(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && handleAddCategory()}
-                  placeholder="שם הקטגוריה..."
+                  placeholder={tr("שם הקטגוריה...")}
                   className="flex-1 px-3 py-2 bg-gray-50 border border-transparent focus:bg-white rounded-xl text-sm font-bold outline-none"
                 />
                 <button onClick={handleAddCategory} className="p-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200">
@@ -341,7 +342,7 @@ const MenuDisplay = () => {
           >
             {displayItems.length === 0 ? (
               <div className="text-center py-10 text-gray-400 col-span-full">
-                לא נמצאו פריטים...
+                {tr("לא נמצאו פריטים...")}
               </div>
             ) : (
               displayItems.map(item => (

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { tr } from '@/lib/i18n/tr';
 
 // ============================================
 // CONFIGURATION - Using Backend Proxy
@@ -114,7 +115,7 @@ const WhatsAppConnect = () => {
     const connect = async () => {
         const name = getInstanceName();
         if (!name) {
-            setError('לא נמצא מזהה עסק');
+            setError(tr("לא נמצא מזהה עסק"));
             return;
         }
 
@@ -137,7 +138,7 @@ const WhatsAppConnect = () => {
 
         } catch (err) {
             console.error('Connection failed:', err);
-            setError(err.message || 'שגיאה בהתחברות');
+            setError(err.message || tr("שגיאה בהתחברות"));
             setStatus('disconnected');
         }
     };
@@ -154,7 +155,7 @@ const WhatsAppConnect = () => {
             setConnectedNumber(null);
         } catch (err) {
             console.error('Disconnect failed:', err);
-            setError('שגיאה בהתנתקות');
+            setError(tr("שגיאה בהתנתקות"));
         }
     };
 
@@ -220,10 +221,10 @@ const WhatsAppConnect = () => {
 
     const renderStatusBadge = () => {
         const statusConfig = {
-            loading: { color: 'bg-slate-600', text: 'בודק...', icon: Loader2, spin: true },
-            disconnected: { color: 'bg-red-500/20 text-red-400 border-red-500/30', text: 'לא מחובר', icon: WifiOff },
-            connecting: { color: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30', text: 'מתחבר...', icon: Loader2, spin: true },
-            connected: { color: 'bg-green-500/20 text-green-400 border-green-500/30', text: 'מחובר', icon: Wifi }
+            loading: { color: 'bg-slate-600', text: tr("בודק..."), icon: Loader2, spin: true },
+            disconnected: { color: 'bg-red-500/20 text-red-400 border-red-500/30', text: tr("לא מחובר"), icon: WifiOff },
+            connecting: { color: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30', text: tr("מתחבר..."), icon: Loader2, spin: true },
+            connected: { color: 'bg-green-500/20 text-green-400 border-green-500/30', text: tr("מחובר"), icon: Wifi }
         };
 
         const config = statusConfig[status];
@@ -239,23 +240,23 @@ const WhatsAppConnect = () => {
 
     const renderMobileInstructions = () => (
         <div className="space-y-3 text-sm text-slate-400">
-            <p className="font-medium text-slate-300">הוראות חיבור בנייד:</p>
+            <p className="font-medium text-slate-300">{tr("הוראות חיבור בנייד:")}</p>
             <ol className="space-y-2 pr-4">
                 <li className="flex items-start gap-2">
                     <span className="bg-green-500/20 text-green-400 rounded-full w-5 h-5 flex items-center justify-center text-xs flex-shrink-0">1</span>
-                    <span>פתח את WhatsApp בטלפון</span>
+                    <span>{tr("פתח את WhatsApp בטלפון")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                     <span className="bg-green-500/20 text-green-400 rounded-full w-5 h-5 flex items-center justify-center text-xs flex-shrink-0">2</span>
-                    <span>לך ל: הגדרות ← מכשירים מקושרים</span>
+                    <span>{tr("לך ל: הגדרות ← מכשירים מקושרים")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                     <span className="bg-green-500/20 text-green-400 rounded-full w-5 h-5 flex items-center justify-center text-xs flex-shrink-0">3</span>
-                    <span>לחץ "קשר מכשיר" ← "קשר עם מספר טלפון"</span>
+                    <span>{tr("לחץ \"קשר מכשיר\" ← \"קשר עם מספר טלפון\"")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                     <span className="bg-green-500/20 text-green-400 rounded-full w-5 h-5 flex items-center justify-center text-xs flex-shrink-0">4</span>
-                    <span>הקלד את הקוד שמופיע למעלה</span>
+                    <span>{tr("הקלד את הקוד שמופיע למעלה")}</span>
                 </li>
             </ol>
         </div>
@@ -263,19 +264,19 @@ const WhatsAppConnect = () => {
 
     const renderDesktopInstructions = () => (
         <div className="space-y-3 text-sm text-slate-400">
-            <p className="font-medium text-slate-300">הוראות חיבור:</p>
+            <p className="font-medium text-slate-300">{tr("הוראות חיבור:")}</p>
             <ol className="space-y-2 pr-4">
                 <li className="flex items-start gap-2">
                     <span className="bg-green-500/20 text-green-400 rounded-full w-5 h-5 flex items-center justify-center text-xs flex-shrink-0">1</span>
-                    <span>פתח את WhatsApp בטלפון</span>
+                    <span>{tr("פתח את WhatsApp בטלפון")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                     <span className="bg-green-500/20 text-green-400 rounded-full w-5 h-5 flex items-center justify-center text-xs flex-shrink-0">2</span>
-                    <span>לך ל: הגדרות ← מכשירים מקושרים</span>
+                    <span>{tr("לך ל: הגדרות ← מכשירים מקושרים")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                     <span className="bg-green-500/20 text-green-400 rounded-full w-5 h-5 flex items-center justify-center text-xs flex-shrink-0">3</span>
-                    <span>לחץ "קשר מכשיר" וסרוק את הקוד</span>
+                    <span>{tr("לחץ \"קשר מכשיר\" וסרוק את הקוד")}</span>
                 </li>
             </ol>
         </div>
@@ -302,7 +303,7 @@ const WhatsAppConnect = () => {
                         <div>
                             <h2 className="text-2xl font-bold text-slate-900 mb-2">WhatsApp Business</h2>
                             <p className="text-slate-400 text-base leading-relaxed">
-                                חבר את העסק לוואטסאפ לקבלת הזמנות, עדכונים ללקוחות ותקשורת אוטומטית.
+                                {tr("חבר את העסק לוואטסאפ לקבלת הזמנות, עדכונים ללקוחות ותקשורת אוטומטית.")}
                             </p>
                         </div>
                     </div>
@@ -337,7 +338,7 @@ const WhatsAppConnect = () => {
                                     <CheckCircle className="text-green-400" size={24} />
                                 </div>
                                 <div>
-                                    <p className="text-green-400 font-bold text-lg">מחובר בהצלחה!</p>
+                                    <p className="text-green-400 font-bold text-lg">{tr("מחובר בהצלחה!")}</p>
                                     {connectedNumber && (
                                         <p className="text-slate-400 text-sm">{connectedNumber}</p>
                                     )}
@@ -348,7 +349,7 @@ const WhatsAppConnect = () => {
                                 className="px-4 py-2 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 rounded-xl text-sm font-medium flex items-center gap-2 transition-all"
                             >
                                 <Unplug size={16} />
-                                התנתק
+                                {tr("התנתק")}
                             </button>
                         </div>
                     </motion.div>
@@ -362,12 +363,12 @@ const WhatsAppConnect = () => {
                             {isMobile ? (
                                 <>
                                     <Smartphone className="text-blue-400" size={20} />
-                                    <span className="text-slate-300 text-sm">מצב נייד - חיבור עם קוד</span>
+                                    <span className="text-slate-300 text-sm">{tr("מצב נייד - חיבור עם קוד")}</span>
                                 </>
                             ) : (
                                 <>
                                     <Monitor className="text-blue-400" size={20} />
-                                    <span className="text-slate-300 text-sm">מצב דסקטופ - חיבור עם QR</span>
+                                    <span className="text-slate-300 text-sm">{tr("מצב דסקטופ - חיבור עם QR")}</span>
                                 </>
                             )}
                         </div>
@@ -376,7 +377,7 @@ const WhatsAppConnect = () => {
                         {isMobile && (
                             <div>
                                 <label className="text-[10px] font-black uppercase text-slate-500 mb-2 block tracking-widest">
-                                    מספר הטלפון שלך (לקוד זיווג)
+                                    {tr("מספר הטלפון שלך (לקוד זיווג)")}
                                 </label>
                                 <input
                                     type="tel"
@@ -386,7 +387,7 @@ const WhatsAppConnect = () => {
                                     className="w-full bg-white border border-slate-200 rounded-xl p-4 text-slate-900 font-mono text-lg text-center focus:border-green-500 outline-none transition-all"
                                     dir="ltr"
                                 />
-                                <p className="text-[11px] text-slate-500 mt-2">הכנס מספר עם קידומת מדינה (ללא +)</p>
+                                <p className="text-[11px] text-slate-500 mt-2">{tr("הכנס מספר עם קידומת מדינה (ללא +)")}</p>
                             </div>
                         )}
 
@@ -397,7 +398,7 @@ const WhatsAppConnect = () => {
                             className="w-full py-4 bg-green-600 hover:bg-green-500 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-black rounded-xl text-sm uppercase tracking-widest transition-all flex items-center justify-center gap-3"
                         >
                             <MessageCircle size={20} />
-                            התחבר לוואטסאפ
+                            {tr("התחבר לוואטסאפ")}
                         </button>
                     </div>
                 )}
@@ -416,14 +417,14 @@ const WhatsAppConnect = () => {
                                 >
                                     <div className="flex items-center justify-center gap-2 mb-4">
                                         <Hash className="text-green-400" size={24} />
-                                        <span className="text-slate-300 font-medium">קוד זיווג</span>
+                                        <span className="text-slate-300 font-medium">{tr("קוד זיווג")}</span>
                                     </div>
                                     <div className="bg-white border-2 border-green-200 rounded-2xl p-6">
                                         <p className="text-4xl font-mono font-bold text-green-400 tracking-[0.3em]">
                                             {pairingCode}
                                         </p>
                                     </div>
-                                    <p className="text-slate-500 text-sm mt-3">הקוד תקף ל-60 שניות</p>
+                                    <p className="text-slate-500 text-sm mt-3">{tr("הקוד תקף ל-60 שניות")}</p>
                                 </motion.div>
                             )}
 
@@ -436,7 +437,7 @@ const WhatsAppConnect = () => {
                                 >
                                     <div className="flex items-center justify-center gap-2 mb-4">
                                         <QrCode className="text-green-400" size={24} />
-                                        <span className="text-slate-300 font-medium">סרוק את הקוד</span>
+                                        <span className="text-slate-300 font-medium">{tr("סרוק את הקוד")}</span>
                                     </div>
                                     <div className="bg-white p-4 rounded-2xl inline-block">
                                         <img
@@ -452,7 +453,7 @@ const WhatsAppConnect = () => {
                             {!qrCode && !pairingCode && (
                                 <div className="flex flex-col items-center gap-4 py-8">
                                     <Loader2 className="w-12 h-12 text-green-400 animate-spin" />
-                                    <p className="text-slate-400">מכין קוד חיבור...</p>
+                                    <p className="text-slate-400">{tr("מכין קוד חיבור...")}</p>
                                 </div>
                             )}
 
@@ -463,7 +464,7 @@ const WhatsAppConnect = () => {
                                     className="flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-slate-900 transition-colors"
                                 >
                                     <RefreshCw size={16} />
-                                    <span className="text-sm">רענן קוד</span>
+                                    <span className="text-sm">{tr("רענן קוד")}</span>
                                 </button>
                             )}
                         </div>
@@ -482,7 +483,7 @@ const WhatsAppConnect = () => {
                             }}
                             className="w-full py-3 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-xl text-sm transition-all"
                         >
-                            ביטול
+                            {tr("ביטול")}
                         </button>
                     </div>
                 )}
@@ -491,7 +492,7 @@ const WhatsAppConnect = () => {
                 {status !== 'connecting' && (
                     <div className="border-t border-slate-700 pt-6">
                         <p className="text-[10px] font-black uppercase text-slate-500 mb-4 tracking-widest">
-                            מה תקבל עם חיבור וואטסאפ
+                            {tr("מה תקבל עם חיבור וואטסאפ")}
                         </p>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             {[

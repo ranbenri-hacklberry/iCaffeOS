@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import LoadingFallback from './LoadingFallback';
+import { tr } from '@/lib/i18n/tr';
 
 const ProtectedRoute = ({ children }) => {
     const [session, setSession] = useState(null);
@@ -25,7 +26,7 @@ const ProtectedRoute = ({ children }) => {
     }, []);
 
     if (loading) {
-        return <LoadingFallback message="טוען פרטי משתמש..." />;
+        return <LoadingFallback message={tr("טוען פרטי משתמש...")} />;
     }
 
     if (!session) {

@@ -6,6 +6,7 @@ import db from '@/db/database';
 import { initialLoad } from '@/services/syncService';
 import { useAuth } from '@/context/AuthContext';
 import { getBackendApiUrl, CORTEX_CLOUD_URL, BACKEND_CLOUD_URL } from '@/utils/apiUtils';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 /**
  * SyncStatusModal - Auto-detects missing data and syncs from Supabase
@@ -111,7 +112,7 @@ const SyncStatusModal = () => {
         setComplete(false);
         setProgress({});
         setOverallProgress(0);
-        setCurrentTable('מתחבר לשרת...');
+        setCurrentTable(tr("מתחבר לשרת..."));
 
         try {
             // ⚠️ LOCAL-ONLY: No cloud sync! Just reload Dexie from local Docker Supabase.
@@ -138,7 +139,7 @@ const SyncStatusModal = () => {
                     setShowModal(false);
                 }, 3000);
             } else {
-                setError(result.reason || 'שגיאה בסנכרון');
+                setError(result.reason || tr("שגיאה בסנכרון"));
             }
         } catch (err) {
             console.error('Sync failed:', err);
@@ -154,7 +155,7 @@ const SyncStatusModal = () => {
 
     return (
         <AnimatePresence>
-            <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-sm" dir="rtl">
+            <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-sm" dir={uiDir()}>
                 <motion.div
                     initial={{ scale: 0.9, opacity: 0, y: 20 }}
                     animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -185,10 +186,10 @@ const SyncStatusModal = () => {
                         </motion.div>
                         <div>
                             <h2 className="text-2xl font-bold text-gray-800">
-                                {showingPrompt ? 'נדרש סנכרון נתונים' : complete ? 'סנכרון הושלם!' : 'טוען נתונים...'}
+                                {showingPrompt ? tr("נדרש סנכרון נתונים") : complete ? tr("סנכרון הושלם!") : tr("טוען נתונים...")}
                             </h2>
                             <p className="text-sm text-gray-500">
-                                {showingPrompt ? 'הסופבייס המקומי ריק או לא מעודכן' : complete ? 'המערכת מוכנה לעבודה' : 'מכין את המערכת לעבודה אופליין'}
+                                {showingPrompt ? tr("הסופבייס המקומי ריק או לא מעודכן") : complete ? tr("המערכת מוכנה לעבודה") : tr("מכין את המערכת לעבודה אופליין")}
                             </p>
                         </div>
                     </div>
@@ -197,7 +198,7 @@ const SyncStatusModal = () => {
                     {syncing && (
                         <div className="mb-6">
                             <div className="flex justify-between items-center mb-2">
-                                <span className="text-sm font-medium text-gray-600">התקדמות</span>
+                                <span className="text-sm font-medium text-gray-600">{tr("התקדמות")}</span>
                                 <span className="text-sm font-bold text-blue-600">{Math.round(overallProgress)}%</span>
                             </div>
                             <div className="h-3 bg-gray-200 rounded-full overflow-hidden shadow-inner">
@@ -221,14 +222,14 @@ const SyncStatusModal = () => {
                                             transition={{ duration: 0.3 }}
                                             className="text-sm text-gray-600 text-center"
                                         >
-                                            טוען {getTableDisplayName(currentTable)}...
+                                            {tr("טוען")}{" "}{getTableDisplayName(currentTable)}...
                                         </motion.p>
                                     )}
                                 </AnimatePresence>
                             </div>
 
                             <p className="text-xs text-gray-500 mt-2 text-center">
-                                {totalRecords} רשומות סונכרנו עד כה
+                                {totalRecords}{" "}{tr("רשומות סונכרנו עד כה")}
                             </p>
                         </div>
                     )}
@@ -273,9 +274,9 @@ const SyncStatusModal = () => {
                             <div className="flex items-start gap-3">
                                 <CheckCircle size={20} className="text-green-600 mt-0.5" />
                                 <div className="flex-1">
-                                    <p className="font-bold text-green-800 mb-2">הנתונים נטענו בהצלחה!</p>
+                                    <p className="font-bold text-green-800 mb-2">{tr("הנתונים נטענו בהצלחה!")}</p>
                                     <p className="text-sm text-green-700 mb-3">
-                                        סה"כ {totalRecords} רשומות מ-{Object.keys(progress).length} טבלאות
+                                        {tr("סה\"כ")}{" "}{totalRecords}{" "}{tr("רשומות מ-")}{Object.keys(progress).length}{" "}{tr("טבלאות")}
                                     </p>
                                     <div className="grid grid-cols-2 gap-2 text-xs text-green-700">
                                         {Object.entries(progress).slice(0, 6).map(([table, count]) => (
@@ -302,7 +303,7 @@ const SyncStatusModal = () => {
                                 onClick={performSync}
                                 className="w-full bg-red-600 text-white py-2 rounded-xl hover:bg-red-700 transition font-medium"
                             >
-                                נסה שוב
+                                {tr("נסה שוב")}
                             </button>
                         </motion.div>
                     )}
@@ -311,27 +312,26 @@ const SyncStatusModal = () => {
                     {showingPrompt && (
                         <div className="py-4">
                             <p className="text-gray-700 mb-6 leading-relaxed">
-                                נראה שחסרים נתונים בבסיס הנתונים המקומי (Docker).
-                                כדי לעבוד בצורה תקינה גם ללא אינטרנט, עלינו לסנכרן את המידע מהענן למחשב עכשיו.
+                                {tr("נראה שחסרים נתונים בבסיס הנתונים המקומי (Docker). כדי לעבוד בצורה תקינה גם ללא אינטרנט, עלינו לסנכרן את המידע מהענן למחשב עכשיו.")}
                             </p>
                             <div className="flex flex-col gap-3">
                                 <button
                                     onClick={() => performSync(false)}
                                     className="w-full bg-blue-600 text-white py-4 rounded-2xl hover:bg-blue-700 transition-all font-bold text-lg shadow-blue-200 shadow-lg active:scale-[0.98]"
                                 >
-                                    סנכרן עכשיו מהענן
+                                    {tr("סנכרן עכשיו מהענן")}
                                 </button>
                                 <button
                                     onClick={() => performSync(true)}
                                     className="w-full bg-orange-500 text-white py-3 rounded-2xl hover:bg-orange-600 transition font-bold text-sm shadow-orange-100 shadow-md border border-orange-400"
                                 >
-                                    ניקוי וסנכרון מלא (מומלץ לתיקון כפילויות)
+                                    {tr("ניקוי וסנכרון מלא (מומלץ לתיקון כפילויות)")}
                                 </button>
                                 <button
                                     onClick={() => setShowModal(false)}
                                     className="w-full bg-gray-100 text-gray-600 py-3 rounded-2xl hover:bg-gray-200 transition font-medium text-sm"
                                 >
-                                    דלג (לא מומלץ)
+                                    {tr("דלג (לא מומלץ)")}
                                 </button>
                             </div>
                         </div>
@@ -341,7 +341,7 @@ const SyncStatusModal = () => {
                     {syncing && Object.keys(progress).length === 0 && (
                         <div className="flex flex-col items-center gap-3 py-8">
                             <Loader2 size={48} className="text-blue-500 animate-spin" />
-                            <p className="text-gray-500">יוצר חיבור מאובטח ומייבא נתונים...</p>
+                            <p className="text-gray-500">{tr("יוצר חיבור מאובטח ומייבא נתונים...")}</p>
                         </div>
                     )}
 
@@ -353,7 +353,7 @@ const SyncStatusModal = () => {
                             transition={{ delay: 0.5 }}
                             className="text-center text-xs text-gray-400"
                         >
-                            החלון ייסגר אוטומטית בעוד 3 שניות...
+                            {tr("החלון ייסגר אוטומטית בעוד 3 שניות...")}
                         </motion.p>
                     )}
                 </motion.div>
@@ -365,16 +365,16 @@ const SyncStatusModal = () => {
 // Helper to translate table names to Hebrew
 const getTableDisplayName = (tableName) => {
     const names = {
-        menu_items: 'מנות',
-        optiongroups: 'קבוצות תוספות',
-        optionvalues: 'תוספות',
-        menuitemoptions: 'קישורים',
-        customers: 'לקוחות',
-        employees: 'עובדים',
-        discounts: 'הנחות',
-        ingredients: 'מרכיבים',
-        orders: 'הזמנות',
-        order_items: 'פריטים'
+        menu_items: tr("מנות"),
+        optiongroups: tr("קבוצות תוספות"),
+        optionvalues: tr("תוספות"),
+        menuitemoptions: tr("קישורים"),
+        customers: tr("לקוחות"),
+        employees: tr("עובדים"),
+        discounts: tr("הנחות"),
+        ingredients: tr("מרכיבים"),
+        orders: tr("הזמנות"),
+        order_items: tr("פריטים")
     };
     return names[tableName] || tableName;
 };

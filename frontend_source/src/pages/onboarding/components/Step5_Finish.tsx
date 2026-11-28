@@ -12,6 +12,7 @@ import {
     AlertCircle
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { tr } from '@/lib/i18n/tr';
 
 const Step5_Finish = () => {
     const { isDarkMode } = useTheme();
@@ -44,8 +45,8 @@ const Step5_Finish = () => {
                         <CheckCircle2 size={48} className="text-white" />
                     </div>
                     <div className="space-y-2">
-                        <h2 className="text-4xl font-extrabold tracking-tight">ברוכים הבאים ל-icaffeOS! 🚀</h2>
-                        <p className="text-xl text-slate-400">התפריט שלך מוכן ומחכה לך בלוח הבקרה.</p>
+                        <h2 className="text-4xl font-extrabold tracking-tight">{tr("ברוכים הבאים ל-icaffeOS! 🚀")}</h2>
+                        <p className="text-xl text-slate-400">{tr("התפריט שלך מוכן ומחכה לך בלוח הבקרה.")}</p>
                     </div>
                     <div className="flex gap-4">
                         <button
@@ -53,7 +54,7 @@ const Step5_Finish = () => {
                             className="px-8 py-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold flex items-center gap-2 transition-all shadow-lg shadow-indigo-500/20 active:scale-95"
                         >
                             <LayoutDashboard size={20} />
-                            חזור להגדרות
+                            {tr("חזור להגדרות")}
                         </button>
                     </div>
                 </div>
@@ -71,12 +72,12 @@ const Step5_Finish = () => {
                 >
                     <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border ${isDarkMode ? 'bg-indigo-500/10 border-indigo-500/20 text-indigo-400' : 'bg-indigo-50 border-indigo-100 text-indigo-600'} text-xs font-bold uppercase tracking-wider`}>
                         <Sparkles size={14} />
-                        הגעת לקו הסיום
+                        {tr("הגעת לקו הסיום")}
                     </div>
                 </motion.div>
-                <h2 className="text-4xl font-black tracking-tight">התפריט שלך מוכן להרצה</h2>
+                <h2 className="text-4xl font-black tracking-tight">{tr("התפריט שלך מוכן להרצה")}</h2>
                 <p className="text-slate-400 max-w-xl mx-auto">
-                    כל המנות עובדו, התמונות נוצרו, והכל מסונכרן. עכשיו רק נותר להעלות הכל לאוויר.
+                    {tr("כל המנות עובדו, התמונות נוצרו, והכל מסונכרן. עכשיו רק נותר להעלות הכל לאוויר.")}
                 </p>
             </div>
 
@@ -84,15 +85,15 @@ const Step5_Finish = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className={`p-6 rounded-3xl border transition-all ${isDarkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-white border-slate-100 shadow-sm'} flex flex-col items-center gap-2`}>
                     <span className="text-3xl font-black text-indigo-500">{totalItems}</span>
-                    <span className="text-xs text-slate-500 font-bold uppercase">סה"כ מנות</span>
+                    <span className="text-xs text-slate-500 font-bold uppercase">{tr("סה\"כ מנות")}</span>
                 </div>
                 <div className={`p-6 rounded-3xl border transition-all ${isDarkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-white border-slate-100 shadow-sm'} flex flex-col items-center gap-2`}>
                     <span className="text-3xl font-black text-amber-500">{categories.length}</span>
-                    <span className="text-xs text-slate-500 font-bold uppercase">קטגוריות</span>
+                    <span className="text-xs text-slate-500 font-bold uppercase">{tr("קטגוריות")}</span>
                 </div>
                 <div className={`p-6 rounded-3xl border transition-all ${isDarkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-white border-slate-100 shadow-sm'} flex flex-col items-center gap-2`}>
                     <span className="text-3xl font-black text-emerald-500">{itemsWithImages}</span>
-                    <span className="text-xs text-slate-500 font-bold uppercase">מנות עם תמונה</span>
+                    <span className="text-xs text-slate-500 font-bold uppercase">{tr("מנות עם תמונה")}</span>
                 </div>
             </div>
 
@@ -100,7 +101,7 @@ const Step5_Finish = () => {
             <div className={`rounded-3xl border ${isDarkMode ? 'bg-slate-800/20 border-slate-800' : 'bg-slate-100 border-slate-200'} p-8`}>
                 <h3 className="text-lg font-bold mb-6 flex items-center gap-2">
                     <ShoppingBag size={20} className="text-indigo-400" />
-                    פירוט לפי קטגוריה
+                    {tr("פירוט לפי קטגוריה")}
                 </h3>
                 <div className="space-y-3">
                     {categories.map((cat) => (
@@ -109,7 +110,7 @@ const Step5_Finish = () => {
                                 <div className="w-2 h-2 rounded-full bg-indigo-500" />
                                 <span className="font-bold">{cat}</span>
                             </div>
-                            <span className="text-sm text-slate-500">{items.filter(i => i.category === cat).length} מנות</span>
+                            <span className="text-sm text-slate-500">{items.filter(i => i.category === cat).length}{" "}{tr("מנות")}</span>
                         </div>
                     ))}
                 </div>
@@ -134,12 +135,12 @@ const Step5_Finish = () => {
                         {isLoading ? (
                             <>
                                 <Loader2 size={24} className="animate-spin" />
-                                מעלה נתונים...
+                                {tr("מעלה נתונים...")}
                             </>
                         ) : (
                             <>
                                 <Rocket size={24} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                                סנכרן ועבור לתפריט
+                                {tr("סנכרן ועבור לתפריט")}
                             </>
                         )}
                     </div>
@@ -149,7 +150,7 @@ const Step5_Finish = () => {
                 </button>
 
                 <p className="text-slate-500 text-sm italic">
-                    בלחיצה על הכפתור, כל המנות יישמרו בבסיס הנתונים ויוצגו בטאבלטים.
+                    {tr("בלחיצה על הכפתור, כל המנות יישמרו בבסיס הנתונים ויוצגו בטאבלטים.")}
                 </p>
             </div>
         </div>

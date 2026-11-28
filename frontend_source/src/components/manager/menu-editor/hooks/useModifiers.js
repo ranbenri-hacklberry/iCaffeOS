@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { fetchManagerItemOptions, clearOptionsCache } from '@/lib/managerApi';
+import { tr } from '@/lib/i18n/tr';
 
 export const useModifiers = ({ item, user, inventoryOptions }) => {
     // -------------------------------------------------------------------------
@@ -171,7 +172,7 @@ export const useModifiers = ({ item, user, inventoryOptions }) => {
     };
 
     const handleDeleteGroup = (group) => {
-        if (!confirm('האם אתה בטוח שברצונך למחוק קבוצה זו?')) return;
+        if (!confirm(tr("האם אתה בטוח שברצונך למחוק קבוצה זו?"))) return;
 
         // Remove from UI
         setAllGroups(prev => prev.filter(g => g.id !== group.id));

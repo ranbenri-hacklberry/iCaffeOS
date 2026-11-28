@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles, Monitor, Smartphone, CheckCircle, ArrowLeft, Package, Ghost, Maximize } from 'lucide-react';
 import { APP_VERSION } from '@/version';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 /**
  * WhatsNewModal - Shows version update highlights to users
@@ -36,7 +37,7 @@ const WhatsNewModal = ({ onClose }) => {
         <div className={`fixed inset-0 z-[9999] flex items-center justify-center p-4 transition-all duration-300 ${isVisible ? 'bg-black/60 backdrop-blur-sm' : 'bg-transparent pointer-events-none'}`}>
             <div
                 className={`bg-white rounded-[2rem] shadow-2xl w-full max-w-lg overflow-hidden transform transition-all duration-300 ${isVisible ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}
-                dir="rtl"
+                dir={uiDir()}
             >
                 {/* Header - Tightened padding */}
                 <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 p-5 text-white relative overflow-hidden">
@@ -45,7 +46,7 @@ const WhatsNewModal = ({ onClose }) => {
                         <Sparkles className="w-7 h-7 text-yellow-300 animate-pulse" />
                         <div>
                             <span className="text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-full uppercase tracking-wider">v{APP_VERSION}</span>
-                            <h2 className="text-2xl font-black mt-1 tracking-tight">מה חדש? 🎉</h2>
+                            <h2 className="text-2xl font-black mt-1 tracking-tight">{tr("מה חדש? 🎉")}</h2>
                         </div>
                     </div>
                 </div>
@@ -58,9 +59,9 @@ const WhatsNewModal = ({ onClose }) => {
                             <Ghost className="w-6 h-6 text-white" />
                         </div>
                         <div>
-                            <h3 className="font-black text-slate-800 text-base">הרוחות רפאים עזבו את המטבח! 👻</h3>
+                            <h3 className="font-black text-slate-800 text-base">{tr("הרוחות רפאים עזבו את המטבח! 👻")}</h3>
                             <p className="text-slate-600 text-xs mt-0.5 leading-snug">
-                                סוף סוף אפשר לסמוך על המסך. ההזמנות הפסיקו לשחק מחבואים, ה"רוחות" שגרמו להן לזוז לבד או להיעלם פוטרו, והכל נשאר בדיוק איפה ששמתם אותו.
+                                {tr("סוף סוף אפשר לסמוך על המסך. ההזמנות הפסיקו לשחק מחבואים, ה\"רוחות\" שגרמו להן לזוז לבד או להיעלם פוטרו, והכל נשאר בדיוק איפה ששמתם אותו.")}
                             </p>
                         </div>
                     </div>
@@ -71,9 +72,9 @@ const WhatsNewModal = ({ onClose }) => {
                             <Smartphone className="w-6 h-6 text-white" />
                         </div>
                         <div>
-                            <h3 className="font-black text-slate-800 text-base">הסמסים חזרו לחיים! 📱</h3>
+                            <h3 className="font-black text-slate-800 text-base">{tr("הסמסים חזרו לחיים! 📱")}</h3>
                             <p className="text-slate-600 text-xs mt-0.5 leading-snug">
-                                השלום והשלווה חזרו למטבח. כבר לא צריך לצאת ולצרוח שמות של לקוחות - הסמס נשלח בכיף שלו והלקוח מגיע ישר אליכם. בלי צעקות, בלי כאבי גרון.
+                                {tr("השלום והשלווה חזרו למטבח. כבר לא צריך לצאת ולצרוח שמות של לקוחות - הסמס נשלח בכיף שלו והלקוח מגיע ישר אליכם. בלי צעקות, בלי כאבי גרון.")}
                             </p>
                         </div>
                     </div>
@@ -84,9 +85,9 @@ const WhatsNewModal = ({ onClose }) => {
                             <CheckCircle className="w-6 h-6 text-white" />
                         </div>
                         <div>
-                            <h3 className="font-black text-slate-800 text-base">סימון מנות בסטייל 🍦</h3>
+                            <h3 className="font-black text-slate-800 text-base">{tr("סימון מנות בסטייל 🍦")}</h3>
                             <p className="text-slate-600 text-xs mt-0.5 leading-snug">
-                                שיפרנו את סימון המנות כ"מוכנות" - עכשיו זה רץ חלק יותר, בלי באגים מעצבנים ובלי לעכב אתכם באמצע הלחץ. הכל פיקס.
+                                {tr("שיפרנו את סימון המנות כ\"מוכנות\" - עכשיו זה רץ חלק יותר, בלי באגים מעצבנים ובלי לעכב אתכם באמצע הלחץ. הכל פיקס.")}
                             </p>
                         </div>
                     </div>
@@ -98,7 +99,7 @@ const WhatsNewModal = ({ onClose }) => {
                         onClick={handleClose}
                         className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black py-4 px-8 rounded-xl shadow-xl active:scale-[0.98] transition-all flex items-center justify-center gap-3 text-lg"
                     >
-                        <span>הבנתי, יאללה לעבודה!</span>
+                        <span>{tr("הבנתי, יאללה לעבודה!")}</span>
                         <ArrowLeft className="w-5 h-5" />
                     </button>
                 </div>

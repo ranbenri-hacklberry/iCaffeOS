@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Sparkles, X } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const QueueModeModal = ({ isOpen, onClose, onSelect, title }) => {
     if (!isOpen) return null;
@@ -20,7 +21,7 @@ const QueueModeModal = ({ isOpen, onClose, onSelect, title }) => {
                     animate={{ scale: 1, opacity: 1, y: 0 }}
                     exit={{ scale: 0.9, opacity: 0, y: 20 }}
                     className="relative w-full max-w-sm bg-[#1a1a2e] rounded-[2.5rem] border border-white/10 shadow-2xl overflow-hidden p-8"
-                    dir="rtl"
+                    dir={uiDir()}
                 >
                     <button
                         onClick={onClose}
@@ -33,8 +34,8 @@ const QueueModeModal = ({ isOpen, onClose, onSelect, title }) => {
                         <div className="w-16 h-16 rounded-full bg-purple-500/20 flex items-center justify-center mx-auto mb-4">
                             <Sparkles className="w-8 h-8 text-purple-400" />
                         </div>
-                        <h3 className="text-white text-2xl font-black mb-2">הוספה לתור</h3>
-                        <p className="text-white/40 font-medium">כיצד תרצה להוסיף את "{title}"?</p>
+                        <h3 className="text-white text-2xl font-black mb-2">{tr("הוספה לתור")}</h3>
+                        <p className="text-white/40 font-medium">{tr("כיצד תרצה להוסיף את \"")}{title}"?</p>
                     </div>
 
                     <div className="grid gap-3">
@@ -46,8 +47,8 @@ const QueueModeModal = ({ isOpen, onClose, onSelect, title }) => {
                                 <Play className="w-6 h-6 text-purple-400 group-hover:text-white fill-current" />
                             </div>
                             <div>
-                                <h4 className="text-white font-bold text-lg">נגן אחרי השיר הנוכחי</h4>
-                                <p className="text-white/40 group-hover:text-white/60 text-sm">הבחירה תופיע בראש התור</p>
+                                <h4 className="text-white font-bold text-lg">{tr("נגן אחרי השיר הנוכחי")}</h4>
+                                <p className="text-white/40 group-hover:text-white/60 text-sm">{tr("הבחירה תופיע בראש התור")}</p>
                             </div>
                         </button>
 
@@ -59,8 +60,8 @@ const QueueModeModal = ({ isOpen, onClose, onSelect, title }) => {
                                 <Sparkles className="w-6 h-6 text-blue-400 group-hover:text-white" />
                             </div>
                             <div>
-                                <h4 className="text-white font-bold text-lg">ערבב לתוך התור</h4>
-                                <p className="text-white/40 group-hover:text-white/60 text-sm">התוכן ישולב באופן אקראי ברשימה</p>
+                                <h4 className="text-white font-bold text-lg">{tr("ערבב לתוך התור")}</h4>
+                                <p className="text-white/40 group-hover:text-white/60 text-sm">{tr("התוכן ישולב באופן אקראי ברשימה")}</p>
                             </div>
                         </button>
                     </div>
@@ -69,7 +70,7 @@ const QueueModeModal = ({ isOpen, onClose, onSelect, title }) => {
                         onClick={onClose}
                         className="w-full mt-6 py-4 text-white/20 hover:text-white/40 font-bold transition-colors"
                     >
-                        ביטול
+                        {tr("ביטול")}
                     </button>
                 </motion.div>
             </div>

@@ -9,6 +9,7 @@ import React, { useState, useEffect, useCallback, memo, useMemo } from 'react';
 import { Clock, Edit, RotateCcw, Flame, Truck, Phone, MapPin, Package, Check, CheckCircle, Box, CreditCard, MessageCircle } from 'lucide-react';
 import { sortItems } from '@/utils/kdsUtils';
 import { getShortName, getModColorClass } from '@/config/modifierShortNames';
+import { tr } from '@/lib/i18n/tr';
 
 // Fallback for item icons to prevent crash
 const getIcon = (name) => null;
@@ -23,12 +24,12 @@ const PAYMENT_STYLES = {
 };
 
 const PAYMENT_LABELS = {
-  cash: 'מזומן',
-  credit_card: 'אשראי',
-  bit: 'ביט',
-  paybox: 'פייבוקס',
-  gift_card: 'שובר',
-  oth: 'על חשבון הבית',
+  cash: tr("מזומן"),
+  credit_card: tr("אשראי"),
+  bit: tr("ביט"),
+  paybox: tr("פייבוקס"),
+  gift_card: tr("שובר"),
+  oth: tr("על חשבון הבית"),
 };
 
 const PrepTimer = memo(({ order, isHistory, isReady }) => {
@@ -214,10 +215,10 @@ const OrderCard = memo(({
   const isNew = orderStatusLower === 'new';
 
   const nextStatusLabel = isReady 
-    ? 'נמסר' 
+    ? tr("נמסר") 
     : (isHeld 
-        ? (order.isFired ? 'מוכן להגשה' : 'הכן עכשיו!') 
-        : 'מוכן להגשה');
+        ? (order.isFired ? tr("מוכן להגשה") : tr("הכן עכשיו!")) 
+        : tr("מוכן להגשה"));
 
   const actionBtnColor = isReadyStatus
     ? 'bg-slate-900 text-white hover:bg-slate-800'
@@ -273,7 +274,7 @@ const OrderCard = memo(({
             {/* 🔥 Urgent Badge */}
             {isUrgentItem && isStationView && (
               <span className="bg-red-500 text-white px-1.5 py-0.5 rounded text-[10px] font-bold shadow animate-pulse shrink-0 mt-0.5">
-                🔥 דחוף
+                {tr("🔥 דחוף")}
               </span>
             )}
 
@@ -394,7 +395,7 @@ const OrderCard = memo(({
                     onEditOrder(order); 
                 }}
                 className="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                title="עריכת הזמנה"
+                title={tr("עריכת הזמנה")}
               >
                 <Edit size={14} />
               </button>
@@ -410,7 +411,7 @@ const OrderCard = memo(({
                 'bg-red-50 border-red-300 text-red-600'
               }`}>
                 <MessageCircle size={10} />
-                <span>{smsStatus === 'pending' ? 'שולח...' : smsStatus === 'sent' ? 'נשלח ✓' : 'נכשל ✗'}</span>
+                <span>{smsStatus === 'pending' ? tr("שולח...") : smsStatus === 'sent' ? tr("נשלח ✓") : tr("נכשל ✗")}</span>
               </div>
             )}
           </div>
@@ -423,7 +424,7 @@ const OrderCard = memo(({
           {visibleItems.map((item, idx) => renderItemRow(item, idx, false))}
           {hiddenItemsCount > 0 && (
             <div className="text-xs font-bold text-slate-500 pt-1 px-1" data-testid="kds-more-items">
-              +{hiddenItemsCount} פריטים נוספים
+              +{hiddenItemsCount}{" "}{tr("פריטים נוספים")}
             </div>
           )}
         </div>
@@ -454,7 +455,7 @@ const OrderCard = memo(({
             className="w-full py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-xl font-black text-lg shadow-lg active:translate-y-1 transition-all flex items-center justify-center gap-2"
           >
             <Flame size={18} className="fill-white animate-pulse" />
-            <span>{isUpdating ? 'שולח...' : 'הכן עכשיו!'}</span>
+            <span>{isUpdating ? tr("שולח...") : tr("הכן עכשיו!")}</span>
           </button>
         ) : (
           <>
@@ -464,7 +465,7 @@ const OrderCard = memo(({
                   <Clock size={16} className="mt-0.5 shrink-0" />
                   <div className="flex flex-col gap-0.5">
                      <div className="flex items-center gap-2">
-                        <span className="text-xs">משך הכנה:</span>
+                        <span className="text-xs">{tr("משך הכנה:")}</span>
                         <span className="text-xs font-black text-slate-700">{order.duration || '-'}</span>
                      </div>
                      {order.duration2 && (
@@ -489,8 +490,8 @@ const OrderCard = memo(({
                         : 'bg-amber-50 border border-amber-200 text-amber-700'
                     }`}>
                       {(order.orderStatus || '').toLowerCase() === 'completed' || (order.orderStatus || '').toLowerCase() === 'shipped'
-                        ? <><CheckCircle size={16} className="text-green-500" /> <span>נמסר ללקוח ✅</span></>
-                        : <><span>ממתין בצ׳קר 🧑‍💼</span></>
+                        ? <><CheckCircle size={16} className="text-green-500" /> <span>{tr("נמסר ללקוח ✅")}</span></>
+                        : <><span>{tr("ממתין בצ׳קר 🧑‍💼")}</span></>
                       }
                     </div>
                   ) : (
@@ -505,7 +506,7 @@ const OrderCard = memo(({
                                 <div className="w-6 h-6 flex items-center justify-center bg-orange-100 rounded-lg">
                                   <CreditCard className="w-4 h-4 text-orange-600" />
                                 </div>
-                                <span className="font-bold">לתשלום</span>
+                                <span className="font-bold">{tr("לתשלום")}</span>
                               </div>
                               <div className="flex items-center gap-1 shrink-0 px-1">
                                 <span className="text-sm font-black text-amber-800 tracking-tight">
@@ -519,7 +520,7 @@ const OrderCard = memo(({
                                 <CheckCircle size={14} className="text-green-500 shrink-0" />
                                 <div className="flex flex-col">
                                   <span className="font-bold text-xs whitespace-normal break-words">
-                                    {PAYMENT_LABELS[order.payment_method] || order.payment_method || 'שולם'}
+                                    {PAYMENT_LABELS[order.payment_method] || order.payment_method || tr("שולם")}
                                   </span>
                                 </div>
                               </div>
@@ -542,7 +543,7 @@ const OrderCard = memo(({
                           className="w-full py-1.5 bg-slate-100/80 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors border border-slate-200"
                         >
                           <Edit size={12} />
-                          עריכת הזמנה
+                          {tr("עריכת הזמנה")}
                         </button>
                       )}
                     </>
@@ -583,13 +584,13 @@ const OrderCard = memo(({
                         e.target.style.display = 'none';
                         e.target.nextSibling.style.display = 'block';
                       }}
-                      alt="קופה"
+                      alt={tr("קופה")}
                       className="w-8 h-8 object-contain"
                     />
                     <div style={{ display: 'none' }} className="text-white">
                       <CreditCard size={20} />
                     </div>
-                    <span>גביית תשלום: ₪{order.totalAmount?.toLocaleString()}</span>
+                    <span>{tr("גביית תשלום: ₪")}{order.totalAmount?.toLocaleString()}</span>
                   </button>
                 ) : (
                   <>
@@ -597,7 +598,7 @@ const OrderCard = memo(({
                     {isKanban && isPartiallyPacked && (
                       <div className="absolute left-0 bottom-0 top-0 flex items-center justify-center bg-green-100 text-green-800 text-xs font-bold px-3 rounded-xl border border-green-200 shadow-sm z-10 transition-all">
                         <Box size={14} className="ml-1 text-green-600" />
-                        <span>{packedCount}/{totalItems} ארוז</span>
+                        <span>{packedCount}/{totalItems}{" "}{tr("ארוז")}</span>
                       </div>
                     )}
 
@@ -706,7 +707,7 @@ const OrderCard = memo(({
                       }}
                       className={`flex-1 rounded-xl font-black text-lg shadow-sm active:scale-[0.98] transition-all flex items-center justify-center ${actionBtnColor} ${isUpdating ? 'opacity-50 cursor-not-allowed' : ''} outline-none`}
                     >
-                      {isUpdating ? 'מעדכן...' : (isStationView ? ((order.items || []).every(i => i.early_delivered_at) ? 'נשלח ✓' : 'מוכן!') : nextStatusLabel)}
+                      {isUpdating ? tr("מעדכן...") : (isStationView ? ((order.items || []).every(i => i.early_delivered_at) ? tr("נשלח ✓") : tr("מוכן!")) : nextStatusLabel)}
                     </button>
 
                     {!order.isPaid && (
@@ -732,7 +733,7 @@ const OrderCard = memo(({
                             e.target.style.display = 'none';
                             e.target.nextSibling.style.display = 'block';
                           }}
-                          alt="קופה"
+                          alt={tr("קופה")}
                           className="w-9 h-9 object-contain"
                         />
                         <div style={{ display: 'none' }} className="text-orange-600">
@@ -759,7 +760,7 @@ const OrderCard = memo(({
             }}
             className="w-full mt-1 py-2.5 bg-emerald-500 text-white text-sm font-bold rounded-xl active:scale-[0.98] transition-all shadow-sm"
           >
-            ✅ יצא לצ׳קר
+            {tr("✅ יצא לצ׳קר")}
           </button>
         )}
 

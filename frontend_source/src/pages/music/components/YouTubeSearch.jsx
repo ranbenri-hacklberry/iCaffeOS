@@ -3,6 +3,7 @@ import { Search, Youtube, WifiOff, Loader2, Music, AlertTriangle, Cloud, CloudOf
 import { motion, AnimatePresence } from 'framer-motion';
 
 import { getBackendApiUrl } from '@/utils/apiUtils';
+import { tr } from '@/lib/i18n/tr';
 
 const YouTubeSearch = ({ onPlayTrack, initialQuery = '' }) => {
     const [query, setQuery] = useState(initialQuery);
@@ -30,7 +31,7 @@ const YouTubeSearch = ({ onPlayTrack, initialQuery = '' }) => {
             // Auto-select all items
             setSelectedItems(new Set(items.map((_, i) => i)));
         } catch (err) {
-            setError('נכשל בטעינת פלייליסט');
+            setError(tr("נכשל בטעינת פלייליסט"));
         } finally {
             setIsLoading(false);
         }
@@ -125,7 +126,7 @@ const YouTubeSearch = ({ onPlayTrack, initialQuery = '' }) => {
             setIsOffline(!!response.offline);
             fetchQuotaStatus();
         } catch (err) {
-            setError('שגיאה בחיפוש');
+            setError(tr("שגיאה בחיפוש"));
         } finally {
             setIsLoading(false);
         }
@@ -143,7 +144,7 @@ const YouTubeSearch = ({ onPlayTrack, initialQuery = '' }) => {
                         type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder={isOffline ? "חיפוש מקומי בלבד..." : "חפש שיר, אמן או פלייליסט..."}
+                        placeholder={isOffline ? tr("חיפוש מקומי בלבד...") : tr("חפש שיר, אמן או פלייליסט...")}
                         className={`w-full bg-slate-800/80 text-white pr-12 pl-4 py-4 rounded-xl border transition-all shadow-lg backdrop-blur-sm outline-none ${isOffline ? 'border-slate-700' : 'border-slate-700 focus:border-red-500/50 focus:ring-2 focus:ring-red-500/20'
                             }`}
                     />
@@ -169,7 +170,7 @@ const YouTubeSearch = ({ onPlayTrack, initialQuery = '' }) => {
                             </button>
                             <div className="min-w-0">
                                 <h3 className="text-white font-bold truncate">{selectedPlaylist.title}</h3>
-                                <p className="text-xs text-slate-400">פלייליסט • {playlistItems.length} שירים</p>
+                                <p className="text-xs text-slate-400">{tr("פלייליסט •")}{" "}{playlistItems.length}{" "}{tr("שירים")}</p>
                             </div>
                         </div>
                         <img src={selectedPlaylist.thumbnail} className="w-12 h-12 rounded-lg object-cover flex-shrink-0" alt="" />
@@ -189,7 +190,7 @@ const YouTubeSearch = ({ onPlayTrack, initialQuery = '' }) => {
                                 >
                                     {selectedItems.size === playlistItems.length && <Check size={12} />}
                                 </div>
-                                {selectedItems.size === playlistItems.length ? 'בטל הכל' : 'בחר הכל'}
+                                {selectedItems.size === playlistItems.length ? tr("בטל הכל") : tr("בחר הכל")}
                             </button>
 
                             <button
@@ -201,7 +202,7 @@ const YouTubeSearch = ({ onPlayTrack, initialQuery = '' }) => {
                                         : 'bg-slate-700 text-slate-500 cursor-not-allowed'}`}
                             >
                                 <Download size={14} />
-                                הורד {selectedItems.size} שירים
+                                {tr("הורד")}{" "}{selectedItems.size}{" "}{tr("שירים")}
                             </button>
                         </div>
                     )}
@@ -213,7 +214,7 @@ const YouTubeSearch = ({ onPlayTrack, initialQuery = '' }) => {
                 {isLoading && (
                     <div className="py-12 flex flex-col items-center justify-center text-slate-500 gap-3">
                         <Loader2 className="animate-spin w-8 h-8 text-red-500" />
-                        <p>טוען תוצאות...</p>
+                        <p>{tr("טוען תוצאות...")}</p>
                     </div>
                 )}
 
@@ -259,7 +260,7 @@ const YouTubeSearch = ({ onPlayTrack, initialQuery = '' }) => {
 
                             <div className="flex-1 min-w-0">
                                 <h4 className="font-medium text-white truncate text-sm group-hover:text-red-400 transition-colors">{item.title}</h4>
-                                <p className="text-[11px] text-slate-500 truncate">{item.artist} {item.type === 'playlist' ? '• פלייליסט' : ''}</p>
+                                <p className="text-[11px] text-slate-500 truncate">{item.artist} {item.type === 'playlist' ? tr("• פלייליסט") : ''}</p>
                             </div>
 
                             <div className="flex items-center gap-2">
@@ -269,7 +270,7 @@ const YouTubeSearch = ({ onPlayTrack, initialQuery = '' }) => {
                                         onClick={(e) => { e.stopPropagation(); handleViewPlaylist(item); }}
                                     >
                                         <ChevronRight size={12} />
-                                        הצג שירים
+                                        {tr("הצג שירים")}
                                     </button>
                                 ) : !selectedPlaylist ? (
                                     <button

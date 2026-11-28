@@ -1,5 +1,6 @@
 import React from 'react';
 import { Trash2, Camera, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 // Lazy-loaded camera preview (same component used in ModifierModal)
 const TrainingCameraPreview = ({ isActive }) => {
@@ -61,12 +62,12 @@ const EditTrainingPanel = ({
   if (!isActive) return null;
 
   return (
-    <section className="min-h-[350px] max-h-[450px]" dir="rtl">
+    <section className="min-h-[350px] max-h-[450px]" dir={uiDir()}>
       <div className="space-y-3">
         {/* Vector Progress */}
         <div className="pb-1">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-slate-500">וקטורים שנלמדו</span>
+            <span className="text-[11px] font-bold text-slate-500">{tr("וקטורים שנלמדו")}</span>
             <span className={`text-[11px] font-black tabular-nums ${vectorCount >= maxVectors ? 'text-emerald-600' : 'text-sky-600'}`}>
               {vectorCount} / {maxVectors}
             </span>
@@ -91,8 +92,8 @@ const EditTrainingPanel = ({
             })}
           </div>
           <div className="flex justify-between mt-1.5">
-            <span className="text-[9px] text-sky-500 font-semibold">← חזית (5)</span>
-            <span className="text-[9px] text-orange-500 font-semibold">גב (5) →</span>
+            <span className="text-[9px] text-sky-500 font-semibold">{tr("← חזית (5)")}</span>
+            <span className="text-[9px] text-orange-500 font-semibold">{tr("גב (5) →")}</span>
           </div>
         </div>
 
@@ -104,7 +105,7 @@ const EditTrainingPanel = ({
             <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
               <div className="flex flex-col items-center gap-2">
                 <Loader2 size={24} className="animate-spin text-sky-500" />
-                <span className="text-xs font-bold text-slate-500">מצלם...</span>
+                <span className="text-xs font-bold text-slate-500">{tr("מצלם...")}</span>
               </div>
             </div>
           )}
@@ -112,14 +113,14 @@ const EditTrainingPanel = ({
             <div className="absolute inset-0 bg-emerald-500/20 flex items-center justify-center">
               <div className="bg-white rounded-2xl px-4 py-2 shadow-lg flex items-center gap-2">
                 <CheckCircle2 size={18} className="text-emerald-500" />
-                <span className="text-sm font-bold text-emerald-700">נלמד בהצלחה!</span>
+                <span className="text-sm font-bold text-emerald-700">{tr("נלמד בהצלחה!")}</span>
               </div>
             </div>
           )}
           {trainingStatus === 'error' && (
             <div className="absolute inset-0 bg-red-500/10 flex items-center justify-center">
               <div className="bg-white rounded-2xl px-4 py-2 shadow-lg">
-                <span className="text-sm font-bold text-red-600">{errorDetail || 'שגיאה'}</span>
+                <span className="text-sm font-bold text-red-600">{errorDetail || tr("שגיאה")}</span>
               </div>
             </div>
           )}
@@ -130,7 +131,7 @@ const EditTrainingPanel = ({
           {vectorCount > 0 && (
             <button
               onClick={() => {
-                if (confirm('למחוק את כל הוקטורים שנלמדו?')) {
+                if (confirm(tr("למחוק את כל הוקטורים שנלמדו?"))) {
                   resetVectors(selectedItem?.id || selectedItem?.menu_item_id, businessId || selectedItem?.business_id);
                 }
               }}
@@ -156,12 +157,12 @@ const EditTrainingPanel = ({
                     : 'bg-gradient-to-r from-sky-500 to-orange-500 text-white shadow-lg shadow-sky-200 hover:shadow-xl'
             }`}
           >
-            {trainingStatus === 'idle' && vectorCount >= maxVectors && <><CheckCircle2 size={16} /> מלא! צלם להחלפה</>}
-            {trainingStatus === 'idle' && vectorCount < maxVectors && <><Camera size={16} /> צלם ולמד ({vectorCount + 1}/{maxVectors})</>}
-            {trainingStatus === 'capturing' && <><Loader2 size={16} className="animate-spin" /> מצלם...</>}
-            {(trainingStatus === 'processing' || trainingStatus === 'storing') && <><Loader2 size={16} className="animate-spin" /> מעבד...</>}
-            {trainingStatus === 'success' && <><CheckCircle2 size={16} /> נלמד! המשך צילום</>}
-            {trainingStatus === 'error' && <><AlertCircle size={16} /> נסה שוב</>}
+            {trainingStatus === 'idle' && vectorCount >= maxVectors && <><CheckCircle2 size={16} />{" "}{tr("מלא! צלם להחלפה")}</>}
+            {trainingStatus === 'idle' && vectorCount < maxVectors && <><Camera size={16} />{" "}{tr("צלם ולמד (")}{vectorCount + 1}/{maxVectors})</>}
+            {trainingStatus === 'capturing' && <><Loader2 size={16} className="animate-spin" />{" "}{tr("מצלם...")}</>}
+            {(trainingStatus === 'processing' || trainingStatus === 'storing') && <><Loader2 size={16} className="animate-spin" />{" "}{tr("מעבד...")}</>}
+            {trainingStatus === 'success' && <><CheckCircle2 size={16} />{" "}{tr("נלמד! המשך צילום")}</>}
+            {trainingStatus === 'error' && <><AlertCircle size={16} />{" "}{tr("נסה שוב")}</>}
           </button>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { useOnboardingStore } from '@/pages/onboarding/store/useOnboardingStore'
 import { supabase } from '@/lib/supabase';
 import { v4 as uuidv4 } from 'uuid';
 import { analyzeVisualSeed } from '@/pages/onboarding/logic/onboardingLogic';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 interface CategoryDesignModalProps {
     category: string;
@@ -50,7 +51,7 @@ const CategoryDesignModal = ({ category, onClose }: CategoryDesignModalProps) =>
 
         } catch (err) {
             console.error('Upload failed:', err);
-            alert('העלאה נכשלה. נסה שנית.');
+            alert(tr("העלאה נכשלה. נסה שנית."));
         } finally {
             if (type === 'background') setIsUploadingBg(false); else setIsUploadingCont(false);
         }
@@ -77,10 +78,10 @@ const CategoryDesignModal = ({ category, onClose }: CategoryDesignModalProps) =>
     };
 
     return (
-        <div className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in" dir="rtl">
+        <div className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in" dir={uiDir()}>
             <div className="w-full max-w-lg bg-white rounded-xl shadow-2xl overflow-hidden border border-slate-200">
                 <div className="p-5 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
-                    <h3 className="font-black text-lg text-slate-800">הגדרות עיצוב לקטגוריה: <span className="text-indigo-600">{category}</span></h3>
+                    <h3 className="font-black text-lg text-slate-800">{tr("הגדרות עיצוב לקטגוריה:")}{" "}<span className="text-indigo-600">{category}</span></h3>
                     <button onClick={onClose}><X size={20} className="text-slate-400 hover:text-slate-600" /></button>
                 </div>
 
@@ -88,10 +89,10 @@ const CategoryDesignModal = ({ category, onClose }: CategoryDesignModalProps) =>
                     {/* Background Selection */}
                     <div className="space-y-3">
                         <label className="text-[11px] font-black text-slate-400 uppercase tracking-wider flex justify-between items-center">
-                            <span>רקע לקטגוריה</span>
+                            <span>{tr("רקע לקטגוריה")}</span>
                             {(localConfig.backgroundIds?.length || 0) > 0 && (
                                 <span onClick={() => setLocalConfig({ ...localConfig, backgroundIds: [] })} className="text-indigo-500 cursor-pointer hover:underline text-[10px]">
-                                    נקה הכל ({localConfig.backgroundIds?.length})
+                                    {tr("נקה הכל (")}{localConfig.backgroundIds?.length})
                                 </span>
                             )}
                         </label>
@@ -103,7 +104,7 @@ const CategoryDesignModal = ({ category, onClose }: CategoryDesignModalProps) =>
                                     </div>
                                 )}
                                 <Plus size={18} className="text-slate-400 group-hover:text-indigo-500" />
-                                <span className="text-[8px] font-bold text-slate-400 uppercase group-hover:text-indigo-500 text-center leading-tight">הוסף<br />חדש</span>
+                                <span className="text-[8px] font-bold text-slate-400 uppercase group-hover:text-indigo-500 text-center leading-tight">{tr("הוסף")}<br />{tr("חדש")}</span>
                                 <input type="file" accept="image/*" className="hidden" disabled={isUploadingBg} onChange={e => e.target.files?.[0] && handleUploadSeed(e.target.files[0], 'background')} />
                             </label>
 
@@ -130,10 +131,10 @@ const CategoryDesignModal = ({ category, onClose }: CategoryDesignModalProps) =>
                     {/* Container Selection */}
                     <div className="space-y-3">
                         <label className="text-[11px] font-black text-slate-400 uppercase tracking-wider flex justify-between items-center">
-                            <span>כלי הגשה</span>
+                            <span>{tr("כלי הגשה")}</span>
                             {(localConfig.containerIds?.length || 0) > 0 && (
                                 <span onClick={() => setLocalConfig({ ...localConfig, containerIds: [] })} className="text-indigo-500 cursor-pointer hover:underline text-[10px]">
-                                    נקה הכל ({localConfig.containerIds?.length})
+                                    {tr("נקה הכל (")}{localConfig.containerIds?.length})
                                 </span>
                             )}
                         </label>
@@ -145,7 +146,7 @@ const CategoryDesignModal = ({ category, onClose }: CategoryDesignModalProps) =>
                                     </div>
                                 )}
                                 <Plus size={18} className="text-slate-400 group-hover:text-indigo-500" />
-                                <span className="text-[8px] font-bold text-slate-400 uppercase group-hover:text-indigo-500 text-center leading-tight">הוסף<br />חדש</span>
+                                <span className="text-[8px] font-bold text-slate-400 uppercase group-hover:text-indigo-500 text-center leading-tight">{tr("הוסף")}<br />{tr("חדש")}</span>
                                 <input type="file" accept="image/*" className="hidden" disabled={isUploadingCont} onChange={e => e.target.files?.[0] && handleUploadSeed(e.target.files[0], 'container')} />
                             </label>
 
@@ -171,23 +172,23 @@ const CategoryDesignModal = ({ category, onClose }: CategoryDesignModalProps) =>
 
                     {/* Custom Prompt */}
                     <div className="space-y-2">
-                        <label className="text-[11px] font-black text-slate-400 uppercase tracking-wider">פרומפט מיוחד (אופציונלי)</label>
+                        <label className="text-[11px] font-black text-slate-400 uppercase tracking-wider">{tr("פרומפט מיוחד (אופציונלי)")}</label>
                         <textarea
                             value={localConfig.prompt || ''}
                             onChange={e => setLocalConfig({ ...localConfig, prompt: e.target.value })}
                             className="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-600 focus:border-indigo-500 outline-none min-h-[80px]"
-                            placeholder="למשל: Rustic wooden vibes..."
+                            placeholder={tr("למשל: Rustic wooden vibes...")}
                         />
                     </div>
                 </div>
 
                 <div className="p-5 bg-slate-50 border-t border-slate-100 flex gap-3">
                     <button onClick={() => handleSave(false)} className="flex-1 py-3 bg-white border border-slate-200 text-slate-600 font-bold text-xs rounded-xl hover:bg-slate-50">
-                        שמור הגדרות בלבד
+                        {tr("שמור הגדרות בלבד")}
                     </button>
                     <button onClick={() => handleSave(true)} disabled={isSaving} className="flex-1 py-3 bg-indigo-600 text-white font-bold text-xs rounded-xl hover:bg-indigo-700 shadow-md flex items-center justify-center gap-2">
                         {isSaving ? <RefreshCw size={14} className="animate-spin" /> : <Wand2 size={14} />}
-                        שמור וצור הכל מחדש
+                        {tr("שמור וצור הכל מחדש")}
                     </button>
                 </div>
             </div>

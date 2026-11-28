@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Play, Music, Trash2, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { getBackendApiUrl, getCoverUrl } from '@/utils/apiUtils';
+import { tr } from '@/lib/i18n/tr';
 
 const MUSIC_API_URL = getBackendApiUrl();
 
@@ -114,7 +115,7 @@ const AlbumCard = ({
                         {album.name}
                     </h3>
                     <p className="text-white/50 text-[10px] truncate font-bold mt-1 tracking-tight" dir="ltr">
-                        {album.artist?.name || 'אמן לא ידוע'}
+                        {album.artist?.name || tr("אמן לא ידוע")}
                     </p>
                 </div>
 

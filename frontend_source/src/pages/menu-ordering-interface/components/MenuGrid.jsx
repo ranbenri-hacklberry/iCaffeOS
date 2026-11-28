@@ -3,6 +3,7 @@ import MenuItemCard from './MenuItemCard';
 import { motion } from 'framer-motion';
 import Icon from '../../../components/AppIcon';
 import { useTheme } from '../../../context/ThemeContext';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = null, categories = [], enhancingItems = {} }) => {
   const { isDarkMode } = useTheme();
@@ -42,15 +43,15 @@ const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = n
 
   if (items?.length === 0 && !groupedItems) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 px-6 mt-10" dir="rtl">
+      <div className="flex flex-col items-center justify-center py-20 px-6 mt-10" dir={uiDir()}>
         <div className={`rounded-full p-8 mb-6 transition-colors duration-300 ${isDarkMode ? 'bg-slate-800' : 'bg-gray-100'}`}>
           <Icon name="Search" size={56} className={isDarkMode ? 'text-slate-600' : 'text-gray-400'} />
         </div>
         <h3 className={`text-2xl font-bold mb-2 transition-colors duration-300 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-          לא נמצאו פריטים
+          {tr("לא נמצאו פריטים")}
         </h3>
         <p className={`text-center max-w-md transition-colors duration-300 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-          נסה לבחור קטגוריה אחרת או חזור לתפריט הראשי
+          {tr("נסה לבחור קטגוריה אחרת או חזור לתפריט הראשי")}
         </p>
       </div>
     );
@@ -64,7 +65,7 @@ const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = n
           <div key={group.title || groupIndex}>
             {/* Group Title - optional */}
             {group.showTitle && (
-              <h3 className={`text-sm font-bold mb-3 pr-1 transition-colors duration-300 ${isDarkMode ? 'text-slate-500' : 'text-gray-500'}`} dir="rtl">
+              <h3 className={`text-sm font-bold mb-3 pr-1 transition-colors duration-300 ${isDarkMode ? 'text-slate-500' : 'text-gray-500'}`} dir={uiDir()}>
                 {group.title}
               </h3>
             )}

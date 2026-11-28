@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { useState, useRef, useCallback } from 'react';
 import { sendSms } from '@/services/smsService';
+import { tr } from '@/lib/i18n/tr';
 
 /**
  * 📱 useKDSSms Hook
@@ -69,7 +70,7 @@ export const useKDSSms = () => {
             console.log('🧪 Test phone detected, skipping SMS:', cleanPhone);
             setSmsToast({
                 show: true,
-                message: `שליחה ל${displayName || 'לקוח'} לא הצליחה - מספר בדיקה`,
+                message: tr("שליחה ל{0} לא הצליחה - מספר בדיקה", displayName || 'לקוח'),
                 isError: true
             });
             setTimeout(() => setSmsToast(null), 3000);
@@ -80,7 +81,7 @@ export const useKDSSms = () => {
             console.log('📴 Offline: Skipping SMS and showing notification');
             setSmsToast({
                 show: true,
-                message: 'הודעת ה-SMS לא נשלחה (אין חיבור לאינטרנט)',
+                message: tr("הודעת ה-SMS לא נשלחה (אין חיבור לאינטרנט)"),
                 isWarning: true
             });
             setTimeout(() => setSmsToast(null), 3000);
@@ -90,7 +91,7 @@ export const useKDSSms = () => {
         sentLogRef.current.set(idempotencyKey, Date.now());
         setIsSendingSms(true);
 
-        const message = `היי ${displayName || 'אורח'}, ההזמנה שלכם מוכנה! 🎉, מוזמנים לעגלה לאסוף אותה`;
+        const message = tr("היי {0}, ההזמנה שלכם מוכנה! 🎉, מוזמנים לעגלה לאסוף אותה", displayName || 'אורח');
 
         try {
             const result = await sendSms(cleanPhone, message);
@@ -114,7 +115,7 @@ export const useKDSSms = () => {
                 sentLogRef.current.set(idempotencyKey, Date.now());
                 setSmsToast({
                     show: true,
-                    message: `הודעה נשלחה ל-${displayName || 'לקוח'} בהצלחה! 🎉`,
+                    message: tr("הודעה נשלחה ל-{0} בהצלחה! 🎉", displayName || 'לקוח'),
                     isError: false
                 });
                 setTimeout(() => setSmsToast(null), 3000);
@@ -122,7 +123,7 @@ export const useKDSSms = () => {
                 sentLogRef.current.delete(idempotencyKey);
                 const errorMessage = result.isBlocked
                     ? result.error
-                    : `שליחה ל${displayName || 'לקוח'} לא הצליחה - ${result.error || 'מספר שגוי'}`;
+                    : tr("שליחה ל{0} לא הצליחה - {1}", displayName || 'לקוח', result.error || 'מספר שגוי');
 
                 setSmsToast({
                     show: true,
@@ -137,7 +138,7 @@ export const useKDSSms = () => {
             setIsSendingSms(false);
             setSmsToast({
                 show: true,
-                message: 'תקלת רשת בשליחת SMS',
+                message: tr("תקלת רשת בשליחת SMS"),
                 isError: true
             });
             setTimeout(() => setSmsToast(null), 3000);
@@ -153,7 +154,7 @@ export const useKDSSms = () => {
         const cleanPhone = String(phone).trim();
         if (!navigator.onLine) {
             console.log('📴 Offline: Skipping SMS');
-            setSmsToast({ show: true, message: 'SMS לא נשלח (אין חיבור)', isWarning: true });
+            setSmsToast({ show: true, message: tr("SMS לא נשלח (אין חיבור)"), isWarning: true });
             setTimeout(() => setSmsToast(null), 3000);
             return;
         }
@@ -171,7 +172,7 @@ export const useKDSSms = () => {
         setSmsUpdateTick(t => t + 1);
         sentLogRef.current.set(idempotencyKey, Date.now());
 
-        const message = `היי ${customerName || 'אורח'}, ההזמנה שלכם מוכנה! 🎉, מוזמנים לעגלה לאסוף אותה`;
+        const message = tr("היי {0}, ההזמנה שלכם מוכנה! 🎉, מוזמנים לעגלה לאסוף אותה", customerName || 'אורח');
 
         // Fire-and-forget
         sendSms(cleanPhone, message)
@@ -189,7 +190,7 @@ export const useKDSSms = () => {
                 smsPendingRef.current.set(orderId, 'sent'); 
                 setSmsUpdateTick(t => t + 1);
                 
-                setSmsToast({ show: true, message: `📱 הודעה נשלחה ל${customerName || 'לקוח'} ✓` });
+                setSmsToast({ show: true, message: tr("📱 הודעה נשלחה ל{0} ✓", customerName || 'לקוח') });
                 setTimeout(() => setSmsToast(null), 2000);
                 
                 // Clear the 'sent' tag after 30s so it doesn't stay forever

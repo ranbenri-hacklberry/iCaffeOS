@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { X, CheckCircle, Circle } from 'lucide-react';
 import { useStore } from '@/core/store';
 import { db } from '@/db/database';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const LiteOrderEditModal = ({ order, onClose }) => {
     const { updateItemServedStatus } = useStore();
@@ -25,11 +26,11 @@ const LiteOrderEditModal = ({ order, onClose }) => {
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in zoom-in duration-200" dir="rtl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in zoom-in duration-200" dir={uiDir()}>
             <div className="bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-700 flex flex-col max-h-[85vh]">
 
                 <div className="p-4 bg-slate-800 border-b border-slate-700 flex justify-between items-center">
-                    <h2 className="text-xl font-black text-white">הגשה חלקית - הזמנה #{order.order_number}</h2>
+                    <h2 className="text-xl font-black text-white">{tr("הגשה חלקית - הזמנה #")}{order.order_number}</h2>
                     <button onClick={onClose} className="p-2 bg-slate-700 rounded-full text-slate-300 hover:text-white">
                         <X size={20} />
                     </button>
@@ -86,7 +87,7 @@ const LiteOrderEditModal = ({ order, onClose }) => {
                         onClick={onClose}
                         className="w-full py-3 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-xl transition-colors"
                     >
-                        סגור
+                        {tr("סגור")}
                     </button>
                 </div>
 

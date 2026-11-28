@@ -6,6 +6,7 @@ import {
     ChevronRight, Music, HardDrive
 } from 'lucide-react';
 import { getBackendApiUrl } from '@/utils/apiUtils';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const MUSIC_API_URL = getBackendApiUrl();
 
@@ -119,7 +120,7 @@ const CDImportModal = ({ isOpen, onClose, onSuccess }) => {
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-[110] flex items-center justify-center p-6" dir="rtl">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-[110] flex items-center justify-center p-6" dir={uiDir()}>
             <motion.div
                 initial={{ opacity: 0, scale: 0.9, y: 30 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -154,11 +155,11 @@ const CDImportModal = ({ isOpen, onClose, onSuccess }) => {
                                     </div>
                                     {isDetecting && <div className="absolute inset-0 bg-blue-500/10 blur-xl animate-pulse" />}
                                 </div>
-                                <h2 className="text-3xl font-black text-white mb-2">מחכה לדיסק...</h2>
-                                <p className="text-white/40 max-w-md mx-auto">הכנס דיסק פיזי לכונן המחובר ליחידה. המערכת תזהה את ה-TOC ותשייך מטא-דאטה באופן אוטומטי.</p>
+                                <h2 className="text-3xl font-black text-white mb-2">{tr("מחכה לדיסק...")}</h2>
+                                <p className="text-white/40 max-w-md mx-auto">{tr("הכנס דיסק פיזי לכונן המחובר ליחידה. המערכת תזהה את ה-TOC ותשייך מטא-דאטה באופן אוטומטי.")}</p>
                                 {!isDetecting && (
                                     <button onClick={detectCD} className="mt-8 px-10 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold transition-all shadow-xl shadow-blue-600/20">
-                                        סרוק כונן כעת
+                                        {tr("סרוק כונן כעת")}
                                     </button>
                                 )}
                             </motion.div>
@@ -186,7 +187,7 @@ const CDImportModal = ({ isOpen, onClose, onSuccess }) => {
 
                                         <div className="flex items-center gap-4">
                                             <button onClick={() => { startCamera(); setStep(3); }} className="px-10 py-4 bg-blue-600 text-white rounded-2xl font-bold flex items-center gap-2">
-                                                המשך להוכחת בעלות
+                                                {tr("המשך להוכחת בעלות")}
                                                 <ChevronLeft className="w-5 h-5" />
                                             </button>
                                             <div className="flex gap-2">
@@ -204,8 +205,8 @@ const CDImportModal = ({ isOpen, onClose, onSuccess }) => {
                                 <div className="w-20 h-20 rounded-3xl bg-blue-600/20 flex items-center justify-center mb-6">
                                     <Camera className="w-10 h-10 text-blue-500" />
                                 </div>
-                                <h2 className="text-3xl font-black text-white mb-2">צלם את הדיסק הפיזי</h2>
-                                <p className="text-white/40 mb-10 text-center max-w-md">לצרכי ציות לחוק, עליך לתעד את הדיסק הפיזי נמצא בבעלותך. התמונה תישמר בארכיון הפנימי של המערכת.</p>
+                                <h2 className="text-3xl font-black text-white mb-2">{tr("צלם את הדיסק הפיזי")}</h2>
+                                <p className="text-white/40 mb-10 text-center max-w-md">{tr("לצרכי ציות לחוק, עליך לתעד את הדיסק הפיזי נמצא בבעלותך. התמונה תישמר בארכיון הפנימי של המערכת.")}</p>
 
                                 <div className="relative w-full max-w-2xl aspect-video bg-black rounded-[30px] overflow-hidden border border-white/10 shadow-2xl">
                                     {!provenanceImage ? (
@@ -219,7 +220,7 @@ const CDImportModal = ({ isOpen, onClose, onSuccess }) => {
                                         <div className="relative w-full h-full">
                                             <img src={provenanceImage} className="w-full h-full object-cover" />
                                             <button onClick={() => { setProvenanceImage(null); startCamera(); }} className="absolute top-6 right-6 p-3 bg-black/50 text-white rounded-full backdrop-blur-md">
-                                                צילום חוזר
+                                                {tr("צילום חוזר")}
                                             </button>
                                         </div>
                                     )}
@@ -228,7 +229,7 @@ const CDImportModal = ({ isOpen, onClose, onSuccess }) => {
 
                                 {provenanceImage && (
                                     <button onClick={() => setStep(4)} className="mt-10 px-12 py-4 bg-blue-600 text-white rounded-2xl font-bold flex items-center gap-2 shadow-xl shadow-blue-600/20">
-                                        אישור והמשך להצהרה משפטית
+                                        {tr("אישור והמשך להצהרה משפטית")}
                                         <ChevronLeft className="w-5 h-5" />
                                     </button>
                                 )}
@@ -240,15 +241,15 @@ const CDImportModal = ({ isOpen, onClose, onSuccess }) => {
                                 <div className="p-10 bg-white/5 border border-white/10 rounded-[30px] space-y-8">
                                     <div className="flex items-center gap-4 text-blue-400">
                                         <ShieldCheck className="w-10 h-10" />
-                                        <h2 className="text-3xl font-black">הצהרת שימוש חוקי</h2>
+                                        <h2 className="text-3xl font-black">{tr("הצהרת שימוש חוקי")}</h2>
                                     </div>
 
                                     <div className="space-y-4 text-white/50 text-sm leading-relaxed overflow-y-auto max-h-[300px] pr-4 custom-scrollbar">
-                                        <p>1. אני מצהיר בזאת כי הדיסק הפיזי שהוצג בתמונה נמצא בבעלותי החוקית.</p>
-                                        <p>2. פעולת ה-Ripping מתבצעת לצרכי גיבוי אישי (Fair Use) לשימוש בתוך העסק המורשה בלבד.</p>
-                                        <p>3. ידוע לי כי הפצת העותקים הדיגיטליים מחוץ למערכת rantunes מהווה הפרה של זכויות יוצרים.</p>
-                                        <p>4. במידה והבעלות על הדיסק הפיזי תועבר לאחר, אני מתחייב להסיר את העותק הדיגיטלי מהמערכת.</p>
-                                        <p>5. המערכת שומרת "Album Token" ייחודי המזהה את הדיסק הספציפי למניעת שכפול כפול.</p>
+                                        <p>{tr("1. אני מצהיר בזאת כי הדיסק הפיזי שהוצג בתמונה נמצא בבעלותי החוקית.")}</p>
+                                        <p>{tr("2. פעולת ה-Ripping מתבצעת לצרכי גיבוי אישי (Fair Use) לשימוש בתוך העסק המורשה בלבד.")}</p>
+                                        <p>{tr("3. ידוע לי כי הפצת העותקים הדיגיטליים מחוץ למערכת rantunes מהווה הפרה של זכויות יוצרים.")}</p>
+                                        <p>{tr("4. במידה והבעלות על הדיסק הפיזי תועבר לאחר, אני מתחייב להסיר את העותק הדיגיטלי מהמערכת.")}</p>
+                                        <p>{tr("5. המערכת שומרת \"Album Token\" ייחודי המזהה את הדיסק הספציפי למניעת שכפול כפול.")}</p>
                                     </div>
 
                                     <div className="pt-6 border-t border-white/5 flex items-center gap-4">
@@ -259,7 +260,7 @@ const CDImportModal = ({ isOpen, onClose, onSuccess }) => {
                                         >
                                             {legalAccepted && <CheckCircle2 className="w-5 h-5 text-white" />}
                                         </button>
-                                        <span className="text-white font-medium cursor-pointer" onClick={() => setLegalAccepted(!legalAccepted)}>אני מאשר את התנאים ומתחייב לפעול לפי החוק</span>
+                                        <span className="text-white font-medium cursor-pointer" onClick={() => setLegalAccepted(!legalAccepted)}>{tr("אני מאשר את התנאים ומתחייב לפעול לפי החוק")}</span>
                                     </div>
 
                                     <button
@@ -269,7 +270,7 @@ const CDImportModal = ({ isOpen, onClose, onSuccess }) => {
                                             ${legalAccepted ? 'bg-blue-600 text-white shadow-xl shadow-blue-600/20' : 'bg-white/5 text-white/20 cursor-not-allowed'}`}
                                     >
                                         {importing ? <RefreshCw className="w-6 h-6 animate-spin" /> : <HardDrive className="w-6 h-6" />}
-                                        {importing ? 'מבצע Import Hi-Res...' : 'התחל Ripping כעת'}
+                                        {importing ? tr("מבצע Import Hi-Res...") : tr("התחל Ripping כעת")}
                                     </button>
                                 </div>
                             </motion.div>

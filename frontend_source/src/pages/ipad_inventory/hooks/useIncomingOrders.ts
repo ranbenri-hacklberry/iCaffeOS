@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { IncomingOrder } from '@/pages/ipad_inventory/types';
+import { tr } from '@/lib/i18n/tr';
 
 export const useIncomingOrders = (businessId?: string) => {
     const [orders, setOrders] = useState<IncomingOrder[]>([]);
@@ -20,7 +21,7 @@ export const useIncomingOrders = (businessId?: string) => {
                 .map((order: any) => ({
                     id: order.id,
                     created_at: order.created_at,
-                    supplier_name: order.supplier_name || 'ספק כללי',
+                    supplier_name: order.supplier_name || tr("ספק כללי"),
                     items: order.items || []
                 }))
                 .sort((a: any, b: any) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());

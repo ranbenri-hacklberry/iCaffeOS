@@ -24,7 +24,7 @@ function AppContent() {
 
   useEffect(() => {
     const currentLang = i18n.language || 'he';
-    const isRtl = currentLang === 'he';
+    const isRtl = currentLang === 'he' || currentLang === 'ar';
     document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
     document.documentElement.lang = currentLang;
   }, [i18n.language]);

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import MenuOptionsEditor from '@/components/manager/MenuOptionsEditor';
 import { OptionGroup } from '@/components/manager/types';
 import { fetchManagerItemOptions } from '@/lib/managerApi';
+import { tr } from '@/lib/i18n/tr';
 
 interface ItemDetailsProps {
   selectedItem: Record<string, any> | null;
@@ -42,7 +43,7 @@ const ItemDetails: React.FC<ItemDetailsProps> = ({
       setOptionGroups(groups);
     } catch (error: any) {
       setOptionGroups([]);
-      setOptionsError(error?.message || 'שגיאה בטעינת האפשרויות');
+      setOptionsError(error?.message || tr("שגיאה בטעינת האפשרויות"));
     } finally {
       setIsOptionsLoading(false);
     }
@@ -64,40 +65,40 @@ const ItemDetails: React.FC<ItemDetailsProps> = ({
       <div className="bg-white rounded-lg shadow-lg p-6 space-y-4">
         {isEditing ? (
           <>
-            <h3 className="text-2xl font-bold mb-2">עריכת פריט</h3>
+            <h3 className="text-2xl font-bold mb-2">{tr("עריכת פריט")}</h3>
             <div className="space-y-4">
               <input
                 value={editForm.name || ''}
                 onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                placeholder="שם"
+                placeholder={tr("שם")}
                 className="w-full p-3 border rounded"
               />
               <input
                 value={editForm.price || ''}
                 onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
-                placeholder="מחיר"
+                placeholder={tr("מחיר")}
                 type="number"
                 className="w-full p-3 border rounded"
               />
               <input
                 value={editForm.category || ''}
                 onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
-                placeholder="קטגוריה"
+                placeholder={tr("קטגוריה")}
                 className="w-full p-3 border rounded"
               />
               <input
                 value={editForm.status || ''}
                 onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
-                placeholder="סטטוס (זמין/לא זמין)"
+                placeholder={tr("סטטוס (זמין/לא זמין)")}
                 className="w-full p-3 border rounded"
               />
               <MenuOptionsEditor value={editForm} onChange={setEditForm} />
               <div className="flex gap-2">
                 <button onClick={handleSubmit} className="bg-green-500 text-white px-6 py-2 rounded">
-                  שמור שינויים
+                  {tr("שמור שינויים")}
                 </button>
                 <button onClick={onCancelEdit} className="bg-gray-500 text-white px-6 py-2 rounded">
-                  בטל
+                  {tr("בטל")}
                 </button>
               </div>
             </div>
@@ -110,7 +111,7 @@ const ItemDetails: React.FC<ItemDetailsProps> = ({
                 onClick={onStartEdit}
                 className="bg-blue-500 text-white px-4 py-2 rounded text-sm"
               >
-                ערוך
+                {tr("ערוך")}
               </button>
             </div>
             {selectedItem.image_url && (
@@ -121,21 +122,21 @@ const ItemDetails: React.FC<ItemDetailsProps> = ({
               />
             )}
             <div className="space-y-2">
-              <p><strong>מחיר:</strong> {selectedItem.price}₪</p>
-              <p><strong>קטגוריה:</strong> {selectedItem.category}</p>
-              <p><strong>סטטוס:</strong> {selectedItem.status || 'זמין'}</p>
+              <p><strong>{tr("מחיר:")}</strong> {selectedItem.price}₪</p>
+              <p><strong>{tr("קטגוריה:")}</strong> {selectedItem.category}</p>
+              <p><strong>{tr("סטטוס:")}</strong> {selectedItem.status || tr("זמין")}</p>
             </div>
           </>
         )}
 
         <div className="border-t pt-4">
-          <h4 className="text-lg font-semibold mb-2">אפשרויות מותאמות</h4>
+          <h4 className="text-lg font-semibold mb-2">{tr("אפשרויות מותאמות")}</h4>
           {isOptionsLoading ? (
-            <p className="text-sm text-gray-500">טוען אפשרויות...</p>
+            <p className="text-sm text-gray-500">{tr("טוען אפשרויות...")}</p>
           ) : optionsError ? (
             <p className="text-sm text-red-600">{optionsError}</p>
           ) : optionGroups.length === 0 ? (
-            <p className="text-sm text-gray-500">אין אפשרויות מוגדרות לפריט זה.</p>
+            <p className="text-sm text-gray-500">{tr("אין אפשרויות מוגדרות לפריט זה.")}</p>
           ) : (
             <div className="space-y-4">
               {optionGroups.map((group) => (
@@ -148,7 +149,7 @@ const ItemDetails: React.FC<ItemDetailsProps> = ({
                       )}
                     </div>
                     {group.required && (
-                      <span className="text-xs text-red-500">חובה</span>
+                      <span className="text-xs text-red-500">{tr("חובה")}</span>
                     )}
                   </div>
                   <div className="flex flex-wrap gap-2">

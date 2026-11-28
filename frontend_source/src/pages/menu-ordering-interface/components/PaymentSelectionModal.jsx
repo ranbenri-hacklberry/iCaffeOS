@@ -4,6 +4,7 @@ import Button from '@/components/ui/Button'; // Assuming Button component exists
 import { cn } from '@/utils/cn'; // Assuming cn exists
 import { useDiscounts } from '@/pages/menu-ordering-interface/hooks/useDiscounts';
 import { useTheme } from '@/context/ThemeContext';
+import { tr, uiLocale, uiDir } from '@/lib/i18n/tr';
 
 const PaymentSelectionModal = ({
   isOpen,
@@ -72,7 +73,7 @@ const PaymentSelectionModal = ({
   const formatPrice = (price) => {
     const num = Number(price);
     const hasDecimals = num % 1 !== 0;
-    return new Intl.NumberFormat('he-IL', {
+    return new Intl.NumberFormat(uiLocale(), {
       style: 'currency',
       currency: 'ILS',
       minimumFractionDigits: hasDecimals ? 2 : 0,
@@ -292,7 +293,7 @@ const PaymentSelectionModal = ({
     return (
       <div
         className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50"
-        dir="rtl"
+        dir={uiDir()}
       >
         <div
           className={`rounded-3xl shadow-2xl max-w-md w-full mx-4 overflow-hidden flex flex-col transition-colors duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white'
@@ -318,17 +319,17 @@ const PaymentSelectionModal = ({
               {/* Show discounts breakdown if any */}
               {(soldierDiscountAmount > 0 || loyaltyDiscount > 0) && (
                 <div className={`text-sm mb-4 space-y-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                  <p>סהכ לפני הנחות: {formatPrice(subtotal)}</p>
+                  <p>{tr("סהכ לפני הנחות:")}{" "}{formatPrice(subtotal)}</p>
                   {soldierDiscountAmount > 0 && (
-                    <p className="text-blue-400">🎖️ הנחת חייל (10%): -{formatPrice(soldierDiscountAmount)}</p>
+                    <p className="text-blue-400">{tr("🎖️ הנחת חייל (10%): -")}{formatPrice(soldierDiscountAmount)}</p>
                   )}
                   {loyaltyDiscount > 0 && (
-                    <p className="text-green-400">🎁 הנחת נאמנות: -{formatPrice(loyaltyDiscount)}</p>
+                    <p className="text-green-400">{tr("🎁 הנחת נאמנות: -")}{formatPrice(loyaltyDiscount)}</p>
                   )}
                 </div>
               )}
               <p className={`text-sm font-bold mb-3 ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                {isRefund ? 'סכום לזיכוי:' : 'סכום לתשלום:'}
+                {isRefund ? tr("סכום לזיכוי:") : tr("סכום לתשלום:")}
               </p>
               <p className={`text-5xl font-black ${isDarkMode ? 'text-white' : config?.amountColor}`}>
                 {pendingPaymentMethod === 'oth' ? formatPrice(0) : formatPrice(isRefund ? refundAmount : finalPrice)}{isRefund && pendingPaymentMethod !== 'oth' ? '-' : ''}
@@ -354,7 +355,7 @@ const PaymentSelectionModal = ({
                 className={`flex-1 h-14 rounded-2xl font-bold text-xl transition disabled:opacity-50 ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
                   }`}
               >
-                חזור
+                {tr("חזור")}
               </button>
 
               <button
@@ -363,11 +364,11 @@ const PaymentSelectionModal = ({
                 className={`flex-[2] h-14 ${isRefund ? 'bg-red-600 hover:bg-red-700' : 'bg-slate-900 hover:bg-black'} text-white rounded-2xl font-bold text-xl transition shadow-lg disabled:opacity-50 flex items-center justify-center gap-2`}
               >
                 {isProcessing ? (
-                  <span>מעבד...</span>
+                  <span>{tr("מעבד...")}</span>
                 ) : (
                   <>
                     <Check size={24} strokeWidth={3} />
-                    <span>{isDarkMode && isRefund ? 'אישור זיכוי' : config?.confirmText}</span>
+                    <span>{isDarkMode && isRefund ? tr("אישור זיכוי") : config?.confirmText}</span>
                   </>
                 )}
               </button>
@@ -380,11 +381,11 @@ const PaymentSelectionModal = ({
 
   // Payment Methods for Selection Grid
   const PAYMENT_METHODS = [
-    { id: 'cash', label: 'מזומן', icon: Banknote, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
-    { id: 'credit_card', label: 'אשראי', icon: CreditCard, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
-    { id: 'bit', label: 'ביט', icon: CreditCard, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
-    { id: 'paybox', label: 'פייבוקס', icon: CreditCard, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
-    { id: 'gift_card', label: 'שובר', icon: Gift, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
+    { id: 'cash', label: tr("מזומן"), icon: Banknote, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
+    { id: 'credit_card', label: tr("אשראי"), icon: CreditCard, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
+    { id: 'bit', label: tr("ביט"), icon: CreditCard, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
+    { id: 'paybox', label: tr("פייבוקס"), icon: CreditCard, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
+    { id: 'gift_card', label: tr("שובר"), icon: Gift, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
     { id: 'oth', label: 'OTH', icon: Star, color: 'bg-slate-50 text-slate-800 hover:bg-orange-50 border border-slate-200' },
   ];
 
@@ -392,7 +393,7 @@ const PaymentSelectionModal = ({
   return (
     <div
       className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 transition-all"
-      dir="rtl"
+      dir={uiDir()}
       onClick={onClose}
     >
       <div
@@ -411,12 +412,12 @@ const PaymentSelectionModal = ({
               </div>
               <div>
                 <h2 className={`text-xl font-black ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>
-                  {isRefund ? 'אישור זיכוי' : 'תשלום'}
+                  {isRefund ? tr("אישור זיכוי") : tr("תשלום")}
                 </h2>
                 <div className={`flex items-center gap-1.5 text-xs ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>
-                  <span>{cartItems?.reduce((count, item) => count + item?.quantity, 0)} פריטים</span>
+                  <span>{cartItems?.reduce((count, item) => count + item?.quantity, 0)}{" "}{tr("פריטים")}</span>
                   <span>•</span>
-                  <span>סה״כ: {formatPrice(cartTotal)}</span>
+                  <span>{tr("סה״כ:")}{" "}{formatPrice(cartTotal)}</span>
                 </div>
               </div>
             </div>
@@ -440,7 +441,7 @@ const PaymentSelectionModal = ({
               : (isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-slate-50 border-slate-200')
             }`}>
             <div className="flex justify-between items-center">
-              <span className={`text-lg font-bold ${isDarkMode ? 'text-slate-200' : 'text-slate-800'}`}>סה״כ לתשלום</span>
+              <span className={`text-lg font-bold ${isDarkMode ? 'text-slate-200' : 'text-slate-800'}`}>{tr("סה״כ לתשלום")}</span>
               <span className={`text-3xl font-black ${isRefund ? 'text-red-500' : (isDarkMode ? 'text-white' : 'text-slate-800')}`}>
                 {formatPrice(finalPrice)}
               </span>
@@ -450,10 +451,10 @@ const PaymentSelectionModal = ({
           {/* Payment Methods Grid - Compact */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h3 className={`text-base font-bold ${isDarkMode ? 'text-slate-300' : 'text-slate-800'}`}>אמצעי {isRefund ? 'החזר' : 'תשלום'}</h3>
+              <h3 className={`text-base font-bold ${isDarkMode ? 'text-slate-300' : 'text-slate-800'}`}>{tr("אמצעי")}{" "}{isRefund ? tr("החזר") : tr("תשלום")}</h3>
               {isRefund && originalPaymentMethod && (
                 <div className="bg-amber-100 text-amber-800 text-[10px] px-2 py-0.5 rounded-full font-black border border-amber-200 animate-pulse">
-                  תשלום מקורי: {PAYMENT_METHODS.find(m => m.id === originalPaymentMethod)?.label || originalPaymentMethod}
+                  {tr("תשלום מקורי:")}{" "}{PAYMENT_METHODS.find(m => m.id === originalPaymentMethod)?.label || originalPaymentMethod}
                 </div>
               )}
             </div>
@@ -479,10 +480,10 @@ const PaymentSelectionModal = ({
                   >
                     <method.icon size={24} />
                     <span className="font-bold text-sm truncate w-full text-center">
-                      {isRefund ? `זיכוי ${method.label}` : method.label}
+                      {isRefund ? tr("זיכוי {0}", method.label) : method.label}
                     </span>
                     {isOriginal && (
-                      <span className="text-[10px] font-black opacity-80 mt-1">מומלץ</span>
+                      <span className="text-[10px] font-black opacity-80 mt-1">{tr("מומלץ")}</span>
                     )}
                   </button>
                 );
@@ -504,9 +505,9 @@ const PaymentSelectionModal = ({
           >
             <div className="flex items-center gap-2">
               <Clock size={20} />
-              <span>שלח למטבח (תשלום אחר כך)</span>
+              <span>{tr("שלח למטבח (תשלום אחר כך)")}</span>
             </div>
-            <span className={`text-xs font-medium opacity-70 ${isDarkMode ? 'text-amber-500/80' : 'text-amber-700/80'}`}>ההזמנה תופיע ב-KDS כטרם שולמה</span>
+            <span className={`text-xs font-medium opacity-70 ${isDarkMode ? 'text-amber-500/80' : 'text-amber-700/80'}`}>{tr("ההזמנה תופיע ב-KDS כטרם שולמה")}</span>
           </button>
         </div>
       </div>

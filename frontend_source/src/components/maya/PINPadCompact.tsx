@@ -9,6 +9,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Delete, CheckCircle, AlertCircle, Camera, Loader2 } from 'lucide-react';
+import { tr } from '@/lib/i18n/tr';
 
 interface PINPadCompactProps {
   onSuccess: (employee: any, similarity: number) => void;
@@ -43,7 +44,7 @@ export const PINPadCompact: React.FC<PINPadCompactProps> = ({
 
   const handleSubmit = async () => {
     if (pin.length !== PIN_LENGTH) {
-      setError('יש להזין 4 ספרות');
+      setError(tr("יש להזין 4 ספרות"));
       return;
     }
 
@@ -67,17 +68,17 @@ export const PINPadCompact: React.FC<PINPadCompactProps> = ({
         setAttempts(newAttempts);
 
         if (newAttempts >= MAX_ATTEMPTS) {
-          setError('נסיונות רבים מדי');
+          setError(tr("נסיונות רבים מדי"));
           onError?.('Too many attempts');
         } else {
-          setError(`PIN שגוי (${MAX_ATTEMPTS - newAttempts} נותרו)`);
+          setError(tr("PIN שגוי ({0} נותרו)", MAX_ATTEMPTS - newAttempts));
         }
 
         setPin('');
       }
     } catch (err) {
       console.error('PIN verification error:', err);
-      setError('שגיאת תקשורת');
+      setError(tr("שגיאת תקשורת"));
       onError?.('Network error');
     } finally {
       setIsVerifying(false);
@@ -102,9 +103,9 @@ export const PINPadCompact: React.FC<PINPadCompactProps> = ({
     return (
       <div className="flex flex-col items-center justify-center p-6 space-y-4">
         <Lock className="w-12 h-12 text-red-400" />
-        <h3 className="text-base font-bold text-white">מערכת נעולה</h3>
+        <h3 className="text-base font-bold text-white">{tr("מערכת נעולה")}</h3>
         <p className="text-white/60 text-xs text-center">
-          נסה שוב בעוד 5 דקות
+          {tr("נסה שוב בעוד 5 דקות")}
         </p>
       </div>
     );
@@ -119,9 +120,9 @@ export const PINPadCompact: React.FC<PINPadCompactProps> = ({
                         rounded-xl mb-3">
           <Lock className="w-6 h-6 text-cyan-400" />
         </div>
-        <h3 className="text-base font-bold text-white mb-1">הזן PIN</h3>
+        <h3 className="text-base font-bold text-white mb-1">{tr("הזן PIN")}</h3>
         <p className="text-xs text-white/60">
-          {isVerifying ? 'מאמת...' : '4 ספרות'}
+          {isVerifying ? tr("מאמת...") : tr("4 ספרות")}
         </p>
       </div>
 
@@ -249,7 +250,7 @@ export const PINPadCompact: React.FC<PINPadCompactProps> = ({
                      flex items-center gap-1.5 transition"
         >
           <Camera size={12} />
-          חזור לזיהוי פנים
+          {tr("חזור לזיהוי פנים")}
         </motion.button>
       )}
     </div>

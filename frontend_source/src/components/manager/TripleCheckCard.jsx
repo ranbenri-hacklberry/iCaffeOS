@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { Package, AlertTriangle, Sparkles, Minus, Plus, ChevronDown, Check, Search } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 /**
  * TripleCheckCard - Compact 3-column verification card for goods receiving
@@ -55,20 +56,20 @@ const TripleCheckCard = ({
     );
 
     return (
-        <div className={`p-2 rounded-2xl border transition-all ${hasActualVariance ? 'bg-orange-50 border-orange-200' : 'bg-white border-slate-100 shadow-sm'}`} dir="rtl">
+        <div className={`p-2 rounded-2xl border transition-all ${hasActualVariance ? 'bg-orange-50 border-orange-200' : 'bg-white border-slate-100 shadow-sm'}`} dir={uiDir()}>
             <div className="flex items-center gap-3">
 
                 {/* Information Column */}
                 <div className="flex-1 min-w-0 pr-1">
                     <div className="flex flex-wrap items-center gap-1.5 mb-1">
                         <h4 className="font-black text-[14px] text-slate-800 leading-tight">{item.name}</h4>
-                        {isNew && <span className="text-[9px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded-md font-bold">פריט חדש</span>}
+                        {isNew && <span className="text-[9px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded-md font-bold">{tr("פריט חדש")}</span>}
                     </div>
 
                     <div className="flex flex-col text-[10px] text-slate-400 font-medium leading-tight">
                         <div className="flex items-center gap-2">
                             <span className="bg-slate-50 px-1.5 py-0.5 rounded font-bold border border-slate-100">
-                                הוזמן: {formatValue(orderedQty)} {item.unit}
+                                {tr("הוזמן:")}{" "}{formatValue(orderedQty)} {item.unit}
                             </span>
                             {hasActualVariance && <div className="w-1.5 h-1.5 bg-orange-400 rounded-full animate-pulse" />}
                         </div>
@@ -87,7 +88,7 @@ const TripleCheckCard = ({
                         value={invoicedQty}
                         onChange={onInvoicedChange}
                         colorClass="text-blue-600"
-                        label="בחשבונית"
+                        label={tr("בחשבונית")}
                         step={orderStep}
                     />
 
@@ -96,7 +97,7 @@ const TripleCheckCard = ({
                         value={actualQty}
                         onChange={onActualChange}
                         colorClass={hasActualVariance ? "text-orange-600" : "text-green-600"}
-                        label="התקבל בפועל"
+                        label={tr("התקבל בפועל")}
                         step={countStep}
                     />
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { uiDir } from '@/lib/i18n/tr';
 
 const HeroCard = ({
     title,
@@ -34,7 +35,7 @@ const HeroCard = ({
             <div className="absolute inset-0 opacity-10 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] mix-blend-overlay"></div>
 
             {/* 5. התוכן (Z-Indexed Container) */}
-            <div className="relative z-10 h-full p-6 flex flex-col justify-between" dir="rtl">
+            <div className="relative z-10 h-full p-6 flex flex-col justify-between" dir={uiDir()}>
 
                 {/* חלק עליון: אייקון וסטטוס */}
                 <div className="flex justify-between items-start">

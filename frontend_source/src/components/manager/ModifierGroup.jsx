@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { X, Plus, Check, Search } from 'lucide-react';
+import { tr } from '@/lib/i18n/tr';
 
 // KDS color mapping for modifiers
 const getModClass = (text) => {
@@ -103,7 +104,7 @@ const ModifierGroup = ({
                     className="px-3 py-1.5 bg-gray-100 text-gray-600 hover:bg-blue-100 hover:text-blue-600 rounded-lg font-bold text-xs flex items-center gap-1.5 transition-colors"
                 >
                     <Plus size={14} strokeWidth={3} />
-                    הוסף
+                    {tr("הוסף")}
                 </button>
             </div>
 
@@ -139,7 +140,7 @@ const ModifierGroup = ({
                     onClick={e => e.stopPropagation()}
                 >
                     <div className="flex justify-between items-center pb-2 border-b border-gray-100">
-                        <span className="font-bold text-blue-800 text-xs">הוספת אפשרות ל{group.name}</span>
+                        <span className="font-bold text-blue-800 text-xs">{tr("הוספת אפשרות ל")}{group.name}</span>
                         <button onClick={onCancelEdit} className="text-gray-400 hover:text-red-500">
                             <X size={16} />
                         </button>
@@ -158,7 +159,7 @@ const ModifierGroup = ({
                                 }}
                                 onFocus={() => setShowSuggestions(true)}
                                 className="w-full py-2 bg-transparent outline-none text-sm font-bold"
-                                placeholder="חפש או הקלד שם חדש..."
+                                placeholder={tr("חפש או הקלד שם חדש...")}
                                 autoFocus
                             />
                         </div>
@@ -182,7 +183,7 @@ const ModifierGroup = ({
                                         onClick={() => handleSelectSuggestion(searchTerm)}
                                         className="w-full text-right px-3 py-2 text-sm bg-green-50 text-green-700 hover:bg-green-100 font-bold block"
                                     >
-                                        + צור חדש: "{searchTerm}"
+                                        {tr("+ צור חדש: \"")}{searchTerm}"
                                     </button>
                                 )}
                             </div>
@@ -209,14 +210,14 @@ const ModifierGroup = ({
                                 onChange={e => setNewOptionData({ ...newOptionData, is_default: e.target.checked })}
                                 className="w-4 h-4 accent-blue-600 rounded"
                             />
-                            <span className="font-bold text-xs text-gray-500">ברירת מחדל</span>
+                            <span className="font-bold text-xs text-gray-500">{tr("ברירת מחדל")}</span>
                         </label>
 
                         <button
                             onClick={handleSave}
                             className="flex-1 py-1.5 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 shadow text-sm"
                         >
-                            שמור
+                            {tr("שמור")}
                         </button>
                     </div>
                 </div>

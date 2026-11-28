@@ -9,6 +9,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Camera, Key, Sparkles } from 'lucide-react';
+import { tr } from '@/lib/i18n/tr';
 
 interface StartScreenProps {
   onChooseFace: () => void;
@@ -56,10 +57,10 @@ export const StartScreen: React.FC<StartScreenProps> = ({
       {/* Title */}
       <div className="text-center">
         <h2 className="text-xl font-black text-white mb-1">
-          ברוכים הבאים ל-Maya
+          {tr("ברוכים הבאים ל-Maya")}
         </h2>
         <p className="text-sm text-white/60">
-          בחר שיטת אימות
+          {tr("בחר שיטת אימות")}
         </p>
       </div>
 
@@ -91,8 +92,8 @@ export const StartScreen: React.FC<StartScreenProps> = ({
             </div>
 
             <div className="flex-1 text-right">
-              <h3 className="text-base font-bold text-white">זיהוי פנים</h3>
-              <p className="text-xs text-white/60">מהיר ונוח</p>
+              <h3 className="text-base font-bold text-white">{tr("זיהוי פנים")}</h3>
+              <p className="text-xs text-white/60">{tr("מהיר ונוח")}</p>
             </div>
 
             <div className="text-cyan-400 text-sm font-bold">
@@ -127,8 +128,8 @@ export const StartScreen: React.FC<StartScreenProps> = ({
             </div>
 
             <div className="flex-1 text-right">
-              <h3 className="text-base font-bold text-white">הזנת PIN</h3>
-              <p className="text-xs text-white/60">4 ספרות</p>
+              <h3 className="text-base font-bold text-white">{tr("הזנת PIN")}</h3>
+              <p className="text-xs text-white/60">{tr("4 ספרות")}</p>
             </div>
 
             <div className="text-purple-400 text-sm font-bold">
@@ -140,7 +141,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
 
       {/* Info Text */}
       <p className="text-[10px] text-white/40 text-center max-w-[240px]">
-        שני אמצעי האימות מאובטחים ומוצפנים
+        {tr("שני אמצעי האימות מאובטחים ומוצפנים")}
       </p>
     </div>
   );

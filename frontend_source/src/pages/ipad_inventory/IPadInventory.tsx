@@ -24,6 +24,7 @@ import LowStockReportModal from '@/pages/ipad_inventory/components/LowStockRepor
 import InventoryItemModal from '@/pages/ipad_inventory/components/InventoryItemModal';
 import SupplierOrderModal from '@/pages/ipad_inventory/components/SupplierOrderModal';
 import { IncomingOrder, InventoryItem } from '@/pages/ipad_inventory/types';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 interface IPadInventoryProps {
     onExit: () => void;
@@ -165,7 +166,7 @@ export const IPadInventory: React.FC<IPadInventoryProps> = ({ onExit }) => {
             const unmatchedCount = session.items.filter(item => !item.inventoryItemId && item.actualQty > 0).length;
             if (unmatchedCount > 0) {
                 const confirmSave = window.confirm(
-                    `שים לב: ישנם ${unmatchedCount} פריטים בחשבונית שלא שויכו למלאי. פריטים אלו לא יעודכנו במלאי.\n\nהאם להמשיך בשמירה?`
+                    tr("שים לב: ישנם {0} פריטים בחשבונית שלא שויכו למלאי. פריטים אלו לא יעודכנו במלאי.\n\nהאם להמשיך בשמירה?", unmatchedCount)
                 );
                 if (!confirmSave) return;
             }
@@ -175,27 +176,27 @@ export const IPadInventory: React.FC<IPadInventoryProps> = ({ onExit }) => {
         if (result.success) {
             refreshData();
             refreshOrders();
-            showToast('קבלת הסחורה עודכנה בהצלחה במלאי!');
+            showToast(tr("קבלת הסחורה עודכנה בהצלחה במלאי!"));
         } else {
-            showToast('שגיאה בעדכון המלאי: ' + result.error, 'error');
+            showToast(tr("שגיאה בעדכון המלאי: ") + result.error, 'error');
         }
     };
 
     const handleCreateNewItem = async (itemId: string, name: string, unit: string) => {
         if (!businessId) {
-            showToast('שגיאה: מזהה עסק חסר', 'error');
+            showToast(tr("שגיאה: מזהה עסק חסר"), 'error');
             return;
         }
 
         // Prompt the user to edit the item name before creation
         const editedName = window.prompt(
-            'הקמת מוצר חדש במלאי:\nאנא הזן את שם המוצר כפי שיופיע במלאי שלכם:',
+            tr("הקמת מוצר חדש במלאי:\nאנא הזן את שם המוצר כפי שיופיע במלאי שלכם:"),
             name
         );
         if (editedName === null) return; // User cancelled
         const finalName = editedName.trim();
         if (!finalName) {
-            showToast('שם המוצר אינו יכול להיות ריק', 'error');
+            showToast(tr("שם המוצר אינו יכול להיות ריק"), 'error');
             return;
         }
 
@@ -206,7 +207,7 @@ export const IPadInventory: React.FC<IPadInventoryProps> = ({ onExit }) => {
             const existingCategories = items
                 .filter(i => supplierId && String(i.supplier_id) === supplierId)
                 .map(i => i.category);
-            const category = existingCategories[0] || 'ירקות';
+            const category = existingCategories[0] || tr("ירקות");
 
             const { data, error } = await supabase
                 .from('inventory_items')
@@ -231,10 +232,10 @@ export const IPadInventory: React.FC<IPadInventoryProps> = ({ onExit }) => {
             // Refresh inventory items so the new item is loaded in the cache/UI
             refreshData();
 
-            showToast(`המוצר "${name}" נוצר בהצלחה במלאי!`);
+            showToast(tr("המוצר \"{0}\" נוצר בהצלחה במלאי!", name));
         } catch (err: any) {
             console.error('Error creating inventory item:', err);
-            showToast('שגיאה ביצירת המוצר: ' + err.message, 'error');
+            showToast(tr("שגיאה ביצירת המוצר: ") + err.message, 'error');
         }
     };
 
@@ -255,7 +256,7 @@ export const IPadInventory: React.FC<IPadInventoryProps> = ({ onExit }) => {
     };
 
     return (
-        <div className="h-screen w-full bg-slate-50 flex flex-col overflow-hidden font-heebo" dir="rtl">
+        <div className="h-screen w-full bg-slate-50 flex flex-col overflow-hidden font-heebo" dir={uiDir()}>
             <InventoryHeader
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
@@ -306,8 +307,8 @@ export const IPadInventory: React.FC<IPadInventoryProps> = ({ onExit }) => {
                                             <Package size={64} />
                                         </div>
                                         <div className="text-center">
-                                            <span className="text-2xl font-black text-slate-400 block mb-2">ניהול מלאי</span>
-                                            <span className="text-slate-400 font-bold">בחר ספק מהרשימה כדי להתחיל</span>
+                                            <span className="text-2xl font-black text-slate-400 block mb-2">{tr("ניהול מלאי")}</span>
+                                            <span className="text-slate-400 font-bold">{tr("בחר ספק מהרשימה כדי להתחיל")}</span>
                                         </div>
                                     </div>
                                 </>
@@ -371,8 +372,8 @@ export const IPadInventory: React.FC<IPadInventoryProps> = ({ onExit }) => {
                                         <Package size={64} />
                                     </div>
                                     <div className="text-center">
-                                        <span className="text-2xl font-black text-slate-400 block mb-2">קבלת סחורה</span>
-                                        <span className="text-slate-400 font-bold">סרוק חשבונית או בחר הזמנה מהרשימה</span>
+                                        <span className="text-2xl font-black text-slate-400 block mb-2">{tr("קבלת סחורה")}</span>
+                                        <span className="text-slate-400 font-bold">{tr("סרוק חשבונית או בחר הזמנה מהרשימה")}</span>
                                     </div>
                                 </div>
                             )}
@@ -403,8 +404,8 @@ export const IPadInventory: React.FC<IPadInventoryProps> = ({ onExit }) => {
                             <div className="absolute inset-0 border-4 border-t-orange-600 rounded-full animate-spin"></div>
                         </div>
                         <div className="text-center">
-                            <h3 className="text-2xl font-black text-slate-900 mb-2">קורא חשבונית...</h3>
-                            <p className="text-slate-500 font-bold italic">ה-AI שלנו מנתח את הפריטים והכמויות</p>
+                            <h3 className="text-2xl font-black text-slate-900 mb-2">{tr("קורא חשבונית...")}</h3>
+                            <p className="text-slate-500 font-bold italic">{tr("ה-AI שלנו מנתח את הפריטים והכמויות")}</p>
                         </div>
                     </div>
                 )}
@@ -428,7 +429,7 @@ export const IPadInventory: React.FC<IPadInventoryProps> = ({ onExit }) => {
                 categories={[...new Set(items.map(i => i.category).filter(Boolean) as string[])]}
                 businessId={businessId || ''}
                 onClose={() => { setShowItemModal(false); setEditingItem(null); setModalInitialData(undefined); }}
-                onSaved={() => { refreshData(); showToast('הפריט נשמר בהצלחה'); }}
+                onSaved={() => { refreshData(); showToast(tr("הפריט נשמר בהצלחה")); }}
             />
 
             {/* Supplier Smart Order Modal */}
@@ -438,10 +439,10 @@ export const IPadInventory: React.FC<IPadInventoryProps> = ({ onExit }) => {
                 supplier={selectedSupplierObj}
                 items={liveItems}
                 incomingOrders={orders}
-                businessName={currentUser?.business_name || 'עגלת קפה'}
+                businessName={currentUser?.business_name || tr("עגלת קפה")}
                 onOrderCreated={() => {
                     refreshOrders();
-                    showToast('ההזמנה נשמרה בהצלחה במערכת!');
+                    showToast(tr("ההזמנה נשמרה בהצלחה במערכת!"));
                 }}
             />
 

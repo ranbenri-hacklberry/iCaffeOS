@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { UserPlus, Send, CheckCircle, Loader2, AlertCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
+import { tr } from '@/lib/i18n/tr';
 
 const AccountantAccess = () => {
     const { currentUser } = useAuth();
@@ -14,7 +15,7 @@ const AccountantAccess = () => {
         e.preventDefault();
 
         if (!email || !email.includes('@')) {
-            setErrorMessage('נא להזין כתובת אימייל תקינה');
+            setErrorMessage(tr("נא להזין כתובת אימייל תקינה"));
             return;
         }
 
@@ -56,7 +57,7 @@ const AccountantAccess = () => {
                 console.error('Failed to parse error body:', parseErr);
             }
 
-            setErrorMessage(msg || 'שגיאה בשליחת ההזמנה. אנא נסה שנית.');
+            setErrorMessage(msg || tr("שגיאה בשליחת ההזמנה. אנא נסה שנית."));
         }
     };
 
@@ -67,10 +68,9 @@ const AccountantAccess = () => {
                     <UserPlus className="w-8 h-8 text-purple-400" />
                 </div>
                 <div>
-                    <h2 className="text-2xl font-bold text-slate-900 mb-2">גישת רואה חשבון / שותף</h2>
+                    <h2 className="text-2xl font-bold text-slate-900 mb-2">{tr("גישת רואה חשבון / שותף")}</h2>
                     <p className="text-slate-400 text-base leading-relaxed">
-                        שתף את תיקיית הגיבוי ("icaffeOS Data") עם רואה החשבון שלך או שותף עסקי.
-                        הם יקבלו הזמנה למייל ויכולו לצפות בכל הקבצים והדוחות בזמן אמת.
+                        {tr("שתף את תיקיית הגיבוי (\"icaffeOS Data\") עם רואה החשבון שלך או שותף עסקי. הם יקבלו הזמנה למייל ויכולו לצפות בכל הקבצים והדוחות בזמן אמת.")}
                     </p>
                 </div>
             </div>
@@ -82,7 +82,7 @@ const AccountantAccess = () => {
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="הכנס כתובת אימייל (למשל: accountant@example.com)"
+                            placeholder={tr("הכנס כתובת אימייל (למשל: accountant@example.com)")}
                             disabled={status === 'loading' || status === 'success'}
                             className="w-full bg-white border border-slate-200 text-slate-900 px-4 py-3 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all disabled:opacity-50 text-left placeholder:text-right"
                             dir="ltr"
@@ -103,16 +103,16 @@ const AccountantAccess = () => {
                         {status === 'loading' ? (
                             <>
                                 <Loader2 className="w-5 h-5 animate-spin" />
-                                <span>שולח...</span>
+                                <span>{tr("שולח...")}</span>
                             </>
                         ) : status === 'success' ? (
                             <>
                                 <CheckCircle className="w-5 h-5" />
-                                <span>נשלח!</span>
+                                <span>{tr("נשלח!")}</span>
                             </>
                         ) : (
                             <>
-                                <span>שלח הזמנה</span>
+                                <span>{tr("שלח הזמנה")}</span>
                                 <Send className="w-4 h-4 rotate-180" />
                             </>
                         )}
@@ -128,7 +128,7 @@ const AccountantAccess = () => {
                             className="text-green-400 text-sm flex items-center gap-2"
                         >
                             <CheckCircle className="w-4 h-4" />
-                            <span>ההזמנה נשלחה בהצלחה! האימייל יקבל גישה תוך מספר שניות.</span>
+                            <span>{tr("ההזמנה נשלחה בהצלחה! האימייל יקבל גישה תוך מספר שניות.")}</span>
                         </motion.div>
                     )}
 

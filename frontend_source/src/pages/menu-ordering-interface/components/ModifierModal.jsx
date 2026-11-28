@@ -15,6 +15,7 @@ import { supabase } from '@/lib/supabase';
 import EditRecipePanel from './EditRecipePanel';
 import EditTrainingPanel from './EditTrainingPanel';
 import EditAdvancedPanel from './EditAdvancedPanel';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const formatPrice = (price = 0) => {
   const numPrice = Number(price);
@@ -539,7 +540,7 @@ const ModifierModal = (props) => {
   }, [showTraining, editTab, selectedItem?.id]);
 
   // Check if this is an espresso item
-  const isEspresso = selectedItem?.name?.includes('אספרסו');
+  const isEspresso = selectedItem?.name?.includes(tr("אספרסו"));
   const isConditional = selectedItem?.kds_routing_logic === 'CONDITIONAL';
 
   const [lastLoadedId, setLastLoadedId] = useState(null);
@@ -658,10 +659,10 @@ const ModifierModal = (props) => {
           for (const mg of milkGroups) {
             for (const v of (mg.values || [])) {
               const n = (v.name || v.value_name || '').toLowerCase().trim();
-              const key = n.includes('סויה') ? 'סויה' :
-                          n.includes('שיבולת') ? 'שיבולת' :
-                          n.includes('שקדים') ? 'שקדים' :
-                          n.includes('רגיל') ? 'רגיל' : n;
+              const key = n.includes('סויה') ? tr("סויה") :
+                          n.includes('שיבולת') ? tr("שיבולת") :
+                          n.includes('שקדים') ? tr("שקדים") :
+                          n.includes('רגיל') ? tr("רגיל") : n;
               if (!seenNames.has(key)) {
                 seenNames.add(key);
                 mergedValues.push(v);
@@ -863,7 +864,7 @@ const ModifierModal = (props) => {
     let heroGroup = null;
     let heroType = 'none'; // 'milk' or 'coffee-type'
 
-    if (selectedItem?.name?.includes('אספרסו') && espressoTypeGroup) {
+    if (selectedItem?.name?.includes(tr("אספרסו")) && espressoTypeGroup) {
       heroGroup = espressoTypeGroup;
       heroType = 'coffee-type';
       usedIds.add(espressoTypeGroup.id);
@@ -877,7 +878,7 @@ const ModifierModal = (props) => {
     // 3. Foam
     const foam = optionGroups.find(g => {
       if (usedIds.has(g.id)) return false;
-      return checkGroup(g, ['קצף', 'foam'], 'texture') || hasValue(g, 'קצף');
+      return checkGroup(g, ['קצף', 'foam'], 'texture') || hasValue(g, tr("קצף"));
     });
     if (foam) usedIds.add(foam.id);
 
@@ -885,7 +886,7 @@ const ModifierModal = (props) => {
     const temp = optionGroups.find(g => {
       if (usedIds.has(g.id)) return false;
       return checkGroup(g, ['טמפרטורה', 'חום', 'temp'], 'temperature') ||
-        hasValue(g, 'רותח') || hasValue(g, 'פושר');
+        hasValue(g, tr("רותח")) || hasValue(g, tr("פושר"));
     });
     if (temp) usedIds.add(temp.id);
 
@@ -893,16 +894,16 @@ const ModifierModal = (props) => {
     let base = optionGroups.find(g => {
       if (usedIds.has(g.id)) return false;
       return checkGroup(g, ['בסיס', 'base', 'water'], 'base') ||
-        hasValue(g, 'בסיס') || hasValue(g, 'מים');
+        hasValue(g, tr("בסיס")) || hasValue(g, tr("מים"));
     });
 
     // Special verification for base
     if (base) {
-      const isCoffeeItem = selectedItem?.name?.includes('קפה') ||
-        selectedItem?.name?.includes('הפוך') ||
-        selectedItem?.name?.includes('אספרסו') ||
-        selectedItem?.name?.includes('נס') ||
-        selectedItem?.name?.includes('מקיאטו');
+      const isCoffeeItem = selectedItem?.name?.includes(tr("קפה")) ||
+        selectedItem?.name?.includes(tr("הפוך")) ||
+        selectedItem?.name?.includes(tr("אספרסו")) ||
+        selectedItem?.name?.includes(tr("נס")) ||
+        selectedItem?.name?.includes(tr("מקיאטו"));
 
       if (isCoffeeItem) {
         const hasWaterOrMilkBase = base.values.some(v =>
@@ -919,7 +920,7 @@ const ModifierModal = (props) => {
     const strength = optionGroups.find(g => {
       if (usedIds.has(g.id)) return false;
       return checkGroup(g, ['חוזק', 'strength'], 'strength') ||
-        hasValue(g, 'חזק') || hasValue(g, 'חלש');
+        hasValue(g, tr("חזק")) || hasValue(g, tr("חלש"));
     });
     if (strength) usedIds.add(strength.id);
 
@@ -1043,7 +1044,7 @@ const ModifierModal = (props) => {
       const val = group.values.find(v => String(v.id) === selId);
       if (!val) return [];
       const effectivePrice = Number(val.priceAdjustment || 0);
-      if (val.name?.includes('רגיל') && effectivePrice === 0) return [];
+      if (val.name?.includes(tr("רגיל")) && effectivePrice === 0) return [];
 
       return [{
         groupId: group.id,
@@ -1062,7 +1063,7 @@ const ModifierModal = (props) => {
 
     if (isConditional && !clerkChoice) {
       // Shaky effect or notification could go here
-      alert('יש לבחור סוג הכנה (לקוח קיבל/נדרשת הכנה) כדי להמשיך');
+      alert(tr("יש לבחור סוג הכנה (לקוח קיבל/נדרשת הכנה) כדי להמשיך"));
       return;
     }
 
@@ -1189,7 +1190,7 @@ const ModifierModal = (props) => {
   // ── Photo Capture & MLX Studio Enhancement ──
   const enhanceWithMLXStudio = useCallback(async (file) => {
     setIsEnhancing(true);
-    setEnhanceProgress('מסיר רקע...');
+    setEnhanceProgress(tr("מסיר רקע..."));
     try {
       // Simple multipart upload to local rembg studio
       const formData = new FormData();
@@ -1210,11 +1211,11 @@ const ModifierModal = (props) => {
 
       setEnhancedPhoto(enhancedUrl);
       setPhotoFile(new File([enhancedBlob], `studio_${Date.now()}.png`, { type: 'image/png' }));
-      setEnhanceProgress(`✨ רקע הוסר! (${processingTime})`);
+      setEnhanceProgress(tr("✨ רקע הוסר! ({0})", processingTime));
       console.log(`✨ [Local Studio] Enhanced in ${processingTime}`);
     } catch (err) {
       console.warn('⚠️ [Local Studio] Error:', err.message);
-      setEnhanceProgress('לא זמין — משתמש בתמונה מקורית');
+      setEnhanceProgress(tr("לא זמין — משתמש בתמונה מקורית"));
     } finally {
       setIsEnhancing(false);
       setTimeout(() => setEnhanceProgress(''), 3000);
@@ -1226,7 +1227,7 @@ const ModifierModal = (props) => {
     if (!file) return;
     
     try {
-      setEnhanceProgress('מעבד תמונה...');
+      setEnhanceProgress(tr("מעבד תמונה..."));
       setIsEnhancing(true);
       
       // Compress to max 800x800, jpeg quality 0.8 to prevent memory crashes and speed up background removal
@@ -1238,7 +1239,7 @@ const ModifierModal = (props) => {
       setEnhancedPhoto(null);
       
       if (autoRemoveBg) {
-        setEnhanceProgress('מסיר רקע...');
+        setEnhanceProgress(tr("מסיר רקע..."));
         enhanceWithMLXStudio(compressed.file).catch(() => {});
       } else {
         setIsEnhancing(false);
@@ -1247,7 +1248,7 @@ const ModifierModal = (props) => {
     } catch (err) {
       console.error('⚠️ [PhotoCapture] Compression error:', err);
       setIsEnhancing(false);
-      setEnhanceProgress('שגיאה בעיבוד תמונה');
+      setEnhanceProgress(tr("שגיאה בעיבוד תמונה"));
       setTimeout(() => setEnhanceProgress(''), 3000);
     }
   }, [autoRemoveBg, enhanceWithMLXStudio]);
@@ -1805,7 +1806,7 @@ const ModifierModal = (props) => {
 
     } catch (err) {
       console.error('❌ [EditMode] Save failed:', err);
-      alert('שגיאה בשמירת השינויים: ' + (err.message || 'שגיאה לא ידועה'));
+      alert(tr("שגיאה בשמירת השינויים: ") + (err.message || tr("שגיאה לא ידועה")));
     } finally {
       setIsSaving(false);
     }
@@ -1818,7 +1819,7 @@ const ModifierModal = (props) => {
     console.log('🚀 ModifierModal Reaching Return Statement - Rendering JSX');
     return (
       <div className="fixed inset-0 z-[9999] flex items-center justify-center p-0 sm:p-4 bg-black/60 sm:backdrop-blur-sm" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
-        dir="rtl"
+        dir={uiDir()}
         onClick={onClose}
       >
         {/* Backdrop */}
@@ -1887,7 +1888,7 @@ const ModifierModal = (props) => {
                           <button
                             onClick={(e) => { e.stopPropagation(); photoFile && enhanceWithMLXStudio(photoFile); }}
                             className="absolute -bottom-1 -left-1 w-5 h-5 bg-orange-500 rounded-full flex items-center justify-center shadow-md hover:bg-orange-600 transition-colors"
-                            title="שפר שוב"
+                            title={tr("שפר שוב")}
                           >
                             <RotateCcw size={10} className="text-white" />
                           </button>
@@ -1902,9 +1903,9 @@ const ModifierModal = (props) => {
                       type="text"
                       value={editData.name}
                       onChange={e => setEditData(prev => ({ ...prev, name: e.target.value }))}
-                      placeholder="שם המנה"
+                      placeholder={tr("שם המנה")}
                       className="text-base font-bold text-slate-800 tracking-tight w-full bg-white border-2 border-orange-200 rounded-xl px-3 py-2.5 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
-                      dir="rtl"
+                      dir={uiDir()}
                     />
                   </div>
 
@@ -1914,9 +1915,9 @@ const ModifierModal = (props) => {
                       value={editData.category || ''}
                       onChange={e => setEditData(prev => ({ ...prev, category: e.target.value }))}
                       className="w-full text-xs font-bold text-slate-700 bg-white border-2 border-orange-200 rounded-xl px-2 py-3 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all appearance-none text-ellipsis overflow-hidden whitespace-nowrap"
-                      dir="rtl"
+                      dir={uiDir()}
                     >
-                      <option value="">קטגוריה...</option>
+                      <option value="">{tr("קטגוריה...")}</option>
                       {categoriesList.map(cat => (
                         <option key={cat.id} value={cat.id}>
                           {cat.name_he || cat.name}
@@ -1930,7 +1931,7 @@ const ModifierModal = (props) => {
                 <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100/50 w-full">
                   {/* Price selector */}
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-slate-400">מחיר:</span>
+                    <span className="text-xs font-bold text-slate-400">{tr("מחיר:")}</span>
                     <div className="flex items-center bg-slate-50 p-1 rounded-xl border border-orange-100 shadow-inner">
                       <button
                         onClick={() => setEditData(prev => ({ ...prev, price: Math.max(0, Number(prev.price) - 1) }))}
@@ -1976,7 +1977,7 @@ const ModifierModal = (props) => {
                       </div>
                     ) : (
                       <label className="flex items-center gap-2 cursor-pointer select-none">
-                        <span className="text-xs font-bold text-slate-400">זמין במלאי:</span>
+                        <span className="text-xs font-bold text-slate-400">{tr("זמין במלאי:")}</span>
                         <input
                           type="checkbox"
                           checked={editIsInStock}
@@ -2018,7 +2019,7 @@ const ModifierModal = (props) => {
                       </span>
                     )}
                   </h2>
-                  <p className="text-sm text-slate-400">התאמה אישית</p>
+                  <p className="text-sm text-slate-400">{tr("התאמה אישית")}</p>
                 </div>
               </div>
             )}
@@ -2029,7 +2030,7 @@ const ModifierModal = (props) => {
                 <button
                   onClick={() => setShowPinModal(true)}
                   className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 border border-slate-200 text-slate-400 hover:text-orange-500 hover:border-orange-200 hover:bg-orange-50 active:scale-90 transition-all"
-                  title="עריכת פריט"
+                  title={tr("עריכת פריט")}
                 >
                   <Pencil size={16} strokeWidth={2.5} />
                 </button>
@@ -2066,10 +2067,10 @@ const ModifierModal = (props) => {
               {/* Edit Mode Tab Bar */}
               <div className="flex items-center gap-1 -mx-1">
                 {[
-                  { key: 'modifiers', label: 'מודיפיירים' },
-                  { key: 'recipe', label: 'מתכון' },
-                  { key: 'training', label: 'למד מוצר' },
-                  { key: 'advanced', label: 'מתקדם' },
+                  { key: 'modifiers', label: tr("מודיפיירים") },
+                  { key: 'recipe', label: tr("מתכון") },
+                  { key: 'training', label: tr("למד מוצר") },
+                  { key: 'advanced', label: tr("מתקדם") },
                 ].map(tab => (
                   <button
                     key={tab.key}
@@ -2113,13 +2114,13 @@ const ModifierModal = (props) => {
               {!isEnhancing && !enhanceProgress && selectedItem && enhancingItems[selectedItem?.id || selectedItem?.menu_item_id] === 'enhancing' && (
                 <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold bg-orange-50 border border-orange-200 text-orange-700 transition-all">
                   <Loader2 size={14} className="animate-spin text-orange-500" />
-                  <span>🎨 שדרוג תמונה ברקע... התמונה תתעדכן אוטומטית</span>
+                  <span>{tr("🎨 שדרוג תמונה ברקע... התמונה תתעדכן אוטומטית")}</span>
                 </div>
               )}
               {!isEnhancing && !enhanceProgress && selectedItem && enhancingItems[selectedItem?.id || selectedItem?.menu_item_id] === 'done' && (
                 <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold bg-green-50 border border-green-200 text-green-700 transition-all">
                   <Sparkles size={14} className="text-green-500" />
-                  <span>✅ התמונה שודרגה בהצלחה!</span>
+                  <span>{tr("✅ התמונה שודרגה בהצלחה!")}</span>
                 </div>
               )}
             </div>
@@ -2130,7 +2131,7 @@ const ModifierModal = (props) => {
             isOpen={showPinModal}
             onClose={() => setShowPinModal(false)}
             onSuccess={handlePinSuccess}
-            featureName="עריכת פריט מהיר"
+            featureName={tr("עריכת פריט מהיר")}
           />
 
           {/* AI Detection Banner */}
@@ -2162,10 +2163,10 @@ const ModifierModal = (props) => {
               )}
               <div>
                 <div style={{ color: 'white', fontWeight: 'bold', fontSize: 14 }}>
-                  זוהה: {aiDetection.productName}
+                  {tr("זוהה:")}{" "}{aiDetection.productName}
                 </div>
                 <div style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12 }}>
-                  ביטחון: {Math.round(aiDetection.confidence * 100)}% · וקטורים: {aiDetection.vectorCount}/10
+                  {tr("ביטחון:")}{" "}{Math.round(aiDetection.confidence * 100)}{tr("% · וקטורים:")}{" "}{aiDetection.vectorCount}/10
                 </div>
               </div>
             </div>
@@ -2183,19 +2184,19 @@ const ModifierModal = (props) => {
                   
                   <div className="flex items-center gap-2 mb-2 px-2">
                     <div className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse"></div>
-                    <span className="text-[10px] font-black text-orange-500 uppercase tracking-widest">חובה: בחירת מצב הכנה</span>
+                    <span className="text-[10px] font-black text-orange-500 uppercase tracking-widest">{tr("חובה: בחירת מצב הכנה")}</span>
                   </div>
 
                   <div className="flex gap-2">
                     <MilkCard
-                      label="לקוח קיבל מוכן"
+                      label={tr("לקוח קיבל מוכן")}
                       Icon={Package}
                       price={0}
                       isSelected={clerkChoice === 'GRAB_AND_GO'}
                       onClick={() => setClerkChoice('GRAB_AND_GO')}
                     />
                     <MilkCard
-                      label="נדרשת הכנה"
+                      label={tr("נדרשת הכנה")}
                       Icon={ChefHat}
                       price={0}
                       isSelected={clerkChoice === 'MADE_TO_ORDER'}
@@ -2230,10 +2231,10 @@ const ModifierModal = (props) => {
                           if (name.includes('ללא')) return false;
                         }
 
-                        const shortName = name.includes('סויה') ? 'סויה' :
-                          name.includes('שיבולת') ? 'שיבולת' :
-                            name.includes('שקדים') ? 'שקדים' :
-                              name.includes('רגיל') ? 'רגיל' : name;
+                        const shortName = name.includes('סויה') ? tr("סויה") :
+                          name.includes('שיבולת') ? tr("שיבולת") :
+                            name.includes('שקדים') ? tr("שקדים") :
+                              name.includes('רגיל') ? tr("רגיל") : name;
 
                         if (heroType === 'milk') {
                           if (seen.has(shortName)) return false;
@@ -2272,10 +2273,10 @@ const ModifierModal = (props) => {
                             let displayName = value.name;
                             // Clean names for milk
                             if (heroType === 'milk') {
-                              if (displayName.includes('סויה')) displayName = 'סויה';
-                              else if (displayName.includes('שיבולת')) displayName = 'שיבולת';
-                              else if (displayName.includes('שקדים')) displayName = 'שקדים';
-                              else if (displayName.includes('רגיל')) displayName = 'רגיל';
+                              if (displayName.includes('סויה')) displayName = tr("סויה");
+                              else if (displayName.includes('שיבולת')) displayName = tr("שיבולת");
+                              else if (displayName.includes('שקדים')) displayName = tr("שקדים");
+                              else if (displayName.includes('רגיל')) displayName = tr("רגיל");
                             }
 
                              // 🥛 MILK RULE: Forces single-select behavior for Milk
@@ -2325,7 +2326,7 @@ const ModifierModal = (props) => {
               const activeGroup = editGroups[activeGroupIdx];
               
               return (
-                <div className="mb-4 min-h-[350px]" dir="rtl">
+                <div className="mb-4 min-h-[350px]" dir={uiDir()}>
                   {/* Group Tabs */}
                   <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-3">
                     {editGroups.map((group, idx) => (
@@ -2356,7 +2357,7 @@ const ModifierModal = (props) => {
                               : 'bg-white text-slate-600 border-slate-200 hover:border-orange-200'
                         }`}
                       >
-                        {group.name || 'קבוצה'}({(group.items || []).length})
+                        {group.name || tr("קבוצה")}({(group.items || []).length})
                       </button>
                     ))}
                     {/* Add Group Button */}
@@ -2364,14 +2365,14 @@ const ModifierModal = (props) => {
                       onClick={() => setShowGroupPicker(!showGroupPicker)}
                       className="px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border-2 border-dashed border-orange-300 text-orange-500 hover:bg-orange-50 hover:border-orange-400 active:scale-90"
                     >
-                      + קבוצה
+                      {tr("+ קבוצה")}
                     </button>
                   </div>
 
                   {/* Group Picker Overlay */}
                   {showGroupPicker && (
                     <div className="bg-white rounded-2xl border-2 border-orange-200 p-4 mb-3 shadow-lg">
-                      <p className="text-sm font-bold text-slate-700 mb-3 text-center">בחר סוג קבוצה</p>
+                      <p className="text-sm font-bold text-slate-700 mb-3 text-center">{tr("בחר סוג קבוצה")}</p>
                       <div className="grid grid-cols-3 gap-2">
                         {GROUP_TEMPLATES.map((tpl) => {
                           const alreadyExists = editGroups.some(g => g.name === tpl.name);
@@ -2407,7 +2408,7 @@ const ModifierModal = (props) => {
                             >
                               <span className="text-2xl">{tpl.icon}</span>
                               <span className="text-[11px] font-bold text-slate-600">{tpl.name}</span>
-                              {tpl.type === 'additive' && <span className="text-[9px] text-emerald-500 font-bold">תוספת</span>}
+                              {tpl.type === 'additive' && <span className="text-[9px] text-emerald-500 font-bold">{tr("תוספת")}</span>}
                             </button>
                           );
                         })}
@@ -2426,7 +2427,7 @@ const ModifierModal = (props) => {
                         </div>
                         <button
                           onClick={() => {
-                            if (confirm(`למחוק את הקבוצה "${activeGroup.name}"?`)) {
+                            if (confirm(tr("למחוק את הקבוצה \"{0}\"?", activeGroup.name))) {
                               setEditGroups(prev => prev.filter((_, i) => i !== activeGroupIdx));
                               setActiveGroupIdx(Math.max(0, activeGroupIdx - 1));
                             }
@@ -2453,7 +2454,7 @@ const ModifierModal = (props) => {
                               }}
                               className="w-3.5 h-3.5 rounded border-slate-300 text-orange-500 focus:ring-orange-400 accent-orange-500"
                             />
-                            <span className="text-[11px] font-medium text-slate-500">הצג ברירת מחדל בהזמנה</span>
+                            <span className="text-[11px] font-medium text-slate-500">{tr("הצג ברירת מחדל בהזמנה")}</span>
                           </label>
                         )}
 
@@ -2479,7 +2480,7 @@ const ModifierModal = (props) => {
                                 : 'text-slate-400 hover:text-slate-600'
                             }`}
                           >
-                            🔄 החלפה
+                            {tr("🔄 החלפה")}
                           </button>
                           <button
                             onClick={() => setEditGroups(prev => prev.map((g, gi) => {
@@ -2494,7 +2495,7 @@ const ModifierModal = (props) => {
                                 : 'text-slate-400 hover:text-slate-600'
                             }`}
                           >
-                            ➕ תוספת
+                            {tr("➕ תוספת")}
                           </button>
                           <button
                             onClick={() => setEditGroups(prev => prev.map((g, gi) => {
@@ -2519,7 +2520,7 @@ const ModifierModal = (props) => {
                                 : 'text-slate-400 hover:text-slate-600'
                             }`}
                           >
-                            📏 גודל
+                            {tr("📏 גודל")}
                           </button>
                         </div>
                       </div>
@@ -2577,7 +2578,7 @@ const ModifierModal = (props) => {
                                     ? 'bg-amber-400 border border-amber-500 text-white cursor-default' 
                                     : 'bg-slate-100 hover:bg-amber-100 text-slate-400 border border-slate-200'
                                 }`}
-                                title={isDefault ? 'ברירת מחדל' : 'הגדר כברירת מחדל'}
+                                title={isDefault ? tr("ברירת מחדל") : tr("הגדר כברירת מחדל")}
                               >
                                 <span className="text-[10px]">{isDefault ? '⭐' : '☆'}</span>
                               </button>
@@ -2671,7 +2672,7 @@ const ModifierModal = (props) => {
                                     : 'bg-amber-100 text-amber-700 hover:bg-amber-200 animate-pulse'
                                 }`}
                               >
-                                {invItem ? `📦 ${invItem.name}` : '🔗 קשר למלאי'}
+                                {invItem ? `📦 ${invItem.name}` : tr("🔗 קשר למלאי")}
                               </button>
                             </div>
                           );
@@ -2684,9 +2685,9 @@ const ModifierModal = (props) => {
                               type="text"
                               value={newItemName}
                               onChange={e => setNewItemName(e.target.value)}
-                              placeholder="שם..."
+                              placeholder={tr("שם...")}
                               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-800 text-center focus:border-orange-400 outline-none"
-                              dir="rtl"
+                              dir={uiDir()}
                               lang="he"
                               autoFocus
                               onKeyDown={e => {
@@ -2767,7 +2768,7 @@ const ModifierModal = (props) => {
                             className="flex flex-col items-center justify-center bg-white rounded-2xl border-2 border-dashed border-orange-300 p-3 min-h-[100px] min-w-[70px] text-orange-400 hover:bg-orange-50 hover:border-orange-400 hover:text-orange-600 active:scale-90 transition-all"
                           >
                             <Plus size={20} strokeWidth={3} />
-                            <span className="text-[9px] font-bold mt-1">הוסף</span>
+                            <span className="text-[9px] font-bold mt-1">{tr("הוסף")}</span>
                           </button>
                         )}
                       </div>
@@ -2780,14 +2781,14 @@ const ModifierModal = (props) => {
                         if (!linkingItem) return null;
                         return (
                           <div className="mt-3 bg-slate-50 rounded-xl border border-slate-200 p-3">
-                            <p className="text-[11px] font-bold text-slate-500 mb-2">🔗 קישור &quot;{linkingItem.name}&quot; לפריט מלאי:</p>
+                            <p className="text-[11px] font-bold text-slate-500 mb-2">{tr("🔗 קישור \"")}{linkingItem.name}{tr("\" לפריט מלאי:")}</p>
                             <input
                               type="text"
                               value={linkSearch}
                               onChange={e => setLinkSearch(e.target.value)}
-                              placeholder="חפש פריט מלאי..."
+                              placeholder={tr("חפש פריט מלאי...")}
                               className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm focus:border-orange-400 outline-none"
-                              dir="rtl"
+                              dir={uiDir()}
                               lang="he"
                               autoFocus
                             />
@@ -2821,7 +2822,7 @@ const ModifierModal = (props) => {
                                     </button>
                                   ))}
                                 {inventoryOptions.filter(opt => opt.name?.toLowerCase().includes(linkSearch.toLowerCase())).length === 0 && (
-                                  <div className="px-3 py-2 text-sm text-slate-400 text-center">לא נמצאו פריטים</div>
+                                  <div className="px-3 py-2 text-sm text-slate-400 text-center">{tr("לא נמצאו פריטים")}</div>
                                 )}
                               </div>
                             )}
@@ -2834,13 +2835,13 @@ const ModifierModal = (props) => {
                   {/* Empty State — No Groups */}
                   {editGroups.length === 0 && !showGroupPicker && (
                     <div className="p-5 text-center bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
-                      <p className="font-bold text-slate-500 text-sm">אין קבוצות מודיפיירים</p>
-                      <p className="text-[11px] text-slate-400 mt-1">הוסף קבוצה כדי להגדיר אפשרויות לפריט זה</p>
+                      <p className="font-bold text-slate-500 text-sm">{tr("אין קבוצות מודיפיירים")}</p>
+                      <p className="text-[11px] text-slate-400 mt-1">{tr("הוסף קבוצה כדי להגדיר אפשרויות לפריט זה")}</p>
                       <button
                         onClick={() => setShowGroupPicker(true)}
                         className="mt-3 mx-auto px-4 py-2 rounded-xl bg-orange-100 border-2 border-dashed border-orange-300 text-orange-500 font-bold text-sm hover:bg-orange-200 active:scale-90 transition-all"
                       >
-                        + הוסף קבוצה
+                        {tr("+ הוסף קבוצה")}
                       </button>
                     </div>
                   )}
@@ -2851,8 +2852,8 @@ const ModifierModal = (props) => {
             {/* Empty State Message — Normal Mode */}
             {!isEditMode && (optionGroups || []).length === 0 && !isLoadingOptions && (
               <div className="p-4 text-center text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200 mb-4">
-                <p className="font-medium">אין תוספות מובנות לפריט זה</p>
-                <p className="text-xs mt-1">אבל אפשר לכתוב הערות חופשיות למטה 👇</p>
+                <p className="font-medium">{tr("אין תוספות מובנות לפריט זה")}</p>
+                <p className="text-xs mt-1">{tr("אבל אפשר לכתוב הערות חופשיות למטה 👇")}</p>
               </div>
             )}
 
@@ -2871,7 +2872,7 @@ const ModifierModal = (props) => {
                   {/* Foam Column */}
                   {foamGroup && (
                     <div className="space-y-1.5 min-w-[140px]">
-                      <p className="text-xs text-slate-400 text-center mb-1">קצף</p>
+                      <p className="text-xs text-slate-400 text-center mb-1">{tr("קצף")}</p>
                       {foamGroup.values?.filter(v => {
                         const name = (v.name || '').toLowerCase();
                         if (foamGroup.show_default === false && (v.is_default || name.includes('רגיל') || name.includes('default'))) return false;
@@ -2903,7 +2904,7 @@ const ModifierModal = (props) => {
                   {/* Temperature Column */}
                   {tempGroup && (
                     <div className="space-y-1.5 min-w-[140px]">
-                      <p className="text-xs text-slate-400 text-center mb-1">טמפרטורה</p>
+                      <p className="text-xs text-slate-400 text-center mb-1">{tr("טמפרטורה")}</p>
                       {tempGroup.values?.filter(v => {
                         const name = (v.name || '').toLowerCase();
                         if (tempGroup.show_default === false && (v.is_default || name.includes('רגיל') || name.includes('default'))) return false;
@@ -2935,7 +2936,7 @@ const ModifierModal = (props) => {
                   {/* Base Column */}
                   {baseGroup && (
                     <div className="space-y-1.5 min-w-[140px]">
-                      <p className="text-xs text-slate-400 text-center mb-1">בסיס</p>
+                      <p className="text-xs text-slate-400 text-center mb-1">{tr("בסיס")}</p>
                       {baseGroup.values?.filter(v => {
                         const name = (v.name || '').toLowerCase();
                         if (baseGroup.show_default === false && (v.is_default || name.includes('רגיל') || name.includes('default'))) return false;
@@ -2967,7 +2968,7 @@ const ModifierModal = (props) => {
                   {/* Strength Column */}
                   {strengthGroup && (
                     <div className="space-y-1.5 min-w-[140px]">
-                      <p className="text-xs text-slate-400 text-center mb-1">חוזק</p>
+                      <p className="text-xs text-slate-400 text-center mb-1">{tr("חוזק")}</p>
                       {strengthGroup.values?.filter(v => {
                         const name = (v.name || '').toLowerCase();
                         if (strengthGroup.show_default === false && (v.is_default || name.includes('רגיל') || name.includes('default'))) return false;
@@ -3127,25 +3128,25 @@ const ModifierModal = (props) => {
             {!isEditMode && <section className="mt-2">
               {(() => {
                 const specialOptions = [];
-                const isCoffeeItem = selectedItem?.name?.includes('אספרסו') ||
-                  selectedItem?.name?.includes('הפוך') ||
-                  selectedItem?.name?.includes('מוקה') ||
-                  selectedItem?.name?.includes('אמריקנו');
+                const isCoffeeItem = selectedItem?.name?.includes(tr("אספרסו")) ||
+                  selectedItem?.name?.includes(tr("הפוך")) ||
+                  selectedItem?.name?.includes(tr("מוקה")) ||
+                  selectedItem?.name?.includes(tr("אמריקנו"));
 
                 [...(optionGroups || [])].forEach(group => {
                   group.values?.forEach(val => {
-                    if (val.name?.includes('מפורק')) {
+                    if (val.name?.includes(tr("מפורק"))) {
                       specialOptions.push({ ...val, groupId: group.id });
                     }
-                    if (val.name?.includes('נטול') && isCoffeeItem) {
+                    if (val.name?.includes(tr("נטול")) && isCoffeeItem) {
                       specialOptions.push({ ...val, groupId: group.id });
                     }
                   });
                 });
 
                 specialOptions.sort((a, b) => {
-                  const aIsDecaf = a.name?.includes('נטול');
-                  const bIsDecaf = b.name?.includes('נטול');
+                  const aIsDecaf = a.name?.includes(tr("נטול"));
+                  const bIsDecaf = b.name?.includes(tr("נטול"));
                   if (aIsDecaf && !bIsDecaf) return -1;
                   if (!aIsDecaf && bIsDecaf) return 1;
                   return 0;
@@ -3167,7 +3168,7 @@ const ModifierModal = (props) => {
                              : String(currentSelection) === String(value.id);
                            const IconComponent = getIconForValue(value.name || '', '');
                            const effectivePrice = value.priceAdjustment || 0;
-                           const displayName = value.name.includes('נטול') ? 'נטול קפאין' : 'מפורק';
+                           const displayName = value.name.includes('נטול') ? tr("נטול קפאין") : tr("מפורק");
 
                            return (
                              <button
@@ -3203,7 +3204,7 @@ const ModifierModal = (props) => {
                           value={orderNote}
                           onChange={(e) => setOrderNote(e.target.value)}
                           maxLength={50}
-                          placeholder="הוסף הערה"
+                          placeholder={tr("הוסף הערה")}
                           className={`w-full h-full bg-transparent text-center font-bold text-sm focus:outline-none px-2 placeholder:text-slate-400 ${orderNote.length > 0 ? 'text-orange-600' : 'text-slate-800'
                             }`}
                         />
@@ -3278,7 +3279,7 @@ const ModifierModal = (props) => {
                   className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-gradient-to-r from-sky-50 to-orange-50 border border-sky-200/60 text-sky-700 font-bold text-sm hover:from-sky-100 hover:to-orange-100 active:scale-[0.98] transition-all duration-200"
                 >
                   <Camera size={18} strokeWidth={2.5} />
-                  <span>📷 למד מוצר</span>
+                  <span>{tr("📷 למד מוצר")}</span>
                   {vectorCount > 0 && (
                     <span className="text-[10px] bg-sky-200/60 text-sky-700 px-2 py-0.5 rounded-full font-black">
                       {vectorCount}/{maxVectors}
@@ -3297,7 +3298,7 @@ const ModifierModal = (props) => {
                   disabled={isSaving}
                   className="w-1/3 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold transition-colors active:scale-95 disabled:opacity-50"
                 >
-                  ביטול
+                  {tr("ביטול")}
                 </button>
                 <button
                   onClick={handleSaveEdits}
@@ -3311,11 +3312,11 @@ const ModifierModal = (props) => {
                   }`}
                 >
                   {editSuccess ? (
-                    <><CheckCircle2 size={18} /> נשמר בהצלחה!</>
+                    <><CheckCircle2 size={18} />{" "}{tr("נשמר בהצלחה!")}</>
                   ) : isSaving ? (
-                    <><Loader2 size={18} className="animate-spin" /> שומר...</>
+                    <><Loader2 size={18} className="animate-spin" />{" "}{tr("שומר...")}</>
                   ) : (
-                    <><Save size={18} /> {selectedItem?._isNewProduct ? 'צור מוצר חדש' : 'שמור שינויים'}</>
+                    <><Save size={18} /> {selectedItem?._isNewProduct ? tr("צור מוצר חדש") : tr("שמור שינויים")}</>
                   )}
                 </button>
               </div>
@@ -3325,7 +3326,7 @@ const ModifierModal = (props) => {
                   onClick={onClose}
                   className="w-1/3 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold transition-colors active:scale-95"
                 >
-                  ביטול
+                  {tr("ביטול")}
                 </button>
                 <button
                   onClick={handleAdd}
@@ -3338,12 +3339,12 @@ const ModifierModal = (props) => {
                 >
                   <span>
                     {selectedItem?.is_in_stock === false || selectedItem?.available === false
-                      ? "מחוץ למלאי"
+                      ? tr("מחוץ למלאי")
                       : isConditional && !clerkChoice 
-                        ? "בחר מצב הכנה" 
+                        ? tr("בחר מצב הכנה") 
                         : aiDetection 
-                          ? "אשר וקנה ✓" 
-                          : "הוסף להזמנה"}
+                          ? tr("אשר וקנה ✓") 
+                          : tr("הוסף להזמנה")}
                   </span>
                   <div className={`flex items-center gap-2 px-3 py-1 rounded-xl ${
                      ((isConditional && !clerkChoice) || selectedItem?.is_in_stock === false || selectedItem?.available === false) ? "bg-slate-100" : "bg-white/15"
@@ -3359,7 +3360,7 @@ const ModifierModal = (props) => {
 
           {/* ═══ BACK FACE — Training UI (Light Theme) ═══ */}
           <div
-            dir="rtl"
+            dir={uiDir()}
             style={{
               display: showTraining ? 'flex' : 'none',
             }}
@@ -3372,7 +3373,7 @@ const ModifierModal = (props) => {
                   <Camera size={16} className="text-sky-600" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-800">למידת מוצר</h3>
+                  <h3 className="text-sm font-bold text-slate-800">{tr("למידת מוצר")}</h3>
                   <p className="text-[11px] text-slate-500">{selectedItem?.name}</p>
                 </div>
               </div>
@@ -3387,7 +3388,7 @@ const ModifierModal = (props) => {
             {/* Vector Progress */}
             <div className="px-5 pt-4 pb-2">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold text-slate-500">וקטורים שנלמדו</span>
+                <span className="text-[11px] font-bold text-slate-500">{tr("וקטורים שנלמדו")}</span>
                 <span className={`text-[11px] font-black tabular-nums ${vectorCount >= maxVectors ? 'text-emerald-600' : 'text-sky-600'}`}>
                   {vectorCount} / {maxVectors}
                 </span>
@@ -3412,8 +3413,8 @@ const ModifierModal = (props) => {
                 })}
               </div>
               <div className="flex justify-between mt-1.5">
-                <span className="text-[9px] text-sky-500 font-semibold">← חזית (5)</span>
-                <span className="text-[9px] text-orange-500 font-semibold">גב (5) →</span>
+                <span className="text-[9px] text-sky-500 font-semibold">{tr("← חזית (5)")}</span>
+                <span className="text-[9px] text-orange-500 font-semibold">{tr("גב (5) →")}</span>
               </div>
             </div>
 
@@ -3427,7 +3428,7 @@ const ModifierModal = (props) => {
                   <div className="absolute inset-0 bg-sky-500/20 flex items-center justify-center backdrop-blur-[1px]">
                     <div className="flex items-center gap-2 bg-sky-600/90 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-lg">
                       <Loader2 size={16} className="animate-spin" />
-                      <span>מצלם...</span>
+                      <span>{tr("מצלם...")}</span>
                     </div>
                   </div>
                 )}
@@ -3435,7 +3436,7 @@ const ModifierModal = (props) => {
                   <div className="absolute inset-0 bg-orange-500/20 flex items-center justify-center backdrop-blur-[1px]">
                     <div className="flex items-center gap-2 bg-orange-600/90 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-lg">
                       <Loader2 size={16} className="animate-spin" />
-                      <span>{trainingStatus === 'storing' ? 'שומר...' : 'מעבד AI...'}</span>
+                      <span>{trainingStatus === 'storing' ? tr("שומר...") : tr("מעבד AI...")}</span>
                     </div>
                   </div>
                 )}
@@ -3443,7 +3444,7 @@ const ModifierModal = (props) => {
                   <div className="absolute inset-0 bg-emerald-500/20 flex items-center justify-center backdrop-blur-[1px]">
                     <div className="flex items-center gap-2 bg-emerald-600/90 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-lg">
                       <CheckCircle2 size={16} />
-                      <span>נלמד! ({vectorCount}/{maxVectors})</span>
+                      <span>{tr("נלמד! (")}{vectorCount}/{maxVectors})</span>
                     </div>
                   </div>
                 )}
@@ -3452,7 +3453,7 @@ const ModifierModal = (props) => {
                     <div className="flex flex-col items-center gap-1 bg-red-600/90 text-white px-4 py-2 rounded-xl shadow-lg">
                       <div className="flex items-center gap-2 text-sm font-bold">
                         <AlertCircle size={16} />
-                        <span>שגיאה</span>
+                        <span>{tr("שגיאה")}</span>
                       </div>
                       {errorDetail && (
                         <span className="text-[10px] text-red-100 max-w-[200px] text-center">{errorDetail}</span>
@@ -3465,7 +3466,7 @@ const ModifierModal = (props) => {
 
             {/* Guidance */}
             <p className="text-[10px] text-slate-400 text-center px-5 leading-relaxed font-medium">
-              מומלץ לצלם 5 תמונות של <span className="text-sky-600 font-bold">חזית</span> המוצר ו-5 תמונות של <span className="text-orange-600 font-bold">גב</span> המוצר מזוויות שונות
+              {tr("מומלץ לצלם 5 תמונות של")}{" "}<span className="text-sky-600 font-bold">{tr("חזית")}</span>{" "}{tr("המוצר ו-5 תמונות של")}{" "}<span className="text-orange-600 font-bold">{tr("גב")}</span>{" "}{tr("המוצר מזוויות שונות")}
             </p>
 
             {/* Footer */}
@@ -3473,17 +3474,17 @@ const ModifierModal = (props) => {
               {vectorCount > 0 && trainingStatus === 'idle' && (
                 <button
                   onClick={() => {
-                    if (window.confirm(`למחוק את כל ${vectorCount} הוקטורים של "${selectedItem?.name}"? \nהמוצר לא יזוהה עד שתלמד אותו מחדש.`)) {
+                    if (window.confirm(tr("למחוק את כל {0} הוקטורים של \"{1}\"? \nהמוצר לא יזוהה עד שתלמד אותו מחדש.", vectorCount, selectedItem?.name))) {
                       const itemId = selectedItem?.id || selectedItem?.menu_item_id;
                       const bId = businessId || selectedItem?.business_id;
                       if (itemId && bId) resetVectors(itemId, bId);
                     }
                   }}
                   className="h-12 px-4 rounded-2xl bg-red-50 hover:bg-red-100 border border-red-200 flex items-center justify-center gap-2 transition-colors"
-                  title="אפס למידה"
+                  title={tr("אפס למידה")}
                 >
                   <span className="text-sm">🗑️</span>
-                  <span className="text-xs font-bold text-red-500">אפס</span>
+                  <span className="text-xs font-bold text-red-500">{tr("אפס")}</span>
                 </button>
               )}
               <button
@@ -3504,19 +3505,19 @@ const ModifierModal = (props) => {
                         : 'bg-gradient-to-r from-sky-500 to-orange-500 text-white shadow-lg shadow-sky-200 hover:shadow-xl'
                 }`}
               >
-                {trainingStatus === 'idle' && vectorCount >= maxVectors && <><CheckCircle2 size={16} /> מלא! צלם להחלפה</>}
-                {trainingStatus === 'idle' && vectorCount < maxVectors && <><Camera size={16} /> צלם ולמד ({vectorCount + 1}/{maxVectors})</>}
-                {trainingStatus === 'capturing' && <><Loader2 size={16} className="animate-spin" /> מצלם...</>}
-                {(trainingStatus === 'processing' || trainingStatus === 'storing') && <><Loader2 size={16} className="animate-spin" /> מעבד...</>}
-                {trainingStatus === 'success' && <><CheckCircle2 size={16} /> נלמד! המשך צילום</>}
-                {trainingStatus === 'error' && <><AlertCircle size={16} /> נסה שוב</>}
+                {trainingStatus === 'idle' && vectorCount >= maxVectors && <><CheckCircle2 size={16} />{" "}{tr("מלא! צלם להחלפה")}</>}
+                {trainingStatus === 'idle' && vectorCount < maxVectors && <><Camera size={16} />{" "}{tr("צלם ולמד (")}{vectorCount + 1}/{maxVectors})</>}
+                {trainingStatus === 'capturing' && <><Loader2 size={16} className="animate-spin" />{" "}{tr("מצלם...")}</>}
+                {(trainingStatus === 'processing' || trainingStatus === 'storing') && <><Loader2 size={16} className="animate-spin" />{" "}{tr("מעבד...")}</>}
+                {trainingStatus === 'success' && <><CheckCircle2 size={16} />{" "}{tr("נלמד! המשך צילום")}</>}
+                {trainingStatus === 'error' && <><AlertCircle size={16} />{" "}{tr("נסה שוב")}</>}
               </button>
             </div>
           </div>{/* END back face */}
 
           {/* ═══ BACK FACE — Recipe Management UI (Warm Theme) ═══ */}
           <div
-            dir="rtl"
+            dir={uiDir()}
             style={{
               display: showRecipe ? 'flex' : 'none',
             }}
@@ -3530,7 +3531,7 @@ const ModifierModal = (props) => {
                 </div>
                 <div>
                   <h3 className="font-black text-[15px] text-slate-800">{selectedItem?.name || ''}</h3>
-                  <p className="text-[11px] text-slate-400 font-medium">ניהול מתכון</p>
+                  <p className="text-[11px] text-slate-400 font-medium">{tr("ניהול מתכון")}</p>
                 </div>
               </div>
               <button
@@ -3548,7 +3549,7 @@ const ModifierModal = (props) => {
                 <Search size={16} className="text-amber-400 flex-shrink-0" />
                 <input
                   type="text"
-                  placeholder="חפש רכיב מהמלאי..."
+                  placeholder={tr("חפש רכיב מהמלאי...")}
                   value={ingredientSearch}
                   onChange={(e) => {
                     setIngredientSearch(e.target.value);
@@ -3586,7 +3587,7 @@ const ModifierModal = (props) => {
                     ))
                   }
                   {inventoryOptions.filter(opt => opt.name?.toLowerCase().includes(ingredientSearch.toLowerCase())).length === 0 && (
-                    <div className="px-4 py-3 text-sm text-slate-400 text-center">לא נמצאו רכיבים</div>
+                    <div className="px-4 py-3 text-sm text-slate-400 text-center">{tr("לא נמצאו רכיבים")}</div>
                   )}
                 </div>
               )}
@@ -3598,7 +3599,7 @@ const ModifierModal = (props) => {
               {recipeLoading && (
                 <div className="flex items-center justify-center py-8 gap-2 text-amber-500">
                   <Loader2 size={20} className="animate-spin" />
-                  <span className="text-sm font-medium">טוען מתכון...</span>
+                  <span className="text-sm font-medium">{tr("טוען מתכון...")}</span>
                 </div>
               )}
 
@@ -3612,8 +3613,8 @@ const ModifierModal = (props) => {
                     <div className="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center">
                       <BookOpen size={24} className="text-amber-300" />
                     </div>
-                    <p className="text-sm font-medium">אין רכיבים במתכון</p>
-                    <p className="text-[11px] text-slate-300">חפש והוסף רכיבים מהמלאי</p>
+                    <p className="text-sm font-medium">{tr("אין רכיבים במתכון")}</p>
+                    <p className="text-[11px] text-slate-300">{tr("חפש והוסף רכיבים מהמלאי")}</p>
                   </div>
                 );
               })()}
@@ -3712,7 +3713,7 @@ const ModifierModal = (props) => {
                               <div className="flex-1 min-w-0">
                                 <span className="text-sm font-semibold text-slate-700 block truncate">{finalActiveItem.name}</span>
                                 <span className="text-[10px] text-slate-400">
-                                  {finalActiveItem.unit} | ₪{(finalActiveItem.price * 1000).toFixed(2)}/{finalActiveItem.unit === 'יח׳' ? 'יח׳' : 'ליטר'}
+                                  {finalActiveItem.unit} | ₪{(finalActiveItem.price * 1000).toFixed(2)}/{finalActiveItem.unit === 'יח׳' ? tr("יח׳") : tr("ליטר")}
                                 </span>
                               </div>
                               <div className="flex items-center gap-1.5 bg-amber-50 rounded-lg px-1.5 py-1">
@@ -3777,7 +3778,7 @@ const ModifierModal = (props) => {
                         <div key={`additive-${group.id || groupIdx}`} className="space-y-2">
                           <div className="flex items-center px-1 mb-1">
                             <span className="text-[12px] font-bold text-emerald-500 uppercase tracking-wide">
-                              {group.icon || '➕'} {group.name} (אופציונלי)
+                              {group.icon || '➕'} {group.name}{" "}{tr("(אופציונלי)")}
                             </span>
                           </div>
                           {groupItems.map(item => {
@@ -3788,7 +3789,7 @@ const ModifierModal = (props) => {
                               <div key={item.id} className="flex items-center gap-2 bg-emerald-50/50 rounded-xl border border-emerald-100/60 px-3 py-2 shadow-sm">
                                 <div className="flex-1 min-w-0">
                                   <span className="text-sm font-semibold text-slate-700 block truncate">{invOpt.name || item.name}</span>
-                                  <span className="text-[10px] text-slate-400">{invOpt.unit || ''} | ₪{(invOpt.cost_per_unit || 0).toFixed(2)}/{invOpt.unit || 'יח׳'}</span>
+                                  <span className="text-[10px] text-slate-400">{invOpt.unit || ''} | ₪{(invOpt.cost_per_unit || 0).toFixed(2)}/{invOpt.unit || tr("יח׳")}</span>
                                 </div>
                                 <span className="text-[11px] font-bold text-emerald-600">+₪{cost.toFixed(2)}</span>
                               </div>
@@ -3822,10 +3823,10 @@ const ModifierModal = (props) => {
                 return (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between px-1 mb-2">
-                    <span className="text-[12px] font-bold text-slate-500 uppercase tracking-wide">רכיבים ({filteredIngredients.length})</span>
-                    {recipeSaveStatus === 'saving' && <span className="text-[11px] text-amber-500 flex items-center gap-1"><Loader2 size={12} className="animate-spin" /> שומר...</span>}
-                    {recipeSaveStatus === 'saved' && <span className="text-[11px] text-emerald-500 flex items-center gap-1"><CheckCircle2 size={12} /> נשמר!</span>}
-                    {recipeSaveStatus === 'error' && <span className="text-[11px] text-red-500 flex items-center gap-1"><AlertCircle size={12} /> שגיאה</span>}
+                    <span className="text-[12px] font-bold text-slate-500 uppercase tracking-wide">{tr("רכיבים (")}{filteredIngredients.length})</span>
+                    {recipeSaveStatus === 'saving' && <span className="text-[11px] text-amber-500 flex items-center gap-1"><Loader2 size={12} className="animate-spin" />{" "}{tr("שומר...")}</span>}
+                    {recipeSaveStatus === 'saved' && <span className="text-[11px] text-emerald-500 flex items-center gap-1"><CheckCircle2 size={12} />{" "}{tr("נשמר!")}</span>}
+                    {recipeSaveStatus === 'error' && <span className="text-[11px] text-red-500 flex items-center gap-1"><AlertCircle size={12} />{" "}{tr("שגיאה")}</span>}
                   </div>
                   
                   {filteredIngredients.map((ing) => {
@@ -3917,15 +3918,15 @@ const ModifierModal = (props) => {
                 return (
                   <div className="flex flex-col gap-1 mb-3 px-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-slate-600">עלות מתכון{variantItem && !variantItem.isDefault ? ` (עם ${variantItem.name || ''})` : ''}כוללת:</span>
+                      <span className="text-sm font-bold text-slate-600">{tr("עלות מתכון")}{variantItem && !variantItem.isDefault ? tr(" (עם {0})", variantItem.name || '') : ''}{tr("כוללת:")}</span>
                       <span className="text-lg font-black text-amber-700">
                         ₪{totalCost.toFixed(2)}
                       </span>
                     </div>
                     {modifierCost !== 0 && (
                       <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-slate-400">הפרש מודיפייר: {modifierCost > 0 ? '+' : ''}₪{modifierCost.toFixed(2)}</span>
-                        <span className="text-slate-400">בסיס: ₪{baseCost.toFixed(2)}</span>
+                        <span className="text-slate-400">{tr("הפרש מודיפייר:")}{" "}{modifierCost > 0 ? '+' : ''}₪{modifierCost.toFixed(2)}</span>
+                        <span className="text-slate-400">{tr("בסיס: ₪")}{baseCost.toFixed(2)}</span>
                       </div>
                     )}
                   </div>
@@ -3935,7 +3936,7 @@ const ModifierModal = (props) => {
                 onClick={() => setShowRecipe(false)}
                 className="w-full h-12 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-200 hover:shadow-xl"
               >
-                <Check size={16} /> חזור לפריט
+                <Check size={16} />{" "}{tr("חזור לפריט")}
               </button>
             </div>
           </div>{/* END recipe back face */}
@@ -3950,11 +3951,11 @@ const ModifierModal = (props) => {
           >
             <div 
               className="bg-white rounded-3xl p-6 max-w-sm w-full border border-slate-100 shadow-2xl flex flex-col gap-4 text-center font-heebo animate-in fade-in zoom-in-95 duration-200" 
-              dir="rtl"
+              dir={uiDir()}
               onClick={e => e.stopPropagation()}
             >
-              <h3 className="text-lg font-bold text-slate-800">העלאת תמונת מוצר</h3>
-              <p className="text-xs text-slate-400">בחר כיצד להוסיף תמונה למוצר</p>
+              <h3 className="text-lg font-bold text-slate-800">{tr("העלאת תמונת מוצר")}</h3>
+              <p className="text-xs text-slate-400">{tr("בחר כיצד להוסיף תמונה למוצר")}</p>
               
               {/* Checkbox for AI bg removal */}
               <label className="flex items-center gap-2.5 p-3 rounded-2xl bg-orange-50/50 border border-orange-100/50 cursor-pointer select-none text-right justify-start">
@@ -3965,8 +3966,8 @@ const ModifierModal = (props) => {
                   className="rounded border-orange-300 text-orange-600 focus:ring-orange-500 w-4 h-4"
                 />
                 <div className="flex flex-col">
-                  <span className="text-sm font-bold text-orange-950">נקה רקע בעזרת AI</span>
-                  <span className="text-[10px] text-orange-600/80 font-medium">הסר רקע אוטומטית למראה נקי ומקצועי</span>
+                  <span className="text-sm font-bold text-orange-950">{tr("נקה רקע בעזרת AI")}</span>
+                  <span className="text-[10px] text-orange-600/80 font-medium">{tr("הסר רקע אוטומטית למראה נקי ומקצועי")}</span>
                 </div>
               </label>
 
@@ -3980,14 +3981,14 @@ const ModifierModal = (props) => {
                   className="w-full h-12 rounded-2xl bg-orange-600 text-white font-bold hover:bg-orange-700 active:scale-95 transition-all flex items-center justify-center gap-2"
                 >
                   <ImagePlus size={18} />
-                  <span>בחירת תמונה מהגלריה או קובץ</span>
+                  <span>{tr("בחירת תמונה מהגלריה או קובץ")}</span>
                 </button>
 
                 <button
                   onClick={() => setShowImageUploadDialog(false)}
                   className="w-full h-12 rounded-2xl border border-slate-200 text-slate-500 font-medium hover:bg-slate-50 active:scale-95 transition-all mt-1"
                 >
-                  ביטול
+                  {tr("ביטול")}
                 </button>
               </div>
             </div>

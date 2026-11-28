@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { InventoryItem, Supplier } from '@/pages/ipad_inventory/types';
+import { tr } from '@/lib/i18n/tr';
 
 export const useInventoryData = (businessId?: string) => {
     const [items, setItems] = useState<InventoryItem[]>([]);
@@ -146,8 +147,8 @@ export const useInventoryData = (businessId?: string) => {
                     virtualItems.push({
                         id: menuItem.id,
                         name: menuItem.name,
-                        base_unit: menuItem.unit || 'יחידה',
-                        display_unit: menuItem.unit || 'יחידה',
+                        base_unit: menuItem.unit || tr("יחידה"),
+                        display_unit: menuItem.unit || tr("יחידה"),
                         current_stock: 0,
                         low_stock_threshold_units: 0,
                         supplier_id: null,

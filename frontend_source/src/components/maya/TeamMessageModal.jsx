@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, CheckSquare, Square, Search, Users, Shield, User, Loader2, MessageCircle, MessageSquare } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useCommunication } from '@/hooks/useCommunication';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const TeamMessageModal = ({ businessId, onClose, activeEmployee }) => {
     const [employees, setEmployees] = useState([]);
@@ -108,7 +109,7 @@ const TeamMessageModal = ({ businessId, onClose, activeEmployee }) => {
     };
 
     return (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" dir="rtl">
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" dir={uiDir()}>
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -120,9 +121,9 @@ const TeamMessageModal = ({ businessId, onClose, activeEmployee }) => {
                     <div>
                         <h2 className="text-lg font-bold text-white flex items-center gap-2">
                             <MessageCircle className="text-purple-400" size={20} />
-                            הודעה לצוות
+                            {tr("הודעה לצוות")}
                         </h2>
-                        <p className="text-xs text-slate-400">שלח עדכון חשוב לכולם או לקבוצות</p>
+                        <p className="text-xs text-slate-400">{tr("שלח עדכון חשוב לכולם או לקבוצות")}</p>
                     </div>
                     <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
                         <X size={20} />
@@ -136,8 +137,8 @@ const TeamMessageModal = ({ businessId, onClose, activeEmployee }) => {
                             <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-2">
                                 <Send className="text-green-400 w-8 h-8" />
                             </div>
-                            <h3 className="text-xl font-bold text-white">ההודעות נשלחו!</h3>
-                            <p className="text-slate-400 text-sm">סיכום שליחה ל-{results.length} אנשי צוות</p>
+                            <h3 className="text-xl font-bold text-white">{tr("ההודעות נשלחו!")}</h3>
+                            <p className="text-slate-400 text-sm">{tr("סיכום שליחה ל-")}{results.length}{" "}{tr("אנשי צוות")}</p>
                         </div>
 
                         <div className="space-y-2 text-right">
@@ -147,10 +148,10 @@ const TeamMessageModal = ({ businessId, onClose, activeEmployee }) => {
                                     {res.status === 'success' ? (
                                         <span className="text-xs px-2 py-1 rounded bg-green-500/20 text-green-400 flex items-center gap-1">
                                             {res.method === 'whatsapp' ? <MessageCircle size={12} /> : <MessageSquare size={12} />}
-                                            נשלח
+                                            {tr("נשלח")}
                                         </span>
                                     ) : (
-                                        <span className="text-xs px-2 py-1 rounded bg-red-500/20 text-red-400">נכשל</span>
+                                        <span className="text-xs px-2 py-1 rounded bg-red-500/20 text-red-400">{tr("נכשל")}</span>
                                     )}
                                 </div>
                             ))}
@@ -160,7 +161,7 @@ const TeamMessageModal = ({ businessId, onClose, activeEmployee }) => {
                             onClick={onClose}
                             className="mt-6 w-full py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold transition-all"
                         >
-                            סגור
+                            {tr("סגור")}
                         </button>
                     </div>
                 ) : (
@@ -170,9 +171,9 @@ const TeamMessageModal = ({ businessId, onClose, activeEmployee }) => {
                         {/* Filters */}
                         <div className="p-4 flex gap-2 overflow-x-auto border-b border-slate-800">
                             {[
-                                { id: 'all', label: 'כל הצוות', icon: Users },
-                                { id: 'manager', label: 'מנהלים בלבד', icon: Shield },
-                                { id: 'staff', label: 'עובדים', icon: User }
+                                { id: 'all', label: tr("כל הצוות"), icon: Users },
+                                { id: 'manager', label: tr("מנהלים בלבד"), icon: Shield },
+                                { id: 'staff', label: tr("עובדים"), icon: User }
                             ].map(tab => (
                                 <button
                                     key={tab.id}
@@ -193,11 +194,11 @@ const TeamMessageModal = ({ businessId, onClose, activeEmployee }) => {
                             {loading ? (
                                 <div className="flex flex-col items-center justify-center h-20 text-slate-500 gap-2">
                                     <Loader2 className="animate-spin" />
-                                    <span className="text-xs">טוען עובדים...</span>
+                                    <span className="text-xs">{tr("טוען עובדים...")}</span>
                                 </div>
                             ) : employees.length === 0 ? (
                                 <div className="text-center text-slate-500 py-8">
-                                    לא נמצאו עובדים ברשימה
+                                    {tr("לא נמצאו עובדים ברשימה")}
                                 </div>
                             ) : (
                                 employees.map(emp => {
@@ -239,13 +240,13 @@ const TeamMessageModal = ({ businessId, onClose, activeEmployee }) => {
                                 <textarea
                                     value={message}
                                     onChange={(e) => setMessage(e.target.value)}
-                                    placeholder="כתוב הודעה לצוות כאן..."
+                                    placeholder={tr("כתוב הודעה לצוות כאן...")}
                                     className="w-full bg-transparent text-white placeholder:text-slate-500 text-sm resize-none focus:outline-none min-h-[80px]"
                                     autoFocus
                                 />
                                 <div className="flex justify-between items-center mt-2 pt-2 border-t border-slate-800">
                                     <span className="text-xs text-slate-500">
-                                        ישלח ל-{selectedEmployees.length} נמענים
+                                        {tr("ישלח ל-")}{selectedEmployees.length}{" "}{tr("נמענים")}
                                     </span>
                                     <button
                                         onClick={handleSend}
@@ -253,12 +254,12 @@ const TeamMessageModal = ({ businessId, onClose, activeEmployee }) => {
                                         className="bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-purple-900/20 transition-all active:scale-95"
                                     >
                                         {sending ? <Loader2 className="animate-spin" size={16} /> : <Send size={16} />}
-                                        {sending ? 'שולח...' : 'שלח הודעה'}
+                                        {sending ? tr("שולח...") : tr("שלח הודעה")}
                                     </button>
                                 </div>
                             </div>
                             <div className="mt-2 text-[10px] text-slate-500 text-center">
-                                * המערכת תנסה לשלוח WhatsApp, ואם נכשל תשלח SMS
+                                {tr("* המערכת תנסה לשלוח WhatsApp, ואם נכשל תשלח SMS")}
                             </div>
                         </div>
                     </div>

@@ -2,6 +2,7 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import translationEN from "./locales/en.json";
 import translationHE from "./locales/he.json";
+import translationAR from "./locales/ar.json";
 
 const getTranslation = (imported) => {
   if (imported && typeof imported === 'object' && 'default' in imported) {
@@ -17,22 +18,16 @@ const resources = {
   he: {
     translation: getTranslation(translationHE),
   },
+  ar: {
+    translation: getTranslation(translationAR),
+  },
 };
 
 const savedLanguage = typeof window !== 'undefined' ? localStorage.getItem('i18nextLng') : null;
-const deviceLanguage = typeof navigator !== 'undefined' 
-  ? (navigator.language || navigator.userLanguage || 'he').split('-')[0]
-  : 'he';
-
 let defaultLanguage = 'he';
 if (savedLanguage) {
   const code = savedLanguage.split('-')[0].toLowerCase();
-  if (['he', 'en'].includes(code)) {
-    defaultLanguage = code;
-  }
-} else {
-  const code = deviceLanguage.split('-')[0].toLowerCase();
-  if (['he', 'en'].includes(code)) {
+  if (['he', 'en', 'ar'].includes(code)) {
     defaultLanguage = code;
   }
 }

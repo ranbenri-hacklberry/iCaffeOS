@@ -17,6 +17,7 @@ import {
     RefreshCw, ArrowRight, Bell, BellOff,
     LayoutGrid, Truck
 } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 // Columns to show
 const STAFF_COLUMNS = ['new', 'in_prep', 'ready', 'shipped'];
@@ -118,11 +119,11 @@ export default function KanbanPage() {
             setPaymentModal({ show: false, order: null });
 
             // 🆕 Show Success Toast
-            setToast({ message: 'התשלום עודכן בהצלחה!', type: 'success' });
+            setToast({ message: tr("התשלום עודכן בהצלחה!"), type: 'success' });
             setTimeout(() => setToast(null), 3000);
         } catch (error) {
             console.error('❌ Error confirming payment:', error);
-            setToast({ message: 'שגיאה באישור התשלום', type: 'error' });
+            setToast({ message: tr("שגיאה באישור התשלום"), type: 'error' });
             setTimeout(() => setToast(null), 3000);
         }
     };
@@ -142,7 +143,7 @@ export default function KanbanPage() {
             setPaymentModal({ show: false, order: null });
         } catch (error) {
             console.error('Error rejecting payment:', error);
-            alert('שגיאה בביטול האישור');
+            alert(tr("שגיאה בביטול האישור"));
         }
     };
 
@@ -157,16 +158,16 @@ export default function KanbanPage() {
                 });
 
                 // 🆕 Show Success Toast
-                setToast({ message: 'אישור התשלום אושר!', type: 'success' });
+                setToast({ message: tr("אישור התשלום אושר!"), type: 'success' });
                 setTimeout(() => setToast(null), 3000);
             } catch (err) {
                 console.error('Error approving payment proof:', err);
-                setToast({ message: 'שגיאה באישור התשלום', type: 'error' });
+                setToast({ message: tr("שגיאה באישור התשלום"), type: 'error' });
                 setTimeout(() => setToast(null), 3000);
             }
         } else if (action === 'reject') {
             await handlePaymentRejected(orderId);
-            setToast({ message: 'אישור התשלום נדחה', type: 'info' });
+            setToast({ message: tr("אישור התשלום נדחה"), type: 'info' });
             setTimeout(() => setToast(null), 3000);
         }
     };
@@ -192,7 +193,7 @@ export default function KanbanPage() {
     };
 
     return (
-        <div className="h-screen flex flex-col bg-slate-50 font-heebo relative overflow-hidden" dir="rtl">
+        <div className="h-screen flex flex-col bg-slate-50 font-heebo relative overflow-hidden" dir={uiDir()}>
             {/* Professional Background Pattern */}
             <div className="absolute inset-0 z-0 pointer-events-none opacity-[0.03]"
                 style={{ backgroundImage: 'radial-gradient(#475569 1px, transparent 1px)', backgroundSize: '24px 24px' }}></div>
@@ -209,10 +210,10 @@ export default function KanbanPage() {
                     </button>
                     <div className="flex flex-col">
                         <div className="flex items-center gap-2">
-                            <h1 className="text-2xl font-black text-slate-900 tracking-tight leading-none">קנבן הזמנות</h1>
+                            <h1 className="text-2xl font-black text-slate-900 tracking-tight leading-none">{tr("קנבן הזמנות")}</h1>
                             <span className="text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded-lg shadow-sm shadow-blue-200">PRO V2.2</span>
                         </div>
-                        <p className="text-xs text-slate-400 font-bold mt-1">ניהול זרימת עבודה חכם</p>
+                        <p className="text-xs text-slate-400 font-bold mt-1">{tr("ניהול זרימת עבודה חכם")}</p>
                     </div>
                 </div>
 
@@ -223,7 +224,7 @@ export default function KanbanPage() {
                         className="flex items-center gap-2 px-5 py-2.5 bg-slate-900 text-white rounded-2xl font-black shadow-lg shadow-slate-200 hover:bg-slate-800 transition-all active:scale-95 border border-slate-700"
                     >
                         <LayoutGrid size={18} />
-                        <span>הזמנה חדשה</span>
+                        <span>{tr("הזמנה חדשה")}</span>
                     </button>
 
                     <div className="h-8 w-px bg-slate-200 mx-1"></div>
@@ -232,7 +233,7 @@ export default function KanbanPage() {
                     {pendingAlertOrders.length > 0 && (
                         <div className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-2xl text-sm font-black shadow-lg shadow-blue-200 animate-pulse border border-blue-500">
                             <Bell size={16} className="fill-white" />
-                            <span>{pendingAlertOrders.length} אונליין חדשות</span>
+                            <span>{pendingAlertOrders.length}{" "}{tr("אונליין חדשות")}</span>
                         </div>
                     )}
 
@@ -243,7 +244,7 @@ export default function KanbanPage() {
                         <button
                             onClick={() => setAlertsEnabled(!alertsEnabled)}
                             className={`p-2.5 rounded-xl transition-all border shadow-sm ${alertsEnabled ? 'bg-blue-50 text-blue-600 border-blue-100' : 'bg-slate-50 text-slate-400 border-slate-200'}`}
-                            title={alertsEnabled ? 'כבה התראות' : 'הפעל התראות'}
+                            title={alertsEnabled ? tr("כבה התראות") : tr("הפעל התראות")}
                         >
                             {alertsEnabled ? <Bell size={20} /> : <BellOff size={20} />}
                         </button>
@@ -265,7 +266,7 @@ export default function KanbanPage() {
                     <div className="h-full flex items-center justify-center">
                         <div className="flex flex-col items-center gap-3 text-slate-400">
                             <RefreshCw size={40} className="animate-spin text-blue-500" />
-                            <span className="font-black text-lg">טוען נתונים...</span>
+                            <span className="font-black text-lg">{tr("טוען נתונים...")}</span>
                         </div>
                     </div>
                 ) : (
@@ -309,7 +310,7 @@ export default function KanbanPage() {
                         try {
                             await updateStatus(orderId, 'delivered');
                             setPaymentModal({ show: false, order: null });
-                            setToast({ message: 'ההזמנה הועברה לארכיון', type: 'info' });
+                            setToast({ message: tr("ההזמנה הועברה לארכיון"), type: 'info' });
                             setTimeout(() => setToast(null), 3000);
                         } catch (err) {
                             console.error('Failed to move to history:', err);

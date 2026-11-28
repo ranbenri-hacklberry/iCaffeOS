@@ -12,6 +12,7 @@ import OrderCard from '@/pages/kds/components/OrderCard';
 import {
     ArrowRight, Truck, RefreshCw, AlertTriangle, Package
 } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 export default function DriverPage() {
     const navigate = useNavigate();
@@ -60,21 +61,21 @@ export default function DriverPage() {
     // Access denied screen
     if (!hasAccess) {
         return (
-            <div className="h-screen flex items-center justify-center bg-gray-100 font-heebo" dir="rtl">
+            <div className="h-screen flex items-center justify-center bg-gray-100 font-heebo" dir={uiDir()}>
                 <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md text-center">
                     <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
                         <AlertTriangle size={32} className="text-red-500" />
                     </div>
-                    <h2 className="text-xl font-black text-gray-800 mb-2">אין גישה</h2>
-                    <p className="text-gray-600 mb-6">אין לך הרשאות נהג משלוחים.</p>
-                    <button onClick={() => navigate('/mode-selection')} className="px-6 py-3 bg-gray-900 text-white rounded-xl font-bold">חזור</button>
+                    <h2 className="text-xl font-black text-gray-800 mb-2">{tr("אין גישה")}</h2>
+                    <p className="text-gray-600 mb-6">{tr("אין לך הרשאות נהג משלוחים.")}</p>
+                    <button onClick={() => navigate('/mode-selection')} className="px-6 py-3 bg-gray-900 text-white rounded-xl font-bold">{tr("חזור")}</button>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="h-screen flex flex-col bg-gray-900 font-heebo" dir="rtl">
+        <div className="h-screen flex flex-col bg-gray-900 font-heebo" dir={uiDir()}>
             {/* Header */}
             <header className="bg-gray-800 px-4 py-3 pb-6 flex flex-col gap-4 shrink-0 shadow-lg z-10">
                 <div className="flex items-center justify-between">
@@ -87,7 +88,7 @@ export default function DriverPage() {
                         </button>
                         <div className="flex items-center gap-2">
                             <Truck size={24} className="text-purple-400" />
-                            <h1 className="text-xl font-black text-white">מסך נהג</h1>
+                            <h1 className="text-xl font-black text-white">{tr("מסך נהג")}</h1>
                         </div>
                     </div>
 
@@ -110,7 +111,7 @@ export default function DriverPage() {
                             }`}
                     >
                         <div className="flex flex-col items-start z-10">
-                            <span className="text-xs font-bold opacity-80">לאיסוף מלקט</span>
+                            <span className="text-xs font-bold opacity-80">{tr("לאיסוף מלקט")}</span>
                             <span className="text-2xl font-black">{totalReady}</span>
                         </div>
                         <Package size={32} className={`z-10 ${activeTab === 'ready' ? 'opacity-100' : 'opacity-20'}`} />
@@ -127,7 +128,7 @@ export default function DriverPage() {
                             }`}
                     >
                         <div className="flex flex-col items-start z-10">
-                            <span className="text-xs font-bold opacity-80">בדרך ליעד</span>
+                            <span className="text-xs font-bold opacity-80">{tr("בדרך ליעד")}</span>
                             <span className="text-2xl font-black">{totalShipped}</span>
                         </div>
                         <Truck size={32} className={`z-10 ${activeTab === 'shipped' ? 'opacity-100' : 'opacity-20'}`} />
@@ -143,12 +144,12 @@ export default function DriverPage() {
                 {isLoading && currentList.length === 0 ? (
                     <div className="h-full flex items-center justify-center text-gray-500 flex-col gap-3">
                         <RefreshCw className="animate-spin" />
-                        <span>טוען...</span>
+                        <span>{tr("טוען...")}</span>
                     </div>
                 ) : currentList.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-gray-600 gap-4 opacity-50">
                         {activeTab === 'ready' ? <Package size={48} /> : <Truck size={48} />}
-                        <span className="font-bold text-lg">אין הזמנות {activeTab === 'ready' ? 'לאיסוף' : 'בדרך'}</span>
+                        <span className="font-bold text-lg">{tr("אין הזמנות")}{" "}{activeTab === 'ready' ? tr("לאיסוף") : tr("בדרך")}</span>
                     </div>
                 ) : (
                     <div className="space-y-4 pb-20">

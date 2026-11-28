@@ -8,6 +8,7 @@ import QueueModeModal from '@/components/music/QueueModeModal';
 import '@/styles/music.css';
 
 import { getBackendApiUrl, getCoverUrl } from '@/utils/apiUtils';
+import { tr } from '@/lib/i18n/tr';
 
 const MUSIC_API_URL = getBackendApiUrl();
 
@@ -73,9 +74,9 @@ const AlbumView = ({ album, onBack }) => {
         const hours = Math.floor(totalDuration / 3600);
         const mins = Math.floor((totalDuration % 3600) / 60);
         if (hours > 0) {
-            return `${hours} שעות ${mins} דקות`;
+            return tr("{0} שעות {1} דקות", hours, mins);
         }
-        return `${mins} דקות`;
+        return tr("{0} דקות", mins);
     };
 
     // Generate gradient based on album name - Wood Tones
@@ -131,7 +132,7 @@ const AlbumView = ({ album, onBack }) => {
 
                     {/* Info */}
                     <div className="flex-1 min-w-0">
-                        <p className="text-white/70 text-sm font-medium mb-1">אלבום</p>
+                        <p className="text-white/70 text-sm font-medium mb-1">{tr("אלבום")}</p>
                         <div className="flex items-center gap-4 mb-2">
                             <h1 className="text-white text-5xl font-black truncate drop-shadow-lg" dir="ltr" style={{ textAlign: 'right' }}>
                                 {album.name}
@@ -139,7 +140,7 @@ const AlbumView = ({ album, onBack }) => {
                             <button
                                 onClick={() => setQueueContext({ item: album, type: 'album' })}
                                 className="group relative"
-                                title="הוסף אלבום לתור"
+                                title={tr("הוסף אלבום לתור")}
                             >
                                 <div className="absolute inset-0 bg-white/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
                                 <div className="relative w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center transition-all group-hover:scale-110 group-hover:bg-white/20 group-active:scale-95 shadow-2xl">
@@ -148,14 +149,14 @@ const AlbumView = ({ album, onBack }) => {
                             </button>
                         </div>
                         <p className="text-white/80 text-lg mb-4">
-                            {album.artist?.name || 'אמן לא ידוע'}
+                            {album.artist?.name || tr("אמן לא ידוע")}
                         </p>
                         <div className="flex items-center gap-4 text-white/60 text-sm">
                             {album.release_year && (
                                 <span>{album.release_year}</span>
                             )}
                             <span>•</span>
-                            <span>{songs.length} שירים</span>
+                            <span>{songs.length}{" "}{tr("שירים")}</span>
                             <span>•</span>
                             <span className="flex items-center gap-1">
                                 <Clock className="w-4 h-4" />
@@ -179,7 +180,7 @@ const AlbumView = ({ album, onBack }) => {
                 ) : songs.length === 0 ? (
                     <div className="text-center py-12">
                         <Music className="w-12 h-12 text-white/20 mx-auto mb-4" />
-                        <p className="text-white/40">אין שירים באלבום זה</p>
+                        <p className="text-white/40">{tr("אין שירים באלבום זה")}</p>
                     </div>
                 ) : (
                     <div className="space-y-1">

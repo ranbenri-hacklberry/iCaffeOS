@@ -26,31 +26,32 @@ import {
     Cpu,
     Cloud
 } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 // Generation stages for status display
 const STAGES = {
-    IDLE: { id: 'idle', label: 'ממתין להוראות', icon: Sparkles, color: 'text-slate-400' },
-    THINKING: { id: 'thinking', label: 'מאיה חושבת על הפרומפט...', icon: Wand2, color: 'text-purple-500' },
-    GENERATING: { id: 'generating', label: 'יוצרת את התמונה...', icon: Camera, color: 'text-blue-500' },
-    COMPOSITING: { id: 'compositing', label: 'מוסיפה טקסט עברי...', icon: Type, color: 'text-amber-500' },
-    DONE: { id: 'done', label: 'מוכן!', icon: CheckCircle2, color: 'text-emerald-500' },
-    ERROR: { id: 'error', label: 'שגיאה', icon: AlertCircle, color: 'text-red-500' }
+    IDLE: { id: 'idle', label: tr("ממתין להוראות"), icon: Sparkles, color: 'text-slate-400' },
+    THINKING: { id: 'thinking', label: tr("מאיה חושבת על הפרומפט..."), icon: Wand2, color: 'text-purple-500' },
+    GENERATING: { id: 'generating', label: tr("יוצרת את התמונה..."), icon: Camera, color: 'text-blue-500' },
+    COMPOSITING: { id: 'compositing', label: tr("מוסיפה טקסט עברי..."), icon: Type, color: 'text-amber-500' },
+    DONE: { id: 'done', label: tr("מוכן!"), icon: CheckCircle2, color: 'text-emerald-500' },
+    ERROR: { id: 'error', label: tr("שגיאה"), icon: AlertCircle, color: 'text-red-500' }
 };
 
 // Style presets
 const STYLE_PRESETS = [
-    { id: 'modern', label: 'מודרני', prompt: 'minimalist, clean, modern design' },
-    { id: 'warm', label: 'חם ומזמין', prompt: 'warm lighting, cozy atmosphere, inviting' },
-    { id: 'luxury', label: 'יוקרתי', prompt: 'luxury, elegant, premium quality, golden accents' },
-    { id: 'fresh', label: 'רענן', prompt: 'fresh, vibrant colors, natural lighting' },
-    { id: 'street', label: 'סטריט', prompt: 'urban style, street food aesthetic, bold' }
+    { id: 'modern', label: tr("מודרני"), prompt: 'minimalist, clean, modern design' },
+    { id: 'warm', label: tr("חם ומזמין"), prompt: 'warm lighting, cozy atmosphere, inviting' },
+    { id: 'luxury', label: tr("יוקרתי"), prompt: 'luxury, elegant, premium quality, golden accents' },
+    { id: 'fresh', label: tr("רענן"), prompt: 'fresh, vibrant colors, natural lighting' },
+    { id: 'street', label: tr("סטריט"), prompt: 'urban style, street food aesthetic, bold' }
 ];
 
 // Image generation providers
 const IMAGE_PROVIDERS = [
-    { id: 'local', label: 'מקומי (ComfyUI)', icon: '🖥️', description: 'יצירה מקומית - ללא עלות, דורש ComfyUI' },
-    { id: 'canvas-design', label: 'סטודיו עיצוב', icon: '🎨', description: 'עיצוב מקצועי ברמת מוזיאון - ללא API key' },
-    { id: 'grok', label: 'xAI Grok', icon: '🚀', description: 'Aurora - מהיר ויצירתי, דורש API key' }
+    { id: 'local', label: tr("מקומי (ComfyUI)"), icon: '🖥️', description: tr("יצירה מקומית - ללא עלות, דורש ComfyUI") },
+    { id: 'canvas-design', label: tr("סטודיו עיצוב"), icon: '🎨', description: tr("עיצוב מקצועי ברמת מוזיאון - ללא API key") },
+    { id: 'grok', label: 'xAI Grok', icon: '🚀', description: tr("Aurora - מהיר ויצירתי, דורש API key") }
 ];
 
 const AdGenerator = ({ businessId, businessName, logoUrl }) => {
@@ -107,13 +108,13 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
 
         // Validate file type
         if (!file.type.startsWith('image/')) {
-            setError('נא לבחור קובץ תמונה');
+            setError(tr("נא לבחור קובץ תמונה"));
             return;
         }
 
         // Validate file size (max 10MB)
         if (file.size > 10 * 1024 * 1024) {
-            setError('גודל התמונה מקסימלי הוא 10MB');
+            setError(tr("גודל התמונה מקסימלי הוא 10MB"));
             return;
         }
 
@@ -141,7 +142,7 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
     // Generate the ad
     const handleGenerate = useCallback(async () => {
         if (!prompt.trim()) {
-            setError('נא להזין תיאור למבצע');
+            setError(tr("נא להזין תיאור למבצע"));
             return;
         }
 
@@ -167,7 +168,7 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                 })
             });
 
-            if (!thinkingRes.ok) throw new Error('שגיאה בעיבוד הפרומפט');
+            if (!thinkingRes.ok) throw new Error(tr("שגיאה בעיבוד הפרומפט"));
 
             const { enrichedPrompt: enriched, suggestedOverlay } = await thinkingRes.json();
             setEnrichedPrompt(enriched);
@@ -202,7 +203,7 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                 body: JSON.stringify(generatePayload)
             });
 
-            if (!generateRes.ok) throw new Error('שגיאה ביצירת התמונה');
+            if (!generateRes.ok) throw new Error(tr("שגיאה ביצירת התמונה"));
 
             const { imageBase64: rawImage, comfyJobId } = await generateRes.json();
             setProgress(70);
@@ -231,7 +232,7 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                     })
                 });
 
-                if (!compositeRes.ok) throw new Error('שגיאה בהוספת הטקסט');
+                if (!compositeRes.ok) throw new Error(tr("שגיאה בהוספת הטקסט"));
 
                 const compositeData = await compositeRes.json();
                 finalImage = compositeData.finalImage;
@@ -246,7 +247,7 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
         } catch (err) {
             console.error('Ad generation error:', err);
             setStage(STAGES.ERROR);
-            setError(err.message || 'שגיאה לא צפויה');
+            setError(err.message || tr("שגיאה לא צפויה"));
         }
     }, [prompt, overlayText, selectedStyle, selectedProvider, settings, businessId, businessName, logoUrl, seedImage]);
 
@@ -277,15 +278,15 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
     const isProcessing = ['thinking', 'generating', 'compositing'].includes(stage.id);
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 p-6" dir="rtl">
+        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 p-6" dir={uiDir()}>
             <div className="max-w-4xl mx-auto">
                 {/* Header */}
                 <div className="text-center mb-8">
                     <div className="inline-flex items-center gap-3 bg-white/10 backdrop-blur-sm px-6 py-3 rounded-full mb-4">
                         <Sparkles className="w-6 h-6 text-purple-400" />
-                        <span className="text-white font-bold text-lg">סוכנות פרסום דיגיטלית</span>
+                        <span className="text-white font-bold text-lg">{tr("סוכנות פרסום דיגיטלית")}</span>
                     </div>
-                    <p className="text-slate-400">יצירת חומרי שיווק מקצועיים בעברית - אוטומטית לחלוטין</p>
+                    <p className="text-slate-400">{tr("יצירת חומרי שיווק מקצועיים בעברית - אוטומטית לחלוטין")}</p>
                 </div>
 
                 <div className="grid lg:grid-cols-2 gap-6">
@@ -293,16 +294,16 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                     <div className="bg-white/5 backdrop-blur-md rounded-3xl p-6 border border-white/10">
                         <h2 className="text-white font-bold text-xl mb-4 flex items-center gap-2">
                             <Wand2 className="w-5 h-5 text-purple-400" />
-                            מה נפרסם היום?
+                            {tr("מה נפרסם היום?")}
                         </h2>
 
                         {/* Main Prompt Input */}
                         <div className="mb-4">
-                            <label className="text-slate-300 text-sm mb-2 block">תאר את המבצע או המוצר</label>
+                            <label className="text-slate-300 text-sm mb-2 block">{tr("תאר את המבצע או המוצר")}</label>
                             <textarea
                                 value={prompt}
                                 onChange={(e) => setPrompt(e.target.value)}
-                                placeholder="לדוגמה: מבצע קיץ - קפה קר ומאפה ב-25 ש״ח בלבד!"
+                                placeholder={tr("לדוגמה: מבצע קיץ - קפה קר ומאפה ב-25 ש״ח בלבד!")}
                                 className="w-full bg-white/10 border border-white/20 rounded-2xl p-4 text-white placeholder-slate-500 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all resize-none h-28"
                                 disabled={isProcessing}
                             />
@@ -310,12 +311,12 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
 
                         {/* Overlay Text (optional) */}
                         <div className="mb-4">
-                            <label className="text-slate-300 text-sm mb-2 block">טקסט לתמונה (אופציונלי)</label>
+                            <label className="text-slate-300 text-sm mb-2 block">{tr("טקסט לתמונה (אופציונלי)")}</label>
                             <input
                                 type="text"
                                 value={overlayText}
                                 onChange={(e) => setOverlayText(e.target.value)}
-                                placeholder="הטקסט שיופיע על התמונה"
+                                placeholder={tr("הטקסט שיופיע על התמונה")}
                                 className="w-full bg-white/10 border border-white/20 rounded-xl p-3 text-white placeholder-slate-500 focus:border-purple-500 transition-all"
                                 disabled={isProcessing}
                             />
@@ -325,7 +326,7 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                         <div className="mb-4">
                             <label className="text-slate-300 text-sm mb-2 block flex items-center gap-2">
                                 <Palette className="w-4 h-4" />
-                                סגנון
+                                {tr("סגנון")}
                             </label>
                             <div className="flex flex-wrap gap-2">
                                 {STYLE_PRESETS.map((style) => (
@@ -349,7 +350,7 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                         <div className="mb-4">
                             <label className="text-slate-300 text-sm mb-2 block flex items-center gap-2">
                                 <Cloud className="w-4 h-4" />
-                                ספק יצירת תמונות
+                                {tr("ספק יצירת תמונות")}
                             </label>
                             <div className="grid grid-cols-3 gap-2">
                                 {IMAGE_PROVIDERS.map((provider) => {
@@ -389,10 +390,10 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                         <div className="mb-4">
                             <label className="text-slate-300 text-sm mb-2 block flex items-center gap-2">
                                 <Upload className="w-4 h-4" />
-                                תמונת רקע (אופציונלי)
+                                {tr("תמונת רקע (אופציונלי)")}
                             </label>
                             <p className="text-slate-500 text-xs mb-2">
-                                העלה תמונה כבסיס - ה-AI ישתמש בה כהשראה לסגנון ולצבעים
+                                {tr("העלה תמונה כבסיס - ה-AI ישתמש בה כהשראה לסגנון ולצבעים")}
                             </p>
 
                             {seedImage ? (
@@ -409,7 +410,7 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                                     >
                                         <RefreshCw className="w-4 h-4" />
                                     </button>
-                                    <p className="text-slate-400 text-xs mt-2 text-center">תמונת רקע מוגדרת</p>
+                                    <p className="text-slate-400 text-xs mt-2 text-center">{tr("תמונת רקע מוגדרת")}</p>
                                 </div>
                             ) : (
                                 <label className="block cursor-pointer">
@@ -423,8 +424,8 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                                     />
                                     <div className="border-2 border-dashed border-white/20 hover:border-purple-500/50 rounded-xl p-4 text-center transition-all">
                                         <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2" />
-                                        <p className="text-slate-400 text-sm">לחץ להעלאת תמונה</p>
-                                        <p className="text-slate-600 text-xs">PNG, JPG עד 10MB</p>
+                                        <p className="text-slate-400 text-sm">{tr("לחץ להעלאת תמונה")}</p>
+                                        <p className="text-slate-600 text-xs">{tr("PNG, JPG עד 10MB")}</p>
                                     </div>
                                 </label>
                             )}
@@ -436,39 +437,39 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                             className="text-slate-400 text-sm flex items-center gap-2 mb-4 hover:text-white transition-colors"
                         >
                             <Settings2 className="w-4 h-4" />
-                            הגדרות מתקדמות
+                            {tr("הגדרות מתקדמות")}
                         </button>
 
                         {showAdvanced && (
                             <div className="bg-white/5 rounded-xl p-4 mb-4 space-y-3">
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="text-slate-400 text-xs block mb-1">מיקום טקסט</label>
+                                        <label className="text-slate-400 text-xs block mb-1">{tr("מיקום טקסט")}</label>
                                         <select
                                             value={settings.textPosition}
                                             onChange={(e) => setSettings(s => ({ ...s, textPosition: e.target.value }))}
                                             className="w-full bg-white/10 border border-white/20 rounded-lg p-2 text-white text-sm"
                                         >
-                                            <option value="top">למעלה</option>
-                                            <option value="center">מרכז</option>
-                                            <option value="bottom">למטה</option>
+                                            <option value="top">{tr("למעלה")}</option>
+                                            <option value="center">{tr("מרכז")}</option>
+                                            <option value="bottom">{tr("למטה")}</option>
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="text-slate-400 text-xs block mb-1">גודל טקסט</label>
+                                        <label className="text-slate-400 text-xs block mb-1">{tr("גודל טקסט")}</label>
                                         <select
                                             value={settings.textSize}
                                             onChange={(e) => setSettings(s => ({ ...s, textSize: e.target.value }))}
                                             className="w-full bg-white/10 border border-white/20 rounded-lg p-2 text-white text-sm"
                                         >
-                                            <option value="small">קטן</option>
-                                            <option value="medium">בינוני</option>
-                                            <option value="large">גדול</option>
+                                            <option value="small">{tr("קטן")}</option>
+                                            <option value="medium">{tr("בינוני")}</option>
+                                            <option value="large">{tr("גדול")}</option>
                                         </select>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <label className="text-slate-400 text-xs">צבע טקסט</label>
+                                    <label className="text-slate-400 text-xs">{tr("צבע טקסט")}</label>
                                     <input
                                         type="color"
                                         value={settings.textColor}
@@ -482,7 +483,7 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                                             onChange={(e) => setSettings(s => ({ ...s, addLogo: e.target.checked }))}
                                             className="rounded"
                                         />
-                                        הוסף לוגו
+                                        {tr("הוסף לוגו")}
                                     </label>
                                 </div>
 
@@ -490,7 +491,7 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                                 {seedImage && (
                                     <div className="pt-3 border-t border-white/10">
                                         <label className="text-slate-400 text-xs block mb-2">
-                                            השפעת תמונת הרקע: {Math.round((1 - settings.denoise) * 100)}%
+                                            {tr("השפעת תמונת הרקע:")}{" "}{Math.round((1 - settings.denoise) * 100)}%
                                         </label>
                                         <input
                                             type="range"
@@ -502,11 +503,11 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                                             className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-purple-500"
                                         />
                                         <div className="flex justify-between text-slate-500 text-xs mt-1">
-                                            <span>שמור על המקור</span>
-                                            <span>יצירתי יותר</span>
+                                            <span>{tr("שמור על המקור")}</span>
+                                            <span>{tr("יצירתי יותר")}</span>
                                         </div>
                                         <p className="text-slate-600 text-xs mt-2">
-                                            ערך נמוך = התמונה תישאר דומה לרקע המקורי. ערך גבוה = יותר חופש יצירתי ל-AI
+                                            {tr("ערך נמוך = התמונה תישאר דומה לרקע המקורי. ערך גבוה = יותר חופש יצירתי ל-AI")}
                                         </p>
                                     </div>
                                 )}
@@ -526,12 +527,12 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                             {isProcessing ? (
                                 <>
                                     <Loader2 className="w-5 h-5 animate-spin" />
-                                    מייצר...
+                                    {tr("מייצר...")}
                                 </>
                             ) : (
                                 <>
                                     <Sparkles className="w-5 h-5" />
-                                    צור פרסומת
+                                    {tr("צור פרסומת")}
                                 </>
                             )}
                         </button>
@@ -549,7 +550,7 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                     <div className="bg-white/5 backdrop-blur-md rounded-3xl p-6 border border-white/10">
                         <h2 className="text-white font-bold text-xl mb-4 flex items-center gap-2">
                             <ImageIcon className="w-5 h-5 text-purple-400" />
-                            תוצאה
+                            {tr("תוצאה")}
                         </h2>
 
                         {/* Status Display */}
@@ -578,7 +579,7 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                             <div className="mb-4 p-3 bg-purple-500/10 border border-purple-500/30 rounded-xl">
                                 <p className="text-purple-300 text-xs mb-1 flex items-center gap-1">
                                     <Languages className="w-3 h-3" />
-                                    פרומפט מועשר (אנגלית):
+                                    {tr("פרומפט מועשר (אנגלית):")}
                                 </p>
                                 <p className="text-slate-400 text-sm leading-relaxed" dir="ltr">
                                     {enrichedPrompt.slice(0, 200)}...
@@ -597,7 +598,7 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                             ) : (
                                 <div className="text-center p-8">
                                     <ImageIcon className="w-16 h-16 text-slate-600 mx-auto mb-3" />
-                                    <p className="text-slate-500">התמונה תופיע כאן</p>
+                                    <p className="text-slate-500">{tr("התמונה תופיע כאן")}</p>
                                 </div>
                             )}
                         </div>
@@ -610,7 +611,7 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
                                     className="flex-1 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-medium flex items-center justify-center gap-2 transition-all"
                                 >
                                     <Download className="w-4 h-4" />
-                                    הורד תמונה
+                                    {tr("הורד תמונה")}
                                 </button>
                                 <button
                                     onClick={handleReset}
@@ -625,13 +626,13 @@ const AdGenerator = ({ businessId, businessName, logoUrl }) => {
 
                 {/* Quick Templates */}
                 <div className="mt-8 bg-white/5 backdrop-blur-md rounded-3xl p-6 border border-white/10">
-                    <h3 className="text-white font-bold mb-4">תבניות מהירות</h3>
+                    <h3 className="text-white font-bold mb-4">{tr("תבניות מהירות")}</h3>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                         {[
-                            { label: 'מבצע יומי', prompt: 'מבצע היום - ' },
-                            { label: 'מוצר חדש', prompt: 'חדש בתפריט! ' },
+                            { label: tr("מבצע יומי"), prompt: 'מבצע היום - ' },
+                            { label: tr("מוצר חדש"), prompt: 'חדש בתפריט! ' },
                             { label: 'Happy Hour', prompt: 'Happy Hour - ' },
-                            { label: 'אירוע מיוחד', prompt: 'הזמנה לאירוע - ' }
+                            { label: tr("אירוע מיוחד"), prompt: 'הזמנה לאירוע - ' }
                         ].map((template) => (
                             <button
                                 key={template.label}

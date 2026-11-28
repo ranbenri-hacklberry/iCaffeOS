@@ -1,5 +1,6 @@
 import React from 'react';
 import { OptionGroup } from '@/components/manager/types';
+import { tr } from '@/lib/i18n/tr';
 
 interface MenuOptionsEditorProps {
   value: Record<string, any>;
@@ -8,14 +9,14 @@ interface MenuOptionsEditorProps {
 }
 
 const OPTION_CONFIG = [
-  { key: 'allows_plant_milk_mod', label: 'החלפת סוג חלב' },
-  { key: 'allows_shot_mod', label: 'שינוי גודל/שוט' },
-  { key: 'allows_milk_on_side', label: 'חלב בצד' },
-  { key: 'allows_decaf', label: 'נטול קפאין' },
-  { key: 'allows_deconstructed', label: 'מפורק (קפה+חלב)' },
-  { key: 'allows_foam_mod', label: 'שליטה בקצף' },
-  { key: 'allows_water_ratio_mod', label: 'יחס מים/חלב' },
-  { key: 'allows_extra_hot', label: 'תוספת חום' },
+  { key: 'allows_plant_milk_mod', label: tr("החלפת סוג חלב") },
+  { key: 'allows_shot_mod', label: tr("שינוי גודל/שוט") },
+  { key: 'allows_milk_on_side', label: tr("חלב בצד") },
+  { key: 'allows_decaf', label: tr("נטול קפאין") },
+  { key: 'allows_deconstructed', label: tr("מפורק (קפה+חלב)") },
+  { key: 'allows_foam_mod', label: tr("שליטה בקצף") },
+  { key: 'allows_water_ratio_mod', label: tr("יחס מים/חלב") },
+  { key: 'allows_extra_hot', label: tr("תוספת חום") },
 ];
 
 const MenuOptionsEditor: React.FC<MenuOptionsEditorProps> = ({
@@ -43,7 +44,7 @@ const MenuOptionsEditor: React.FC<MenuOptionsEditorProps> = ({
     const enabled = OPTION_CONFIG.filter((opt) => value?.[opt.key]);
     return (
       <div className="space-y-3 mt-4">
-        <h4 className="text-sm font-semibold text-gray-600">אפשרויות זמינות</h4>
+        <h4 className="text-sm font-semibold text-gray-600">{tr("אפשרויות זמינות")}</h4>
         {enabled.length ? (
           <div className="flex flex-wrap gap-2">
             {enabled.map((opt) => (
@@ -56,11 +57,11 @@ const MenuOptionsEditor: React.FC<MenuOptionsEditorProps> = ({
             ))}
           </div>
         ) : (
-          <p className="text-xs text-gray-500">לא הוגדרו אפשרויות מיוחדות.</p>
+          <p className="text-xs text-gray-500">{tr("לא הוגדרו אפשרויות מיוחדות.")}</p>
         )}
         {value?.allows_plant_milk_mod && (
           <div className="text-xs text-gray-600">
-            תוספת מחיר לחלב צמחי: <strong>{value?.plant_milk_mod_price || 0}₪</strong>
+            {tr("תוספת מחיר לחלב צמחי:")}{" "}<strong>{value?.plant_milk_mod_price || 0}₪</strong>
           </div>
         )}
       </div>
@@ -70,8 +71,8 @@ const MenuOptionsEditor: React.FC<MenuOptionsEditorProps> = ({
   return (
     <div className="space-y-3 mt-4">
       <div className="flex items-center justify-between">
-        <h4 className="text-sm font-semibold text-gray-700">אפשרויות מותאמות אישית</h4>
-        <span className="text-xs text-gray-400">לחץ להדליק/לכבות</span>
+        <h4 className="text-sm font-semibold text-gray-700">{tr("אפשרויות מותאמות אישית")}</h4>
+        <span className="text-xs text-gray-400">{tr("לחץ להדליק/לכבות")}</span>
       </div>
       <div className="flex flex-wrap gap-2">
         {OPTION_CONFIG.map((opt) => {
@@ -95,7 +96,7 @@ const MenuOptionsEditor: React.FC<MenuOptionsEditorProps> = ({
       {value?.allows_plant_milk_mod && (
         <div className="space-y-1">
           <label className="text-xs font-semibold text-gray-600" htmlFor="plant-milk-price">
-            תוספת מחיר לחלב צמחי (₪)
+            {tr("תוספת מחיר לחלב צמחי (₪)")}
           </label>
           <input
             id="plant-milk-price"

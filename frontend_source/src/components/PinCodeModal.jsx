@@ -8,6 +8,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, X, AlertCircle, Shield, Delete } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
     const [pin, setPin] = useState('');
@@ -65,12 +66,12 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                 onSuccess(managers[0]);
                 onClose();
             } else {
-                setError('PIN שגוי או אין הרשאת מנהל');
+                setError(tr("PIN שגוי או אין הרשאת מנהל"));
                 setPin('');
             }
         } catch (err) {
             console.error('PIN verification error:', err);
-            setError('שגיאה באימות PIN');
+            setError(tr("שגיאה באימות PIN"));
             setPin('');
         } finally {
             setIsVerifying(false);
@@ -100,7 +101,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                         exit={{ scale: 0.9, opacity: 0 }}
                         onClick={(e) => e.stopPropagation()}
                         className="bg-white rounded-3xl shadow-2xl p-6 max-w-sm w-full mx-4"
-                        dir="rtl"
+                        dir={uiDir()}
                     >
                         {/* Header */}
                         <div className="flex items-center justify-between mb-4">
@@ -109,7 +110,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                                     <Shield size={20} className="text-indigo-600" />
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-black text-slate-900">אימות מנהל</h3>
+                                    <h3 className="text-lg font-black text-slate-900">{tr("אימות מנהל")}</h3>
                                     <p className="text-xs text-slate-500 font-medium">Sudo Mode</p>
                                 </div>
                             </div>
@@ -125,14 +126,14 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                         <div className="mb-4 p-3 bg-blue-50 rounded-xl border border-blue-100">
                             <p className="text-sm font-bold text-blue-900">
                                 <Lock size={14} className="inline ml-1" />
-                                גישה ל: <span className="text-blue-600">{featureName}</span>
+                                {tr("גישה ל:")}{" "}<span className="text-blue-600">{featureName}</span>
                             </p>
                         </div>
 
                         {/* PIN Dots Display */}
                         <div className="mb-5">
                             <label className="block text-sm font-bold text-slate-700 mb-3 text-center">
-                                הכנס PIN (4 ספרות)
+                                {tr("הכנס PIN (4 ספרות)")}
                             </label>
                             <div className="flex justify-center gap-4" dir="ltr">
                                 {[0, 1, 2, 3].map((index) => (
@@ -174,7 +175,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                             <div className="text-center mb-3">
                                 <div className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 rounded-xl">
                                     <div className="w-4 h-4 border-2 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
-                                    <span className="text-sm font-bold text-indigo-600">מאמת...</span>
+                                    <span className="text-sm font-bold text-indigo-600">{tr("מאמת...")}</span>
                                 </div>
                             </div>
                         )}
@@ -202,7 +203,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                                     disabled={isVerifying || pin.length === 0}
                                     className="w-20 h-14 bg-red-50 hover:bg-red-100 active:bg-red-200 active:scale-95 rounded-xl text-sm font-bold text-red-600 transition-all duration-100 disabled:opacity-30 select-none touch-manipulation"
                                 >
-                                    נקה
+                                    {tr("נקה")}
                                 </button>
                                 <button
                                     onClick={() => handleDigitPress('0')}
@@ -223,7 +224,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
 
                         {/* Helper Text */}
                         <p className="text-xs text-center text-slate-400 mt-3">
-                            PIN נכון יאפשר גישה חד-פעמית ללא התנתקות
+                            {tr("PIN נכון יאפשר גישה חד-פעמית ללא התנתקות")}
                         </p>
                     </motion.div>
                 </motion.div>

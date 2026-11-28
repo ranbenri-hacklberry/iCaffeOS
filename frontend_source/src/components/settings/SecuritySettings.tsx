@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Shield, Camera, Key, Loader2, Save } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { tr } from '@/lib/i18n/tr';
 
 interface SecuritySettingsProps {
     businessId: string;
@@ -65,10 +66,10 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({ businessId }) => {
                 .eq('id', businessId);
 
             if (error) throw error;
-            alert('✅ הגדרות אבטחה נשמרו בהצלחה');
+            alert(tr("✅ הגדרות אבטחה נשמרו בהצלחה"));
         } catch (err) {
             console.error('Error saving settings:', err);
-            alert('❌ שגיאה בשמירת הגדרות');
+            alert(tr("❌ שגיאה בשמירת הגדרות"));
         } finally {
             setSaving(false);
         }
@@ -95,8 +96,8 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({ businessId }) => {
                     <Shield size={24} />
                 </div>
                 <div>
-                    <h2 className="text-xl font-black text-slate-900">אבטחה וזיהוי</h2>
-                    <p className="text-slate-400 text-sm">הגדרות כניסה וזיהוי ביומטרי</p>
+                    <h2 className="text-xl font-black text-slate-900">{tr("אבטחה וזיהוי")}</h2>
+                    <p className="text-slate-400 text-sm">{tr("הגדרות כניסה וזיהוי ביומטרי")}</p>
                 </div>
             </div>
 
@@ -108,8 +109,8 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({ businessId }) => {
                             <Camera size={20} />
                         </div>
                         <div>
-                            <h4 className="text-slate-900 font-bold">זיהוי פנים (Maya AI)</h4>
-                            <p className="text-slate-400 text-xs">מאפשר לעובדים להיכנס באמצעות סריקה ביומטרית</p>
+                            <h4 className="text-slate-900 font-bold">{tr("זיהוי פנים (Maya AI)")}</h4>
+                            <p className="text-slate-400 text-xs">{tr("מאפשר לעובדים להיכנס באמצעות סריקה ביומטרית")}</p>
                         </div>
                     </div>
                     <button
@@ -136,8 +137,8 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({ businessId }) => {
                                         <Key size={20} />
                                     </div>
                                     <div className="max-w-[250px]">
-                                        <h4 className="text-slate-900 font-bold text-sm">חובה לסריקת פנים בהחתמת שעון</h4>
-                                        <p className="text-slate-400 text-[10px]">מחייב סריקה ביומטרית כדי להחתים כניסה/יציאה (מונע זיופים)</p>
+                                        <h4 className="text-slate-900 font-bold text-sm">{tr("חובה לסריקת פנים בהחתמת שעון")}</h4>
+                                        <p className="text-slate-400 text-[10px]">{tr("מחייב סריקה ביומטרית כדי להחתים כניסה/יציאה (מונע זיופים)")}</p>
                                     </div>
                                 </div>
                                 <button
@@ -158,7 +159,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({ businessId }) => {
                     className="w-full flex items-center justify-center gap-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-700 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-cyan-900/20"
                 >
                     {saving ? <Loader2 className="animate-spin" size={20} /> : <Save size={20} />}
-                    <span>שמור הגדרות אבטחה</span>
+                    <span>{tr("שמור הגדרות אבטחה")}</span>
                 </button>
             </div>
         </motion.div>

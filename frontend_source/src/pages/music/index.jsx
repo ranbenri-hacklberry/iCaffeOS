@@ -55,17 +55,18 @@ import ExternalIngestManager from '@/pages/music/components/ExternalIngestManage
 
 import { getBackendApiUrl } from '@/utils/apiUtils';
 import '@/styles/music.css';
+import { tr, uiDir, uiLocale } from '@/lib/i18n/tr';
 
 const isStandaloneRanTunes = import.meta.env.VITE_STANDALONE_RANTUNES === 'true';
 const MUSIC_API_URL = getBackendApiUrl();
 
 // Tabs for navigation
 const TABS = isStandaloneRanTunes ? [
-    { id: 'songs', label: 'שירים', icon: Music },
-    { id: 'albums', label: 'אלבומים', icon: Disc },
-    { id: 'playlists', label: 'פלייליסטים', icon: ListMusic },
+    { id: 'songs', label: tr("שירים"), icon: Music },
+    { id: 'albums', label: tr("אלבומים"), icon: Disc },
+    { id: 'playlists', label: tr("פלייליסטים"), icon: ListMusic },
 ] : [
-    { id: 'playlists', label: 'פלייליסטים', icon: ListMusic },
+    { id: 'playlists', label: tr("פלייליסטים"), icon: ListMusic },
 ];
 
 // Helper to generate gradients for song cards without album art
@@ -257,7 +258,7 @@ const MusicPageContent = () => {
 
     const handleBulkDelete = async () => {
         if (selectedItems.length === 0) return;
-        if (!window.confirm(`האם אתה בטוח שברצונך למחוק ${selectedItems.length} פריטים?`)) return;
+        if (!window.confirm(tr("האם אתה בטוח שברצונך למחוק {0} פריטים?", selectedItems.length))) return;
 
         try {
             for (const id of selectedItems) {
@@ -689,11 +690,11 @@ const MusicPageContent = () => {
                 }
                 setEditingSong(null);
             } else {
-                alert(`שגיאה בעדכון השיר: ${res.message}`);
+                alert(tr("שגיאה בעדכון השיר: {0}", res.message));
             }
         } catch (err) {
             console.error('Error saving song edit:', err);
-            alert(`שגיאה בעדכון השיר: ${err.message}`);
+            alert(tr("שגיאה בעדכון השיר: {0}", err.message));
         } finally {
             setIsSavingEdit(false);
         }
@@ -908,11 +909,11 @@ const MusicPageContent = () => {
     const displaySongs = currentAlbumSongs.length > 0 ? currentAlbumSongs : playlist;
 
     return (
-        <div className="h-screen overflow-hidden music-gradient-dark flex flex-col" dir="rtl">
+        <div className="h-screen overflow-hidden music-gradient-dark flex flex-col" dir={uiDir()}>
             {/* Unified Header - Dark Mode Forced */}
             <UnifiedHeader
-                title="מוזיקה"
-                subtitle="ניהול ספריית מוזיקה ופלייליסטים"
+                title={tr("מוזיקה")}
+                subtitle={tr("ניהול ספריית מוזיקה ופלייליסטים")}
                 onHome={() => navigate('/mode-selection')}
                 forceMusicDark={true}
                 showMusicPlayer={false}
@@ -938,7 +939,7 @@ const MusicPageContent = () => {
                                         ${selectedItems.length > 0 ? 'bg-red-500 text-white shadow-lg' : 'bg-white/5 text-white/30 cursor-not-allowed border border-white/10'}`}
                                 >
                                     <Trash2 className="w-4 h-4" />
-                                    <span>מחק {selectedItems.length}</span>
+                                    <span>{tr("מחק")}{" "}{selectedItems.length}</span>
                                 </button>
                                 <button
                                     onClick={() => {
@@ -947,7 +948,7 @@ const MusicPageContent = () => {
                                     }}
                                     className="px-4 h-10 rounded-2xl bg-white/10 text-white font-bold text-xs hover:bg-white/20 border border-white/10 transition-all active:scale-95"
                                 >
-                                    ביטול
+                                    {tr("ביטול")}
                                 </button>
                             </div>
                         ) : (
@@ -957,7 +958,7 @@ const MusicPageContent = () => {
                                     className="flex items-center gap-2 px-4 h-10 rounded-2xl bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 font-bold text-xs hover:bg-indigo-500/30 transition-all active:scale-95 shadow-sm"
                                 >
                                     <List className="w-4 h-4" />
-                                    <span>עריכה</span>
+                                    <span>{tr("עריכה")}</span>
                                 </button>
                             )
                         )}
@@ -968,7 +969,7 @@ const MusicPageContent = () => {
                                     <button
                                         onClick={() => setShowCDImport(true)}
                                         className="w-10 h-10 rounded-2xl bg-blue-600/20 hover:bg-blue-600/40 border border-blue-500/30 flex items-center justify-center animate-pulse"
-                                        title="דיסק פיזי זוהה"
+                                        title={tr("דיסק פיזי זוהה")}
                                     >
                                         <Disc className="w-4 h-4 text-blue-400" />
                                     </button>
@@ -979,7 +980,7 @@ const MusicPageContent = () => {
                                 <button
                                     onClick={() => setShowScanner(true)}
                                     className="w-10 h-10 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center transition-all active:scale-95 shadow-sm"
-                                    title="סרוק ספרייה"
+                                    title={tr("סרוק ספרייה")}
                                 >
                                     <FolderOpen className="w-4 h-4 text-white/70" />
                                 </button>
@@ -988,7 +989,7 @@ const MusicPageContent = () => {
                                     onClick={refreshAll}
                                     className={`w-10 h-10 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center transition-all active:scale-95 shadow-sm
                                             ${isLoading ? 'animate-spin' : ''}`}
-                                    title="רענן"
+                                    title={tr("רענן")}
                                 >
                                     <RefreshCw className="w-4 h-4 text-white/70" />
                                 </button>
@@ -1011,7 +1012,7 @@ const MusicPageContent = () => {
                             <div className="flex items-center gap-2">
                                 <RefreshCw className="w-4 h-4 text-white animate-pulse" />
                                 <span className="text-white text-sm font-bold">
-                                    זוהה פער בספרייה: {pendingSyncCount} שירים ממתינים לסינכרון לדיסק RANTUNES
+                                    {tr("זוהה פער בספרייה:")}{" "}{pendingSyncCount}{" "}{tr("שירים ממתינים לסינכרון לדיסק RANTUNES")}
                                 </span>
                             </div>
                             <div className="flex items-center gap-3">
@@ -1019,7 +1020,7 @@ const MusicPageContent = () => {
                                     onClick={() => setShowSyncOverlay(true)}
                                     className="px-4 py-1 bg-white text-purple-600 rounded-lg text-xs font-bold hover:bg-white/90 transition-colors"
                                 >
-                                    סינכרון כעת
+                                    {tr("סינכרון כעת")}
                                 </button>
                                 <button
                                     onClick={() => setMismatchDetected(false)}
@@ -1122,7 +1123,7 @@ const MusicPageContent = () => {
                                             onClick={handlePrevious}
                                             disabled={!currentSong && playlist.length === 0}
                                             className="w-14 h-14 rounded-full music-glass flex items-center justify-center hover:scale-110 transition-transform border border-white/10 disabled:opacity-50"
-                                            title="שיר קודם"
+                                            title={tr("שיר קודם")}
                                         >
                                             <SkipBack className="w-6 h-6 text-white" />
                                         </button>
@@ -1137,7 +1138,7 @@ const MusicPageContent = () => {
                                                 }
                                             }}
                                             className="w-20 h-20 rounded-full music-gradient-purple flex items-center justify-center shadow-2xl hover:scale-105 transition-transform border border-white/20"
-                                            title={isPlaying ? "השהה" : "נגן"}
+                                            title={isPlaying ? tr("השהה") : tr("נגן")}
                                         >
                                             {isPlaying ? (
                                                 <Pause className="w-9 h-9 text-white fill-current" />
@@ -1151,7 +1152,7 @@ const MusicPageContent = () => {
                                             onClick={handleNext}
                                             disabled={!currentSong && playlist.length === 0}
                                             className="w-14 h-14 rounded-full music-glass flex items-center justify-center hover:scale-110 transition-transform border border-white/10 disabled:opacity-50"
-                                            title="שיר הבא"
+                                            title={tr("שיר הבא")}
                                         >
                                             <SkipForward className="w-6 h-6 text-white" />
                                         </button>
@@ -1187,7 +1188,7 @@ const MusicPageContent = () => {
                                 />
                             </div>
 
-                            <div className="flex-1 flex items-center min-w-0 pl-1 pr-3" dir="rtl">
+                            <div className="flex-1 flex items-center min-w-0 pl-1 pr-3" dir={uiDir()}>
                                 <div className="min-w-0 text-right w-full">
                                     <p className="text-white text-sm font-bold truncate leading-tight">
                                         {currentSong?.title}
@@ -1255,10 +1256,9 @@ const MusicPageContent = () => {
                     {error && String(error).includes('Missing Supabase Credentials') && (
                         <div className="p-4">
                             <div className="music-glass rounded-2xl p-4 border border-red-500/30">
-                                <p className="text-white font-bold mb-1">שרת המוזיקה לא מוגדר</p>
+                                <p className="text-white font-bold mb-1">{tr("שרת המוזיקה לא מוגדר")}</p>
                                 <p className="text-white/60 text-sm">
-                                    חסרים משתני סביבה בשרת: <span className="font-mono">SUPABASE_URL</span> ו-<span className="font-mono">SUPABASE_SERVICE_KEY</span>.
-                                    בלי זה לא ניתן לשמור/לקרוא את ספריית המוזיקה.
+                                    {tr("חסרים משתני סביבה בשרת:")}{" "}<span className="font-mono">SUPABASE_URL</span>{" "}{tr("ו-")}<span className="font-mono">SUPABASE_SERVICE_KEY</span>{tr(". בלי זה לא ניתן לשמור/לקרוא את ספריית המוזיקה.")}
                                 </p>
                             </div>
                         </div>
@@ -1300,7 +1300,7 @@ const MusicPageContent = () => {
                                                     }
                                                 }}
                                                 className="group relative animate-fade-in animate-duration-300"
-                                                title="נגן הכל"
+                                                title={tr("נגן הכל")}
                                             >
                                                 <div className="absolute inset-0 bg-purple-500/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
                                                 <div className="relative w-11 h-11 rounded-2xl bg-purple-600 border border-purple-500 flex items-center justify-center transition-all group-hover:scale-110 group-active:scale-95 shadow-2xl">
@@ -1311,32 +1311,32 @@ const MusicPageContent = () => {
                                         <div className="flex items-center justify-between mt-1">
                                             <p className="text-white/60 font-bold">
                                                 {selectedAlbum.isPlaylist ? (
-                                                    `${currentAlbumSongs.length} שירים`
+                                                    tr("{0} שירים", currentAlbumSongs.length)
                                                 ) : (
-                                                    `${selectedAlbum.artist?.name} • ${currentAlbumSongs.length} שירים`
+                                                    tr("{0} • {1} שירים", selectedAlbum.artist?.name, currentAlbumSongs.length)
                                                 )}
                                             </p>
                                             
                                             {/* BPM Filter Pills */}
-                                            <div className="flex items-center gap-2 select-none" dir="rtl">
-                                                <span className="text-white/40 text-[10px] font-bold ml-1">סינון קצב:</span>
+                                            <div className="flex items-center gap-2 select-none" dir={uiDir()}>
+                                                <span className="text-white/40 text-[10px] font-bold ml-1">{tr("סינון קצב:")}</span>
                                                 <button
                                                     onClick={() => setBpmFilter('all')}
                                                     className={`px-2.5 py-0.5 text-[10px] rounded-full border transition-all ${bpmFilter === 'all' ? 'bg-purple-600 border-purple-500 text-white' : 'border-white/10 bg-white/5 text-white/60 hover:text-white'}`}
                                                 >
-                                                    הכל
+                                                    {tr("הכל")}
                                                 </button>
                                                 <button
                                                     onClick={() => setBpmFilter('chill')}
                                                     className={`px-2.5 py-0.5 text-[10px] rounded-full border transition-all ${bpmFilter === 'chill' ? 'bg-indigo-600 border-indigo-500 text-white' : 'border-white/10 bg-white/5 text-white/60 hover:text-white'}`}
                                                 >
-                                                    שקטים
+                                                    {tr("שקטים")}
                                                 </button>
                                                 <button
                                                     onClick={() => setBpmFilter('upbeat')}
                                                     className={`px-2.5 py-0.5 text-[10px] rounded-full border transition-all ${bpmFilter === 'upbeat' ? 'bg-pink-600 border-pink-500 text-white' : 'border-white/10 bg-white/5 text-white/60 hover:text-white'}`}
                                                 >
-                                                    קצביים
+                                                    {tr("קצביים")}
                                                 </button>
                                             </div>
                                         </div>
@@ -1362,7 +1362,7 @@ const MusicPageContent = () => {
                                                         <div className="mb-2" ref={activeSongRef}>
                                                             <div className="text-purple-300 text-[10px] font-black uppercase tracking-[0.2em] mb-2 pr-2 flex items-center gap-2">
                                                                 <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
-                                                                מתנגן כעת
+                                                                {tr("מתנגן כעת")}
                                                             </div>
                                                             <SongRow
                                                                 song={playlist[0]}
@@ -1378,7 +1378,7 @@ const MusicPageContent = () => {
                                                     {playlist.length > 1 && (
                                                         <div className="mt-2">
                                                             <div className="text-white/20 text-[10px] font-black uppercase tracking-[0.2em] mb-2 pr-2">
-                                                                הבאים בתור ({playlist.length - 1})
+                                                                {tr("הבאים בתור (")}{playlist.length - 1})
                                                             </div>
                                                             <Reorder.Group
                                                                 axis="y"
@@ -1482,7 +1482,7 @@ const MusicPageContent = () => {
                                 {searchQuery.trim() !== '' ? (
                                     /* Search Results of all songs */
                                     <div className="space-y-1">
-                                        <div className="text-white/40 text-xs font-bold mb-4 pr-2">תוצאות חיפוש:</div>
+                                        <div className="text-white/40 text-xs font-bold mb-4 pr-2">{tr("תוצאות חיפוש:")}</div>
                                         {(() => {
                                             const searchedSongs = allSongs.filter(song =>
                                                 song.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -1490,7 +1490,7 @@ const MusicPageContent = () => {
                                             );
                                             const sortedSearchedSongs = [...searchedSongs].sort((a, b) => (a.title || '').localeCompare(b.title || '', 'he'));
                                             if (sortedSearchedSongs.length === 0) {
-                                                return <div className="text-white/40 text-sm pr-2">לא נמצאו שירים התואמים את החיפוש</div>;
+                                                return <div className="text-white/40 text-sm pr-2">{tr("לא נמצאו שירים התואמים את החיפוש")}</div>;
                                             }
                                             return filterSongs(sortedSearchedSongs).map((song) => (
                                                 <SongRow
@@ -1506,11 +1506,11 @@ const MusicPageContent = () => {
                                 ) : activeTab === 'songs' ? (
                                     /* All songs list */
                                     <div className="space-y-1">
-                                        <div className="text-white/40 text-xs font-bold mb-4 pr-2">כל השירים ({allSongs.length}):</div>
+                                        <div className="text-white/40 text-xs font-bold mb-4 pr-2">{tr("כל השירים (")}{allSongs.length}):</div>
                                         {(() => {
                                             const sortedSongs = [...allSongs].sort((a, b) => (a.title || '').localeCompare(b.title || '', 'he'));
                                             if (sortedSongs.length === 0) {
-                                                return <div className="text-white/40 text-sm pr-2">אין שירים בספרייה עדיין</div>;
+                                                return <div className="text-white/40 text-sm pr-2">{tr("אין שירים בספרייה עדיין")}</div>;
                                             }
 
                                             const filteredAll = filterSongs(sortedSongs);
@@ -1524,7 +1524,7 @@ const MusicPageContent = () => {
                                                         <div className="mb-2">
                                                             <div className="text-purple-300 text-[10px] font-black uppercase tracking-[0.2em] mb-2 pr-2 flex items-center gap-2">
                                                                 <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
-                                                                מתנגן כעת
+                                                                {tr("מתנגן כעת")}
                                                             </div>
                                                             <SongRow
                                                                 song={activeSong}
@@ -1536,7 +1536,7 @@ const MusicPageContent = () => {
                                                         {otherSongs.length > 0 && (
                                                             <div className="mt-2">
                                                                 <div className="text-white/20 text-[10px] font-black uppercase tracking-[0.2em] mb-2 pr-2">
-                                                                    שירים בספרייה ({otherSongs.length})
+                                                                    {tr("שירים בספרייה (")}{otherSongs.length})
                                                                 </div>
                                                                 <div className="space-y-1">
                                                                     {otherSongs.map((song) => (
@@ -1572,7 +1572,7 @@ const MusicPageContent = () => {
                                         {filteredAlbums.length === 0 ? (
                                             <div className="col-span-full text-center py-12">
                                                 <Disc className="w-12 h-12 text-white/20 mx-auto mb-4" />
-                                                <p className="text-white/40 text-sm">אין אלבומים בספרייה עדיין</p>
+                                                <p className="text-white/40 text-sm">{tr("אין אלבומים בספרייה עדיין")}</p>
                                             </div>
                                         ) : (
                                             filteredAlbums.map(album => (
@@ -1632,7 +1632,7 @@ const MusicPageContent = () => {
                                                         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent pt-10 pb-2.5 px-3 z-10 text-right">
                                                             <h3 className="text-white font-bold text-sm truncate">{pl.name}</h3>
                                                             <p className={`text-xs ${isNowPlaying ? 'text-purple-300 font-bold' : 'text-white/60'}`}>
-                                                                {isNowPlaying ? '♫ מתנגן כעת' : (pl.created_at ? new Date(pl.created_at).toLocaleDateString('he-IL') : 'פלייליסט')}
+                                                                {isNowPlaying ? tr("♫ מתנגן כעת") : (pl.created_at ? new Date(pl.created_at).toLocaleDateString(uiLocale()) : tr("פלייליסט"))}
                                                             </p>
                                                         </div>
 
@@ -1751,11 +1751,11 @@ const MusicPageContent = () => {
                                     <div className="w-20 h-20 rounded-full bg-amber-500/20 mb-6 flex items-center justify-center mx-auto">
                                         <AlertCircle className="w-10 h-10 text-amber-400" />
                                     </div>
-                                    <h3 className="text-white text-2xl font-bold mb-3">כונן לא מחובר</h3>
+                                    <h3 className="text-white text-2xl font-bold mb-3">{tr("כונן לא מחובר")}</h3>
                                     <p className="text-white/60 mb-8">
-                                        לא הצלחנו לזהות את כונן המוזיקה.
+                                        {tr("לא הצלחנו לזהות את כונן המוזיקה.")}
                                         <br />
-                                        וודא שהכונן מחובר כראוי ונסה שוב.
+                                        {tr("וודא שהכונן מחובר כראוי ונסה שוב.")}
                                     </p>
 
                                     <div className="flex gap-3 justify-center">
@@ -1764,13 +1764,13 @@ const MusicPageContent = () => {
                                             className="px-8 py-3 music-gradient-purple hover:opacity-90 rounded-xl text-white font-bold transition-all flex items-center gap-2"
                                         >
                                             <RefreshCw className="w-5 h-5" />
-                                            נסה שוב
+                                            {tr("נסה שוב")}
                                         </button>
                                         <button
                                             onClick={() => setShowDiskPopup(false)}
                                             className="px-8 py-3 bg-white/10 hover:bg-white/20 rounded-xl text-white font-medium transition-colors"
                                         >
-                                            ביטול
+                                            {tr("ביטול")}
                                         </button>
                                     </div>
                                 </div>
@@ -1780,7 +1780,7 @@ const MusicPageContent = () => {
                 </AnimatePresence>
                 {/* Edit Song Modal */}
                 {editingSong && (
-                    <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4" dir="rtl">
+                    <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4" dir={uiDir()}>
                         <motion.div
                             initial={{ opacity: 0, scale: 0.9 }}
                             animate={{ opacity: 1, scale: 1 }}
@@ -1799,54 +1799,54 @@ const MusicPageContent = () => {
                                     <Edit2 className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h3 className="text-white font-black text-xl">עריכת פרטי שיר</h3>
-                                    <p className="text-white/40 text-xs">שנה את השם, האמן או שיוך הפלייליסט</p>
+                                    <h3 className="text-white font-black text-xl">{tr("עריכת פרטי שיר")}</h3>
+                                    <p className="text-white/40 text-xs">{tr("שנה את השם, האמן או שיוך הפלייליסט")}</p>
                                 </div>
                             </div>
 
                             <div className="space-y-4">
                                 <div>
-                                    <label className="block text-white/60 text-sm font-medium mb-1.5">שם השיר</label>
+                                    <label className="block text-white/60 text-sm font-medium mb-1.5">{tr("שם השיר")}</label>
                                     <input
                                         type="text"
                                         value={editTitle}
                                         onChange={(e) => setEditTitle(e.target.value)}
                                         className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors"
-                                        placeholder="שם השיר"
+                                        placeholder={tr("שם השיר")}
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-white/60 text-sm font-medium mb-1.5">שם האמן</label>
+                                    <label className="block text-white/60 text-sm font-medium mb-1.5">{tr("שם האמן")}</label>
                                     <input
                                         type="text"
                                         value={editArtistName}
                                         onChange={(e) => setEditArtistName(e.target.value)}
                                         className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors"
-                                        placeholder="שם האמן"
+                                        placeholder={tr("שם האמן")}
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-white/60 text-sm font-medium mb-1.5">קצב / סגנון השיר</label>
+                                    <label className="block text-white/60 text-sm font-medium mb-1.5">{tr("קצב / סגנון השיר")}</label>
                                     <select
                                         value={editBpmType}
                                         onChange={(e) => setEditBpmType(e.target.value)}
                                         className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors"
                                     >
-                                        <option value="chill">שקט / רגוע (Chill - עד 100 BPM)</option>
-                                        <option value="upbeat">קצבי / מהיר (Upbeat - מעל 100 BPM)</option>
+                                        <option value="chill">{tr("שקט / רגוע (Chill - עד 100 BPM)")}</option>
+                                        <option value="upbeat">{tr("קצבי / מהיר (Upbeat - מעל 100 BPM)")}</option>
                                     </select>
                                 </div>
 
                                 <div>
-                                    <label className="block text-white/60 text-sm font-medium mb-1.5">שיוך לרשימת השמעה (פלייליסט)</label>
+                                    <label className="block text-white/60 text-sm font-medium mb-1.5">{tr("שיוך לרשימת השמעה (פלייליסט)")}</label>
                                     <select
                                         value={editPlaylistId}
                                         onChange={(e) => setEditPlaylistId(e.target.value)}
                                         className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500 transition-colors"
                                     >
-                                        <option value="">ללא פלייליסט (שירים בלבד)</option>
+                                        <option value="">{tr("ללא פלייליסט (שירים בלבד)")}</option>
                                         {playlists && playlists.map(pl => (
                                             <option key={pl.id} value={pl.id}>
                                                 {pl.name}
@@ -1866,14 +1866,14 @@ const MusicPageContent = () => {
                                         {isSavingEdit ? (
                                             <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
                                         ) : (
-                                            <span>שמור שינויים</span>
+                                            <span>{tr("שמור שינויים")}</span>
                                         )}
                                     </button>
                                     <button
                                         onClick={() => setEditingSong(null)}
                                         className="px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white/80 font-bold border border-white/10 transition-all"
                                     >
-                                        ביטול
+                                        {tr("ביטול")}
                                     </button>
                                 </div>
                                 
@@ -1885,7 +1885,7 @@ const MusicPageContent = () => {
                                     className="w-full py-3 rounded-xl bg-red-500/10 hover:bg-red-500 hover:text-white text-red-400 font-bold border border-red-500/20 transition-all flex items-center justify-center gap-2"
                                 >
                                     <Trash2 className="w-4 h-4" />
-                                    <span>מחק שיר לצמיתות</span>
+                                    <span>{tr("מחק שיר לצמיתות")}</span>
                                 </button>
                             </div>
                         </motion.div>
@@ -1902,15 +1902,15 @@ const MusicPageContent = () => {
                                 exit={{ scale: 0.9, opacity: 0 }}
                                 className="bg-[#1e1e2e] rounded-3xl p-8 max-w-md w-full border border-white/10 shadow-2xl"
                                 onClick={e => e.stopPropagation()}
-                                dir="rtl"
+                                dir={uiDir()}
                             >
                                 <div className="text-center">
                                     <div className="w-20 h-20 rounded-full bg-red-500/10 mb-6 flex items-center justify-center mx-auto">
                                         <Trash2 className="w-10 h-10 text-red-500" />
                                     </div>
-                                    <h3 className="text-white text-2xl font-bold mb-3">אישור מחיקה</h3>
+                                    <h3 className="text-white text-2xl font-bold mb-3">{tr("אישור מחיקה")}</h3>
                                     <p className="text-white/60 mb-6">
-                                        האם אתה בטוח שברצונך למחוק את {itemToDelete.type === 'album' ? 'האלבום' : itemToDelete.type === 'playlist' ? 'הפלייליסט' : 'השיר'}
+                                        {tr("האם אתה בטוח שברצונך למחוק את")}{" "}{itemToDelete.type === 'album' ? tr("האלבום") : itemToDelete.type === 'playlist' ? tr("הפלייליסט") : tr("השיר")}
                                         <br />
                                         <span className="text-white font-bold">"{itemToDelete.item.name || itemToDelete.item.title}"</span>?
                                     </p>
@@ -1919,8 +1919,8 @@ const MusicPageContent = () => {
                                         <div className="bg-white/5 p-4 rounded-2xl mb-8 flex items-center justify-between cursor-pointer hover:bg-white/10 transition-colors"
                                             onClick={() => setDeleteFiles(!deleteFiles)}>
                                             <div className="text-right">
-                                                <p className="text-white font-medium text-sm">מחק גם קבצים פיזיים מהדיסק</p>
-                                                <p className="text-white/40 text-xs text-red-400/80">אזהרה: פעולה זו לא ניתנת לביטול</p>
+                                                <p className="text-white font-medium text-sm">{tr("מחק גם קבצים פיזיים מהדיסק")}</p>
+                                                <p className="text-white/40 text-xs text-red-400/80">{tr("אזהרה: פעולה זו לא ניתנת לביטול")}</p>
                                             </div>
                                             <div className={`w-6 h-6 rounded border-2 flex items-center justify-center transition-all ${deleteFiles ? 'bg-red-600 border-red-600' : 'border-white/20'}`}>
                                                 {deleteFiles && <Check className="w-4 h-4 text-white" />}
@@ -1934,21 +1934,21 @@ const MusicPageContent = () => {
                                             className="py-3 bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/30 rounded-xl text-purple-400 font-bold transition-all flex flex-col items-center justify-center p-2"
                                         >
                                             <Archive className="w-5 h-5 mb-1" />
-                                            <span className="text-xs">העבר לארכיון SSD</span>
+                                            <span className="text-xs">{tr("העבר לארכיון SSD")}</span>
                                         </button>
                                         <button
                                             onClick={confirmDelete}
                                             className="py-3 bg-red-600/20 hover:bg-red-600/30 border border-red-500/30 rounded-xl text-red-400 font-bold transition-all flex flex-col items-center justify-center p-2"
                                         >
                                             <Trash2 className="w-5 h-5 mb-1" />
-                                            <span className="text-xs">מחק לצמיתות</span>
+                                            <span className="text-xs">{tr("מחק לצמיתות")}</span>
                                         </button>
                                     </div>
                                     <button
                                         onClick={() => setItemToDelete(null)}
                                         className="w-full py-3 bg-white/5 hover:bg-white/10 rounded-xl text-white/50 text-sm font-medium transition-colors"
                                     >
-                                        ביטול
+                                        {tr("ביטול")}
                                     </button>
                                 </div>
                             </motion.div>

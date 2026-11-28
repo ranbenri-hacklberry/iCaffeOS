@@ -29,6 +29,7 @@ import {
   normalizePaymentMethod
 } from './reports/reportAggregation';
 import PaymentBreakdown from './reports/PaymentBreakdown';
+import { tr, uiLocale, uiDir } from '@/lib/i18n/tr';
 
 const OFFSET_LIMITS = { daily: -90, weekly: -7, monthly: -5 };
 const MONTH_NAMES = [
@@ -120,7 +121,7 @@ export const WeeklyReport = ({ initialWeekOffset = -1 }) => {
     // 2. Group by category and calculate category totals
     const categoryMap = {};
     menuItems.forEach(item => {
-      const catName = item.category || 'אחר';
+      const catName = item.category || tr("אחר");
       if (!categoryMap[catName]) {
         categoryMap[catName] = {
           name: catName,
@@ -164,13 +165,13 @@ export const WeeklyReport = ({ initialWeekOffset = -1 }) => {
   const periodLabel = useMemo(() => {
     const { startYmd, endYmd } = periodRange;
     if (reportMode === 'daily') {
-      const rel = selectedWeekOffset === 0 ? 'היום' : selectedWeekOffset === -1 ? 'אתמול' : `לפני ${Math.abs(selectedWeekOffset)} ימים`;
-      return `${rel} · יום ${HEB_WEEKDAYS[weekdayOf(startYmd)]} ${ymdLabel(startYmd)}/${startYmd.year}`;
+      const rel = selectedWeekOffset === 0 ? tr("היום") : selectedWeekOffset === -1 ? tr("אתמול") : tr("לפני {0} ימים", Math.abs(selectedWeekOffset));
+      return tr("{0} · יום {1} {2}/{3}", rel, HEB_WEEKDAYS[weekdayOf(startYmd)], ymdLabel(startYmd), startYmd.year);
     }
     if (reportMode === 'monthly') {
       return `${MONTH_NAMES[startYmd.month - 1]} ${startYmd.year} (${ymdLabel(startYmd)} - ${ymdLabel(endYmd)})`;
     }
-    const rel = selectedWeekOffset === 0 ? 'השבוע הנוכחי' : selectedWeekOffset === -1 ? 'שבוע שעבר' : `לפני ${Math.abs(selectedWeekOffset)} שבועות`;
+    const rel = selectedWeekOffset === 0 ? tr("השבוע הנוכחי") : selectedWeekOffset === -1 ? tr("שבוע שעבר") : tr("לפני {0} שבועות", Math.abs(selectedWeekOffset));
     return `${rel} (${ymdLabel(startYmd)} - ${ymdLabel(endYmd)})`;
   }, [periodRange, reportMode, selectedWeekOffset]);
 
@@ -260,13 +261,13 @@ export const WeeklyReport = ({ initialWeekOffset = -1 }) => {
         const mappedSales = sales.map(o => ({
           ...o,
           total: o.total_amount, // Map total_amount to total to maintain compatibility with existing calculation logic
-          customer_name: o.customer_name || 'אורח'
+          customer_name: o.customer_name || tr("אורח")
         }));
 
         setSalesData(mappedSales);
       } catch (err) {
         console.error('❌ Error fetching report data:', err);
-        setError('שגיאה בטעינת נתוני המכירות. ודא חיבור תקין לרשת.');
+        setError(tr("שגיאה בטעינת נתוני המכירות. ודא חיבור תקין לרשת."));
       } finally {
         setLoading(false);
       }
@@ -284,23 +285,13 @@ export const WeeklyReport = ({ initialWeekOffset = -1 }) => {
     try {
       // Find employee phone number or prompt
       const phone = currentUser?.whatsapp_phone || currentUser?.phone || '0548317887';
-      const modeTitle = reportMode === 'daily' ? 'יומי' : reportMode === 'monthly' ? 'חודשי' : 'שבועי';
+      const modeTitle = reportMode === 'daily' ? tr("יומי") : reportMode === 'monthly' ? tr("חודשי") : tr("שבועי");
       const payLines = paymentData.buckets
         .filter(b => b.amount !== 0)
-        .map(b => `${b.label}: ₪${b.amount.toLocaleString('he-IL', { maximumFractionDigits: 0 })} (${b.count})`)
+        .map(b => `${b.label}: ₪${b.amount.toLocaleString(uiLocale(), { maximumFractionDigits: 0 })} (${b.count})`)
         .join('\n');
 
-      const text = `📊 דוח מכירות ${modeTitle} (${periodLabel})
-סה"כ פדיון: ₪${processedData.totalRevenue.toLocaleString('he-IL', { maximumFractionDigits: 0 })}
-סה"כ הזמנות: ${processedData.totalOrders}
-ממוצע להזמנה: ₪${processedData.aov.toFixed(1)}
-
-💳 פירוט תקבולים:
-${payLines}
-פתוח/לא שולם: ₪${paymentData.open.amount.toLocaleString('he-IL', { maximumFractionDigits: 0 })}
-
-קישור לצפייה בדוח המלא:
-http://${window.location.host}/data-manager-interface?tab=reports&week=${selectedWeekOffset}`;
+      const text = tr("📊 דוח מכירות {0} ({1})\nסה\"כ פדיון: ₪{2}\nסה\"כ הזמנות: {3}\nממוצע להזמנה: ₪{4}\n\n💳 פירוט תקבולים:\n{5}\nפתוח/לא שולם: ₪{6}\n\nקישור לצפייה בדוח המלא:\nhttp://{7}/data-manager-interface?tab=reports&week={8}", modeTitle, periodLabel, processedData.totalRevenue.toLocaleString(uiLocale(), { maximumFractionDigits: 0 }), processedData.totalOrders, processedData.aov.toFixed(1), payLines, paymentData.open.amount.toLocaleString(uiLocale(), { maximumFractionDigits: 0 }), window.location.host, selectedWeekOffset);
 
       console.log('Sending SMS via backend:', { to: phone, text, businessId: currentUser.business_id });
 
@@ -336,7 +327,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
     return (
       <div className="flex-1 flex flex-col items-center justify-center min-h-[400px] gap-3">
         <Loader2 className="animate-spin text-orange-600" size={40} />
-        <span className="text-sm font-bold text-gray-500">טוען את המכירות ומכין את הדוח...</span>
+        <span className="text-sm font-bold text-gray-500">{tr("טוען את המכירות ומכין את הדוח...")}</span>
       </div>
     );
   }
@@ -345,13 +336,13 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
     return (
       <div className="flex-1 flex flex-col items-center justify-center min-h-[400px] text-center p-4">
         <AlertTriangle className="text-red-500 mb-2" size={48} />
-        <h3 className="text-lg font-bold text-gray-800">תקלה בטעינת הדוח</h3>
+        <h3 className="text-lg font-bold text-gray-800">{tr("תקלה בטעינת הדוח")}</h3>
         <p className="text-sm text-gray-500 mt-1 max-w-sm">{error}</p>
         <button 
           onClick={() => setSelectedWeekOffset(selectedWeekOffset)} // Trigger refetch
           className="mt-4 px-4 py-2 bg-orange-500 text-white font-bold rounded-xl text-sm shadow hover:bg-orange-600 active:scale-95 transition-all"
         >
-          נסה שוב
+          {tr("נסה שוב")}
         </button>
       </div>
     );
@@ -361,7 +352,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
   const offsetLimit = OFFSET_LIMITS[reportMode] ?? -7;
 
   return (
-    <div className="flex-1 overflow-y-auto space-y-6 pb-24 p-4 lg:p-6 max-w-7xl mx-auto w-full" dir="rtl">
+    <div className="flex-1 overflow-y-auto space-y-6 pb-24 p-4 lg:p-6 max-w-7xl mx-auto w-full" dir={uiDir()}>
       
       {/* ── STYLE BLOCK FOR PRINT MODE ── */}
       <style>{`
@@ -408,7 +399,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
               : 'text-slate-600 hover:bg-white/50'
           }`}
         >
-          דוח יומי
+          {tr("דוח יומי")}
         </button>
         <button
           onClick={() => {
@@ -421,7 +412,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
               : 'text-slate-600 hover:bg-white/50'
           }`}
         >
-          דוח שבועי
+          {tr("דוח שבועי")}
         </button>
         <button
           onClick={() => {
@@ -434,15 +425,15 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
               : 'text-slate-600 hover:bg-white/50'
           }`}
         >
-          דוח חודשי
+          {tr("דוח חודשי")}
         </button>
       </div>
 
       {/* ── PRINT-ONLY REPORT TITLE HEADER ── */}
       <div className="hidden print:block text-center space-y-1 pb-4 border-b border-gray-200">
-        <h1 className="text-xl font-black text-gray-900">דוח מכירות - {currentUser?.business_name || 'עגלת הקפה'}</h1>
+        <h1 className="text-xl font-black text-gray-900">{tr("דוח מכירות -")}{" "}{currentUser?.business_name || tr("עגלת הקפה")}</h1>
         <p className="text-sm font-bold text-gray-500">
-          טווח תאריכים: {periodLabel}
+          {tr("טווח תאריכים:")}{" "}{periodLabel}
         </p>
       </div>
 
@@ -454,10 +445,10 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
           
           <div className="flex justify-between items-center relative z-10">
             <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-orange-100">
-              {reportMode === 'monthly' ? 'סה"כ פדיון חודשי' : reportMode === 'daily' ? 'סה"כ פדיון יומי' : 'סה"כ פדיון שבועי'}
+              {reportMode === 'monthly' ? tr("סה\"כ פדיון חודשי") : reportMode === 'daily' ? tr("סה\"כ פדיון יומי") : tr("סה\"כ פדיון שבועי")}
             </span>
             <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">
-              {reportMode === 'monthly' ? 'חודשי' : reportMode === 'daily' ? 'יומי' : 'שבועי'}
+              {reportMode === 'monthly' ? tr("חודשי") : reportMode === 'daily' ? tr("יומי") : tr("שבועי")}
             </span>
           </div>
 
@@ -467,7 +458,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
                 if (selectedWeekOffset > offsetLimit) setSelectedWeekOffset(prev => prev - 1);
               }}
               disabled={selectedWeekOffset <= offsetLimit}
-              aria-label="תקופה קודמת"
+              aria-label={tr("תקופה קודמת")}
               className={`p-2 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all active:scale-90 ${
                 selectedWeekOffset <= offsetLimit ? 'opacity-20 cursor-not-allowed' : ''
               }`}
@@ -477,7 +468,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
 
             <div className="text-center">
               <div className="text-3xl font-black tracking-tight">
-                ₪{processedData.totalRevenue.toLocaleString('he-IL', { maximumFractionDigits: 0 })}
+                ₪{processedData.totalRevenue.toLocaleString(uiLocale(), { maximumFractionDigits: 0 })}
               </div>
               <div className="text-[11px] text-orange-100 font-bold mt-1">
                 {periodLabel}
@@ -489,7 +480,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
                 if (selectedWeekOffset < 0) setSelectedWeekOffset(prev => prev + 1);
               }}
               disabled={selectedWeekOffset >= 0}
-              aria-label="תקופה הבאה"
+              aria-label={tr("תקופה הבאה")}
               className={`p-2 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all active:scale-90 ${
                 selectedWeekOffset >= 0 ? 'opacity-20 cursor-not-allowed' : ''
               }`}
@@ -499,30 +490,30 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
           </div>
           
           <div className="text-[10px] text-blue-200/80 text-center relative z-10">
-            {reportMode === 'monthly' ? 'ריכוז ימי השבוע לאורך החודש' : reportMode === 'daily' ? 'גבולות יום לפי שעון ישראל (00:00–23:59)' : 'מכירות ימי ראשון עד שישי כולל'}
+            {reportMode === 'monthly' ? tr("ריכוז ימי השבוע לאורך החודש") : reportMode === 'daily' ? tr("גבולות יום לפי שעון ישראל (00:00–23:59)") : tr("מכירות ימי ראשון עד שישי כולל")}
           </div>
         </div>
 
         {/* Card 2: Orders */}
         <div className="col-span-1 bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col justify-between h-28 sm:h-40">
-          <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-400">סה"כ הזמנות</span>
+          <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-400">{tr("סה\"כ הזמנות")}</span>
           <div className="text-center my-auto">
             <span className="text-2xl sm:text-4xl font-black tracking-tight text-slate-800">
-              {processedData.totalOrders.toLocaleString('he-IL')}
+              {processedData.totalOrders.toLocaleString(uiLocale())}
             </span>
           </div>
-          <span className="text-[9px] sm:text-[10px] text-gray-450 text-center">עסקאות שבוצעו בקופות ובקיוסק</span>
+          <span className="text-[9px] sm:text-[10px] text-gray-450 text-center">{tr("עסקאות שבוצעו בקופות ובקיוסק")}</span>
         </div>
 
         {/* Card 3: AOV */}
         <div className="col-span-1 bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col justify-between h-28 sm:h-40">
-          <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-400">ממוצע להזמנה (AOV)</span>
+          <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-400">{tr("ממוצע להזמנה (AOV)")}</span>
           <div className="text-center my-auto">
             <span className="text-2xl sm:text-4xl font-black tracking-tight text-slate-800">
-              ₪{processedData.aov.toLocaleString('he-IL', { maximumFractionDigits: 1 })}
+              ₪{processedData.aov.toLocaleString(uiLocale(), { maximumFractionDigits: 1 })}
             </span>
           </div>
-          <span className="text-[9px] sm:text-[10px] text-gray-450 text-center">{reportMode === 'daily' ? 'סל קניות ממוצע ללקוח ביום זה' : reportMode === 'monthly' ? 'סל קניות ממוצע ללקוח בחודש זה' : 'סל קניות ממוצע ללקוח בשבוע זה'}</span>
+          <span className="text-[9px] sm:text-[10px] text-gray-450 text-center">{reportMode === 'daily' ? tr("סל קניות ממוצע ללקוח ביום זה") : reportMode === 'monthly' ? tr("סל קניות ממוצע ללקוח בחודש זה") : tr("סל קניות ממוצע ללקוח בשבוע זה")}</span>
         </div>
       </div>
 
@@ -581,11 +572,11 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
                 <h3 className="font-black text-gray-800 text-sm sm:text-base flex items-center gap-2">
                   <span>{category.name}</span>
                   <span className="text-xs bg-slate-200 text-slate-600 font-bold px-2 py-0.5 rounded-full">
-                    {activeItems.length} מנות פעילות
+                    {activeItems.length}{" "}{tr("מנות פעילות")}
                   </span>
                 </h3>
                 <span className="text-xs sm:text-sm font-black text-orange-600">
-                  סה"כ: ₪{category.totals.totalRev.toLocaleString('he-IL', { maximumFractionDigits: 0 })}
+                  {tr("סה\"כ: ₪")}{category.totals.totalRev.toLocaleString(uiLocale(), { maximumFractionDigits: 0 })}
                 </span>
               </div>
 
@@ -594,12 +585,12 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
                 <table className="w-full text-right border-collapse min-w-0">
                   <thead>
                     <tr className="border-b border-gray-100 text-[10px] sm:text-[11px] font-bold text-gray-400 uppercase tracking-wider bg-slate-50/50">
-                      <th className="px-2 sm:px-5 py-3 text-right">שם המנה</th>
+                      <th className="px-2 sm:px-5 py-3 text-right">{tr("שם המנה")}</th>
                       {currentColumns.map(col => (
                         <th key={col.key} dir={reportMode === 'daily' ? 'ltr' : undefined} className={`px-1 sm:px-3 py-3 text-center w-8 sm:w-16 ${reportMode === 'daily' ? 'whitespace-nowrap' : ''}`}>{col.label}</th>
                       ))}
-                      <th className="px-1 sm:px-4 py-3 text-center w-12 sm:w-24">סה"כ כמות</th>
-                      <th className="px-2 sm:px-5 py-3 text-left w-20 sm:w-28">סה"כ פדיון</th>
+                      <th className="px-1 sm:px-4 py-3 text-center w-12 sm:w-24">{tr("סה\"כ כמות")}</th>
+                      <th className="px-2 sm:px-5 py-3 text-left w-20 sm:w-28">{tr("סה\"כ פדיון")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -611,7 +602,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
                           <td className="px-2 sm:px-5 py-3 font-bold text-slate-800 break-words max-w-[120px] sm:max-w-none">
                             <div>{item.name}</div>
                             <div className="text-[9px] text-orange-600 font-black sm:hidden mt-0.5">
-                              {item.sales.totalQty} יח׳ | ₪{item.sales.totalRev.toLocaleString('he-IL', { maximumFractionDigits: 0 })}
+                              {item.sales.totalQty}{" "}{tr("יח׳ | ₪")}{item.sales.totalRev.toLocaleString(uiLocale(), { maximumFractionDigits: 0 })}
                             </div>
                           </td>
                           
@@ -635,14 +626,14 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
 
                           {/* Total Revenue */}
                           <td className="px-2 sm:px-5 py-3 text-left font-black text-slate-900 bg-slate-50/50">
-                            ₪{item.sales.totalRev.toLocaleString('he-IL', { maximumFractionDigits: 0 })}
+                            ₪{item.sales.totalRev.toLocaleString(uiLocale(), { maximumFractionDigits: 0 })}
                           </td>
                         </tr>
                     ))}
 
                     {/* Category Totals Row */}
                     <tr className="bg-slate-50/80 font-black text-slate-900 text-[11px] sm:text-xs border-t-2 border-slate-100">
-                      <td className="px-2 sm:px-5 py-4">סה"כ</td>
+                      <td className="px-2 sm:px-5 py-4">{tr("סה\"כ")}</td>
                       
                       {/* Days/Weeks Total Quantities */}
                       {currentColumns.map(col => (
@@ -658,7 +649,7 @@ http://${window.location.host}/data-manager-interface?tab=reports&week=${selecte
 
                       {/* Total Revenue */}
                       <td className="px-2 sm:px-5 py-4 text-left bg-slate-100/80 text-orange-600">
-                        ₪{category.totals.totalRev.toLocaleString('he-IL', { maximumFractionDigits: 0 })}
+                        ₪{category.totals.totalRev.toLocaleString(uiLocale(), { maximumFractionDigits: 0 })}
                       </td>
                     </tr>
                   </tbody>

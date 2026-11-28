@@ -17,6 +17,7 @@ import {
     searchMessages
 } from '../../db/smsDatabase';
 import { useNavigate } from 'react-router-dom';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 // Icons
 const SearchIcon = () => (
@@ -311,7 +312,7 @@ export default function SMSDashboard() {
     );
 
     return (
-        <div className="flex h-screen bg-gray-900 text-white overflow-hidden" dir="rtl">
+        <div className="flex h-screen bg-gray-900 text-white overflow-hidden" dir={uiDir()}>
             {/* Sidebar - Contact List */}
             <motion.div
                 className="w-80 bg-gray-800 border-l border-gray-700 flex flex-col"
@@ -331,7 +332,7 @@ export default function SMSDashboard() {
                             </button>
                             <h1 className="text-xl font-bold flex items-center gap-2">
                                 <PhoneIcon />
-                                הודעות SMS
+                                {tr("הודעות SMS")}
                             </h1>
                         </div>
                         <div className="flex items-center gap-3">
@@ -344,7 +345,7 @@ export default function SMSDashboard() {
                     <div className="relative">
                         <input
                             type="text"
-                            placeholder="חיפוש..."
+                            placeholder={tr("חיפוש...")}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             className="w-full bg-gray-700 rounded-lg px-4 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-purple-500"
@@ -359,7 +360,7 @@ export default function SMSDashboard() {
                     className="m-3 p-3 bg-purple-600 hover:bg-purple-700 rounded-lg flex items-center justify-center gap-2 transition-colors"
                 >
                     <PlusIcon />
-                    שיחה חדשה
+                    {tr("שיחה חדשה")}
                 </button>
 
                 {/* Contact List */}
@@ -378,7 +379,7 @@ export default function SMSDashboard() {
 
                     {filteredContacts.length === 0 && (
                         <div className="p-4 text-center text-gray-500">
-                            אין שיחות
+                            {tr("אין שיחות")}
                         </div>
                     )}
                 </div>
@@ -434,7 +435,7 @@ export default function SMSDashboard() {
                                     value={newMessage}
                                     onChange={(e) => setNewMessage(e.target.value)}
                                     onKeyPress={handleKeyPress}
-                                    placeholder="הקלד הודעה..."
+                                    placeholder={tr("הקלד הודעה...")}
                                     rows={1}
                                     className="flex-1 bg-gray-700 rounded-lg px-4 py-3 resize-none focus:outline-none focus:ring-2 focus:ring-purple-500"
                                     style={{ maxHeight: '120px' }}
@@ -465,8 +466,8 @@ export default function SMSDashboard() {
                         <div className="w-24 h-24 bg-gray-800 rounded-full flex items-center justify-center mb-4">
                             <PhoneIcon className="w-12 h-12" />
                         </div>
-                        <h2 className="text-xl font-bold mb-2">ברוכים הבאים ל-SMS</h2>
-                        <p>בחר שיחה או התחל שיחה חדשה</p>
+                        <h2 className="text-xl font-bold mb-2">{tr("ברוכים הבאים ל-SMS")}</h2>
+                        <p>{tr("בחר שיחה או התחל שיחה חדשה")}</p>
                     </div>
                 )}
             </div>
@@ -488,11 +489,11 @@ export default function SMSDashboard() {
                             exit={{ scale: 0.9, opacity: 0 }}
                             onClick={e => e.stopPropagation()}
                         >
-                            <h2 className="text-xl font-bold mb-4">שיחה חדשה</h2>
+                            <h2 className="text-xl font-bold mb-4">{tr("שיחה חדשה")}</h2>
 
                             <div className="space-y-4">
                                 <div>
-                                    <label className="block text-sm text-gray-400 mb-1">מספר טלפון</label>
+                                    <label className="block text-sm text-gray-400 mb-1">{tr("מספר טלפון")}</label>
                                     <input
                                         type="tel"
                                         value={newChatPhone}
@@ -504,12 +505,12 @@ export default function SMSDashboard() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm text-gray-400 mb-1">שם (אופציונלי)</label>
+                                    <label className="block text-sm text-gray-400 mb-1">{tr("שם (אופציונלי)")}</label>
                                     <input
                                         type="text"
                                         value={newChatName}
                                         onChange={(e) => setNewChatName(e.target.value)}
-                                        placeholder="שם איש הקשר"
+                                        placeholder={tr("שם איש הקשר")}
                                         className="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500"
                                     />
                                 </div>
@@ -519,14 +520,14 @@ export default function SMSDashboard() {
                                         onClick={() => setShowNewChat(false)}
                                         className="flex-1 px-4 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors"
                                     >
-                                        ביטול
+                                        {tr("ביטול")}
                                     </button>
                                     <button
                                         onClick={handleStartNewChat}
                                         disabled={!newChatPhone.trim()}
                                         className="flex-1 px-4 py-3 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg transition-colors"
                                     >
-                                        התחל שיחה
+                                        {tr("התחל שיחה")}
                                     </button>
                                 </div>
                             </div>
@@ -579,7 +580,7 @@ function ContactItem({ contact, isSelected, onClick, index }) {
 
                     <div className="flex items-center justify-between">
                         <p className="text-sm text-gray-400 truncate">
-                            {lastMessage?.content || 'אין הודעות'}
+                            {lastMessage?.content || tr("אין הודעות")}
                         </p>
 
                         {contact.unreadCount > 0 && (

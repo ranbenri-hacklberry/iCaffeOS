@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
 import DeploymentChecklist from '@/components/manager/DeploymentChecklist';
 import KDSObservability from '@/components/super-admin/KDSObservability';
+import { tr } from '@/lib/i18n/tr';
 
 // 🛠️ Force local backend for diagnostics if we're on localhost
 const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
@@ -120,7 +121,7 @@ const SystemDiagnostics = ({ businessId }) => {
                     onClick={() => setView('live')}
                     className={`px-6 py-3 rounded-t-2xl font-black text-sm transition-all flex items-center gap-2 ${view === 'live' ? 'bg-blue-600 text-white shadow-[0_-4px_12px_rgba(37,99,235,0.15)] translate-y-px' : 'bg-transparent text-slate-400 hover:text-slate-600'}`}
                 >
-                    📸 צפייה ב-KDS
+                    {tr("📸 צפייה ב-KDS")}
                 </button>
                 <button
                     onClick={() => setView('checklist')}
@@ -150,9 +151,9 @@ const SystemDiagnostics = ({ businessId }) => {
                 <div className="flex-1 p-4 md:p-6 overflow-auto flex flex-col gap-4 bg-slate-50">
                     <div className="text-center md:text-right">
                         <h1 className="text-2xl md:text-3xl font-black text-slate-900">
-                            🛠️ כלי דיאגנוסטיקה מתקדמים
+                            {tr("🛠️ כלי דיאגנוסטיקה מתקדמים")}
                         </h1>
-                        <p className="text-slate-500 text-sm">בדיקות עומק, סימולציות ובדיקת מערכת הנאמנות</p>
+                        <p className="text-slate-500 text-sm">{tr("בדיקות עומק, סימולציות ובדיקת מערכת הנאמנות")}</p>
                     </div>
 
                     <div className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-4 min-h-0">
@@ -165,8 +166,8 @@ const SystemDiagnostics = ({ businessId }) => {
                                 <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 text-white rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-purple-200">
                                     <span className="text-2xl">☕</span>
                                 </div>
-                                <h3 className="text-lg font-bold text-slate-800 mb-1">סימולציית 10 הזמנות</h3>
-                                <p className="text-xs text-slate-500 mb-4">יוצר הזמנות עם נקודות נאמנות</p>
+                                <h3 className="text-lg font-bold text-slate-800 mb-1">{tr("סימולציית 10 הזמנות")}</h3>
+                                <p className="text-xs text-slate-500 mb-4">{tr("יוצר הזמנות עם נקודות נאמנות")}</p>
                                 <button
                                     onClick={handleRunTrafficSim}
                                     disabled={isRunning}
@@ -184,7 +185,7 @@ const SystemDiagnostics = ({ businessId }) => {
                                 <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-500 text-white rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-emerald-200">
                                     <span className="text-2xl">🎬</span>
                                 </div>
-                                <h3 className="text-lg font-bold text-slate-800 mb-1">בדיקת E2E לייב</h3>
+                                <h3 className="text-lg font-bold text-slate-800 mb-1">{tr("בדיקת E2E לייב")}</h3>
                                 <div className="flex flex-col gap-2">
                                     <button
                                         onClick={async () => {
@@ -199,7 +200,7 @@ const SystemDiagnostics = ({ businessId }) => {
                                         disabled={isWatchingE2E}
                                         className={`w-full py-3 px-4 rounded-xl font-bold transition-all ${isWatchingE2E ? 'bg-slate-200 text-slate-400' : 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white'}`}
                                     >
-                                        🚀 הרץ בדיקה
+                                        {tr("🚀 הרץ בדיקה")}
                                     </button>
                                 </div>
                             </motion.div>
@@ -225,8 +226,8 @@ const SystemDiagnostics = ({ businessId }) => {
                                         >7D</button>
                                     </div>
                                 </div>
-                                <h3 className="text-lg font-bold text-slate-800 mb-1">זמינות המערכת (Uptime)</h3>
-                                <p className="text-[10px] text-slate-500 mb-4">* בשעות הפעילות של העסק בלבד</p>
+                                <h3 className="text-lg font-bold text-slate-800 mb-1">{tr("זמינות המערכת (Uptime)")}</h3>
+                                <p className="text-[10px] text-slate-500 mb-4">{tr("* בשעות הפעילות של העסק בלבד")}</p>
 
                                 <div className="space-y-4">
                                     {isUptimeLoading ? (
@@ -235,7 +236,7 @@ const SystemDiagnostics = ({ businessId }) => {
                                             <div className="h-2 bg-slate-100 rounded-full w-2/3"></div>
                                         </div>
                                     ) : uptimeStats.length === 0 ? (
-                                        <p className="text-xs text-slate-400 text-center py-4 italic">אין נתוני היסטוריית חיבור עדיין</p>
+                                        <p className="text-xs text-slate-400 text-center py-4 italic">{tr("אין נתוני היסטוריית חיבור עדיין")}</p>
                                     ) : (
                                         uptimeStats.map((stat, i) => {
                                             const percent = parseFloat(stat.uptime_percentage);
@@ -264,7 +265,7 @@ const SystemDiagnostics = ({ businessId }) => {
                                     onClick={fetchUptimeData}
                                     className="mt-4 w-full py-1.5 text-[10px] font-bold text-slate-400 border border-slate-200 rounded-lg hover:bg-slate-50 transition-all uppercase tracking-wider"
                                 >
-                                    רענן נתונים 🔄
+                                    {tr("רענן נתונים 🔄")}
                                 </button>
                             </motion.div>
                         </div>

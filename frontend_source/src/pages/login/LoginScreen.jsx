@@ -6,6 +6,8 @@ import { loginEmployee, clockEvent } from '../../lib/employees/employeeService';
 import { Loader2, User, KeyRound, ArrowRight, CheckCircle, AlertTriangle, Eye, EyeOff, Building2, Keyboard } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import VirtualKeyboard from '../../components/ui/VirtualKeyboard';
+import { tr, uiDir } from '@/lib/i18n/tr';
+import LanguageSwitcher from '../../components/settings/LanguageSwitcher';
 
 // Remove BrandLogo import since we're not using it anymore
 
@@ -75,7 +77,7 @@ const LoginScreen = () => {
             }
 
             if (!employees || employees.length === 0) {
-                setError('אימייל או סיסמה שגויים');
+                setError(tr("אימייל או סיסמה שגויים"));
                 setIsLoading(false);
                 return;
             }
@@ -111,11 +113,11 @@ const LoginScreen = () => {
         } catch (err) {
             console.error('Login error:', err);
             if (err.message === 'TIMEOUT') {
-                setError('הזמן הקצוב עבר - בדוק את החיבור לאינטרנט');
+                setError(tr("הזמן הקצוב עבר - בדוק את החיבור לאינטרנט"));
             } else if (err.message?.includes('Load failed') || err.message?.includes('fetch')) {
-                setError('בעיית חיבור - בדוק את הרשת');
+                setError(tr("בעיית חיבור - בדוק את הרשת"));
             } else {
-                setError('שגיאה בהתחברות לשירות');
+                setError(tr("שגיאה בהתחברות לשירות"));
             }
             setIsLoading(false);
         }
@@ -143,18 +145,21 @@ const LoginScreen = () => {
             }
         } catch (err) {
             console.error('Finalize login error:', err);
-            setError('שגיאה בכניסה הסופית למערכת');
+            setError(tr("שגיאה בכניסה הסופית למערכת"));
             setIsLoading(false);
         }
     };
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC] font-heebo overflow-auto pt-6 pb-4 px-4" dir="rtl">
+        <div className="min-h-screen bg-[#F8FAFC] font-heebo overflow-auto pt-6 pb-4 px-4" dir={uiDir()}>
             <div className="max-w-md mx-auto">
+                <div className="flex justify-center mb-3">
+                    <LanguageSwitcher variant="compact" />
+                </div>
                 <div className="bg-white rounded-2xl shadow-facelift-lg w-full overflow-hidden border border-slate-200">
                     <div className="bg-white py-3 px-4 text-center border-b border-slate-200">
-                        <h1 className="text-xl font-black leading-tight text-slate-900">כניסה למערכת</h1>
-                        <p className="text-slate-500 text-xs">הזן פרטי התחברות</p>
+                        <h1 className="text-xl font-black leading-tight text-slate-900">{tr("כניסה למערכת")}</h1>
+                        <p className="text-slate-500 text-xs">{tr("הזן פרטי התחברות")}</p>
                     </div>
 
                     <div className="p-4">
@@ -175,8 +180,8 @@ const LoginScreen = () => {
                                     className="space-y-3"
                                 >
                                     <div className="text-center mb-4">
-                                        <h2 className="text-lg font-bold text-slate-800">בחר עסק להתחברות</h2>
-                                        <p className="text-sm text-slate-500">נמצאו מספר חשבונות משויכים</p>
+                                        <h2 className="text-lg font-bold text-slate-800">{tr("בחר עסק להתחברות")}</h2>
+                                        <p className="text-sm text-slate-500">{tr("נמצאו מספר חשבונות משויכים")}</p>
                                     </div>
 
                                     <div className="space-y-2 max-h-[300px] overflow-y-auto">
@@ -191,7 +196,7 @@ const LoginScreen = () => {
                                                     <Building2 size={20} />
                                                 </div>
                                                 <div>
-                                                    <div className="font-bold text-slate-800">{emp.business_name || 'עסק לא מזוהה'}</div>
+                                                    <div className="font-bold text-slate-800">{emp.business_name || tr("עסק לא מזוהה")}</div>
                                                     <div className="text-xs text-slate-500">{emp.role} • {emp.name}</div>
                                                 </div>
                                                 <div className="mr-auto opacity-0 group-hover:opacity-100 transition-opacity">
@@ -208,7 +213,7 @@ const LoginScreen = () => {
                                         }}
                                         className="w-full text-slate-400 text-sm mt-2 hover:text-slate-600"
                                     >
-                                        חזרה
+                                        {tr("חזרה")}
                                     </button>
                                 </motion.div>
                             ) : (
@@ -221,7 +226,7 @@ const LoginScreen = () => {
                                     className="space-y-3"
                                 >
                                     <div>
-                                        <label className="block text-slate-700 font-bold mb-0.5 text-xs">אימייל</label>
+                                        <label className="block text-slate-700 font-bold mb-0.5 text-xs">{tr("אימייל")}</label>
                                         <div className="relative">
                                             <User className="absolute top-1/2 -translate-y-1/2 right-3 text-slate-400 w-4 h-4" />
                                             <input
@@ -240,7 +245,7 @@ const LoginScreen = () => {
                                     </div>
 
                                     <div>
-                                        <label className="block text-slate-700 font-bold mb-0.5 text-xs">סיסמה</label>
+                                        <label className="block text-slate-700 font-bold mb-0.5 text-xs">{tr("סיסמה")}</label>
                                         <div className="relative">
                                             <KeyRound className="absolute top-1/2 -translate-y-1/2 right-3 text-slate-400 w-4 h-4" />
                                             <input
@@ -273,7 +278,7 @@ const LoginScreen = () => {
                                             <Loader2 className="animate-spin w-6 h-6" />
                                         ) : (
                                             <>
-                                                <span>התחבר</span>
+                                                <span>{tr("התחבר")}</span>
                                                 <ArrowRight className="w-5 h-5" />
                                             </>
                                         )}
@@ -292,7 +297,7 @@ const LoginScreen = () => {
                                         className="w-full mt-2 text-slate-400 text-xs flex items-center justify-center gap-1 hover:text-orange-500 transition-colors py-2"
                                     >
                                         <Keyboard size={14} />
-                                        <span>פתח מקלדת</span>
+                                        <span>{tr("פתח מקלדת")}</span>
                                     </button>
                                 </motion.form>
                             )}
