@@ -274,7 +274,7 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
                 {/* App Info */}
                 <div className="flex-1 min-w-0">
                   <h4 className="text-sm font-black text-slate-900 mb-0.5 truncate">
-                    {app.name}
+                    {tr(app.name)}
                   </h4>
                   <p className="text-xs text-slate-600 font-medium truncate">
                     {app.description}

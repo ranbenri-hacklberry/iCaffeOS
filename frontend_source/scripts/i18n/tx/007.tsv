@@ -1,0 +1,250 @@
+1500	Sketch	رسم أولي
+1501	Upload	رفع
+1502	Confirmation type	نوع التأكيد
+1503	Add-ons & changes (	الإضافات والتعديلات (
+1504	No add-ons set for this dish	لا توجد إضافات محددة لهذا الطبق
+1505	Save menu changes	حفظ تغييرات القائمة
+1506	Quality coffee with steamed milk	قهوة عالية الجودة مع حليب مرغّى
+1507	Short and strong	قصيرة وقوية
+1508	Fresh vegetables with feta cheese	خضار طازجة مع جبنة فيتا
+1509	Sourdough bread with beet and cheese	خبز العجين المخمّر مع الشمندر والجبنة
+1510	Upload a file or add an item manually	ارفع ملفًا أو أضف صنفًا يدويًا
+1511	Add locally	إضافة محليًا
+1512	Changes saved (including sync to legacy tables)	تم حفظ التغييرات بنجاح (بما في ذلك المزامنة مع الجداول القديمة)
+1513	Save error: {0}	خطأ في الحفظ: {0}
+1514	Done! {0} items added.	تم! أُضيف {0} أصناف.
+1515	Import error: {0}	خطأ في الاستيراد: {0}
+1516	Menu editor	محرر القائمة
+1517	Enter manager code	أدخل رمز المدير
+1518	Menu editor - {0}	محرر القائمة - {0}
+1519	Items: {0}	الأصناف: {0}
+1520	Importing ({0}%)...	جارٍ الاستيراد ({0}%)...
+1521	Import Excel	استيراد Excel
+1522	Loading menu items...	جارٍ تحميل أصناف القائمة...
+1523	Add dish	إضافة طبق
+1524	No items in this category	لا توجد أصناف في هذه الفئة
+1525	This category is empty. Tap "Add dish" to create the first dish.	هذه الفئة فارغة حاليًا. اضغط على "إضافة طبق" لإنشاء أول طبق فيها.
+1526	Enter a name for the menu category	أدخل اسمًا للفئة في القائمة
+1527	Category name (e.g.: salads, desserts)	اسم الفئة (مثال: سلطات، حلويات)
+1528	Upload failed. Try again.	فشل الرفع. حاول مجددًا.
+1529	Category design settings:	إعدادات تصميم الفئة:
+1530	Category background	خلفية الفئة
+1531	Custom prompt (optional)	وصف مخصص (اختياري)
+1532	E.g.: Rustic wooden vibes...	مثال: Rustic wooden vibes...
+1533	Save settings only	حفظ الإعدادات فقط
+1534	Save and regenerate all	حفظ وإعادة إنشاء الكل
+1535	Save error. Please check your internet connection.	خطأ في الحفظ. يرجى التأكد من الاتصال بالإنترنت.
+1536	Error deleting item	خطأ في حذف الصنف
+1537	Promotion until	العرض حتى
+1538	All changes were updated in the cloud.	تم تحديث جميع التغييرات في السحابة.
+1539	The key was blocked for security reasons	تم حظر المفتاح لأسباب أمنية
+1540	Invalid API key	مفتاح API غير صالح
+1541	Fix now	إصلاح الآن
+1542	Dish details	تفاصيل الطبق
+1543	Visuals & AI	المظهر والذكاء الاصطناعي
+1544	Prep & inventory	التحضير والمخزون
+1545	Save (keep editing)	حفظ (متابعة التحرير)
+1546	Delete dish: {0}	حذف الطبق: {0}
+1547	Dish name (Hebrew)	اسم الطبق (بالعبرية)
+1548	Dish name (English)	اسم الطبق (English)
+1549	Dish description	وصف الطبق
+1550	Selling price	سعر البيع
+1551	Hide validity	إخفاء الصلاحية
+1552	Set validity	تحديد الصلاحية
+1553	From date	من تاريخ
+1554	To date	حتى تاريخ
+1555	Availability & channels	التوفر والقنوات
+1556	POS	نقطة البيع (POS)
+1557	Show on cashier screen	عرض في شاشة الكاشير
+1558	Online / menu	أونلاين / القائمة
+1559	Show in app/website	عرض في التطبيق/الموقع
+1560	Milk	حليب
+1561	Add-ons & modifiers	الإضافات والمعدِّلات
+1562	Manage display order on the POS and inventory impact	إدارة ترتيب الظهور في نقطة البيع والتأثير على المخزون
+1563	Add add-on group	إضافة مجموعة إضافات
+1564	Group name (e.g.: choose sauce)	اسم المجموعة (مثال: اختيار الصلصة)
+1565	Pinned to top	مثبّت في الأعلى
+1566	Pinned to bottom	مثبّت في الأسفل
+1567	Move up	تحريك للأعلى
+1568	Move down	تحريك للأسفل
+1569	Selection type	نوع الاختيار
+1570	Logic	المنطق
+1571	Swap	استبدال
+1572	Meaning:	المعنى:
+1573	The cashier must pick an option to continue.	يجب على الكاشير اختيار خيار للمتابعة.
+1574	The cashier can skip this choice.	يمكن للكاشير تخطي هذا الاختيار.
+1575	Options are added to the dish and inventory as a separate line.	تُضاف الخيارات إلى الطبق والمخزون كسطر منفصل.
+1576	The option replaces a base ingredient and updates that ingredient's stock.	يستبدل الخيار مكوّنًا أساسيًا ويحدّث مخزون المكوّن الأصلي.
+1577	Option name (e.g.: with sugar)	اسم الخيار (مثال: مع سكر)
+1578	Add option to list	إضافة خيار إلى القائمة
+1579	No add-ons yet	لا توجد إضافات بعد
+1580	Production settings	إعدادات الإنتاج
+1581	Prep station (KDS)	منطقة التحضير (KDS)
+1582	Prep mode	طريقة التحضير
+1583	Ready to serve (Ready)	جاهز للتقديم (Ready)
+1584	Requires prep	يتطلب تحضيرًا (Requires Prep)
+1585	Stock 0 = hide from POS	مخزون 0 = إخفاء من نقطة البيع
+1586	Prep & stock	التحضيرات والمخزون
+1587	Set up pre-made products (Grab & Go)	إعداد المنتجات المحضّرة مسبقًا (Grab & Go)
+1588	Production	إنتاج
+1589	Top-up	إكمال
+1590	Task shift	وردية المهمة
+1591	Stock target	المخزون المستهدف
+1592	S	أ
+1593	M	ن
+1594	T	ث
+1595	W	ر
+1596	T	خ
+1597	F	ج
+1598	S	س
+1599	Turn on prep & stock to set daily targets	فعّل التحضيرات والمخزون لتحديد أهداف يومية
+1600	Error adding the product to local inventory	خطأ في إضافة المنتج إلى المخزون المحلي
+1601	Dish cost (Food Cost)	تكلفة الطبق (Food Cost)
+1602	Gross profit	الربح الإجمالي
+1603	Total ingredients:	إجمالي المكونات:
+1604	The list is empty	القائمة فارغة
+1605	Search inventory product...	ابحث عن منتج في المخزون...
+1606	Global catalog	الكتالوج العام
+1607	My inventory	مخزوني
+1608	Not found	غير موجود
+1609	Add ingredient	إضافة مكوّن
+1610	Product from the global catalog	منتج من الكتالوج العام
+1611	Add	هل تريد إضافة
+1612	to this branch's inventory list too?	إلى قائمة مخزون الفرع أيضًا؟
+1613	This lets you manage suppliers and track purchase costs for this product at this branch.	يتيح لك ذلك إدارة المورّدين ومتابعة تكاليف شراء المنتج في هذا الفرع.
+1614	Add to inventory and recipe	إضافة إلى المخزون والوصفة
+1615	Add to recipe only	إضافة إلى الوصفة فقط
+1616	We're generating the image...	جارٍ إنشاء الصورة...
+1617	Keep editing while it generates	تابع التحرير أثناء الإنشاء
+1618	Preview	معاينة
+1619	Upload source	رفع المصدر
+1620	Source	المصدر
+1621	Revert to the original image?	العودة إلى الصورة الأصلية؟
+1622	Revert to original	العودة للأصل
+1623	Delete the image?	حذف الصورة؟
+1624	Delete image	حذف الصورة
+1625	Regenerate	إعادة الإنشاء
+1626	Create AI image	إنشاء صورة بالذكاء الاصطناعي
+1627	Background	الخلفية (Background)
+1628	Serveware	الإناء (Serving)
+1629	Advanced prompt	وصف متقدم
+1630	No prompt created yet...	لم يُنشأ وصف بعد...
+1631	Plant nursery	مشتل
+1632	Please enter a valid email address	يرجى إدخال بريد إلكتروني صالح
+1633	Connecting...	جارٍ الاتصال...
+1634	Connected	متصل
+1635	Checking...	جارٍ الفحص...
+1636	Sign up for Kling AI	التسجيل في Kling AI
+1637	Open WhatsApp on your phone	افتح واتساب على هاتفك
+1638	Go to: Settings → Linked devices	انتقل إلى: الإعدادات ← الأجهزة المرتبطة
+1639	Error sending the invite. Please try again.	خطأ في إرسال الدعوة. يرجى المحاولة مجددًا.
+1640	Accountant / partner access	وصول المحاسب / الشريك
+1641	Share the backup folder ("icaffeOS Data") with your accountant or business partner. They'll get an email invite and can view all files and reports in real time.	شارك مجلد النسخ الاحتياطي ("icaffeOS Data") مع محاسبك أو شريكك في العمل. سيتلقون دعوة بالبريد الإلكتروني ويمكنهم عرض جميع الملفات والتقارير لحظيًا.
+1642	Enter an email address (e.g.: accountant@example.com)	أدخل بريدًا إلكترونيًا (مثال: accountant@example.com)
+1643	Sent!	تم الإرسال!
+1644	Send invite	إرسال الدعوة
+1645	Invite sent! The email will get access within a few seconds.	تم إرسال الدعوة بنجاح! سيحصل البريد على صلاحية الوصول خلال ثوانٍ.
+1646	Full price list	قائمة الأسعار الكاملة
+1647	Enter API key...	أدخل مفتاح API...
+1648	Edit key	تعديل المفتاح
+1649	Copy key	نسخ المفتاح
+1650	Two Kling keys detected and split automatically! ✨	تم اكتشاف مفتاحَي Kling وفصلهما تلقائيًا! ✨
+1651	{0} saved	تم حفظ {0} بنجاح
+1652	Error saving the key	خطأ في حفظ المفتاح
+1653	Connected to YouTube! ✅	تم الاتصال بـ YouTube بنجاح! ✅
+1654	Error connecting to YouTube	خطأ في الاتصال بـ YouTube
+1655	Daily quota exceeded ⚠️	انتهت الحصة اليومية (Quota Exceeded) ⚠️
+1656	Wrong or inactive API key ❌	مفتاح API خاطئ أو غير فعّال ❌
+1657	Network error - check your internet connection 🌐	خطأ في الشبكة - تحقق من اتصال الإنترنت 🌐
+1658	Error: {0}	خطأ: {0}
+1659	Error checking the connection	خطأ في فحص الاتصال
+1660	API keys & system	مفاتيح API والنظام
+1661	Securely manage access to external services (AI, SMS, WhatsApp)	إدارة الوصول إلى الخدمات الخارجية (AI، SMS، واتساب) بشكل آمن
+1662	The Google Gemini key powers Maya, the AI-based digital assistant. Maya can chat with customers, build simple apps, create images and video, and give smart business insights.	يُستخدم مفتاح Google Gemini لتشغيل Maya، المساعدة الرقمية المعتمدة على الذكاء الاصطناعي. يمكن لـ Maya إدارة المحادثات مع الزبائن، وبناء تطبيقات بسيطة، وإنشاء الصور والفيديو، وتقديم رؤى ذكية للعمل.
+1663	Get a free API key from Google AI Studio	احصل على مفتاح API مجاني من Google AI Studio
+1664	Free tier: 60 requests/minute (1,500/day). Text: $0.075/$0.30 per million tokens. Images: $0.00025 per image. Video: $0.0002 per second.	الحصة المجانية: 60 طلبًا في الدقيقة (1,500 يوميًا). النص: $0.075/$0.30 لكل مليون token. الصور: $0.00025 للصورة. الفيديو: $0.0002 للثانية.
+1665	Claude API key from Anthropic - an advanced AI model for complex conversations, creative writing, document analysis and coding. Claude excels at context and tasks that need deep reasoning.	مفتاح Claude API من Anthropic - نموذج ذكاء اصطناعي متقدم للمحادثات المعقدة والكتابة الإبداعية وتحليل المستندات والبرمجة. يتميّز Claude بفهم السياق والمهام التي تتطلب تفكيرًا معمّقًا.
+1666	Get an API key from the Anthropic Console	احصل على مفتاح API من Anthropic Console
+1667	Claude Haiku: $0.25/$1.25 per million tokens. Claude Sonnet: $3/$15 per million tokens. Claude Opus: $15/$75 per million tokens. Supports images, documents and code analysis.	Claude Haiku: $0.25/$1.25 لكل مليون token. Claude Sonnet: $3/$15 لكل مليون token. Claude Opus: $15/$75 لكل مليون token. يدعم الصور والمستندات وتحليل الكود.
+1668	The xAI Grok key is a smart backup for other AI models. Grok excels at real-time data analysis, business trends and insights based on up-to-date web information.	يُستخدم مفتاح xAI Grok كبديل ذكي لنماذج الذكاء الاصطناعي الأخرى. يتميّز Grok بتحليل البيانات لحظيًا وفهم اتجاهات السوق وتقديم رؤى مبنية على معلومات حديثة من الإنترنت.
+1669	Get an API key from the xAI Console	احصل على مفتاح API من xAI Console
+1670	Grok Beta: $5 per million input tokens, $15 per million output tokens. Real-time access to X/Twitter data.	Grok Beta: $5 لكل مليون token إدخال، $15 لكل مليون token إخراج. وصول لحظي لبيانات X/Twitter.
+1671	Note: xAI is still in Beta and not always available to everyone. There may be waitlists.	انتبه: خدمة xAI ما زالت في مرحلة Beta وقد لا تكون متاحة للجميع دائمًا. قد توجد قوائم انتظار.
+1672	Kling AI Access Key - required together with the Secret Key to create advanced text-to-video.	Access Key الخاص بـ Kling AI - مطلوب مع Secret Key لإنشاء فيديوهات متقدمة من النص.
+1673	Free plan: 66 credits/day. Standard: $8/month (660 credits). Pro: $28/month (3,300 credits). 5-second video = 10 credits.	الخطة المجانية: 66 رصيدًا يوميًا. Standard: $8 شهريًا (660 رصيدًا). Pro: $28 شهريًا (3,300 رصيد). فيديو 5 ثوانٍ = 10 أرصدة.
+1674	Kling AI Secret Key - required together with the Access Key. Great for marketing content, product visuals and professional promo videos.	Secret Key الخاص بـ Kling AI - مطلوب مع Access Key. مثالي للمحتوى التسويقي ومحاكاة المنتجات وفيديوهات الإعلانات الاحترافية.
+1675	SMS provider key...	مفتاح مزوّد SMS...
+1676	The SMS key is used to send alerts and messages to customers - order confirmations, verification codes and status updates. Essential for automated customer communication.	يُستخدم مفتاح SMS لإرسال التنبيهات والرسائل للزبائن - تأكيدات الطلبات ورموز التحقق وتحديثات الحالة. ضروري للتواصل التلقائي مع الزبائن.
+1677	Sign up for Global SMS (or another Israeli SMS provider)	سجّل في Global SMS (أو مزوّد SMS إسرائيلي آخر)
+1678	Cost varies by provider - usually ₪0.15-0.40 per message. Check subscription bundles to save.	تختلف التكلفة حسب المزوّد - عادة 0.15-0.40 ₪ للرسالة. تحقق من باقات الاشتراك للتوفير.
+1679	For Cloud API only	لاستخدام Cloud API فقط
+1680	The WhatsApp Cloud API key lets you message customers directly on WhatsApp. Optional - only if you chose the Cloud API instead of standard WhatsApp Web.	يتيح مفتاح WhatsApp Cloud API إرسال رسائل مباشرة للزبائن عبر واتساب. اختياري - فقط إذا اخترت Cloud API بدلًا من WhatsApp Web العادي.
+1681	Set up the WhatsApp Business API via Meta	إعداد WhatsApp Business API عبر Meta
+1682	First 1,000 conversations a month are free, then ~$0.005-0.09 per message (varies by country).	أول 1,000 محادثة شهريًا مجانية، ثم ~$0.005-0.09 للرسالة (حسب الدولة).
+1683	Media services (music & video)	خدمات الوسائط (موسيقى وفيديو)
+1684	Settings for the smart music player and content downloads	إعدادات مشغّل الموسيقى الذكي وتنزيل المحتوى
+1685	Required for the music player's Smart Search and quota management.	مطلوب للبحث الذكي في مشغّل الموسيقى ("Smart Search") وإدارة الحصص.
+1686	Get a key	احصل على مفتاح
+1687	Save key	حفظ المفتاح
+1688	Test connection	فحص الاتصال
+1689	The system is limited to 9,000 units a day. If the quota runs out, search switches to "Offline" mode automatically until midnight.	النظام محدود بـ 9,000 وحدة يوميًا. إذا نفدت الحصة، سينتقل البحث إلى وضع "Offline" تلقائيًا حتى منتصف الليل.
+1690	✅ Security settings saved	✅ تم حفظ إعدادات الأمان بنجاح
+1691	❌ Error saving settings	❌ خطأ في حفظ الإعدادات
+1692	Security & identity	الأمان والتعرّف
+1693	Sign-in and biometric settings	إعدادات الدخول والتعرّف البيومتري
+1694	Face ID (Maya AI)	التعرّف على الوجه (Maya AI)
+1695	Lets employees sign in with a biometric scan	يتيح للموظفين الدخول عبر المسح البيومتري
+1696	Require face scan for clock-in	إلزامية مسح الوجه عند تسجيل الدوام
+1697	Requires a biometric scan to clock in/out (prevents buddy punching)	يتطلب مسحًا بيومتريًا لتسجيل الدخول/الخروج من الدوام (يمنع التلاعب)
+1698	Save security settings	حفظ إعدادات الأمان
+1699	Business ID not found	لم يتم العثور على معرّف المصلحة
+1700	Connection error	خطأ في الاتصال
+1701	Error disconnecting	خطأ في قطع الاتصال
+1702	Mobile connection steps:	تعليمات الربط عبر الهاتف:
+1703	Tap "Link a device" → "Link with phone number"	اضغط "ربط جهاز" ← "الربط برقم الهاتف"
+1704	Type the code shown above	اكتب الرمز الظاهر في الأعلى
+1705	Connection steps:	تعليمات الربط:
+1706	Tap "Link a device" and scan the code	اضغط "ربط جهاز" وامسح الرمز
+1707	Connect the business to WhatsApp for orders, customer updates and automated messaging.	اربط المصلحة بواتساب لاستقبال الطلبات وإرسال التحديثات للزبائن والتواصل التلقائي.
+1708	Connected successfully!	تم الاتصال بنجاح!
+1709	Mobile mode - connect with a code	وضع الهاتف - الربط برمز
+1710	Desktop mode - connect with QR	وضع الحاسوب - الربط عبر QR
+1711	Your phone number (for the pairing code)	رقم هاتفك (لرمز الربط)
+1712	Enter the number with country code (no +)	أدخل الرقم مع رمز الدولة (بدون +)
+1713	Connect to WhatsApp	الاتصال بواتساب
+1714	Pairing code	رمز الربط
+1715	The code is valid for 60 seconds	الرمز صالح لمدة 60 ثانية
+1716	Scan the code	امسح الرمز
+1717	Preparing connection code...	جارٍ تجهيز رمز الاتصال...
+1718	Refresh code	تحديث الرمز
+1719	What you get with WhatsApp connected	ما الذي تحصل عليه عند ربط واتساب
+1720	Owner settings	إعدادات المالك (Owner)
+1721	Connections and sensitive services	إدارة الاتصالات والخدمات الحساسة
+1722	✅ Gemini key saved!	✅ تم حفظ مفتاح Gemini بنجاح!
+1723	✅ Grok key saved!	✅ تم حفظ مفتاح Grok بنجاح!
+1724	❌ Error saving the key	❌ خطأ في حفظ المفتاح
+1725	Language	اللغة
+1726	Hebrew	العبرية
+1727	Cancel all	إلغاء الكل
+1728	New password	كلمة مرور جديدة
+1729	Sales, menu, inventory and tasks	المبيعات والقائمة والمخزون والمهام
+1730	Order entry and sales	إدخال الطلبات والبيع
+1731	Orders and tasks	إدارة الطلبات والمهام
+1732	Stock counts and goods receipt	جرد المخزون واستلام البضاعة
+1733	Delivery management	إدارة التوصيل
+1734	Employees & store	إدارة الموظفين والمتجر
+1735	App preferences saved! ✅	تم حفظ تفضيلات التطبيقات بنجاح! ✅
+1736	Error saving preferences	خطأ في حفظ التفضيلات
+1737	Apps on the home screen	التطبيقات في الشاشة الرئيسية
+1738	Choose which apps appear on your selection screen	اختر التطبيقات التي تظهر في شاشة الاختيار
+1739	Tip:	نصيحة:
+1740	Choose only the apps you use regularly. Unselected apps won't appear on the home screen, but you can always bring them back here.	اختر فقط التطبيقات التي تستخدمها بانتظام. التطبيقات غير المختارة لن تظهر في الشاشة الرئيسية، ويمكنك دائمًا إعادتها من هنا.
+1741	Save preferences	حفظ التفضيلات
+1742	No signed-in user found	لم يتم العثور على مستخدم مسجّل الدخول
+1743	Error loading profile	خطأ في تحميل الملف الشخصي
+1744	No face captured	لم يتم التقاط الوجه
+1745	Face ID updated! 👤	تم تحديث التعرّف على الوجه بنجاح! 👤
+1746	Error saving face ID	خطأ في حفظ التعرّف على الوجه
+1747	New passwords don't match	كلمتا المرور الجديدتان غير متطابقتين
+1748	Please enter your current password	يرجى إدخال كلمة المرور الحالية
+1749	Profile updated! ✅	تم تحديث الملف الشخصي بنجاح! ✅

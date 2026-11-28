@@ -1,0 +1,242 @@
+1250	Breakdown by payment method	التفاصيل المالية حسب طريقة الدفع
+1251	Transactions	المعاملات
+1252	% of receipts	% من المقبوضات
+1253	Amount	المبلغ
+1254	Total received	إجمالي المستلم
+1255	Open / unpaid	مفتوح / غير مدفوع
+1256	orders · not counted as received	طلبات · لا تُحتسب كمقبوضات
+1257	Refunds	المرتجعات
+1258	Already offset from the order amount	تم خصمها مسبقًا من مبلغ الطلب
+1259	On the house (OTH)	على حساب المحل (OTH)
+1260	orders · value, ₪0 received	طلبات · القيمة، تم استلام ₪0
+1261	Canceled	ملغاة
+1262	Not included in revenue	غير مشمولة في الإيرادات
+1263	Reconciliation: received	المطابقة: المستلم
+1264	+ open	+ مفتوح
+1265	Total revenue in report:	إجمالي الإيرادات في التقرير:
+1266	(gap)	(فرق)
+1267	Sun	أحد
+1268	Mon	اثنين
+1269	Tue	ثلاثاء
+1270	Wed	أربعاء
+1271	Thu	خميس
+1272	Fri	جمعة
+1273	Wk 1	أسبوع 1
+1274	Wk 2	أسبوع 2
+1275	Wk 3	أسبوع 3
+1276	Wk 4	أسبوع 4
+1277	Wk 5	أسبوع 5
+1278	Vouchers / gift cards	قسائم / بطاقات هدايا
+1279	per kg	للكيلو
+1280	per gram	للغرام
+1281	per {0}	لكل {0}
+1282	Thawing	إذابة
+1283	Copy	نسخ
+1284	Please enter an item name	يرجى إدخال اسم الصنف
+1285	Coffee cart	عربة القهوة
+1286	Deliveries on the way	شحنات في الطريق
+1287	10 g	10 غ
+1288	1 g	1 غ
+1289	1 whole	1 كامل
+1290	per liter	للتر
+1291	per ml	للمل
+1292	Save error:	خطأ في الحفظ:
+1293	Supplier	المورّد
+1294	Dairy	منتجات الألبان
+1295	Dry goods	مواد جافة
+1296	Back to suppliers	العودة لقائمة المورّدين
+1297	Counted:	تم جرد:
+1298	Prep & production	التحضيرات والإنتاج
+1299	Crate	صندوق
+1300	Hello {0}	مرحبًا {0}
+1301	Unit	وحدة
+1302	Note: {0} items on the invoice aren't linked to inventory and won't be updated.\n\nContinue saving?	انتبه: يوجد {0} أصناف في الفاتورة غير مرتبطة بالمخزون ولن يتم تحديثها.\n\nهل تريد متابعة الحفظ؟
+1303	Goods receipt updated in inventory!	تم تحديث استلام البضاعة في المخزون بنجاح!
+1304	Error: business ID missing	خطأ: معرّف المصلحة مفقود
+1305	Create a new inventory product:\nEnter the product name as it should appear in your inventory:	إنشاء منتج جديد في المخزون:\nيرجى إدخال اسم المنتج كما سيظهر في مخزونكم:
+1306	Product name can't be empty	لا يمكن أن يكون اسم المنتج فارغًا
+1307	Vegetables	خضروات
+1308	Product "{0}" created in inventory!	تم إنشاء المنتج "{0}" في المخزون بنجاح!
+1309	Error creating product:	خطأ في إنشاء المنتج:
+1310	Choose a supplier from the list to start	اختر مورّدًا من القائمة للبدء
+1311	Scan an invoice or choose an order from the list	امسح فاتورة أو اختر طلبًا من القائمة
+1312	Reading invoice...	جارٍ قراءة الفاتورة...
+1313	Our AI is analyzing items and quantities	يقوم الذكاء الاصطناعي بتحليل الأصناف والكميات
+1314	Item saved	تم حفظ الصنف بنجاح
+1315	Order saved in the system!	تم حفظ الطلب في النظام بنجاح!
+1316	Orders sent to suppliers awaiting receipt	طلبات مرسلة للمورّدين بانتظار الاستلام
+1317	Scan new invoice	مسح فاتورة جديدة
+1318	No active deliveries	لا توجد شحنات نشطة
+1319	All orders received, or no new stock ordered yet	تم استلام جميع الطلبات أو لم يُطلب مخزون جديد بعد
+1320	Sent on	أُرسل بتاريخ
+1321	More items...	أصناف إضافية...
+1322	Awaiting receipt	بانتظار الاستلام
+1323	Scanning invoice...	جارٍ مسح الفاتورة...
+1324	Scan invoice	مسح فاتورة
+1325	AI is analyzing the items...	الذكاء الاصطناعي يحلل الأصناف...
+1326	Recommended: choose "Scan document"	يُنصح باختيار "مسح مستند"
+1327	Open orders	الطلبات المفتوحة
+1328	You can receive goods by scanning an invoice	يمكن استلام البضاعة عبر مسح الفاتورة
+1329	Unknown supplier	مورّد غير معروف
+1330	Count & receive goods	الجرد واستلام البضاعة
+1331	Report shortages	الإبلاغ عن النواقص
+1332	100 g	100 غ
+1333	50 g	50 غ
+1334	½ half (0.5)	½ نصف (0.5)
+1335	0.1 (100 g/ml)	0.1 (100 غ/مل)
+1336	½ half	½ نصف
+1337	¼ quarter	¼ ربع
+1338	per pack ({0} kg)	للعبوة ({0} كغ)
+1339	per pack ({0} liter)	للعبوة ({0} لتر)
+1340	per pack ({0} {1})	للعبوة ({0} {1})
+1341	{0} g per {1}	{0} غ لكل {1}
+1342	Error creating supplier:	خطأ في إنشاء المورّد:
+1343	Base level: quantity must be a positive whole number	المستوى الأساسي: يجب أن تكون الكمية عددًا صحيحًا موجبًا
+1344	Level {0}: enter a name	المستوى {0}: يجب إدخال اسم
+1345	Level {0}: quantity must be a positive whole number	المستوى {0}: يجب أن تكون الكمية عددًا صحيحًا موجبًا
+1346	Delete "{0}" from inventory? This can't be undone.	حذف "{0}" من المخزون؟ لا يمكن التراجع عن هذا الإجراء.
+1347	{0}% waste — from 1 kg you'll use {1} g	{0}% هدر — من 1 كغ ستستخدم {1} غ
+1348	No waste — 100% of the product is used	بدون هدر — يُستخدم 100% من المنتج
+1349	5 g	5 غ
+1350	iPad counts will go up/down in steps of {0} {1}	الجرد على iPad سيزيد/ينقص بخطوات {0} {1}
+1351	Recipes will calculate in steps of {0} g	ستُحسب الوصفات بخطوات {0} غ
+1352	Recipes will calculate in steps of {0} {1}	ستُحسب الوصفات بخطوات {0} {1}
+1353	💡 Set weight/content per unit for accurate food cost and recipes	💡 حدد الوزن/المحتوى لكل وحدة لدقة تكلفة الطعام والوصفات
+1354	💡 Unit weight: {0} {1} • = ₪{2} per kg ({3} ag. per gram)	💡 وزن الوحدة: {0} {1} • = ₪{2} للكيلو ({3} أغورة للغرام)
+1355	💡 Unit weight: {0} {1} (counting itself is done in {2})	💡 وزن الوحدة: {0} {1} (الجرد نفسه يتم بـ{2})
+1356	Item name	اسم الصنف
+1357	New item name *	اسم الصنف الجديد *
+1358	Purchase price & main pack	سعر الشراء والعبوة الرئيسية
+1359	Pack type	نوع العبوة
+1360	No outer pack	بدون عبوة رئيسية
+1361	Quantity per	الكمية في
+1362	Price per pack (₪)	السعر للعبوة (₪)
+1363	per	لكل
+1364	Sub-packs (optional)	عبوات فرعية (اختياري)
+1365	Add sub-pack	إضافة عبوة فرعية
+1366	Details	التفاصيل
+1367	Names on supplier documents	الأسماء في مستندات المورّد
+1368	To recognize the item automatically from delivery notes	للتعرّف على الصنف تلقائيًا من مستندات التوصيل
+1369	Add name...	إضافة اسم...
+1370	No supplier	بدون مورّد
+1371	+ Add new supplier	+ إضافة مورّد جديد
+1372	Supplier name...	اسم المورّد...
+1373	Create	إنشاء
+1374	Choose category...	اختر الفئة...
+1375	+ New	+ جديدة
+1376	Count unit	وحدة الجرد
+1377	The unit used for iPad stock counts	الوحدة التي يُجرد بها المخزون على iPad
+1378	Weight / content per unit	الوزن / المحتوى لكل وحدة
+1379	In ml (for food cost)	بالمل (لحساب تكلفة الطعام)
+1380	In grams (for food cost)	بالغرام (لحساب تكلفة الطعام)
+1381	iPad count step	خطوة الجرد على iPad
+1382	Current counted stock	المخزون الحالي في الجرد
+1383	Edit directly or reset	يمكن التعديل مباشرة أو التصفير
+1384	Reset stock to 0	تصفير المخزون
+1385	Storage location	الموقع في المخزن
+1386	Fridge 1, fruit freezer, dry shelf...	ثلاجة 1، فريزر الفواكه، رف المواد الجافة...
+1387	Recipe step	خطوة الوصفة
+1388	Yield %	نسبة الاستفادة %
+1389	Unit of measure for stock settings	وحدة القياس لإعدادات المخزون
+1390	Level {0}	المستوى {0}
+1391	Minimum stock (alert threshold)	الحد الأدنى للمخزون (عتبة التنبيه)
+1392	Target stock (Par Level)	المخزون المستهدف (Par Level)
+1393	💡 Target stock is used to generate automatic purchase orders for the supplier based on stock counts (order qty = target minus current stock and open orders).	💡 يُستخدم المخزون المستهدف لإنشاء طلبات شراء تلقائية للمورّد حسب الجرد (الكمية للطلب = المستهدف ناقص المخزون الحالي والطلبات المفتوحة).
+1394	Supplier minimum order	الحد الأدنى للطلب من المورّد
+1395	Order step (multiplier)	خطوة الطلب (مضاعف)
+1396	Create item	إنشاء صنف
+1397	No categories	بدون فئات
+1398	Open a par-based purchase order for this supplier	فتح طلب شراء حسب المخزون المستهدف لهذا المورّد
+1399	Order from supplier	طلب من المورّد
+1400	Search all inventory...	ابحث في كل المخزون...
+1401	Quick search...	بحث سريع...
+1402	Choose supplier	اختر مورّدًا
+1403	or search for a specific item in the search bar above	أو ابحث عن صنف محدد في شريط البحث بالأعلى
+1404	No matching items found	لم يتم العثور على أصناف مطابقة
+1405	Short:	ناقص:
+1406	{0} liter	{0} لتر
+1408	No items to track	لا توجد أصناف للمتابعة
+1409	Only items set up with prep and thawing stock management appear here.	تظهر هنا فقط الأصناف المعرّفة بإدارة مخزون مرتبطة بالتحضيرات والإذابة.
+1410	No prep	لا توجد تحضيرات
+1411	No thawing	لا توجد إذابات
+1412	for {0}	ليوم {0}
+1416	No items selected for the order	لا توجد أصناف مختارة للطلب
+1417	Error saving the order in the system:	خطأ في حفظ الطلب في النظام:
+1418	No phone number set for this supplier. Copy the message or update the phone in supplier settings.	لا يوجد رقم هاتف لهذا المورّد. انسخ الرسالة أو حدّث الهاتف في إعدادات المورّد.
+1419	Order saved and opened in WhatsApp!	تم حفظ الطلب وفتحه في واتساب!
+1420	No phone number set for this supplier.	لا يوجد رقم هاتف لهذا المورّد.
+1421	Order saved and the SMS was sent to the supplier!	تم حفظ الطلب وإرسال SMS للمورّد بنجاح!
+1422	Send error:	خطأ في الإرسال:
+1423	Message copied to clipboard!	تم نسخ الرسالة!
+1424	Contact:	جهة الاتصال:
+1425	Smart purchase order based on par level and current stock count	طلب شراء ذكي حسب المخزون المستهدف (Par Level) والجرد الحالي
+1426	Requested delivery:	موعد التوريد المطلوب:
+1427	E.g.: tomorrow morning / on Tuesday	مثال: غدًا صباحًا / يوم الثلاثاء
+1428	Add another item from this supplier...	إضافة صنف آخر من المورّد...
+1429	Items to order (	أصناف للطلب (
+1430	Select items and adjust quantities	حدد الأصناف وعدّل الكميات
+1431	No inventory items linked to this supplier.	لا توجد أصناف في المخزون مرتبطة بهذا المورّد.
+1432	Pack of	عبوة من
+1433	In open order	في طلب مفتوح
+1434	Actual count:	الجرد الفعلي:
+1435	Unit price: ₪	سعر الوحدة: ₪
+1436	Notes for the supplier (optional):	ملاحظات للمورّد (اختياري):
+1437	E.g.: sealed cartons only / leave by the back door...	مثال: كراتين مغلقة فقط / اتركوها عند الباب الخلفي...
+1438	📱 Supplier message preview	📱 معاينة الرسالة للمورّد
+1439	Supplier phone:	هاتف المورّد:
+1440	Not set	غير محدد
+1441	Estimated total cost: ~₪	إجمالي التكلفة التقديرية: ~₪
+1442	(before VAT)	(قبل ضريبة القيمة المضافة)
+1443	Copy text	نسخ النص
+1444	Save in the system for future goods receipt	حفظ في النظام لاستلام البضاعة لاحقًا
+1445	Save in system	حفظ في النظام
+1446	Send SMS	إرسال SMS
+1447	Send on WhatsApp	إرسال عبر واتساب
+1448	Suppliers	المورّدون
+1449	To order	للطلب
+1450	🚛 Delivery on	🚛 التوريد يوم
+1451	· order by	· الطلب حتى
+1452	Delivery	التوريد
+1453	· order	· الطلب
+1454	by {0}	حتى {0}
+1455	Prep tracking	متابعة التحضيرات
+1456	Prep & thawing	التحضيرات والإذابة
+1457	Goods receipt & delivery check	استلام البضاعة وفحص الشحنة
+1458	Check ordered vs. actually received vs. invoice	مطابقة الكمية المطلوبة مع ما وصل فعليًا والفاتورة
+1459	Unselect all	إلغاء تحديد الكل
+1460	Mark all as received	تحديد الكل كمستلم
+1461	Checklist & item	قائمة التحقق والصنف
+1462	1. Ordered	1. الكمية المطلوبة
+1463	2. Actual	2. الكمية الفعلية
+1464	3. On invoice	3. في الفاتورة
+1465	Selected items:	الأصناف المحددة:
+1466	Estimated total:	الإجمالي التقديري:
+1467	Confirm & update stock (	تأكيد وتحديث المخزون (
+1468	items)	أصناف)
+1469	Marked as received (tap to undo)	مُعلَّم كمستلم (اضغط للإلغاء)
+1470	Not received (tap to mark)	لم يُستلم (اضغط للتحديد)
+1471	Difference from order:	الفرق عن الطلب:
+1472	Difference from invoice:	الفرق عن الفاتورة:
+1473	Link to inventory item...	ربط بصنف في المخزون...
+1474	+ Create new inventory product: "	+ إنشاء منتج جديد في المخزون: "
+1475	Ordered	المطلوب
+1476	Actual	الفعلي
+1477	Error processing the invoice	خطأ في معالجة الفاتورة
+1478	Add-ons	الإضافات
+1479	Optional	اختياري
+1484	Clear all (	مسح الكل (
+1485	Serveware	أواني التقديم
+1486	Recipe & ingredients	الوصفة والمكونات
+1487	Save & close	حفظ وإغلاق
+1488	Off	متوقف
+1489	Result	النتيجة
+1490	🔍 Analyzing: {0}	🔍 تحليل: {0}
+1491	🖼️ Preparing scene	🖼️ تجهيز المشهد
+1492	🛸 Floating ingredients	🛸 مكونات طافية
+1493	🏜️ Desert background	🏜️ خلفية صحراوية
+1494	🏺 Preparing {0}	🏺 تجهيز {0}
+1495	⚠️ No serveware	⚠️ بدون أواني تقديم
+1496	🎨 Creating reality...	🎨 جارٍ صنع الواقع...
+1497	✅ Done!	✅ اكتمل!
+1498	No image	لا توجد صورة
+1499	Take photo	التقاط صورة

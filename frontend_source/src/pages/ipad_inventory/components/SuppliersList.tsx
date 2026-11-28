@@ -140,12 +140,12 @@ const SuppliersList: React.FC<SuppliersListProps> = ({
                                     </div>
                                     {info?.status === 'order_today' && (
                                         <span className="text-xs font-bold text-amber-600 mt-0.5">
-                                            {tr("🚛 אספקה יום")}{" "}{info.deliveryDay}{" "}{tr("· הזמנה עד")}{" "}{info.cutoff || '—'}
+                                            {tr("🚛 אספקה יום")}{" "}{tr(info.deliveryDay)}{" "}{tr("· הזמנה עד")}{" "}{info.cutoff || '—'}
                                         </span>
                                     )}
                                     {info?.status === 'upcoming' && (
                                         <span className="text-xs text-slate-400 mt-0.5">
-                                            {tr("אספקה")}{" "}{info.deliveryDay}{" "}{tr("· הזמנה")}{" "}{info.orderDay}{info.cutoff ? tr(" עד {0}", info.cutoff) : ''}
+                                            {tr("אספקה")}{" "}{tr(info.deliveryDay)}{" "}{tr("· הזמנה")}{" "}{tr(info.orderDay)}{info.cutoff ? tr(" עד {0}", info.cutoff) : ''}
                                         </span>
                                     )}
                                 </div>

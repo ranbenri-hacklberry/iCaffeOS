@@ -117,8 +117,10 @@ const ConnectivityStatus = ({ mode = 'fixed', invert = false, forceShow = false,
     return (
         <div
             className="fixed top-3 z-[9999] pointer-events-none select-none flex flex-col items-end"
-            style={{ left: 'calc(50% - 160px)', transform: 'translateX(-100%)' }}
-            dir={i18n.language === 'he' ? 'rtl' : 'ltr'}
+            style={['he', 'ar'].includes(i18n.language)
+                ? { left: 'calc(50% - 160px)', transform: 'translateX(-100%)' }
+                : { right: 'calc(50% - 160px)', transform: 'translateX(100%)' }}
+            dir={['he', 'ar'].includes(i18n.language) ? 'rtl' : 'ltr'}
         >
             <Content />
         </div>

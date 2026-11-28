@@ -1,0 +1,245 @@
+250	Confirm delivery • ₪	تأكيد التوصيل • ₪
+251	📺 Display stations (KDS)	📺 محطات العرض (KDS)
+252	Always	دائمًا
+253	🔄 Prep type	🔄 نوع التحضير
+254	Pre-made	محضّر مسبقًا
+255	Made to order	تحضير فوري
+256	Delete "{0}"? This can't be undone.	حذف "{0}"؟ لا يمكن التراجع عن هذا الإجراء.
+257	Delete dish	حذف الطبق
+258	📏 Choose a portion size for cost and recipe:	📏 اختر حجم الحصة لحساب التكلفة والوصفة:
+259	Learned successfully!	تم التعلّم بنجاح!
+260	Delete all learned vectors?	حذف جميع المتجهات التي تم تعلّمها؟
+261	Sandwiches	سندويشات
+262	Prep notes	ملاحظات التحضير
+263	E.g.: no lettuce, extra tomatoes, no onion	مثال: بدون خس، طماطم إضافية، بدون بصل
+264	* Shown as a modifier	* تُعرض كإضافة
+265	Ctrl+Enter to confirm	Ctrl+Enter للتأكيد
+266	Done editing	إنهاء التحرير
+267	Edit categories	تحرير الفئات
+268	Try another category or go back to the main menu	جرّب فئة أخرى أو عد إلى القائمة الرئيسية
+269	Unavailable (tap to edit)	غير متوفر (اضغط للتحرير)
+270	Enhancing photo...	جارٍ تحسين الصورة...
+271	Photo enhanced!	تم تحسين الصورة!
+272	Lukewarm	فاتر
+273	Coffee	قهوة
+274	Instant	نسكافيه
+275	Macchiato	ماكياتو
+276	Strong	قوي
+277	Light	خفيف
+278	Choose a prep type (served ready/needs prep) to continue	اختر نوع التحضير (يُقدَّم جاهزًا/يتطلب تحضيرًا) للمتابعة
+279	✨ Background removed! ({0})	✨ تمت إزالة الخلفية! ({0})
+280	Unavailable — using original photo	غير متاح — يتم استخدام الصورة الأصلية
+281	Processing photo...	جارٍ معالجة الصورة...
+282	Error processing photo	خطأ في معالجة الصورة
+283	Error saving changes:	خطأ في حفظ التغييرات:
+284	Enhance again	تحسين مجددًا
+285	Category...	الفئة...
+286	In stock:	متوفر في المخزون:
+287	Customize	تخصيص
+288	Modifiers	الإضافات
+289	Recipe	الوصفة
+290	Learn product	تعلّم المنتج
+291	🎨 Enhancing photo in the background... it will update automatically	🎨 جارٍ تحسين الصورة في الخلفية... ستتحدث تلقائيًا
+292	✅ Photo enhanced successfully!	✅ تم تحسين الصورة بنجاح!
+293	Quick item edit	تحرير سريع للصنف
+294	Detected:	تم التعرّف:
+295	Confidence:	الثقة:
+296	% · vectors:	% · متجهات:
+297	Required: choose prep mode	إلزامي: اختر طريقة التحضير
+298	Served ready	يُقدَّم جاهزًا
+299	Needs prep	يتطلب تحضيرًا
+300	Group	مجموعة
+301	+ Group	+ مجموعة
+302	Choose group type	اختر نوع المجموعة
+303	Delete group "{0}"?	حذف المجموعة "{0}"؟
+304	Show default in order	عرض الافتراضي في الطلب
+305	🔄 Swap	🔄 استبدال
+306	➕ Add-on	➕ إضافة
+307	📏 Size	📏 الحجم
+308	🔗 Link to inventory	🔗 ربط بالمخزون
+309	Name...	الاسم...
+310	🔗 Link "	🔗 ربط "
+311	" to inventory item:	" بصنف من المخزون:
+312	Search inventory item...	ابحث عن صنف في المخزون...
+313	No modifier groups	لا توجد مجموعات إضافات
+314	Add a group to set options for this item	أضف مجموعة لتحديد خيارات هذا الصنف
+315	No built-in add-ons for this item	لا توجد إضافات مدمجة لهذا الصنف
+316	But you can write free-text notes below 👇	لكن يمكنك كتابة ملاحظات حرة بالأسفل 👇
+317	Temperature	درجة الحرارة
+318	Strength	القوة
+319	Mocha	موكا
+320	Americano	أمريكانو
+321	Add note	إضافة ملاحظة
+322	📷 Learn product	📷 تعلّم المنتج
+323	Create new product	إنشاء منتج جديد
+324	Out of stock	غير متوفر في المخزون
+325	Choose prep mode	اختر طريقة التحضير
+326	Confirm & buy ✓	تأكيد وشراء ✓
+327	Product learning	تعلّم المنتج
+328	AI processing...	جارٍ المعالجة بالذكاء الاصطناعي...
+329	Learned! (	تم التعلّم! (
+330	We recommend taking 5 photos of the	يُفضَّل التقاط 5 صور
+331	front	للواجهة الأمامية
+332	of the product and 5 photos of the	للمنتج و5 صور
+333	back	للخلف
+334	from different angles	من زوايا مختلفة
+335	Delete all {0} vectors of "{1}"? \nThe product won't be recognized until you teach it again.	حذف جميع المتجهات ({0}) للمنتج "{1}"؟ \nلن يتم التعرّف على المنتج حتى تعلّمه من جديد.
+336	Reset learning	إعادة ضبط التعلّم
+337	Reset	إعادة ضبط
+338	Recipe management	إدارة الوصفة
+339	Back to item	العودة للصنف
+340	Upload product photo	رفع صورة المنتج
+341	Choose how to add a product photo	اختر طريقة إضافة صورة للمنتج
+342	Clean background with AI	تنظيف الخلفية بالذكاء الاصطناعي
+343	Remove the background automatically for a clean, professional look	إزالة الخلفية تلقائيًا لمظهر نظيف واحترافي
+344	Choose a photo from gallery or file	اختر صورة من المعرض أو ملف
+345	Total before discounts:	الإجمالي قبل الخصومات:
+346	🎖️ Soldier discount (10%): -	🎖️ خصم الجندي (10%): -
+347	🎁 Loyalty discount: -	🎁 خصم الولاء: -
+348	Amount to credit:	المبلغ للاسترداد:
+349	Amount to pay:	المبلغ للدفع:
+350	Total:	الإجمالي:
+351	Method	الوسيلة
+352	Refund	استرداد
+353	Original payment:	الدفع الأصلي:
+354	Credit {0}	استرداد {0}
+355	Send to kitchen (pay later)	إرسال للمطبخ (الدفع لاحقًا)
+356	The order will show on the KDS as unpaid	سيظهر الطلب في KDS كغير مدفوع
+358	Light	الإضاءة
+359	Watering	الري
+360	Difficulty	الصعوبة
+361	Hardiness	التحمّل
+362	About the plant	نبذة عن النبتة
+363	More details are on the way...	المزيد من التفاصيل في الطريق...
+364	We haven't issued an official ID card for	لم نُصدر بعد بطاقة تعريف رسمية لـ
+365	yet, but Nati knows every leaf and branch!	، لكن ناتي يعرف كل ورقة وغصن فيها!
+366	Chat with Nati on WhatsApp	تحدث مع ناتي عبر واتساب
+367	Add to cart •	أضف إلى السلة •
+368	Salads	سلطات
+369	In stock:	في المخزون:
+370	How to serve?	طريقة التقديم؟
+371	Served ready	جاهز
+372	From the shelf	من الرف
+373	In stock: {0}	في المخزون: {0}
+374	Out of stock	ناقص في المخزون
+375	E.g.: no tomatoes, extra olives	مثال: بدون طماطم، زيتون إضافي
+376	* Shown as a modifier on the POS and KDS	* تُعرض كإضافة في نقطة البيع وKDS
+377	Complete payment	إتمام الدفع
+378	Order #{0}	طلب #{0}
+379	Clear all	مسح الكل
+380	Go ahead and add items	تفضّل بإضافة أصناف
+381	On the house	على حساب المحل
+382	Serve later (second course)	تقديم لاحقًا (طبق ثانٍ)
+383	Add items to continue	أضف أصنافًا للمتابعة
+384	Cancel order	إلغاء الطلب
+385	Cart is empty - canceling will delete the order	السلة فارغة - الإلغاء سيحذف الطلب
+386	Refund of {0}	استرداد مبلغ {0}
+387	Extra to pay: {0}	مبلغ إضافي للدفع: {0}
+388	Complete order	إتمام الطلب
+389	Update order	تحديث الطلب
+390	Tap to save changes	اضغط لحفظ التغييرات
+391	No price change	بدون تغيير في السعر
+392	{0} items	{0} أصناف
+393	Soldier✓	جندي✓
+394	Soldier	جندي
+395	10/10 You've earned a free coffee!	10/10 تستحق قهوة مجانية!
+396	9/10 Next coffee is free!	9/10 القهوة القادمة مجانية!
+397	/10 to a free coffee	/10 لقهوة مجانية
+398	Start adding items from the menu	ابدأ بإضافة أصناف من القائمة
+399	For later in the meal	لاحقًا خلال الوجبة
+400	Loyalty discount (free coffee)	خصم الولاء (قهوة مجانية)
+401	Soldier discount (10%)	خصم الجندي (10%)
+402	{0}% off	خصم {0}%
+403	₪{0} off	خصم ₪{0}
+404	No items eligible for the discount	لا توجد أصناف مؤهلة للخصم
+405	Credit {0} items ({1})	استرداد {0} أصناف ({1})
+406	Invalid order ID	معرّف الطلب غير صالح
+407	Order {0} not found	لم يتم العثور على الطلب {0}
+408	Error loading the order for editing	خطأ في تحميل الطلب للتحرير
+409	Error creating category:	خطأ في إنشاء الفئة:
+410	Error updating category:	خطأ في تحديث الفئة:
+411	Error: invalid order number. Please go back to the kitchen screen.	خطأ: رقم الطلب غير صالح. يرجى العودة إلى شاشة المطبخ.
+412	Are you sure you want to cancel the order? This will permanently delete it.	هل أنت متأكد من إلغاء الطلب؟ سيؤدي ذلك إلى حذفه نهائيًا.
+413	Error canceling the order:	خطأ في إلغاء الطلب:
+414	Delivery notes	ملاحظات التوصيل
+415	Barking dog	كلب ينبح
+416	With neighbor	عند الجار
+417	Can't create an empty order	لا يمكن إنشاء طلب فارغ
+418	Guest({0})	ضيف({0})
+419	Anonymous guest	ضيف مجهول
+420	The system isn't connected to the server. Orders can't be placed offline.	النظام غير متصل بالخادم. لا يمكن تنفيذ طلبات بدون اتصال.
+421	Error creating the order: {0}	خطأ في إنشاء الطلب: {0}
+422	Unpaid	غير مدفوع
+423	Extra to pay	مبلغ إضافي للدفع
+424	Error processing the order: {0}	خطأ في معالجة الطلب: {0}
+425	Preparing the menu...	جارٍ تجهيز القائمة...
+426	✅ Sync complete! Refresh the page.	✅ اكتملت المزامنة! حدّث الصفحة.
+427	❌ Sync error:	❌ خطأ في المزامنة:
+428	Data sync	مزامنة البيانات
+429	Switch to day mode	التبديل إلى الوضع النهاري
+430	Switch to night mode	التبديل إلى الوضع الليلي
+431	Scan table	مسح الطاولة
+432	Add new category	إضافة فئة جديدة
+433	New category	فئة جديدة
+434	Add a new product to the category	إضافة منتج جديد إلى الفئة
+435	Add new product	إضافة منتج جديد
+436	Add new category	إضافة فئة جديدة
+437	Edit categories	تحرير الفئات
+438	Edit category	تحرير الفئة
+439	Menu management	إدارة القائمة
+440	Leave without saving?	الخروج بدون حفظ؟
+441	There are unsaved changes in this order	توجد تغييرات غير محفوظة في الطلب
+442	Leave and discard your changes?	الخروج وإلغاء التغييرات؟
+443	Keep working	متابعة العمل
+444	Leave without saving	الخروج بدون حفظ
+445	Update	تحديث
+446	Create category	إنشاء فئة
+447	Sending...	جارٍ الإرسال...
+448	In progress	قيد التحضير
+449	Active	نشط
+450	Today	اليوم
+451	Ready to serve	جاهز للتقديم
+452	Checker	المدقق
+453	Ran	ران
+454	Error sending SMS:	خطأ في إرسال SMS:
+455	General	عام
+456	kg	كغ
+457	{0} kg	{0} كغ
+458	Send error	خطأ في الإرسال
+459	Great, thanks!	ممتاز، شكرًا!
+460	Supplier:	المورّد:
+461	Total	الإجمالي
+462	Error confirming payment:	خطأ في تأكيد الدفع:
+463	Delivered	تم التسليم
+464	No items to show	لا توجد أصناف للعرض
+465	Owner	المالك
+469	Shortage report (end of day)	تقرير النواقص (نهاية اليوم)
+470	Please make sure quantities match reality before sending	يرجى التأكد من مطابقة الكميات للواقع قبل الإرسال
+471	Sent successfully!	تم الإرسال بنجاح!
+472	The shortage report was sent to	تم إرسال تقرير النواقص إلى
+473	They got the updated list and will take care of everything.	استلم القائمة المحدّثة وسيتولى كل ما يلزم.
+474	Everything looks great!	كل شيء يبدو ممتازًا!
+475	No items below minimum right now.	لا توجد أصناف أقل من الحد الأدنى حاليًا.
+476	Minimum:	الحد الأدنى:
+477	Actual:	الفعلي:
+478	Decrease stock for {0}	تقليل المخزون لـ {0}
+479	Add stock for {0}	إضافة مخزون لـ {0}
+480	Items short	أصناف ناقصة
+481	Confirm & send to {0} (SMS)	تأكيد وإرسال إلى {0} (SMS)
+482	Error:	خطأ:
+483	Transfer	تحويل
+484	Order number	رقم الطلب
+485	Total paid	إجمالي المدفوع
+486	Make now!	حضّر الآن!
+487	Edit order	تحرير الطلب
+488	Sent ✓	تم الإرسال ✓
+489	POS	الصندوق
+490	Updating...	جارٍ التحديث...
+491	Ready!	جاهز!
+492	Error: invalid order ID ({0}). Try refreshing the page.	خطأ: معرّف الطلب غير صالح ({0}). حاول تحديث الصفحة.
+494	Handling	قيد المعالجة
+495	Take payment	استلام الدفع
+496	Enter on the card terminal:	أدخل في جهاز الدفع:
+497	Enter the amount on the card terminal	أدخل المبلغ في جهاز الدفع
+498	The terminal lets you choose cash or card	يتيح الجهاز الاختيار بين النقد والبطاقة
+499	After the payment is approved on the terminal, tap "Confirm"	بعد الموافقة على الدفع في الجهاز، اضغط "تأكيد"

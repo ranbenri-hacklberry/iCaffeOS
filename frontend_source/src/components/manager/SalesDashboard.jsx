@@ -947,7 +947,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
   const getComparisonLabel = () => {
     if (viewMode === 'daily') {
       const days = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
-      return tr("מול יום {0} שעבר", days[selectedDate.getDay()]);
+      return tr("מול יום {0} שעבר", tr(days[selectedDate.getDay()]));
     }
     return tr("מול תקופה קודמת");
   }
@@ -962,7 +962,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
       if (isNextDisabled()) {
         return tr("עד היום בשעה {0}", timeStr);
       } else {
-        return tr("עד יום {0} {1}", days[now.getDay()], timeStr);
+        return tr("עד יום {0} {1}", tr(days[now.getDay()]), timeStr);
       }
     } else if (viewMode === 'monthly') {
       if (isNextDisabled()) {

@@ -53,6 +53,17 @@ export function applyDocumentLang() {
   const meta = getLangMeta();
   document.documentElement.lang = meta.code;
   document.documentElement.dir = meta.dir;
+  if (meta.code === 'ar' && !document.getElementById('i18n-ar-font')) {
+    // Heebo/Inter have no Arabic glyphs: add an Arabic face as a per-glyph fallback.
+    const link = document.createElement('link');
+    link.id = 'i18n-ar-font';
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;700;800&display=swap';
+    document.head.appendChild(link);
+    const style = document.createElement('style');
+    style.textContent = `html[lang="ar"] body, html[lang="ar"] .font-heebo, html[lang="ar"] .font-inter, html[lang="ar"] .font-sans { font-family: 'Heebo', 'Inter', 'Noto Sans Arabic', system-ui, sans-serif; }`;
+    document.head.appendChild(style);
+  }
 }
 
 export function setLang(code, { reload = true } = {}) {
