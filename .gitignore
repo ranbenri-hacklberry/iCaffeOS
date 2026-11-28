@@ -10,6 +10,7 @@ backend.log
 server.log
 *.sql
 !supabase/migrations/*.sql
+!supabase/cloud-pending/*.sql
 *.db
 *.sqlite
 remote_db_dump.sql

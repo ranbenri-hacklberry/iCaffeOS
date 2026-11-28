@@ -15,6 +15,7 @@ import { supabase } from '@/lib/supabase';
 import { db } from '@/db/database';
 import { fetchAISettings } from '@/services/aiSettingsService';
 import * as XLSX from 'xlsx';
+import { itemTranslationPayload } from '@/lib/menuTranslations';
 
 /**
  * iPad Menu Editor - Direct Editor Mode
@@ -139,6 +140,7 @@ const IPadMenuEditor = () => {
             // 1. Save main item data (JSONB + Core fields)
             const itemToSave = {
                 ...updatedItem,
+                ...itemTranslationPayload(updatedItem),
                 business_id: currentUser.business_id,
                 updated_at: new Date().toISOString()
             };

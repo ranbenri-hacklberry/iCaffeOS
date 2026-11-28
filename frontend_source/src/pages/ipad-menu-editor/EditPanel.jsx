@@ -6,6 +6,7 @@ import SeedContainerPicker from '@/components/SeedContainerPicker';
 import { supabase } from '@/lib/supabase';
 import { generateMenuImage } from '@/services/geminiService';
 import { fetchBusinessSeeds, saveBusinessSeed, deleteBusinessSeed } from '@/services/aiSettingsService';
+import TranslationFields from '@/components/menu/TranslationFields';
 
 /**
  * EditPanel - Left side panel for editing menu items
@@ -257,6 +258,13 @@ const EditPanel = ({ item, onItemChange, modifiers = [], onModifiersChange, onSa
                 <div className="space-y-2">
                     <label className={`text-sm font-bold ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>שם המנה</label>
                     <input type="text" value={item.name || ''} onChange={(e) => handleChange('name', e.target.value)} className={`w-full px-4 py-3 rounded-xl text-lg font-bold border-2 outline-none ${isDarkMode ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-slate-200 text-slate-900 focus:border-orange-400'}`} dir="rtl" />
+                    <TranslationFields
+                      idPrefix="item-name"
+                      english={item.english_name}
+                      arabic={item.name_ar}
+                      onEnglish={(v) => handleChange('english_name', v)}
+                      onArabic={(v) => handleChange('name_ar', v)}
+                    />
                 </div>
 
                 <div className="space-y-2">

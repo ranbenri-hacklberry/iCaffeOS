@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/lib/supabase';
 import { fetchManagerItemOptions, clearOptionsCache } from '@/lib/managerApi';
 import CategoryManager from '@/components/manager/CategoryManager';
+import TranslationFields from '@/components/menu/TranslationFields';
+import { itemTranslationPayload } from '@/lib/menuTranslations';
 
 // Reusable animated accordion section to prevent layout jumps
 const AnimatedSection = ({ show, children }) => (
@@ -29,7 +31,7 @@ const AnimatedSection = ({ show, children }) => (
  */
 
 const MenuEditModal = ({ item, onClose, onSave }) => {
-    const [formData, setFormData] = useState({ name: '', price: '', description: '', category: '', category_id: null, image_url: '', is_in_stock: true, allow_notes: true });
+    const [formData, setFormData] = useState({ name: '', english_name: '', name_ar: '', price: '', description: '', category: '', category_id: null, image_url: '', is_in_stock: true, allow_notes: true });
     const [availableCategories, setAvailableCategories] = useState([]);
     const [isNewCategory, setIsNewCategory] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -259,6 +261,8 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
 
                 const initialData = {
                     name: source.name || '',
+                    english_name: source.english_name || '',
+                    name_ar: source.name_ar || '',
                     price: source.price || '',
                     description: source.description || '',
                     category: source.category || '',
@@ -294,6 +298,8 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
             // 1. Initialize immediately with props to avoid flicker
             const immediateData = {
                 name: item.name || '',
+                english_name: item.english_name || '',
+                name_ar: item.name_ar || '',
                 price: item.price || '',
                 description: item.description || '',
                 category: item.category || '',
@@ -1469,6 +1475,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
 
             const payload = {
                 name: formData.name,
+                ...itemTranslationPayload(formData),
                 price: Number(formData.price),
                 description: formData.description || null,
                 category: formData.category,
@@ -2002,6 +2009,14 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                 className="w-full text-lg font-bold px-4 py-3 bg-gray-50 border-2 border-transparent focus:bg-white focus:border-blue-500 rounded-xl outline-none transition-all placeholder-gray-300"
                                                 placeholder="לדוגמה: קפוצ'ינו..."
                                                 required
+                                                dir="rtl"
+                                            />
+                                            <TranslationFields
+                                                idPrefix="item-name"
+                                                english={formData.english_name}
+                                                arabic={formData.name_ar}
+                                                onEnglish={(v) => setFormData({ ...formData, english_name: v })}
+                                                onArabic={(v) => setFormData({ ...formData, name_ar: v })}
                                             />
                                         </div>
                                     </div>

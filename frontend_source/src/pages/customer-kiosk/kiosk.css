@@ -1,0 +1,33 @@
+/* Customer kiosk — scoped helpers */
+.customer-kiosk {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+.customer-kiosk input { -webkit-user-select: text; user-select: text; }
+
+/* Dish names: wrap naturally (2 lines reserved), never ellipsize */
+.customer-kiosk .kiosk-name {
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: auto;
+  text-wrap: balance;
+}
+
+@keyframes kiosk-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.customer-kiosk .kiosk-float { animation: kiosk-float 6s ease-in-out infinite; }
+
+@keyframes kiosk-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.customer-kiosk .kiosk-pulse { animation: kiosk-pulse 2.4s ease-in-out infinite; }
+
+@keyframes kiosk-sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.customer-kiosk .kiosk-sheet { animation: kiosk-sheet-in .22s ease-out; }
+
+.customer-kiosk .kiosk-scroll-x { scrollbar-width: none; }
+.customer-kiosk .kiosk-scroll-x::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-kiosk .kiosk-float, .customer-kiosk .kiosk-pulse, .customer-kiosk .kiosk-sheet { animation: none; }
+}
