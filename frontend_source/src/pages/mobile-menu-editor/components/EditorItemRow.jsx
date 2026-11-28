@@ -40,7 +40,7 @@ const EditorItemRow = ({ item, onOpen, onToggleStock, isDarkMode = false }) => {
         aria-checked={inStock}
         aria-label={inStock ? 'זמין במלאי' : 'לא זמין במלאי'}
         onClick={() => onToggleStock(item, !inStock)}
-        className={`relative w-11 h-6 shrink-0 rounded-full transition-colors ${inStock ? 'bg-emerald-600' : (isDarkMode ? 'bg-slate-600' : 'bg-slate-300')}`}
+        className={`relative w-11 h-6 shrink-0 rounded-full transition-colors ${inStock ? 'bg-slate-900' : (isDarkMode ? 'bg-slate-600' : 'bg-slate-300')}`}
       >
         <span
           className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-[inset-inline-start]"

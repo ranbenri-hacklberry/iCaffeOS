@@ -14,7 +14,7 @@ const TranslationFields = ({
 }) => {
   const box = `w-full rounded-xl border border-slate-200 bg-white px-3 ${compact ? 'py-2 text-[13px]' : 'py-2.5 text-sm'} font-bold text-slate-800 outline-none transition-all focus:border-slate-400 focus:ring-2 focus:ring-slate-200`;
   return (
-    <div className={`grid grid-cols-1 gap-2 sm:grid-cols-2 ${compact ? 'mt-2' : 'mt-3'}`} data-testid="translation-fields">
+    <div className={`grid grid-cols-1 gap-2 md:grid-cols-2 ${compact ? 'mt-2' : 'mt-3'}`} data-testid="translation-fields">
       <label className="block min-w-0">
         <span className="mb-1 block text-[11px] font-bold text-slate-500">English</span>
         <input

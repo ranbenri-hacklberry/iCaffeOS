@@ -4,7 +4,7 @@ import {
   Cloud, CloudOff, Thermometer, Flame, Droplets,
   Zap, Ban, Puzzle, ArrowUpFromLine, ArrowDownToLine, Blend, Gauge, Apple, Disc,
   Plus, Minus, Package, ChefHat, Camera, Loader2, CheckCircle2, AlertCircle,
-  Pencil, Save, ImagePlus, Sparkles, RotateCcw, Trash2,
+  Pencil, Save, ImagePlus, Sparkles, RotateCcw, Trash2, Link2, Star,
   CircleDot, Wine, GlassWater,
   ClipboardList, Settings, Search, BookOpen, ChevronDown
 } from 'lucide-react';
@@ -1848,11 +1848,12 @@ const ModifierModal = (props) => {
             className="flex-col w-full h-full sm:max-h-[90vh] bg-[#FAFAFA] rounded-none sm:rounded-[2rem] sm:shadow-2xl overflow-hidden flex-1"
           >
           {/* Header */}
-          <div className={`bg-white/80 backdrop-blur-xl px-4 py-4 flex items-center sticky top-0 z-20 border-b ${isEditMode ? 'border-slate-200 bg-white' : 'border-slate-100/50'}`}>
+          <div className={`bg-white/80 backdrop-blur-xl px-4 py-3 md:py-4 flex items-center relative md:sticky md:top-0 z-20 border-b ${isEditMode ? 'border-slate-200 bg-white' : 'border-slate-100/50'}`}>
             {isEditMode && editData ? (
               <div className="flex flex-col gap-3 flex-1 min-w-0">
-                {/* Row 1: Image & Name + Auto-Remove Background option */}
-                <div className="flex items-center gap-3 w-full">
+                {/* Row 1: thumbnail + name; category goes full-width under the name on mobile */}
+                <div className="flex flex-col md:flex-row md:items-center gap-3 w-full">
+                <div className="flex items-center gap-3 w-full min-w-0 flex-1">
                   {/* Item Image / Photo Capture (capture="environment" removed to prevent mobile crashes) */}
                   {(() => {
                     const currentImageUrl = enhancedPhoto || capturedPhoto || editData?.image_url || selectedItem?.image || selectedItem?.image_url;
@@ -1916,12 +1917,14 @@ const ModifierModal = (props) => {
                     />
                   </div>
 
-                  {/* Category Select (Max 25% of row) */}
-                  <div className="flex-1 max-w-[25%] min-w-[90px]">
+                  </div>
+                  {/* Category — own row on mobile, compact beside the name on md+ */}
+                  <div className="w-full md:flex-1 md:max-w-[25%] md:min-w-[90px]">
+                    <label className="md:hidden text-[11px] font-bold text-slate-500 mb-1 block">קטגוריה</label>
                     <select
                       value={editData.category || ''}
                       onChange={e => setEditData(prev => ({ ...prev, category: e.target.value }))}
-                      className="w-full text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl px-2 py-3 focus:border-slate-400 focus:ring-2 focus:ring-slate-200 outline-none transition-all appearance-none text-ellipsis overflow-hidden whitespace-nowrap"
+                      className="w-full text-sm md:text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl px-3 py-2.5 md:px-2 md:py-3 focus:border-slate-400 focus:ring-2 focus:ring-slate-200 outline-none transition-all appearance-none text-ellipsis overflow-hidden whitespace-nowrap"
                       dir="rtl"
                     >
                       <option value="">קטגוריה...</option>
@@ -1972,20 +1975,20 @@ const ModifierModal = (props) => {
                   {/* Stock or Availability control */}
                   <div className="flex items-center gap-3">
                     {editStock !== null ? (
-                      <div className="flex items-center bg-emerald-50 p-1 rounded-xl border border-emerald-200 shadow-inner">
+                      <div className="flex items-center bg-slate-50 p-1 rounded-xl border border-slate-200 shadow-inner">
                         <button
                           onClick={() => setEditStock(prev => Math.max(0, (prev || 0) - 1))}
                           className="w-8 h-8 flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-500 hover:bg-red-50 active:scale-90 transition-all shadow-sm"
                         >
                           <Minus size={14} strokeWidth={3} />
                         </button>
-                        <div className="w-12 text-center text-sm font-black text-slate-800 tabular-nums flex items-center justify-center gap-1 text-emerald-700">
+                        <div className="w-12 text-center text-sm font-black text-slate-800 tabular-nums flex items-center justify-center gap-1">
                           <Package size={12} />
                           <span>{editStock}</span>
                         </div>
                         <button
                           onClick={() => setEditStock(prev => (prev || 0) + 1)}
-                          className="w-8 h-8 flex items-center justify-center rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 active:scale-90 transition-all shadow-md"
+                          className="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-900 text-white hover:bg-black active:scale-90 transition-all shadow-md"
                         >
                           <Plus size={14} strokeWidth={3} />
                         </button>
@@ -1999,7 +2002,7 @@ const ModifierModal = (props) => {
                           onChange={e => setEditIsInStock(e.target.checked)}
                           className="sr-only peer"
                         />
-                        <div className="relative w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                        <div className="relative w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm peer-checked:bg-slate-900"></div>
                       </label>
                     )}
                   </div>
@@ -2080,7 +2083,7 @@ const ModifierModal = (props) => {
             <div className="px-5 py-3 bg-[#F8FAFC] border-b border-slate-100 space-y-3">
 
               {/* Edit Mode Tab Bar */}
-              <div className="flex items-center gap-1 -mx-1">
+              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide flex-nowrap -mx-1 px-0.5">
                 {[
                   { key: 'modifiers', label: 'מודיפיירים' },
                   { key: 'recipe', label: 'מתכון' },
@@ -2094,7 +2097,7 @@ const ModifierModal = (props) => {
                       if (tab.key === 'recipe') { setShowRecipe(false); setShowTraining(false); }
                       if (tab.key === 'training') { setShowRecipe(false); setShowTraining(false); }
                     }}
-                    className={`flex-1 flex items-center justify-center py-2 rounded-lg text-[13px] font-bold transition-all ${
+                    className={`shrink-0 px-3 md:flex-1 md:px-0 flex items-center justify-center py-2 rounded-lg text-[13px] font-bold whitespace-nowrap transition-all ${
                       editTab === tab.key
                         ? 'bg-slate-900 text-white shadow-sm'
                         : 'bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 border border-slate-200'
@@ -2188,7 +2191,7 @@ const ModifierModal = (props) => {
           )}
 
           {/* Content */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-[150px]">
+          <div className="flex-1 overflow-y-auto p-3 md:p-4 space-y-3 min-h-0">
 
             {/* 🔥 HERO: Clerk Selection (Mandatory for CONDITIONAL items) */}
             {isConditional && (
@@ -2341,7 +2344,7 @@ const ModifierModal = (props) => {
               const activeGroup = editGroups[activeGroupIdx];
               
               return (
-                <div className="mb-4 min-h-[350px]" dir="rtl">
+                <div className="mb-4 md:min-h-[280px]" dir="rtl">
                   {/* Group Tabs */}
                   <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-3">
                     {editGroups.map((group, idx) => (
@@ -2454,7 +2457,7 @@ const ModifierModal = (props) => {
                       </div>
 
                       {/* Group Settings Row */}
-                      <div className="flex items-center gap-3 mb-3 px-1">
+                      <div className="flex flex-col gap-2 mb-3 px-1 md:flex-row md:items-center md:gap-3">
                         {/* Show default checkbox — only relevant for replacement groups */}
                         {(activeGroup.type || 'replacement') !== 'additive' && (
                           <label className="flex items-center gap-1.5 cursor-pointer select-none">
@@ -2473,8 +2476,8 @@ const ModifierModal = (props) => {
                           </label>
                         )}
 
-                        {/* Replacement / Additive toggle */}
-                        <div className="flex bg-slate-100 rounded-lg p-0.5 mr-auto">
+                        {/* Replacement / Additive / Size segmented control */}
+                        <div className="flex w-full md:w-auto md:mr-auto bg-slate-100 rounded-xl p-1" role="tablist" aria-label="סוג קבוצה">
                           <button
                             onClick={() => setEditGroups(prev => prev.map((g, gi) => {
                               if (gi !== activeGroupIdx) return g;
@@ -2489,13 +2492,13 @@ const ModifierModal = (props) => {
                               }, ...(g.items || [])];
                               return { ...g, type: 'replacement', items };
                             }))}
-                            className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
+                            className={`flex-1 md:flex-none px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                               (activeGroup.type || 'replacement') === 'replacement'
-                                ? 'bg-slate-800 text-white shadow-sm'
-                                : 'text-slate-400 hover:text-slate-600'
+                                ? 'bg-slate-900 text-white shadow-sm'
+                                : 'text-slate-500 hover:text-slate-700'
                             }`}
                           >
-                            🔄 החלפה
+                            החלפה
                           </button>
                           <button
                             onClick={() => setEditGroups(prev => prev.map((g, gi) => {
@@ -2504,13 +2507,13 @@ const ModifierModal = (props) => {
                               const items = (g.items || []).filter(it => !(it.isDefault || it.is_default));
                               return { ...g, type: 'additive', items };
                             }))}
-                            className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
+                            className={`flex-1 md:flex-none px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                               activeGroup.type === 'additive'
-                                ? 'bg-emerald-500 text-white shadow-sm'
-                                : 'text-slate-400 hover:text-slate-600'
+                                ? 'bg-slate-900 text-white shadow-sm'
+                                : 'text-slate-500 hover:text-slate-700'
                             }`}
                           >
-                            ➕ תוספת
+                            תוספת
                           </button>
                           <button
                             onClick={() => setEditGroups(prev => prev.map((g, gi) => {
@@ -2529,19 +2532,19 @@ const ModifierModal = (props) => {
                               }
                               return { ...g, type: 'size', items };
                             }))}
-                            className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
+                            className={`flex-1 md:flex-none px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                               activeGroup.type === 'size'
-                                ? 'bg-amber-500 text-white shadow-sm'
-                                : 'text-slate-400 hover:text-slate-600'
+                                ? 'bg-slate-900 text-white shadow-sm'
+                                : 'text-slate-500 hover:text-slate-700'
                             }`}
                           >
-                            📏 גודל
+                            גודל
                           </button>
                         </div>
                       </div>
 
                       {/* Item Tiles */}
-                      <div className="flex flex-row flex-nowrap gap-2.5 overflow-x-auto pb-1">
+                      <div className="flex flex-col gap-2 md:flex-row md:flex-nowrap md:overflow-x-auto md:gap-2.5 md:pb-1">
                         {(activeGroup.items || []).map((item, itemIdx) => {
                           const itemKey = item.id || `${activeGroupIdx}-${itemIdx}`;
                           const isDefault = item.isDefault || item.is_default;
@@ -2553,12 +2556,13 @@ const ModifierModal = (props) => {
                               draggable
                               onDragStart={() => setDragSource({ groupIdx: activeGroupIdx, itemIdx })}
                               onDragEnd={() => { setDragSource(null); setDragOverGroupIdx(null); }}
-                              className={`relative group flex flex-col items-center justify-center rounded-2xl border-2 p-3 min-h-[100px] shadow-sm flex-1 min-w-[105px] cursor-grab active:cursor-grabbing transition-all ${
+                              className={`relative group flex flex-row items-center gap-3 w-full min-w-0 rounded-2xl border p-3 shadow-sm cursor-grab active:cursor-grabbing transition-all md:flex-col md:items-center md:justify-center md:gap-1 md:border-2 md:min-h-[100px] md:flex-1 md:min-w-[105px] ${
                                 isDefault
                                   ? 'bg-slate-50 border-slate-200'
                                   : 'bg-white border-slate-200'
                               }`}
                             >
+                              <div className="flex items-center gap-1 order-last shrink-0 md:contents">
                               {/* Delete button — hidden for default item */}
                               {!isDefault && (
                                 <button
@@ -2569,7 +2573,8 @@ const ModifierModal = (props) => {
                                       items: g.items.filter((_, ii) => ii !== itemIdx)
                                     }));
                                   }}
-                                  className="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-white text-red-500 border border-red-200 flex items-center justify-center shadow-sm hover:bg-red-50 active:scale-90 transition-all z-10"
+                                  className="w-8 h-8 rounded-full bg-white text-red-500 border border-red-200 flex items-center justify-center hover:bg-red-50 active:scale-90 transition-all md:absolute md:top-2 md:left-2 md:w-6 md:h-6 md:shadow-sm z-10"
+                                  aria-label="מחק תוספת"
                                 >
                                   <Trash2 size={12} strokeWidth={3} />
                                 </button>
@@ -2588,23 +2593,39 @@ const ModifierModal = (props) => {
                                     }))
                                   }));
                                 }}
-                                className={`absolute -top-2 -right-2 w-6 h-6 rounded-full flex items-center justify-center shadow-md transition-all z-10 ${
+                                className={`w-8 h-8 rounded-full flex items-center justify-center transition-all z-10 md:absolute md:top-2 md:right-2 md:w-6 md:h-6 md:shadow-md ${
                                   isDefault 
-                                    ? 'bg-amber-400 border border-amber-500 text-white cursor-default' 
-                                    : 'bg-slate-100 hover:bg-amber-100 text-slate-400 border border-slate-200'
+                                    ? 'bg-slate-900 text-white cursor-default' 
+                                    : 'bg-slate-100 hover:bg-slate-200 text-slate-400 border border-slate-200'
                                 }`}
                                 title={isDefault ? 'ברירת מחדל' : 'הגדר כברירת מחדל'}
+                                aria-label={isDefault ? 'ברירת מחדל' : 'הגדר כברירת מחדל'}
                               >
-                                <span className="text-[10px]">{isDefault ? '⭐' : '☆'}</span>
+                                <Star size={12} strokeWidth={2.5} fill={isDefault ? 'currentColor' : 'none'} />
                               </button>
+                              <button
+                                type="button"
+                                onClick={() => { setLinkingItemKey(linkingItemKey === itemKey ? null : itemKey); setLinkSearch(''); }}
+                                title={invItem ? `מקושר למלאי: ${invItem.name}` : 'קשר למלאי'}
+                                aria-label={invItem ? `מקושר למלאי: ${invItem.name}` : 'קשר למלאי'}
+                                className={`w-8 h-8 rounded-full flex items-center justify-center transition-all md:mt-1 md:px-2 md:py-0.5 md:w-auto md:h-auto md:rounded-md md:text-[9px] md:font-bold ${
+                                  invItem
+                                    ? 'bg-slate-900 text-white md:bg-slate-100 md:text-slate-700'
+                                    : 'bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200'
+                                }`}
+                              >
+                                <Link2 size={14} strokeWidth={2.5} className="md:hidden" />
+                                <span className="hidden md:inline">{invItem ? invItem.name : 'קשר למלאי'}</span>
+                              </button>
+                              </div>
                               {/* Name with auto-icon */}
-                              <div className="flex flex-col items-center gap-0.5 justify-center w-full min-w-0 px-0.5">
-                                <span className="text-base leading-none">{detectGroupIcon(item.name)}</span>
-                                <span className="text-sm font-bold text-slate-700 text-center leading-tight w-full min-w-0 [overflow-wrap:anywhere] line-clamp-2">{item.name}</span>
+                              <div className="flex items-center gap-2 flex-1 min-w-0 md:flex-col md:items-center md:justify-center md:w-full md:px-0.5 md:gap-0.5">
+                                <span className="text-xl leading-none shrink-0 md:text-base">{detectGroupIcon(item.name)}</span>
+                                <span className="text-sm font-bold text-slate-800 leading-tight min-w-0 [overflow-wrap:anywhere] md:text-center md:w-full md:line-clamp-2">{item.name}</span>
                               </div>
                               {/* Price edit (inline stepper) */}
                               {!isDefault && (
-                                <div className="flex items-center bg-white p-0.5 rounded-xl border border-slate-200 shadow-sm mt-1.5 flex-shrink-0" onClick={e => e.stopPropagation()}>
+                                <div className="flex items-center bg-white p-0.5 rounded-xl border border-slate-200 shadow-sm mt-0 md:mt-1.5 flex-shrink-0" onClick={e => e.stopPropagation()}>
                                   <button
                                     onClick={(e) => {
                                       e.stopPropagation();
@@ -2678,24 +2699,13 @@ const ModifierModal = (props) => {
                                   </button>
                                 </div>
                               )}
-                              {/* Inventory link button */}
-                              <button
-                                onClick={() => { setLinkingItemKey(linkingItemKey === itemKey ? null : itemKey); setLinkSearch(''); }}
-                                className={`mt-1 px-2 py-0.5 rounded-md text-[9px] font-bold flex items-center gap-0.5 transition-all ${
-                                  invItem
-                                    ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
-                                    : 'bg-amber-100 text-amber-700 hover:bg-amber-200 animate-pulse'
-                                }`}
-                              >
-                                {invItem ? `📦 ${invItem.name}` : '🔗 קשר למלאי'}
-                              </button>
                             </div>
                           );
                         })}
 
                         {/* Add Item Button */}
                         {isAddingItemToGroup ? (
-                          <div className="relative flex flex-col items-center justify-center bg-white rounded-2xl border border-slate-300 p-2.5 min-h-[100px] shadow-sm space-y-1.5 flex-1 min-w-[110px]">
+                          <div className="relative flex flex-col items-center justify-center bg-white rounded-2xl border border-slate-300 p-3 w-full shadow-sm space-y-1.5 md:flex-1 md:min-w-[110px] md:min-h-[100px] md:w-auto md:p-2.5">
                             <input
                               type="text"
                               value={newItemName}
@@ -2765,7 +2775,7 @@ const ModifierModal = (props) => {
                                   setNewItemPrice(0);
                                   setIsAddingItemToGroup(false);
                                 }}
-                                className="px-2 py-1 bg-emerald-500 text-white rounded-lg text-[10px] font-bold hover:bg-emerald-600 active:scale-90"
+                                className="px-2 py-1 bg-slate-900 text-white rounded-lg text-[10px] font-bold hover:bg-black active:scale-90"
                               >
                                 <Check size={12} />
                               </button>
@@ -2779,11 +2789,12 @@ const ModifierModal = (props) => {
                           </div>
                         ) : (
                           <button
+                            type="button"
                             onClick={() => setIsAddingItemToGroup(true)}
-                            className="flex flex-col items-center justify-center bg-white rounded-2xl border-2 border-dashed border-slate-300 p-3 min-h-[100px] min-w-[70px] text-slate-400 hover:bg-slate-50 hover:border-slate-400 hover:text-slate-600 active:scale-90 transition-all"
+                            className="flex flex-row items-center justify-center gap-2 w-full min-h-[52px] bg-white rounded-2xl border-2 border-dashed border-slate-300 p-3 text-slate-500 hover:bg-slate-50 hover:border-slate-400 hover:text-slate-700 active:scale-95 transition-all md:flex-col md:min-h-[100px] md:min-w-[70px] md:w-auto"
                           >
-                            <Plus size={20} strokeWidth={3} />
-                            <span className="text-[9px] font-bold mt-1">הוסף</span>
+                            <Plus size={18} strokeWidth={3} />
+                            <span className="text-sm font-bold md:text-[9px] md:mt-1">הוסף תוספת</span>
                           </button>
                         )}
                       </div>
@@ -3305,7 +3316,7 @@ const ModifierModal = (props) => {
             )}
 
           </div>
-          <div className={`p-3 border-t shadow-[0_-10px_30px_rgba(0,0,0,0.03)] ${isEditMode ? 'bg-white border-slate-200' : 'bg-white border-slate-100'}`}>
+          <div className={`shrink-0 p-3 border-t shadow-[0_-10px_30px_rgba(0,0,0,0.03)] ${isEditMode ? 'bg-white border-slate-200' : 'bg-white border-slate-100'}`}>
             {isEditMode ? (
               <div className="flex gap-3">
                 <button

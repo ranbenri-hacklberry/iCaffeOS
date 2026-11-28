@@ -145,7 +145,7 @@ const TabPrep = ({ localItem, setLocalItem }: TabPrepProps) => {
                                         }}
                                         className="sr-only peer"
                                     />
-                                    <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:bg-indigo-600 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all"></div>
+                                    <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:bg-slate-900 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all"></div>
                                 </label>
                             </div>
                         </div>
@@ -187,7 +187,7 @@ const TabPrep = ({ localItem, setLocalItem }: TabPrepProps) => {
                                 }}
                                 className="sr-only peer"
                             />
-                            <div className="w-10 h-6 bg-slate-200 rounded-full peer peer-checked:bg-indigo-600 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all border border-transparent peer-focus:ring-2 peer-focus:ring-indigo-200"></div>
+                            <div className="w-10 h-6 bg-slate-200 rounded-full peer peer-checked:bg-slate-900 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all border border-transparent peer-focus:ring-2 peer-focus:ring-slate-200"></div>
                         </label>
                     </div>
                 </div>
