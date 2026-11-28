@@ -1847,6 +1847,8 @@ const ModifierModal = (props) => {
             }}
             className="flex-col w-full h-full sm:max-h-[90vh] bg-[#FAFAFA] rounded-none sm:rounded-[2rem] sm:shadow-2xl overflow-hidden flex-1"
           >
+          {/* Edit mode: one scroller on mobile (fields + addons); md keeps header and scrolls the body */}
+          <div className={isEditMode ? 'flex-1 min-h-0 overflow-y-auto flex flex-col md:overflow-hidden' : 'contents'}>
           {/* Header */}
           <div className={`bg-white/80 backdrop-blur-xl px-4 py-3 md:py-4 flex items-center relative md:sticky md:top-0 z-20 border-b ${isEditMode ? 'border-slate-200 bg-white' : 'border-slate-100/50'}`}>
             {isEditMode && editData ? (
@@ -2191,7 +2193,7 @@ const ModifierModal = (props) => {
           )}
 
           {/* Content */}
-          <div className="flex-1 overflow-y-auto p-3 md:p-4 space-y-3 min-h-0">
+          <div className={`p-3 md:p-4 space-y-3 ${isEditMode ? 'md:flex-1 md:overflow-y-auto md:min-h-0' : 'flex-1 overflow-y-auto min-h-0'}`}>
 
             {/* 🔥 HERO: Clerk Selection (Mandatory for CONDITIONAL items) */}
             {isConditional && (
@@ -2477,7 +2479,7 @@ const ModifierModal = (props) => {
                         )}
 
                         {/* Replacement / Additive / Size segmented control */}
-                        <div className="flex w-full md:w-auto md:mr-auto bg-slate-100 rounded-xl p-1" role="tablist" aria-label="סוג קבוצה">
+                        <div className="flex w-full bg-slate-100 rounded-xl p-1" role="tablist" aria-label="סוג קבוצה">
                           <button
                             onClick={() => setEditGroups(prev => prev.map((g, gi) => {
                               if (gi !== activeGroupIdx) return g;
@@ -2492,7 +2494,7 @@ const ModifierModal = (props) => {
                               }, ...(g.items || [])];
                               return { ...g, type: 'replacement', items };
                             }))}
-                            className={`flex-1 md:flex-none px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+                            className={`flex-1 px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                               (activeGroup.type || 'replacement') === 'replacement'
                                 ? 'bg-slate-900 text-white shadow-sm'
                                 : 'text-slate-500 hover:text-slate-700'
@@ -2507,7 +2509,7 @@ const ModifierModal = (props) => {
                               const items = (g.items || []).filter(it => !(it.isDefault || it.is_default));
                               return { ...g, type: 'additive', items };
                             }))}
-                            className={`flex-1 md:flex-none px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+                            className={`flex-1 px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                               activeGroup.type === 'additive'
                                 ? 'bg-slate-900 text-white shadow-sm'
                                 : 'text-slate-500 hover:text-slate-700'
@@ -2532,7 +2534,7 @@ const ModifierModal = (props) => {
                               }
                               return { ...g, type: 'size', items };
                             }))}
-                            className={`flex-1 md:flex-none px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+                            className={`flex-1 px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                               activeGroup.type === 'size'
                                 ? 'bg-slate-900 text-white shadow-sm'
                                 : 'text-slate-500 hover:text-slate-700'
@@ -3315,6 +3317,7 @@ const ModifierModal = (props) => {
               </section>
             )}
 
+          </div>
           </div>
           <div className={`shrink-0 p-3 border-t shadow-[0_-10px_30px_rgba(0,0,0,0.03)] ${isEditMode ? 'bg-white border-slate-200' : 'bg-white border-slate-100'}`}>
             {isEditMode ? (
