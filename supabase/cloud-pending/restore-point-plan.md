@@ -1,4 +1,4 @@
-# Restore-point plan — cloud translation migration
+# Restore-point plan — cloud translation + SKU / VAT migration
 
 Target: Supabase project `gxzsxvbercpkgxraiaex` (direct Postgres, usually `db.gxzsxvbercpkgxraiaex.supabase.co:5432`).
 
@@ -37,15 +37,21 @@ psql "$CLOUD_DSN" -c 'select current_database(), current_user, now();'
 ```bash
 psql "$CLOUD_DSN" -v ON_ERROR_STOP=1 \
   -f supabase/cloud-pending/preflight.sql \
-  > "$OUT-preflight.out"
+  > "$OUT-preflight.out" 2>&1
 ```
 
-Keep `$OUT-preflight.out` next to the dump. The down file must only drop columns that this file showed were **missing** before apply. In particular, if `menu_items.english_name` already exists, do **not** drop it on rollback.
+Keep `$OUT-preflight.out` next to the dump (`2>&1` captures the vat_rate range NOTICE from query 4b). The down file must only drop columns, the vat_rate check, and the sku index that this file showed were **missing** before apply. In particular:
+
+- if `menu_items.english_name` already exists, do **not** drop it on rollback
+- if `menu_items_vat_rate_range` or `menu_items_business_sku_idx` already exist, comment those drops out of the down file
+- if query 1 shows `vat_rate` already present with a type other than `numeric(5,2)`, stop and decide manually — this migration will not alter an existing type
+- if query 4b reports `out_of_range` greater than 0, do **not** apply: `VALIDATE CONSTRAINT` would fail and roll back, but you should fix or inspect those rows first
 
 ## 2. Restore point — schema + data of the affected tables
 
 ```bash
 # Custom format, two tables only. No roles, no other schemas.
+# The vat_rate check and sku index live on menu_items, so they are included.
 pg_dump "$CLOUD_DSN" -Fc --no-owner --no-acl \
   -t public.item_category \
   -t public.menu_items \
@@ -86,17 +92,19 @@ Also record a checksum of the dump file (`shasum -a 256 "$OUT.dump"`).
 psql "$CLOUD_DSN" -v ON_ERROR_STOP=1 -1 \
   -f supabase/cloud-pending/20261128150000_cloud_menu_translations.sql
 
-# Confirm the four columns now exist, and that row counts are unchanged:
-psql "$CLOUD_DSN" -v ON_ERROR_STOP=1 -f supabase/cloud-pending/preflight.sql
+# Confirm the six columns, the vat_rate check, and the sku index now exist,
+# and that row counts are unchanged:
+psql "$CLOUD_DSN" -v ON_ERROR_STOP=1 \
+  -f supabase/cloud-pending/preflight.sql
 ```
 
-`-1` runs the file in a single transaction. `ADD COLUMN IF NOT EXISTS` on a nullable text column with no default is a metadata-only catalog change on PostgreSQL 11+ (brief AccessExclusiveLock, no table rewrite).
+`-1` runs the file in a single transaction. `ADD COLUMN IF NOT EXISTS` on a nullable `text` or `numeric(5,2)` column with no default is a metadata-only catalog change on PostgreSQL 11+ (brief AccessExclusiveLock, no table rewrite). `VALIDATE CONSTRAINT` and `CREATE INDEX` are not metadata-only: both are cheap if `vat_rate` / `sku` are new (all NULL; the partial index matches no rows). They can take a lock and a scan if those columns already hold data — see README.md, Risk.
 
 Do **not** change local `sync_settings` as part of this apply.
 
 ## 5. Rollback
 
-Preferred: restore the two tables from the dump (restores data as well as schema):
+Preferred: restore the two tables from the dump (restores data as well as schema, including the pre-apply constraint/index state):
 
 ```bash
 # This replaces public.item_category and public.menu_items in the CLOUD database
@@ -106,11 +114,14 @@ pg_restore "$CLOUD_DSN" --clean --if-exists --no-owner --no-acl \
   -d postgres "$OUT.dump"
 ```
 
-If the preflight snapshot showed that only the new columns need to come off, and no translation data must be kept:
+If the preflight snapshot showed that only the new objects need to come off, and no translation / sku / vat data must be kept:
 
 ```bash
-# Edit the down file first: keep english_name commented out unless preflight
-# proved this migration created it. Then:
+# Edit the down file first:
+#   keep english_name commented out unless preflight proved this migration created it
+#   comment out DROP INDEX / DROP CONSTRAINT if preflight already listed those objects
+#   comment out DROP COLUMN for sku / vat_rate / name_ar if they already existed
+# Then:
 psql "$CLOUD_DSN" -v ON_ERROR_STOP=1 -1 \
   -f supabase/cloud-pending/20261128150000_cloud_menu_translations.down.sql
 ```

@@ -1,16 +1,19 @@
 -- Rollback for 20261128150000_cloud_menu_translations.sql
--- STATUS: NOT APPLIED. Destroys any translations stored in the columns that
--- this migration actually created. Take / keep the restore point first.
+-- STATUS: NOT APPLIED. Destroys values stored in columns that this migration
+-- actually created. Take / keep the restore point first.
 --
--- IMPORTANT: only drop a column if the preflight snapshot (saved next to the
--- restore point) showed that it did NOT already exist before apply.
+-- IMPORTANT: only drop an object if the preflight snapshot (saved next to the
+-- restore point) showed that it did NOT already exist before apply. Comment
+-- out any line whose object preflight already listed.
 --
 --   item_category.name_en / name_ar
---     Added locally on 2026-11-28. Expected to be new on the cloud. Safe to drop
---     if preflight confirmed they were missing.
+--     Added locally on 2026-11-28. Expected to be new on the cloud.
 --
---   menu_items.name_ar
---     Added locally by 20261128090000. Drop only if preflight showed it was missing.
+--   menu_items.name_ar, sku, vat_rate
+--     Added locally by 20261128090000. Drop only if preflight showed them missing.
+--     Drop the vat_rate check and the sku index first, and only if preflight
+--     showed those objects were also missing (do not drop a pre-existing
+--     same-named constraint/index that this migration left untouched).
 --
 --   menu_items.english_name
 --     Long-standing local column (default '' locally; present in every stuck
@@ -23,10 +26,16 @@
 
 SET lock_timeout = '5s';
 
+-- Expected-new supporting objects (still: confirm against the preflight snapshot).
+DROP INDEX IF EXISTS public.menu_items_business_sku_idx;
+ALTER TABLE public.menu_items DROP CONSTRAINT IF EXISTS menu_items_vat_rate_range;
+
 -- Expected-new columns (still: confirm against the preflight snapshot).
 ALTER TABLE public.item_category DROP COLUMN IF EXISTS name_en;
 ALTER TABLE public.item_category DROP COLUMN IF EXISTS name_ar;
 ALTER TABLE public.menu_items    DROP COLUMN IF EXISTS name_ar;
+ALTER TABLE public.menu_items    DROP COLUMN IF EXISTS sku;
+ALTER TABLE public.menu_items    DROP COLUMN IF EXISTS vat_rate;
 
 -- Do NOT drop english_name unless preflight showed it was absent before apply:
 -- ALTER TABLE public.menu_items DROP COLUMN IF EXISTS english_name;
