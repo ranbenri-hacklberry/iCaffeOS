@@ -11,7 +11,39 @@ export const DEFAULT_CATEGORY = { he: 'כללי', en: 'General', ar: 'عام' };
 const CHUNK = 25;
 
 /** Fields we cannot persist without a migration. Shown to the user in the preview. */
-export const UNSTORED_FIELDS = ['nameAr', 'sku', 'vat'];
+/** Wizard fields that need the optional columns added by migration 20261128090000_menu_items_ar_sku_vat.sql */
+export const EXTRA_FIELDS = ['nameAr', 'sku', 'vat'];
+export const EXTRA_COLUMNS = { nameAr: 'name_ar', sku: 'sku', vat: 'vat_rate' };
+/** Kept for older callers: the fields that are NOT stored when the columns are missing. */
+export const UNSTORED_FIELDS = EXTRA_FIELDS;
+
+const isMissingColumn = (e) => !!e && (['42703', 'PGRST204', 'PGRST200'].includes(e.code) || /column .* does not exist|could not find the .* column/i.test(e.message || ''));
+
+/**
+ * Feature-detect which optional menu_items columns exist (read-only, one `select ... limit 1` per column).
+ * Never throws: on any other error the column is treated as missing, so the importer keeps working.
+ * @returns {Promise<{nameAr:boolean, sku:boolean, vat:boolean}>}
+ */
+export async function detectExtraColumns(db) {
+  const out = { nameAr: false, sku: false, vat: false };
+  if (!db) return out;
+  for (const f of EXTRA_FIELDS) {
+    try {
+      const res = await db.from('menu_items').select(EXTRA_COLUMNS[f]).limit(1);
+      out[f] = !res?.error;
+    } catch { out[f] = false; }
+  }
+  return out;
+}
+
+/** VAT as a percentage 0..100 (accepts 17, "17%", 0.17). Anything else -> null. */
+export function normalizeVat(v) {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0) return null;
+  const pct = n > 0 && n < 1 ? n * 100 : n;
+  return pct <= 100 ? Math.round(pct * 100) / 100 : null;
+}
 
 const safeImage = (u) => (/^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(u || '') ? u : null);
 
@@ -84,11 +116,19 @@ const must = (res, what) => { if (res?.error) throw new Error(`${what}: ${res.er
  * Execute a plan against a supabase-like client. Never deletes. Continues past a failing row and reports it.
  * @param {{db:any, businessId:string, plan:any, onProgress?:(done:number,total:number)=>void, blockedBusinessIds?:string[], now?:()=>string}} o
  */
-export async function executeImport({ db, businessId, plan, onProgress, blockedBusinessIds = [] }) {
+export async function executeImport({ db, businessId, plan, onProgress, blockedBusinessIds = [], extraColumns = {} }) {
   if (!db) throw new Error('no_db');
   if (!businessId) throw new Error('no_business');
   if (blockedBusinessIds.includes(businessId)) throw new Error('business_blocked');
-  const result = { createdCategoryIds: [], createdItemIds: [], createdGroupIds: [], errors: [], imported: 0 };
+  const result = { createdCategoryIds: [], createdItemIds: [], createdGroupIds: [], errors: [], imported: 0, extrasStored: [], extrasDropped: false };
+  let extras = { nameAr: !!extraColumns.nameAr, sku: !!extraColumns.sku, vat: !!extraColumns.vat };
+  const buildExtras = (row) => {
+    const x = {};
+    if (extras.nameAr) x.name_ar = clean(row.nameAr) || null;
+    if (extras.sku) x.sku = clean(row.sku) || null;
+    if (extras.vat) x.vat_rate = normalizeVat(row.vat);
+    return x;
+  };
   // categories ---------------------------------------------------------
   const catIdByKey = new Map();
   const existing = must(await db.from('item_category').select('id,name,name_he,position').eq('business_id', businessId), 'categories') || [];
@@ -108,10 +148,11 @@ export async function executeImport({ db, businessId, plan, onProgress, blockedB
   let done = 0;
   for (let i = 0; i < plan.items.length; i += CHUNK) {
     const chunk = plan.items.slice(i, i + CHUNK);
-    const payloads = chunk.map(({ row, categoryKey, categoryName }) => {
+    const makePayloads = () => chunk.map(({ row, categoryKey, categoryName }) => {
       const modifiers = buildModifiers(row);
       return {
         payload: {
+          ...buildExtras(row),
           business_id: businessId,
           name: clean(row.name), price: row.price, category: categoryName, category_id: catIdByKey.get(categoryKey) || null,
           description: clean(row.description) || null, english_name: clean(row.nameEn) || '',
@@ -121,9 +162,17 @@ export async function executeImport({ db, businessId, plan, onProgress, blockedB
         modifiers, row,
       };
     });
+    let payloads = makePayloads();
     let inserted;
     try {
-      inserted = must(await db.from('menu_items').insert(payloads.map((p) => p.payload)).select('id'), 'insert items');
+      let res = await db.from('menu_items').insert(payloads.map((p) => p.payload)).select('id');
+      if (res?.error && isMissingColumn(res.error) && (extras.nameAr || extras.sku || extras.vat)) {
+        // the optional columns are not really there (migration not applied here): retry without them, once, for the whole import
+        extras = { nameAr: false, sku: false, vat: false }; result.extrasDropped = true;
+        payloads = makePayloads();
+        res = await db.from('menu_items').insert(payloads.map((p) => p.payload)).select('id');
+      }
+      inserted = must(res, 'insert items');
       if (!inserted || inserted.length !== payloads.length) throw new Error('unexpected insert result');
     } catch (e) {
       payloads.forEach((p) => result.errors.push({ stage: 'item', rowId: p.row.id, name: p.row.name, message: e.message }));
@@ -147,6 +196,7 @@ export async function executeImport({ db, businessId, plan, onProgress, blockedB
     }
     done += chunk.length; onProgress?.(done, total);
   }
+  result.extrasStored = Object.keys(extras).filter((k) => extras[k]);
   return result;
 }
 

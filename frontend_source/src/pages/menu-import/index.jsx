@@ -52,13 +52,16 @@ export default function MenuImportPage() {
  * Sandbox: same wizard against an in-memory DB (nothing is written anywhere). Only available in builds made with
  * VITE_MENU_IMPORT_SANDBOX=1 (development / demos).
  */
+// menu_items columns before migration 20261128090000 (used only by the sandbox to simulate an un-migrated DB)
+const BASE_MENU_ITEM_COLUMNS = ['id', 'name', 'price', 'category', 'image_url', 'description', 'is_in_stock', 'business_id', 'category_id', 'is_deleted', 'modifiers', 'kds_station', 'production_area', 'english_name', 'cost'];
+
 export function MenuImportSandbox() {
   const { isDarkMode } = useTheme();
   const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
   const db = useMemo(() => createMemoryDb({
     item_category: [{ id: 'sb-cat-1', name: 'שתייה חמה', name_he: 'שתייה חמה', business_id: 'sandbox-test-business', position: 0 }, { id: 'sb-cat-2', name: 'Bakery', name_he: 'Bakery', business_id: 'sandbox-test-business', position: 1 }],
     menu_items: [{ id: 1, name: 'Latte', business_id: 'sandbox-test-business', is_deleted: false, price: 18 }, { id: 2, name: 'אספרסו קצר', business_id: 'sandbox-test-business', is_deleted: false, price: 9 }],
-  }), []);
+  }, params.get('extra') === '0' ? { schema: { menu_items: BASE_MENU_ITEM_COLUMNS } } : undefined), []); // ?extra=0 simulates a DB without the name_ar/sku/vat_rate migration
   if (import.meta.env?.VITE_MENU_IMPORT_SANDBOX !== '1') return <Shell dark={isDarkMode}><p className="p-6 text-sm">404</p></Shell>;
   return (
     <Shell dark={isDarkMode}>

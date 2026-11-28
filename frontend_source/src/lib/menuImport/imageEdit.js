@@ -4,7 +4,7 @@
 export const CROP_PRESETS = [
   { id: '1:1', ratio: 1, labelKey: '1:1' },
   { id: '4:3', ratio: 4 / 3, labelKey: '4:3' },
-  { id: 'kiosk', ratio: 4 / 5, labelKey: 'kiosk' }, // portrait card used on the kiosk
+  { id: 'kiosk', ratio: 1, labelKey: 'kiosk' }, // kiosk card is square, same as the POS cards
   { id: 'free', ratio: null, labelKey: 'free' },
 ];
 export const MAX_OUT = 512;

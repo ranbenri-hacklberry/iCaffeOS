@@ -6,7 +6,7 @@ import { parseMenuBuffer, MenuFileError } from '@/lib/menuImport/parse';
 import { heuristicMapping, mergeMappings, setColumnField, mappingProblems, mappingWarnings, FIELDS } from '@/lib/menuImport/mapping';
 import { buildRows, validateRows, updateRow, summarize, excludeExactDuplicates, isImportable } from '@/lib/menuImport/rows';
 import { resolveSuggestion, resolveAll, pendingCount, SUGGESTION_FIELDS } from '@/lib/menuImport/enrichment';
-import { planImport, executeImport, undoImport, UNSTORED_FIELDS } from '@/lib/menuImport/importer';
+import { planImport, executeImport, undoImport, detectExtraColumns } from '@/lib/menuImport/importer';
 import { health, proposeMapping, enrichRows, generateImage } from '@/lib/menuImport/aiClient';
 import { blobToDataUrl, loadImage, exportLowRes } from '@/lib/menuImport/imageEdit';
 import ImageEditor from '@/components/menu-image-editor/ImageEditor';
@@ -71,6 +71,8 @@ export default function MenuImportWizard({ db, businessId, businessName = '', sa
   const sheet = parsed?.sheets?.[sheetIdx];
   const dir = uiDir();
 
+  const [extraCols, setExtraCols] = useState(null); // which optional columns (name_ar, sku, vat_rate) exist in this DB
+  useEffect(() => { let alive = true; detectExtraColumns(db).then((c) => { if (alive) setExtraCols(c); }); return () => { alive = false; }; }, [db]);
   useEffect(() => { health().then((r) => setSvc(r.ok ? r.data : { llm: false, imageGen: false, bgRemove: false, offline: true })); }, []);
   useEffect(() => { setExistingCats(initialCats); setExistingNames(initialNames); }, [initialCats, initialNames]);
   const categories = useMemo(() => [...new Set([...existingCats.map((c) => c.name_he || c.name), ...rows.map((r) => r.category).filter(Boolean)])], [existingCats, rows]);
@@ -173,7 +175,7 @@ export default function MenuImportWizard({ db, businessId, businessName = '', sa
   const doImport = async () => {
     setImp({ status: 'running', done: 0, total: plan.items.length });
     try {
-      const result = await executeImport({ db, businessId, plan, blockedBusinessIds, onProgress: (d, t) => setImp({ status: 'running', done: d, total: t }) });
+      const result = await executeImport({ db, businessId, plan, blockedBusinessIds, extraColumns: extraCols || {}, onProgress: (d, t) => setImp({ status: 'running', done: d, total: t }) });
       setImp({ status: 'done', result, plan });
       onDone?.(result);
     } catch (e) { setImp({ status: 'error', message: e.message }); }
@@ -304,7 +306,7 @@ export default function MenuImportWizard({ db, businessId, businessName = '', sa
             {skipped.length > 0 && <span className="text-xs text-slate-500">{tr('{0} שורות כותרת קטגוריה זוהו', skipped.length)}</span>}
           </div>
           {sum.blocked > 0 && <p className="text-xs font-bold text-red-600" role="alert" data-testid="blocked-note">{tr('שורות בלי מחיר לא ייובאו. המערכת לא ממציאה מחירים: מלאו את המחיר בטבלה או בטלו את בחירת השורה.')}</p>}
-          {rows.some((r) => r.nameAr || r.sku || r.vat !== null) && <p className="text-[11px] text-slate-500">{tr('שם בערבית, מק"ט ומע"מ מוצגים כאן אך עדיין לא נשמרים: אין להם עמודה במסד הנתונים הקיים.')}</p>}
+          {extraCols && !(extraCols.nameAr && extraCols.sku && extraCols.vat) && rows.some((r) => (r.nameAr && !extraCols.nameAr) || (r.sku && !extraCols.sku) || (r.vat !== null && !extraCols.vat)) && <p className="text-[11px] text-slate-500">{tr('שם בערבית, מק"ט ומע"מ מוצגים כאן אך עדיין לא נשמרים: אין להם עמודה במסד הנתונים הקיים.')}</p>}
           <RowsTable rows={rows} categories={categories} onChange={onChange} onResolve={onResolve} onResolveImage={onResolveImage} onGenerateImage={generateOne} onEditImage={(r) => setEditing(r)} imageJobs={imageJobs} imageGen={!!svc?.imageGen} />
           <div className={`${card} p-4 flex flex-wrap items-center justify-between gap-3`}>
             <div className="text-xs text-slate-600 dark:text-slate-300">

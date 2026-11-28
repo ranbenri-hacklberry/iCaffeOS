@@ -1,8 +1,14 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { cropRect, fitWithin, rotatedSize, filterString, clampFilter, isNeutral, isSafeBrandColor, dataUrlBytes } from '../imageEdit.js';
+import { CROP_PRESETS, cropRect, fitWithin, rotatedSize, filterString, clampFilter, isNeutral, isSafeBrandColor, dataUrlBytes } from '../imageEdit.js';
 
 describe('image geometry', () => {
+  it('the kiosk preset is square (same as the POS cards)', () => {
+    expect(CROP_PRESETS.find((p) => p.id === 'kiosk').ratio).toBe(1);
+    expect(CROP_PRESETS.map((p) => p.id)).toEqual(['1:1', '4:3', 'kiosk', 'free']);
+    const r = cropRect(1000, 600, CROP_PRESETS.find((p) => p.id === 'kiosk').ratio);
+    expect(r.w).toBe(r.h);
+  });
   it('crop presets stay inside the image and have the right ratio', () => {
     for (const ratio of [1, 4 / 3, 4 / 5]) {
       for (const [w, h] of [[1000, 600], [600, 1000], [512, 512]]) {

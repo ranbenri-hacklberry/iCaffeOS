@@ -3,7 +3,8 @@
 let n = 0;
 const uid = () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
 
-export function createMemoryDb(seed = {}) {
+/** @param seed table rows; @param opts.schema optional { table: [allowed columns] } - unknown columns then fail like PostgREST (42703 / PGRST204) */
+export function createMemoryDb(seed = {}, { schema = null } = {}) {
   const tables = {
     item_category: [], menu_items: [], optiongroups: [], optionvalues: [], menuitemoptions: [],
     ...Object.fromEntries(Object.entries(seed).map(([k, v]) => [k, v.map((r) => ({ ...r }))])),
@@ -12,11 +13,18 @@ export function createMemoryDb(seed = {}) {
   const log = [];
   const from = (table) => {
     if (!tables[table]) return { select: () => ({ eq: () => Promise.resolve({ data: null, error: { message: `unknown table ${table}` } }) }) };
-    const q = { op: 'select', filters: [], payload: null, returning: false };
+    const q = { op: 'select', filters: [], payload: null, returning: false, cols: null, limit: null };
+    const known = schema && schema[table];
+    const unknownCols = (cols) => (known ? cols.filter((c) => !known.includes(c)) : []);
     const apply = () => {
+      if (q.op === 'select' && q.cols) { const bad = unknownCols(q.cols); if (bad.length) return { data: null, error: { code: '42703', message: `column ${table}.${bad[0]} does not exist` } }; }
+      if ((q.op === 'insert' || q.op === 'update') && known) {
+        const bad = unknownCols([...new Set((q.op === 'insert' ? q.payload : [q.payload]).flatMap((p) => Object.keys(p)))]);
+        if (bad.length) return { data: null, error: { code: 'PGRST204', message: `Could not find the '${bad[0]}' column of '${table}' in the schema cache` } };
+      }
       const match = (r) => q.filters.every((f) => (f.kind === 'eq' ? r[f.col] === f.val : f.vals.includes(r[f.col])));
       const rows = tables[table];
-      if (q.op === 'select') return { data: rows.filter(match).map((r) => ({ ...r })), error: null };
+      if (q.op === 'select') { let out = rows.filter(match).map((r) => ({ ...r })); if (q.limit !== null) out = out.slice(0, q.limit); return { data: out, error: null }; }
       if (q.op === 'insert') {
         const out = q.payload.map((p) => {
           const row = { ...p };
@@ -32,7 +40,8 @@ export function createMemoryDb(seed = {}) {
       return { data: null, error: { message: 'bad op' } };
     };
     const api = {
-      select() { if (q.op === 'insert') q.returning = true; return api; },
+      select(cols) { if (q.op === 'insert') q.returning = true; else if (typeof cols === 'string' && cols !== '*') q.cols = cols.split(',').map((c) => c.trim()).filter(Boolean); return api; },
+      limit(n) { q.limit = n; return api; },
       insert(p) { q.op = 'insert'; q.payload = Array.isArray(p) ? p : [p]; return api; },
       update(p) { q.op = 'update'; q.payload = p; return api; },
       delete() { q.op = 'delete'; return api; },
