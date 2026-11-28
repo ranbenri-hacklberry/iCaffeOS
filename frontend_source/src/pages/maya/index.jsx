@@ -857,10 +857,10 @@ ${codeContext}
                         </div>
                         <div className="flex flex-col">
                             <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest leading-none">
-                                {MAYA_VERSION} | {isContextLoading ? tr("מעדכנת...") : tr("עודכן: {0}", contextData.lastUpdate || 'כעת')}
+                                {tr(MAYA_VERSION)} | {isContextLoading ? tr("מעדכנת...") : tr("עודכן: {0}", contextData.lastUpdate || 'כעת')}
                             </span>
                             <span className="text-[9px] text-slate-400 font-medium mt-0.5">
-                                {contextData.debugInfo} | {Object.entries(contextData.status).map(([k, v]) => `${k}: ${v === 'success' ? '✅' : '⏳'}`).join(' ')} | ☁️ ${isMcpConnected ? 'ONLINE' : 'OFFLINE'}
+                                {tr(contextData.debugInfo)} | {Object.entries(contextData.status).map(([k, v]) => `${k}: ${v === 'success' ? '✅' : '⏳'}`).join(' ')} | ☁️ ${isMcpConnected ? 'ONLINE' : 'OFFLINE'}
                             </span>
                         </div>
                     </div>
@@ -920,7 +920,7 @@ ${codeContext}
                                     <strong className="text-pink-400 block mb-1">Recent Thoughts (DeepSeek):</strong>
                                     {debugLogs.map((log, i) => (
                                         <div key={i} className="mb-2 p-2 bg-black/30 rounded border-l-2 border-pink-500">
-                                            {log}
+                                            {tr(log)}
                                         </div>
                                     ))}
                                 </div>
@@ -941,8 +941,8 @@ ${codeContext}
                                     <button key={opt.title} onClick={() => setInputText(opt.q)} className="bg-white border border-slate-200/60 p-4 rounded-2xl text-right flex items-center gap-4 shadow-sm hover:shadow-md transition-all group">
                                         <div className="w-9 h-9 shrink-0 rounded-xl bg-slate-50 flex items-center justify-center text-xl group-hover:bg-white transition-all">{opt.icon}</div>
                                         <div className="overflow-hidden">
-                                            <h3 className="font-bold text-slate-800 text-xs truncate group-hover:text-indigo-600">{opt.title}</h3>
-                                            <p className="text-[10px] text-slate-400 truncate mt-0.5">{opt.desc}</p>
+                                            <h3 className="font-bold text-slate-800 text-xs truncate group-hover:text-indigo-600">{tr(opt.title)}</h3>
+                                            <p className="text-[10px] text-slate-400 truncate mt-0.5">{tr(opt.desc)}</p>
                                         </div>
                                     </button>
                                 ))}
@@ -984,7 +984,7 @@ ${codeContext}
                                     ) : (
                                         <>
                                             {/* Normal View */}
-                                            <div className="markdown-content text-right" dir={uiDir()}><ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown></div>
+                                            <div className="markdown-content text-right" dir={uiDir()}><ReactMarkdown remarkPlugins={[remarkGfm]}>{tr(msg.content)}</ReactMarkdown></div>
 
                                             {/* Action Buttons for Assistant Messages - Below message, bigger for mobile */}
                                             {msg.role === 'assistant' && (

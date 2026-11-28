@@ -4,7 +4,7 @@ import { useOnboardingStore } from '@/pages/onboarding/store/useOnboardingStore'
 import { supabase } from '@/lib/supabase';
 import { v4 as uuidv4 } from 'uuid';
 import { analyzeVisualSeed } from '@/pages/onboarding/logic/onboardingLogic';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 interface CategoryDesignModalProps {
     category: string;
@@ -81,7 +81,7 @@ const CategoryDesignModal = ({ category, onClose }: CategoryDesignModalProps) =>
         <div className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in" dir={uiDir()}>
             <div className="w-full max-w-lg bg-white rounded-xl shadow-2xl overflow-hidden border border-slate-200">
                 <div className="p-5 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
-                    <h3 className="font-black text-lg text-slate-800">{tr("הגדרות עיצוב לקטגוריה:")}{" "}<span className="text-indigo-600">{category}</span></h3>
+                    <h3 className="font-black text-lg text-slate-800">{trJsx("הגדרות עיצוב לקטגוריה: {0}", <span className="text-indigo-600">{category}</span>)}</h3>
                     <button onClick={onClose}><X size={20} className="text-slate-400 hover:text-slate-600" /></button>
                 </div>
 
@@ -104,7 +104,7 @@ const CategoryDesignModal = ({ category, onClose }: CategoryDesignModalProps) =>
                                     </div>
                                 )}
                                 <Plus size={18} className="text-slate-400 group-hover:text-indigo-500" />
-                                <span className="text-[8px] font-bold text-slate-400 uppercase group-hover:text-indigo-500 text-center leading-tight">{tr("הוסף")}<br />{tr("חדש")}</span>
+                                <span className="text-[8px] font-bold text-slate-400 uppercase group-hover:text-indigo-500 text-center leading-tight">{trJsx("הוסף{0}חדש", <br />)}</span>
                                 <input type="file" accept="image/*" className="hidden" disabled={isUploadingBg} onChange={e => e.target.files?.[0] && handleUploadSeed(e.target.files[0], 'background')} />
                             </label>
 
@@ -146,7 +146,7 @@ const CategoryDesignModal = ({ category, onClose }: CategoryDesignModalProps) =>
                                     </div>
                                 )}
                                 <Plus size={18} className="text-slate-400 group-hover:text-indigo-500" />
-                                <span className="text-[8px] font-bold text-slate-400 uppercase group-hover:text-indigo-500 text-center leading-tight">{tr("הוסף")}<br />{tr("חדש")}</span>
+                                <span className="text-[8px] font-bold text-slate-400 uppercase group-hover:text-indigo-500 text-center leading-tight">{trJsx("הוסף{0}חדש", <br />)}</span>
                                 <input type="file" accept="image/*" className="hidden" disabled={isUploadingCont} onChange={e => e.target.files?.[0] && handleUploadSeed(e.target.files[0], 'container')} />
                             </label>
 

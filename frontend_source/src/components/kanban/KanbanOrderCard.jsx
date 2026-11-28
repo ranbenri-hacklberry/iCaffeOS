@@ -81,7 +81,7 @@ const KanbanOrderCard = memo(({
           <div className="flex items-start gap-[5px] flex-1 min-w-0 tracking-tight p-1 -m-1 rounded-lg">
             <span className={`flex items-center justify-center rounded-lg font-black shadow-sm shrink-0 w-6 h-6 text-base ${item.quantity > 1 ? 'bg-orange-600 text-white' : (isPacked ? 'bg-green-500 text-white' : 'bg-slate-900 text-white')
               }`}>
-              {item.quantity}
+              {tr(item.quantity)}
             </span>
 
             <div className="flex-1 pt-0 min-w-0 pr-0">
@@ -95,7 +95,7 @@ const KanbanOrderCard = memo(({
                     if (shortName === null) return null;
                     return (
                       <span key={i} className={`mod-label ${getModColorClass(mod.text || mod.valueName || mod, shortName)} text-xs px-1 rounded-sm`}>
-                        {shortName}
+                        {tr(shortName)}
                       </span>
                     );
                   })}
@@ -164,7 +164,7 @@ const KanbanOrderCard = memo(({
         <div className="mb-2 bg-slate-50 p-2 rounded-lg border border-slate-100 text-sm text-right" dir={uiDir()}>
           <div className="flex items-start gap-2 text-slate-800 font-bold">
             <MapPin size={14} className="mt-0.5 shrink-0 text-purple-500" />
-            <span className="line-clamp-2">{displayAddress}</span>
+            <span className="line-clamp-2">{tr(displayAddress)}</span>
           </div>
           {customerPhone && (
             <div className="flex items-center gap-2 mt-1 text-slate-500 font-mono text-xs">

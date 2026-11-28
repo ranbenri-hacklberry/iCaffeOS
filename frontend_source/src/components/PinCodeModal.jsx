@@ -8,7 +8,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, X, AlertCircle, Shield, Delete } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
     const [pin, setPin] = useState('');
@@ -124,10 +124,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
 
                         {/* Feature Info */}
                         <div className="mb-4 p-3 bg-blue-50 rounded-xl border border-blue-100">
-                            <p className="text-sm font-bold text-blue-900">
-                                <Lock size={14} className="inline ml-1" />
-                                {tr("גישה ל:")}{" "}<span className="text-blue-600">{featureName}</span>
-                            </p>
+                            <p className="text-sm font-bold text-blue-900">{trJsx("{0}גישה ל: {1}", <Lock size={14} className="inline ml-1" />, <span className="text-blue-600">{featureName}</span>)}</p>
                         </div>
 
                         {/* PIN Dots Display */}

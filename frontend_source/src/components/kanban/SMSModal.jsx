@@ -68,7 +68,7 @@ const SMSModal = ({ isOpen, onClose, order }) => {
                         <MessageSquare size={24} className="text-white" />
                         <div>
                             <h2 className="text-lg font-black text-white leading-tight">{tr("שלח הודעה")}</h2>
-                            <p className="text-xs text-blue-100 font-bold">{customerName} • {customerPhone}</p>
+                            <p className="text-xs text-blue-100 font-bold">{tr(customerName)} • {customerPhone}</p>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-xl transition-colors">
@@ -113,7 +113,7 @@ const SMSModal = ({ isOpen, onClose, order }) => {
                                     onClick={() => setMessage(s)}
                                     className="text-right p-3 bg-white border border-slate-100 rounded-xl text-sm font-bold text-slate-600 hover:border-blue-400 hover:bg-blue-50 transition-all active:scale-[0.98]"
                                 >
-                                    {s}
+                                    {tr(s)}
                                 </button>
                             ))}
                         </div>

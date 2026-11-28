@@ -11,10 +11,6 @@
     "The language is saved on this device only. Business data, like product names, isn't translated.",
     "تُحفظ اللغة على هذا الجهاز فقط. بيانات المصلحة، مثل أسماء المنتجات، لا تُترجم."
   ],
-  "תקוקפיט (Dashboard)": [
-    "Cockpit (Dashboard)",
-    "قمرة القيادة (Dashboard)"
-  ],
   "עמדת קופה": [
     "POS",
     "نقطة البيع"
@@ -34,10 +30,6 @@
   "עריכת תפריט": [
     "Menu editor",
     "تحرير القائمة"
-  ],
-  "תכנות וייצור": [
-    "Prep & production",
-    "التحضيرات والإنتاج"
   ],
   "קנבן הזמנות": [
     "Orders board",
@@ -70,5 +62,13 @@
   "תקשורת דו-כיוונית עם לקוחות": [
     "Two-way communication with customers",
     "تواصل ثنائي الاتجاه مع الزبائن"
+  ],
+  "קוקפיט (Dashboard)": [
+    "Cockpit (Dashboard)",
+    "قمرة القيادة (Dashboard)"
+  ],
+  "תכנון וייצור": [
+    "Prep & production",
+    "التحضيرات والإنتاج"
   ]
 }

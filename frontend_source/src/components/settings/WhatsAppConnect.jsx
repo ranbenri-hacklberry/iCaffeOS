@@ -233,7 +233,7 @@ const WhatsAppConnect = () => {
         return (
             <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border ${config.color}`}>
                 <Icon size={14} className={config.spin ? 'animate-spin' : ''} />
-                <span className="text-xs font-medium">{config.text}</span>
+                <span className="text-xs font-medium">{tr(config.text)}</span>
             </div>
         );
     };
@@ -320,7 +320,7 @@ const WhatsAppConnect = () => {
                             className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 flex items-center gap-3"
                         >
                             <XCircle className="text-red-400" size={20} />
-                            <span className="text-red-400 text-sm">{error}</span>
+                            <span className="text-red-400 text-sm">{tr(error)}</span>
                         </motion.div>
                     )}
                 </AnimatePresence>
@@ -421,7 +421,7 @@ const WhatsAppConnect = () => {
                                     </div>
                                     <div className="bg-white border-2 border-green-200 rounded-2xl p-6">
                                         <p className="text-4xl font-mono font-bold text-green-400 tracking-[0.3em]">
-                                            {pairingCode}
+                                            {tr(pairingCode)}
                                         </p>
                                     </div>
                                     <p className="text-slate-500 text-sm mt-3">{tr("הקוד תקף ל-60 שניות")}</p>

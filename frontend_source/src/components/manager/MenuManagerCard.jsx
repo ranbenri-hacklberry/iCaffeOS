@@ -187,7 +187,7 @@ const MenuManagerCard = ({
                                 ₪{Number(safeItem.price).toFixed(2)}
                             </span>
                             <span className="text-[10px] text-amber-600 font-bold block mt-0.5">
-                                ₪{saleInfo.price}{" "}{tr("בעוד")}{" "}{saleInfo.timeLabel}
+                                ₪{saleInfo.price}{" "}{tr("בעוד")}{" "}{tr(saleInfo.timeLabel)}
                             </span>
                         </div>
                     ) : (

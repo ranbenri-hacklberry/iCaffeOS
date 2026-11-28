@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getBackendApiUrl } from '@/utils/apiUtils';
 import YouTubeSearch from './YouTubeSearch';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const YouTubeIngest = ({ onClose, onSuccess, initialVideo = null, initialQuery = '', initialTracks = null, context = null, isManager = false }) => {
     const [mode, setMode] = useState(initialVideo ? 'url' : 'search'); // search, url
@@ -391,7 +391,7 @@ const YouTubeIngest = ({ onClose, onSuccess, initialVideo = null, initialQuery =
                             ) : (
                                 <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
                                     <div className="flex items-center justify-between mb-4">
-                                        <h3 className="text-white font-bold">{tr("ייבוא קבוצתי (")}{downloadQueue.length}{" "}{tr("שירים)")}</h3>
+                                        <h3 className="text-white font-bold">{trJsx("ייבוא קבוצתי ({0} שירים)", downloadQueue.length)}</h3>
                                         <button onClick={reset} className="text-white/40 text-sm hover:text-white">{tr("שינוי בחירה")}</button>
                                     </div>
                                     <div className="max-h-60 overflow-y-auto space-y-2 pr-2 custom-scrollbar">

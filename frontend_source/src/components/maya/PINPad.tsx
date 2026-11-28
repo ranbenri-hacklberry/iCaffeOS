@@ -290,7 +290,7 @@ export const PINPad: React.FC<PINPadProps> = ({
               className="flex items-center gap-1.5 bg-red-50 border border-red-200 text-red-600 px-3 py-1 rounded-lg"
             >
               <AlertCircle size={14} />
-              <span className="text-xs font-medium">{error}</span>
+              <span className="text-xs font-medium">{tr(error)}</span>
             </motion.div>
           )}
         </AnimatePresence>
@@ -384,7 +384,7 @@ export const PINPad: React.FC<PINPadProps> = ({
                   "
               >
                 <span className="text-2xl font-bold text-slate-900 group-hover:text-orange-600 transition-colors">
-                  {item}
+                  {tr(item)}
                 </span>
               </motion.button>
             );

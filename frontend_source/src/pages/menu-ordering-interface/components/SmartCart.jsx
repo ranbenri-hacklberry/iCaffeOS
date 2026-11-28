@@ -9,7 +9,7 @@ import Button from '../../../components/ui/Button';
 import Icon from '../../../components/AppIcon';
 import { useTheme } from '../../../context/ThemeContext';
 import { getShortName, getModColorClass } from '../../../config/modifierShortNames';
-import { tr, uiLocale } from '@/lib/i18n/tr';
+import { tr, uiLocale, trJsx } from '@/lib/i18n/tr';
 
 /**
  * ⚠️⚠️⚠️ WARNING - DO NOT EDIT ⚠️⚠️⚠️
@@ -603,9 +603,7 @@ const SmartCart = ({
                 {/* Refund Note - only show if there are items */}
                 {isRefund && cartItems.length > 0 && (
                     <div className="flex justify-between items-center mb-3 px-1 bg-red-50 p-2 rounded-lg border border-red-100">
-                        <span className="text-red-700 font-bold flex items-center gap-2 text-sm">
-                            <span>↩️</span>{" "}{tr("החזר ללקוח")}
-                        </span>
+                        <span className="text-red-700 font-bold flex items-center gap-2 text-sm">{trJsx("{0} החזר ללקוח", <span>↩️</span>)}</span>
                         <span className="text-red-700 font-bold dir-ltr">
                             {formatPrice(Math.abs(priceDifference))}
                         </span>
@@ -615,9 +613,7 @@ const SmartCart = ({
                 {/* Loyalty Discount Row - Only show if real customer AND has discount */}
                 {loyaltyDiscount > 0 && hasRealCustomer && !(isEditMode && originalIsPaid && editingOrderData?.originalRedeemedCount > 0) && (
                     <div className="flex justify-between items-center mb-3 px-1 bg-green-50 p-2 rounded-lg border border-green-100">
-                        <span className="text-green-700 font-bold flex items-center gap-2 text-sm">
-                            <span>🎁</span>{" "}{tr("הנחת נאמנות (קפה חינם)")}
-                        </span>
+                        <span className="text-green-700 font-bold flex items-center gap-2 text-sm">{trJsx("{0} הנחת נאמנות (קפה חינם)", <span>🎁</span>)}</span>
                         <span className="text-green-700 font-bold dir-ltr">
                             -{formatPrice(loyaltyDiscount)}
                         </span>
@@ -627,9 +623,7 @@ const SmartCart = ({
                 {/* Soldier Discount Display - only show amount if enabled */}
                 {soldierDiscountEnabled && soldierDiscountAmount > 0 && (
                     <div className="flex justify-between items-center mb-3 px-1 bg-blue-50 p-2 rounded-lg border border-blue-100">
-                        <span className="text-blue-700 font-bold flex items-center gap-2 text-sm">
-                            <span>🎖️</span>{" "}{tr("הנחת חייל (10%)")}
-                        </span>
+                        <span className="text-blue-700 font-bold flex items-center gap-2 text-sm">{trJsx("{0} הנחת חייל (10%)", <span>🎖️</span>)}</span>
                         <span className="text-blue-700 font-bold dir-ltr">
                             -{formatPrice(soldierDiscountAmount)}
                         </span>

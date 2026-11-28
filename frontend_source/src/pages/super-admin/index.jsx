@@ -31,6 +31,7 @@ import {
     Clock // Added Clock
 } from 'lucide-react';
 import SystemDiagnostics from '@/components/manager/SystemDiagnostics';
+import { tr } from '@/lib/i18n/tr';
 
 const EmployeesView = ({ businessId }) => {
     const [employees, setEmployees] = useState([]);
@@ -108,7 +109,7 @@ const EmployeesView = ({ businessId }) => {
 
             if (error) throw error;
 
-            alert('העובד נשמר בהצלחה');
+            alert(tr("העובד נשמר בהצלחה"));
             setShowForm(false);
             setEditingEmployee(null);
             setFormData({
@@ -118,18 +119,18 @@ const EmployeesView = ({ businessId }) => {
 
         } catch (err) {
             console.error('Error saving employee:', err);
-            alert('שגיאה בשמירת עובד: ' + err.message);
+            alert(tr("שגיאה בשמירת עובד: ") + err.message);
         }
     };
 
     const handleDelete = async (id) => {
-        if (!confirm('האם אתה בטוח שברצונך למחוק עובד זה?')) return;
+        if (!confirm(tr("האם אתה בטוח שברצונך למחוק עובד זה?"))) return;
         try {
             const { error } = await supabase.from('employees').delete().eq('id', id);
             if (error) throw error;
             fetchEmployees();
         } catch (err) {
-            alert('שגיאה במחיקה');
+            alert(tr("שגיאה במחיקה"));
         }
     };
 
@@ -151,23 +152,23 @@ const EmployeesView = ({ businessId }) => {
         return (
             <div className="space-y-4">
                 <div className="flex items-center justify-between mb-4">
-                    <h4 className="font-bold text-white text-lg">{editingEmployee ? 'עריכת עובד' : 'הוספת עובד חדש'}</h4>
-                    <button onClick={() => setShowForm(false)} className="text-sm text-slate-400 hover:text-white">ביטול</button>
+                    <h4 className="font-bold text-white text-lg">{editingEmployee ? tr("עריכת עובד") : tr("הוספת עובד חדש")}</h4>
+                    <button onClick={() => setShowForm(false)} className="text-sm text-slate-400 hover:text-white">{tr("ביטול")}</button>
                 </div>
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
-                        <label className="block text-slate-400 text-xs font-bold mb-1">שם מלא</label>
+                        <label className="block text-slate-400 text-xs font-bold mb-1">{tr("שם מלא")}</label>
                         <input className="w-full bg-slate-800 rounded-xl px-4 py-2 text-white border border-slate-700 focus:border-blue-500 outline-none"
-                            value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} required placeholder="ישראל ישראלי" />
+                            value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} required placeholder={tr("ישראל ישראלי")} />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-slate-400 text-xs font-bold mb-1">אימייל</label>
+                            <label className="block text-slate-400 text-xs font-bold mb-1">{tr("אימייל")}</label>
                             <input className="w-full bg-slate-800 rounded-xl px-4 py-2 text-white border border-slate-700 focus:border-blue-500 outline-none"
                                 type="email" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} placeholder="email@example.com" />
                         </div>
                         <div>
-                            <label className="block text-slate-400 text-xs font-bold mb-1">נייד</label>
+                            <label className="block text-slate-400 text-xs font-bold mb-1">{tr("נייד")}</label>
                             <input className="w-full bg-slate-800 rounded-xl px-4 py-2 text-white border border-slate-700 focus:border-blue-500 outline-none"
                                 value={formData.whatsapp_phone} onChange={e => setFormData({ ...formData, whatsapp_phone: e.target.value })} placeholder="0500000000" />
                         </div>
@@ -179,31 +180,31 @@ const EmployeesView = ({ businessId }) => {
                                 value={formData.pin_code} onChange={e => setFormData({ ...formData, pin_code: e.target.value })} maxLength={6} placeholder="1234" />
                         </div>
                         <div>
-                            <label className="block text-slate-400 text-xs font-bold mb-1">סיסמה חזקה</label>
+                            <label className="block text-slate-400 text-xs font-bold mb-1">{tr("סיסמה חזקה")}</label>
                             <input className="w-full bg-slate-800 rounded-xl px-4 py-2 text-white border border-slate-700 focus:border-blue-500 outline-none"
-                                type="password" value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} placeholder={editingEmployee ? "השאר ריק ללא שינוי" : "*****"} />
+                                type="password" value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} placeholder={editingEmployee ? tr("השאר ריק ללא שינוי") : "*****"} />
                         </div>
                     </div>
                     <div className="flex gap-4">
                         <div className="flex-1">
-                            <label className="block text-slate-400 text-xs font-bold mb-1">תפקיד</label>
+                            <label className="block text-slate-400 text-xs font-bold mb-1">{tr("תפקיד")}</label>
                             <select className="w-full bg-slate-800 rounded-xl px-4 py-2 text-white border border-slate-700 outline-none"
                                 value={formData.access_level} onChange={e => setFormData({ ...formData, access_level: e.target.value })}>
-                                <option value="staff">עובד (staff)</option>
-                                <option value="Manager">מנהל (Manager)</option>
-                                <option value="owner">בעלים (owner)</option>
+                                <option value="staff">{tr("עובד (staff)")}</option>
+                                <option value="Manager">{tr("מנהל (Manager)")}</option>
+                                <option value="owner">{tr("בעלים (owner)")}</option>
                             </select>
                         </div>
                         <div className="flex items-end mb-2">
                             <label className="flex items-center gap-2 cursor-pointer">
                                 <input type="checkbox" checked={formData.is_admin} onChange={e => setFormData({ ...formData, is_admin: e.target.checked })} className="accent-blue-600 w-5 h-5" />
-                                <span className="text-slate-300 text-sm font-bold">הרשאות ניהול מלאות</span>
+                                <span className="text-slate-300 text-sm font-bold">{tr("הרשאות ניהול מלאות")}</span>
                             </label>
                         </div>
                     </div>
 
                     <button type="submit" className="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold mt-4">
-                        {editingEmployee ? 'שמור שינויים' : 'הוסף עובד'}
+                        {editingEmployee ? tr("שמור שינויים") : tr("הוסף עובד")}
                     </button>
                 </form>
             </div>
@@ -213,19 +214,19 @@ const EmployeesView = ({ businessId }) => {
     return (
         <div className="space-y-4">
             <div className="flex justify-between items-center">
-                <h4 className="font-bold text-slate-300">רשימת עובדים</h4>
+                <h4 className="font-bold text-slate-300">{tr("רשימת עובדים")}</h4>
                 <button onClick={() => { setEditingEmployee(null); setFormData({ name: '', email: '', whatsapp_phone: '', pin_code: '', password: '', access_level: 'Worker', is_admin: false }); setShowForm(true); }} className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2">
                     <Plus size={16} />
-                    הוסף
+                    {tr("הוסף")}
                 </button>
             </div>
 
             {loading ? (
-                <div className="text-center py-10 text-slate-500">טוען...</div>
+                <div className="text-center py-10 text-slate-500">{tr("טוען...")}</div>
             ) : employees.length === 0 ? (
                 <div className="text-center py-10 bg-slate-800/50 rounded-2xl border border-slate-700/50">
                     <Users className="w-10 h-10 text-slate-600 mx-auto mb-2" />
-                    <p className="text-slate-400">אין עובדים רשומים</p>
+                    <p className="text-slate-400">{tr("אין עובדים רשומים")}</p>
                 </div>
             ) : (
                 <div className="space-y-3">
@@ -235,12 +236,12 @@ const EmployeesView = ({ businessId }) => {
                                 <div className="font-bold text-white flex items-center gap-2">
                                     {emp.name}
                                     <span className={`text-[10px] px-2 py-0.5 rounded-full ${emp.access_level === 'Admin' ? 'bg-purple-500/20 text-purple-400' : 'bg-slate-700 text-slate-400'}`}>
-                                        {emp.access_level}
+                                        {tr(emp.access_level)}
                                     </span>
                                 </div>
                                 <div className="flex gap-3 mt-1 text-slate-500 text-xs">
                                     {emp.email && <span className="flex items-center gap-1"><Mail size={10} /> {emp.email}</span>}
-                                    {emp.pin_code && <span className="flex items-center gap-1"><Lock size={10} /> {emp.pin_code}</span>}
+                                    {emp.pin_code && <span className="flex items-center gap-1"><Lock size={10} /> {tr(emp.pin_code)}</span>}
                                     {emp.whatsapp_phone && <span className="flex items-center gap-1"><Smartphone size={10} /> {emp.whatsapp_phone}</span>}
                                 </div>
                             </div>
@@ -281,22 +282,22 @@ const BackupStatus = ({ businessId }) => {
         checkBackup();
     }, [businessId]);
 
-    if (status.loading) return <span className="text-[10px] text-slate-500 animate-pulse">בודק גיבוי...</span>;
+    if (status.loading) return <span className="text-[10px] text-slate-500 animate-pulse">{tr("בודק גיבוי...")}</span>;
 
     const isToday = status.date && new Date(status.date).toDateString() === new Date().toDateString();
     const isYesterday = status.date && new Date(status.date).toDateString() === new Date(Date.now() - 86400000).toDateString();
 
-    let displayDate = 'לא גובה מעולם';
+    let displayDate = tr("לא גובה מעולם");
     let color = 'text-red-400 bg-red-400/10 border-red-400/20';
     let icon = <X size={10} />;
 
     if (status.date) {
         if (isToday) {
-            displayDate = 'גובה היום';
+            displayDate = tr("גובה היום");
             color = 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20';
             icon = <Check size={10} />;
         } else if (isYesterday) {
-            displayDate = 'גובה אתמול';
+            displayDate = tr("גובה אתמול");
             color = 'text-blue-400 bg-blue-400/10 border-blue-400/20';
             icon = <Check size={10} />;
         } else {
@@ -427,7 +428,7 @@ const SuperAdminDashboard = () => {
             // navigate('/data-manager-interface'); // Removed: handled by switchBusinessContext refresh
         } catch (err) {
             console.error('Impersonation error:', err);
-            alert('שגיאה בהתחברות לעסק: ' + err.message);
+            alert(tr("שגיאה בהתחברות לעסק: ") + err.message);
         }
     };
 
@@ -461,14 +462,14 @@ const SuperAdminDashboard = () => {
 
             if (empError) throw empError;
 
-            alert('העסק נוצר בהצלחה!');
+            alert(tr("העסק נוצר בהצלחה!"));
             setShowAddModal(false);
             setFormData({});
             fetchBusinesses();
 
         } catch (err) {
             console.error('Error creating business:', err);
-            alert('שגיאה ביצירת העסק: ' + err.message);
+            alert(tr("שגיאה ביצירת העסק: ") + err.message);
         }
     };
 
@@ -523,13 +524,13 @@ const SuperAdminDashboard = () => {
 
             if (error) throw error;
 
-            alert('הגדרות נשמרו בהצלחה');
+            alert(tr("הגדרות נשמרו בהצלחה"));
             setShowSettingsModal(false);
             fetchBusinesses();
 
         } catch (err) {
             console.error('Error saving settings:', err);
-            alert('שגיאה בשמירה: ' + err.message);
+            alert(tr("שגיאה בשמירה: ") + err.message);
         }
     };
 
@@ -547,12 +548,12 @@ const SuperAdminDashboard = () => {
                             <button
                                 onClick={() => navigate('/super-admin')}
                                 className="p-3 bg-slate-800 rounded-2xl hover:bg-slate-700 text-slate-400 hover:text-white transition-all border border-slate-700 active:scale-95"
-                                title="חזור לפורטל"
+                                title={tr("חזור לפורטל")}
                             >
                                 <ArrowRight size={24} />
                             </button>
                             <div>
-                                <p className="text-slate-400 text-sm font-bold mb-1 tracking-wide uppercase">ניהול עסקים</p>
+                                <p className="text-slate-400 text-sm font-bold mb-1 tracking-wide uppercase">{tr("ניהול עסקים")}</p>
                                 <h1 className="text-3xl font-black text-white tracking-tight leading-tight">
                                     Super <span className="text-blue-500">Admin</span>
                                 </h1>
@@ -562,7 +563,7 @@ const SuperAdminDashboard = () => {
                             <button
                                 onClick={() => navigate('/super-admin/db')}
                                 className="p-3 bg-slate-800 rounded-2xl hover:bg-blue-500/10 hover:text-blue-400 transition-all border border-slate-700 hover:border-blue-500/30 active:scale-95"
-                                title="סייר מסד נתונים"
+                                title={tr("סייר מסד נתונים")}
                             >
                                 <Database className="w-6 h-6" />
                             </button>
@@ -593,7 +594,7 @@ const SuperAdminDashboard = () => {
                                 <div className="p-2.5 bg-blue-500/20 rounded-xl text-blue-400">
                                     <Building2 className="w-6 h-6" />
                                 </div>
-                                <span className="text-slate-400 text-xs font-bold uppercase tracking-wider">עסקים פעילים</span>
+                                <span className="text-slate-400 text-xs font-bold uppercase tracking-wider">{tr("עסקים פעילים")}</span>
                             </div>
                             <span className="text-3xl font-black text-white">{businesses.length}</span>
                         </div>
@@ -602,7 +603,7 @@ const SuperAdminDashboard = () => {
                                 <div className="p-2.5 bg-emerald-500/20 rounded-xl text-emerald-400">
                                     <Users className="w-6 h-6" />
                                 </div>
-                                <span className="text-slate-400 text-xs font-bold uppercase tracking-wider">משתמשים</span>
+                                <span className="text-slate-400 text-xs font-bold uppercase tracking-wider">{tr("משתמשים")}</span>
                             </div>
                             <span className="text-3xl font-black text-white">
                                 {businesses.reduce((acc, curr) => acc + (curr.employee_count || 0), 0)}
@@ -620,7 +621,7 @@ const SuperAdminDashboard = () => {
                     <Search className="w-5 h-5 text-slate-500 mr-1" />
                     <input
                         type="text"
-                        placeholder="חיפוש עסק..."
+                        placeholder={tr("חיפוש עסק...")}
                         className="flex-1 bg-transparent border-none outline-none text-white placeholder-slate-500 font-medium"
                     />
                     <button className="p-2.5 bg-slate-800 rounded-xl text-slate-400 hover:bg-slate-700 hover:text-white transition-colors">
@@ -631,7 +632,7 @@ const SuperAdminDashboard = () => {
                 {/* Error / Debug Message */}
                 {errorMsg && (
                     <div className="bg-red-500/10 border border-red-500/50 p-4 rounded-xl text-red-200 text-sm mb-4" dir="ltr">
-                        <b>Error:</b> {errorMsg}
+                        <b>Error:</b> {tr(errorMsg)}
                     </div>
                 )}
 
@@ -639,34 +640,34 @@ const SuperAdminDashboard = () => {
                 <div className="space-y-4">
                     <div className="flex items-center justify-between px-2">
                         <div className="flex items-center gap-2">
-                            <h2 className="font-bold text-slate-400 text-sm">כל העסקים</h2>
-                            <button onClick={fetchBusinesses} className="p-1 bg-slate-800 rounded-lg hover:text-white" title="רענן">
+                            <h2 className="font-bold text-slate-400 text-sm">{tr("כל העסקים")}</h2>
+                            <button onClick={fetchBusinesses} className="p-1 bg-slate-800 rounded-lg hover:text-white" title={tr("רענן")}>
                                 <Activity size={12} className={loading ? "animate-spin" : ""} />
                             </button>
                         </div>
-                        <span className="text-xs text-slate-600 bg-slate-900 px-2 py-1 rounded-lg border border-slate-800">{businesses.length} תוצאות</span>
+                        <span className="text-xs text-slate-600 bg-slate-900 px-2 py-1 rounded-lg border border-slate-800">{businesses.length}{" "}{tr("תוצאות")}</span>
                     </div>
 
                     {loading ? (
                         <div className="flex flex-col items-center justify-center py-20 text-slate-500 gap-4">
                             <div className="w-8 h-8 border-4 border-blue-600/30 border-t-blue-600 rounded-full animate-spin"></div>
-                            <span>טוען נתונים...</span>
+                            <span>{tr("טוען נתונים...")}</span>
                         </div>
                     ) : businesses.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-20 bg-slate-900/50 rounded-3xl border border-slate-800/50 text-center px-4">
                             <div className="w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center mb-4">
                                 <Building2 className="w-10 h-10 text-slate-600" />
                             </div>
-                            <h3 className="text-xl font-bold text-slate-300 mb-2">לא נמצאו עסקים</h3>
+                            <h3 className="text-xl font-bold text-slate-300 mb-2">{tr("לא נמצאו עסקים")}</h3>
                             <p className="text-slate-500 max-w-xs mx-auto mb-6">
-                                נראה שאין כרגע עסקים רשומים במערכת. לחץ על כפתור הפלוס למטה כדי להוסיף את העסק הראשון.
+                                {tr("נראה שאין כרגע עסקים רשומים במערכת. לחץ על כפתור הפלוס למטה כדי להוסיף את העסק הראשון.")}
                             </p>
                             <button
                                 onClick={fetchBusinesses}
                                 className="px-6 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold transition-colors flex items-center gap-2 text-sm"
                             >
                                 <Activity size={16} />
-                                נסה לרענן שוב
+                                {tr("נסה לרענן שוב")}
                             </button>
                         </div>
                     ) : (
@@ -690,7 +691,7 @@ const SuperAdminDashboard = () => {
                                         ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                                         : 'bg-slate-800 text-slate-500 border-slate-700'}`}>
                                         <div className={`w-2 h-2 rounded-full ${business.is_online ? 'bg-emerald-500 animate-pulse' : 'bg-slate-500'}`} />
-                                        {business.is_online ? 'אונליין' : 'אופליין'}
+                                        {business.is_online ? tr("אונליין") : tr("אופליין")}
                                     </div>
 
                                     {/* Google Backup Status */}
@@ -702,13 +703,13 @@ const SuperAdminDashboard = () => {
                                 <div className="grid grid-cols-2 gap-4 mb-4">
                                     {/* Active Orders */}
                                     <div className="bg-slate-950/30 p-3 rounded-xl border border-slate-800/50 text-center">
-                                        <div className="text-xs text-slate-500 mb-1">הזמנות פעילות</div>
+                                        <div className="text-xs text-slate-500 mb-1">{tr("הזמנות פעילות")}</div>
                                         <div className="text-xl font-black text-white">{business.active_orders_count || 0}</div>
                                     </div>
 
                                     {/* Throughput */}
                                     <div className="bg-slate-950/30 p-3 rounded-xl border border-slate-800/50 text-center">
-                                        <div className="text-xs text-slate-500 mb-1">בשעה האחרונה</div>
+                                        <div className="text-xs text-slate-500 mb-1">{tr("בשעה האחרונה")}</div>
                                         <div className="text-xl font-black text-white flex items-center justify-center gap-1">
                                             {business.orders_last_hour_count || 0}
                                             <Activity size={12} className="text-blue-500" />
@@ -721,7 +722,7 @@ const SuperAdminDashboard = () => {
                                     <div className="bg-slate-950/30 p-3 rounded-xl border border-slate-800/50 mb-4">
                                         <div className="text-xs text-slate-500 mb-2 flex items-center gap-2">
                                             <Smartphone size={12} />
-                                            מכשירים מחוברים ({business.active_devices.length})
+                                            {tr("מכשירים מחוברים (")}{business.active_devices.length})
                                         </div>
                                         <div className="space-y-2">
                                             {business.active_devices.map((device, idx) => (
@@ -736,22 +737,22 @@ const SuperAdminDashboard = () => {
                                                                 {device.device_type?.toUpperCase()}
                                                             </span>
                                                             {device.user_name && (
-                                                                <span className="text-white font-medium">• {device.user_name}</span>
+                                                                <span className="text-white font-medium">• {tr(device.user_name)}</span>
                                                             )}
                                                         </div>
                                                         <div className="font-mono text-slate-400">
-                                                            {device.ip_address || 'IP לא זמין'}
+                                                            {device.ip_address || tr("IP לא זמין")}
                                                         </div>
                                                     </div>
                                                     <div className="flex items-center justify-between text-slate-600">
                                                         <div className="flex items-center gap-2">
                                                             {device.screen_resolution && (
-                                                                <span>📺 {device.screen_resolution}</span>
+                                                                <span>📺 {tr(device.screen_resolution)}</span>
                                                             )}
                                                         </div>
                                                         {device.session_started_at && (
                                                             <span className="flex items-center gap-1">
-                                                                🕐 מחובר מ-{new Date(device.session_started_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}
+                                                                {tr("🕐 מחובר מ-")}{new Date(device.session_started_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}
                                                             </span>
                                                         )}
                                                     </div>
@@ -766,7 +767,7 @@ const SuperAdminDashboard = () => {
                                         onClick={() => impersonateManager(business)}
                                         className="flex items-center justify-center gap-2 bg-blue-600 text-white py-3 rounded-xl font-bold text-sm hover:bg-blue-500 transition-all shadow-lg shadow-blue-900/20 active:translate-y-0.5"
                                     >
-                                        כניסה לניהול
+                                        {tr("כניסה לניהול")}
                                         <ChevronRight className="w-4 h-4 opacity-70" />
                                     </button>
                                     <button
@@ -774,14 +775,14 @@ const SuperAdminDashboard = () => {
                                         className="flex items-center justify-center gap-2 bg-slate-800 text-slate-300 py-3 rounded-xl font-bold text-sm hover:bg-slate-700 hover:text-white transition-all border border-slate-700 active:translate-y-0.5"
                                     >
                                         <Settings className="w-4 h-4 opacity-70" />
-                                        הגדרות
+                                        {tr("הגדרות")}
                                     </button>
                                     <button
                                         onClick={() => setDiagnosticsBusiness(business)}
                                         className="col-span-2 flex items-center justify-center gap-2 bg-indigo-900/30 text-indigo-300 py-2 rounded-xl font-bold text-xs hover:bg-indigo-600/20 hover:text-indigo-200 transition-all border border-indigo-500/30"
                                     >
                                         <Activity className="w-3 h-3" />
-                                        דיאגנוסטיקה וסימולציה
+                                        {tr("דיאגנוסטיקה וסימולציה")}
                                     </button>
                                     <button
                                         onClick={() => {
@@ -791,7 +792,7 @@ const SuperAdminDashboard = () => {
                                         className="col-span-2 flex items-center justify-center gap-2 bg-slate-800 text-slate-400 py-2 rounded-xl font-bold text-xs hover:bg-slate-700 hover:text-white transition-all border border-slate-700 active:scale-95"
                                     >
                                         <Database className="w-3 h-3" />
-                                        הורד גיבוי מקומי (חודשי)
+                                        {tr("הורד גיבוי מקומי (חודשי)")}
                                     </button>
                                 </div>
                             </div>
@@ -820,23 +821,23 @@ const SuperAdminDashboard = () => {
                         >
                             <div className="p-6">
                                 <div className="flex justify-between items-center mb-6">
-                                    <h3 className="text-2xl font-black text-white">הוספת עסק חדש</h3>
+                                    <h3 className="text-2xl font-black text-white">{tr("הוספת עסק חדש")}</h3>
                                     <button onClick={() => setShowAddModal(false)} className="p-2 bg-slate-800 rounded-xl text-slate-400 hover:text-white"><X size={20} /></button>
                                 </div>
                                 <form onSubmit={handleAddBusiness} className="space-y-4">
                                     <div>
-                                        <label className="block text-slate-400 text-sm font-bold mb-2">שם העסק</label>
+                                        <label className="block text-slate-400 text-sm font-bold mb-2">{tr("שם העסק")}</label>
                                         <input
                                             type="text"
                                             value={formData.name || ''}
                                             onChange={e => setFormData({ ...formData, name: e.target.value })}
                                             className="w-full bg-slate-800 border-slate-700 rounded-xl px-4 py-3 text-white outline-none focus:border-blue-500 transition-colors"
-                                            placeholder="לדוגמה: קפה סקיילין"
+                                            placeholder={tr("לדוגמה: קפה סקיילין")}
                                             required
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-slate-400 text-sm font-bold mb-2">אימייל למנהל (אופציונלי)</label>
+                                        <label className="block text-slate-400 text-sm font-bold mb-2">{tr("אימייל למנהל (אופציונלי)")}</label>
                                         <input
                                             type="email"
                                             value={formData.email || ''}
@@ -847,11 +848,11 @@ const SuperAdminDashboard = () => {
                                         />
                                     </div>
                                     <div className="bg-slate-800/50 p-4 rounded-xl text-xs text-slate-500 line-clamp-3">
-                                        * העסק יווצר עם מנהל ראשי (PIN 1234) באופן אוטומטי.
+                                        {tr("* העסק יווצר עם מנהל ראשי (PIN 1234) באופן אוטומטי.")}
                                     </div>
                                     <button type="submit" className="w-full bg-blue-600 hover:bg-blue-500 text-white py-4 rounded-xl font-bold text-lg shadow-lg flex items-center justify-center gap-2 mt-4">
                                         <Plus size={20} />
-                                        צור עסק
+                                        {tr("צור עסק")}
                                     </button>
                                 </form>
                             </div>
@@ -882,12 +883,12 @@ const SuperAdminDashboard = () => {
                                         </button>
                                     )}
                                     <h3 className="text-xl font-black text-white">
-                                        {settingsView === 'menu' ? 'הגדרות עסק' :
-                                            settingsView === 'general' ? 'הגדרות כלליות' :
-                                                settingsView === 'login' ? 'הגדרות התחברות' :
-                                                    settingsView === 'integrations' ? 'אינטגרציות' :
-                                                        settingsView === 'employess' ? 'ניהול משתמשים' :
-                                                            settingsView === 'loyalty' ? 'מועדון לקוחות' : ''}
+                                        {settingsView === 'menu' ? tr("הגדרות עסק") :
+                                            settingsView === 'general' ? tr("הגדרות כלליות") :
+                                                settingsView === 'login' ? tr("הגדרות התחברות") :
+                                                    settingsView === 'integrations' ? tr("אינטגרציות") :
+                                                        settingsView === 'employess' ? tr("ניהול משתמשים") :
+                                                            settingsView === 'loyalty' ? tr("מועדון לקוחות") : ''}
                                     </h3>
                                 </div>
                                 <button onClick={() => { setShowSettingsModal(false); setSettingsView('menu'); }} className="p-2 bg-slate-800 rounded-xl text-slate-400 hover:text-white transition-colors">
@@ -910,40 +911,40 @@ const SuperAdminDashboard = () => {
                                                 <div className="w-12 h-12 bg-blue-500/20 rounded-2xl flex items-center justify-center text-blue-400 mb-4 group-hover:scale-110 transition-transform">
                                                     <Settings className="w-6 h-6" />
                                                 </div>
-                                                <h4 className="text-lg font-bold text-white mb-1">הגדרות כלליות</h4>
-                                                <p className="text-sm text-slate-500">שם העסק, מספר טלפון, וסטטוס פעילות</p>
+                                                <h4 className="text-lg font-bold text-white mb-1">{tr("הגדרות כלליות")}</h4>
+                                                <p className="text-sm text-slate-500">{tr("שם העסק, מספר טלפון, וסטטוס פעילות")}</p>
                                             </button>
 
                                             <button onClick={() => setSettingsView('login')} className="bg-slate-800/50 p-6 rounded-3xl border border-slate-700/50 hover:bg-slate-800 transition-all text-right group">
                                                 <div className="w-12 h-12 bg-purple-500/20 rounded-2xl flex items-center justify-center text-purple-400 mb-4 group-hover:scale-110 transition-transform">
                                                     <Key className="w-6 h-6" />
                                                 </div>
-                                                <h4 className="text-lg font-bold text-white mb-1">הגדרות התחברות</h4>
-                                                <p className="text-sm text-slate-500">ניהול קוד גישה למנהל ופרטי כניסה</p>
+                                                <h4 className="text-lg font-bold text-white mb-1">{tr("הגדרות התחברות")}</h4>
+                                                <p className="text-sm text-slate-500">{tr("ניהול קוד גישה למנהל ופרטי כניסה")}</p>
                                             </button>
 
                                             <button onClick={() => setSettingsView('integrations')} className="bg-slate-800/50 p-6 rounded-3xl border border-slate-700/50 hover:bg-slate-800 transition-all text-right group">
                                                 <div className="w-12 h-12 bg-emerald-500/20 rounded-2xl flex items-center justify-center text-emerald-400 mb-4 group-hover:scale-110 transition-transform">
                                                     <CreditCard className="w-6 h-6" />
                                                 </div>
-                                                <h4 className="text-lg font-bold text-white mb-1">אינטגרציות</h4>
-                                                <p className="text-sm text-slate-500">חיבור לסליקה (Meshulam) וחשבוניות</p>
+                                                <h4 className="text-lg font-bold text-white mb-1">{tr("אינטגרציות")}</h4>
+                                                <p className="text-sm text-slate-500">{tr("חיבור לסליקה (Meshulam) וחשבוניות")}</p>
                                             </button>
 
                                             <button onClick={() => setSettingsView('loyalty')} className="bg-slate-800/50 p-6 rounded-3xl border border-slate-700/50 hover:bg-slate-800 transition-all text-right group">
                                                 <div className="w-12 h-12 bg-pink-500/20 rounded-2xl flex items-center justify-center text-pink-400 mb-4 group-hover:scale-110 transition-transform">
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></svg>
                                                 </div>
-                                                <h4 className="text-lg font-bold text-white mb-1">מועדון לקוחות</h4>
-                                                <p className="text-sm text-slate-500">צבירת נקודות, הטבות והגדרות מועדון</p>
+                                                <h4 className="text-lg font-bold text-white mb-1">{tr("מועדון לקוחות")}</h4>
+                                                <p className="text-sm text-slate-500">{tr("צבירת נקודות, הטבות והגדרות מועדון")}</p>
                                             </button>
 
                                             <button onClick={() => setSettingsView('employees')} className="bg-slate-800/50 p-6 rounded-3xl border border-slate-700/50 hover:bg-slate-800 transition-all text-right group">
                                                 <div className="w-12 h-12 bg-orange-500/20 rounded-2xl flex items-center justify-center text-orange-400 mb-4 group-hover:scale-110 transition-transform">
                                                     <Users className="w-6 h-6" />
                                                 </div>
-                                                <h4 className="text-lg font-bold text-white mb-1">משתמשים</h4>
-                                                <p className="text-sm text-slate-500">ניהול צוות והרשאות (הוספה/עריכה)</p>
+                                                <h4 className="text-lg font-bold text-white mb-1">{tr("משתמשים")}</h4>
+                                                <p className="text-sm text-slate-500">{tr("ניהול צוות והרשאות (הוספה/עריכה)")}</p>
                                             </button>
                                         </motion.div>
                                     )}
@@ -961,7 +962,7 @@ const SuperAdminDashboard = () => {
                                             className="space-y-6"
                                         >
                                             <div>
-                                                <label className="block text-slate-400 text-sm font-bold mb-2">שם העסק</label>
+                                                <label className="block text-slate-400 text-sm font-bold mb-2">{tr("שם העסק")}</label>
                                                 <input
                                                     type="text"
                                                     value={formData.businessName || ''}
@@ -972,7 +973,7 @@ const SuperAdminDashboard = () => {
 
                                             <div className="space-y-3">
                                                 <label className="flex items-center justify-between bg-slate-800 p-4 rounded-xl cursor-pointer">
-                                                    <span className="text-sm font-bold text-slate-300">אפשר הזמנות אונליין</span>
+                                                    <span className="text-sm font-bold text-slate-300">{tr("אפשר הזמנות אונליין")}</span>
                                                     <input
                                                         type="checkbox"
                                                         checked={formData.enableOnlineOrders || false}
@@ -981,7 +982,7 @@ const SuperAdminDashboard = () => {
                                                     />
                                                 </label>
                                                 <label className="flex items-center justify-between bg-slate-800 p-4 rounded-xl cursor-pointer">
-                                                    <span className="text-sm font-bold text-slate-300">הצג בתפריט הראשי</span>
+                                                    <span className="text-sm font-bold text-slate-300">{tr("הצג בתפריט הראשי")}</span>
                                                     <input
                                                         type="checkbox"
                                                         checked={formData.isVisibleInApp !== false}
@@ -1003,9 +1004,9 @@ const SuperAdminDashboard = () => {
                                         >
                                             <div className="bg-slate-800 p-5 rounded-2xl border border-slate-700/50">
                                                 <div className="mb-4 flex justify-between items-center">
-                                                    <span className="font-bold text-white text-lg">חשבונית ירוקה</span>
+                                                    <span className="font-bold text-white text-lg">{tr("חשבונית ירוקה")}</span>
                                                     <div className={`px-3 py-1 rounded-full text-xs font-bold ${formData.greenInvoiceKeyId ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-700 text-slate-400'}`}>
-                                                        {formData.greenInvoiceKeyId ? 'מחובר' : 'לא מחובר'}
+                                                        {formData.greenInvoiceKeyId ? tr("מחובר") : tr("לא מחובר")}
                                                     </div>
                                                 </div>
                                                 <div className="space-y-4">
@@ -1034,9 +1035,9 @@ const SuperAdminDashboard = () => {
 
                                             <div className="bg-slate-800 p-5 rounded-2xl border border-slate-700/50">
                                                 <div className="mb-4 flex justify-between items-center">
-                                                    <span className="font-bold text-white text-lg">משולם (Meshulam)</span>
+                                                    <span className="font-bold text-white text-lg">{tr("משולם (Meshulam)")}</span>
                                                     <div className={`px-3 py-1 rounded-full text-xs font-bold ${formData.meshulamTerminalId ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-700 text-slate-400'}`}>
-                                                        {formData.meshulamTerminalId ? 'מחובר' : 'לא מחובר'}
+                                                        {formData.meshulamTerminalId ? tr("מחובר") : tr("לא מחובר")}
                                                     </div>
                                                 </div>
                                                 <div className="space-y-4">
@@ -1073,8 +1074,8 @@ const SuperAdminDashboard = () => {
                                         >
                                             <div className="bg-slate-800 p-5 rounded-2xl border border-slate-700/50 flex items-center justify-between">
                                                 <div>
-                                                    <h4 className="text-lg font-bold text-white">הפעלת מועדון לקוחות</h4>
-                                                    <p className="text-sm text-slate-400">אפשר צבירת נקודות ומימוש הטבות בעסק זה</p>
+                                                    <h4 className="text-lg font-bold text-white">{tr("הפעלת מועדון לקוחות")}</h4>
+                                                    <p className="text-sm text-slate-400">{tr("אפשר צבירת נקודות ומימוש הטבות בעסק זה")}</p>
                                                 </div>
                                                 <div className="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
                                                     <input type="checkbox" name="toggle" id="toggle"
@@ -1089,7 +1090,7 @@ const SuperAdminDashboard = () => {
                                             {formData.loyaltyEnabled && (
                                                 <div className="grid grid-cols-2 gap-4">
                                                     <div>
-                                                        <label className="block text-slate-400 text-sm font-bold mb-2">יחס צבירה (נקודות ל-₪)</label>
+                                                        <label className="block text-slate-400 text-sm font-bold mb-2">{tr("יחס צבירה (נקודות ל-₪)")}</label>
                                                         <input
                                                             type="number"
                                                             value={formData.loyaltyPointsRate || 1}
@@ -1098,7 +1099,7 @@ const SuperAdminDashboard = () => {
                                                         />
                                                     </div>
                                                     <div>
-                                                        <label className="block text-slate-400 text-sm font-bold mb-2">נקודות מתנה בהצטרפות</label>
+                                                        <label className="block text-slate-400 text-sm font-bold mb-2">{tr("נקודות מתנה בהצטרפות")}</label>
                                                         <input
                                                             type="number"
                                                             value={formData.loyaltyWelcomeBonus || 0}
@@ -1124,10 +1125,9 @@ const SuperAdminDashboard = () => {
                                                     <Key size={16} />
                                                 </div>
                                                 <div>
-                                                    <h4 className="font-bold text-yellow-500">ניהול גישה למנהל</h4>
+                                                    <h4 className="font-bold text-yellow-500">{tr("ניהול גישה למנהל")}</h4>
                                                     <p className="text-xs text-yellow-200/70 mt-1">
-                                                        כאן ניתן לצפות ולערוך את קוד הגישה (PIN) של המנהל הראשי של העסק.
-                                                        שינוי הקוד ינתק את המנהל מכל המכשירים.
+                                                        {tr("כאן ניתן לצפות ולערוך את קוד הגישה (PIN) של המנהל הראשי של העסק. שינוי הקוד ינתק את המנהל מכל המכשירים.")}
                                                     </p>
                                                 </div>
                                             </div>
@@ -1142,7 +1142,7 @@ const SuperAdminDashboard = () => {
                                             */}
 
                                             <div>
-                                                <label className="block text-slate-400 text-sm font-bold mb-2">קוד גישה למנהל (PIN)</label>
+                                                <label className="block text-slate-400 text-sm font-bold mb-2">{tr("קוד גישה למנהל (PIN)")}</label>
                                                 <input
                                                     type="text"
                                                     value={formData.adminPin || '1234'} // Default or fetched
@@ -1162,7 +1162,7 @@ const SuperAdminDashboard = () => {
                                 <div className="p-4 border-t border-slate-800 bg-slate-900 shrink-0">
                                     <button onClick={saveSettings} className="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl font-bold text-lg shadow-lg flex items-center justify-center gap-2">
                                         <Save size={20} />
-                                        <span>שמור שינויים</span>
+                                        <span>{tr("שמור שינויים")}</span>
                                     </button>
                                 </div>
                             )}

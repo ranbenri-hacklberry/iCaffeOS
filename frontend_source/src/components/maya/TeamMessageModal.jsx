@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, CheckSquare, Square, Search, Users, Shield, User, Loader2, MessageCircle, MessageSquare } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useCommunication } from '@/hooks/useCommunication';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const TeamMessageModal = ({ businessId, onClose, activeEmployee }) => {
     const [employees, setEmployees] = useState([]);
@@ -138,7 +138,7 @@ const TeamMessageModal = ({ businessId, onClose, activeEmployee }) => {
                                 <Send className="text-green-400 w-8 h-8" />
                             </div>
                             <h3 className="text-xl font-bold text-white">{tr("ההודעות נשלחו!")}</h3>
-                            <p className="text-slate-400 text-sm">{tr("סיכום שליחה ל-")}{results.length}{" "}{tr("אנשי צוות")}</p>
+                            <p className="text-slate-400 text-sm">{trJsx("סיכום שליחה ל-{0} אנשי צוות", results.length)}</p>
                         </div>
 
                         <div className="space-y-2 text-right">
@@ -245,9 +245,7 @@ const TeamMessageModal = ({ businessId, onClose, activeEmployee }) => {
                                     autoFocus
                                 />
                                 <div className="flex justify-between items-center mt-2 pt-2 border-t border-slate-800">
-                                    <span className="text-xs text-slate-500">
-                                        {tr("ישלח ל-")}{selectedEmployees.length}{" "}{tr("נמענים")}
-                                    </span>
+                                    <span className="text-xs text-slate-500">{trJsx("ישלח ל-{0} נמענים", selectedEmployees.length)}</span>
                                     <button
                                         onClick={handleSend}
                                         disabled={sending || !message.trim() || selectedEmployees.length === 0}

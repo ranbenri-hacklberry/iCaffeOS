@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Map, Search, Copy, Check, ExternalLink, Database, Code, FileText, Layout } from 'lucide-react';
+import { tr } from '@/lib/i18n/tr';
 
 const SYSTEM_PAGES = [
     {
@@ -140,8 +141,8 @@ const SystemMap = () => {
                         <Map size={24} className="text-blue-400" />
                     </div>
                     <div>
-                        <h2 className="text-2xl font-black">מפת מערכת (System Directory)</h2>
-                        <p className="text-slate-400 text-sm">קישוריות בין דפים, קבצים ומקורות מידע</p>
+                        <h2 className="text-2xl font-black">{tr("מפת מערכת (System Directory)")}</h2>
+                        <p className="text-slate-400 text-sm">{tr("קישוריות בין דפים, קבצים ומקורות מידע")}</p>
                     </div>
                 </div>
 
@@ -172,10 +173,10 @@ const SystemMap = () => {
                 <table className="w-full text-right border-collapse">
                     <thead>
                         <tr className="bg-slate-950/30 text-slate-500 text-xs font-black uppercase tracking-widest border-b border-white/5">
-                            <th className="px-8 py-5">דף / מודול</th>
-                            <th className="px-8 py-5">נתיב קובץ</th>
-                            <th className="px-8 py-5">תיאור</th>
-                            <th className="px-8 py-5">דאטה (Tables/RPC)</th>
+                            <th className="px-8 py-5">{tr("דף / מודול")}</th>
+                            <th className="px-8 py-5">{tr("נתיב קובץ")}</th>
+                            <th className="px-8 py-5">{tr("תיאור")}</th>
+                            <th className="px-8 py-5">{tr("דאטה (Tables/RPC)")}</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-white/5">
@@ -242,7 +243,7 @@ const SystemMap = () => {
             <div className="p-6 bg-slate-950/50 border-t border-white/5 text-center">
                 <p className="text-[10px] text-slate-600 font-bold uppercase tracking-widest flex items-center justify-center gap-2">
                     <FileText size={12} />
-                    לחץ על "העתק הקשר" כדי לספק לסוכן ה-AI את כל המידע הטכני הנדרש לעבודה בתוך 5 שניות
+                    {tr("לחץ על \"העתק הקשר\" כדי לספק לסוכן ה-AI את כל המידע הטכני הנדרש לעבודה בתוך 5 שניות")}
                 </p>
             </div>
         </div>

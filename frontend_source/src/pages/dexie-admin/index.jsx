@@ -14,6 +14,7 @@ import {
     TrendingUp, AlertCircle, Trash2, Cpu,
     BarChart3, Award, Flame, Zap
 } from 'lucide-react';
+import { tr } from '@/lib/i18n/tr';
 
 /**
  * Unified Diagnostic Dashboard (v2.1)
@@ -78,7 +79,7 @@ const DexieAdminPanel = () => {
             ordersTodayData?.forEach(order => {
                 const items = order.order_items || [];
                 items.forEach(item => {
-                    const cat = item.category || 'כללי';
+                    const cat = item.category || tr("כללי");
                     const amount = (item.price || 0) * (item.quantity || 1);
                     if (!catMap[cat]) catMap[cat] = { name: cat, total: 0, count: 0 };
                     catMap[cat].total += amount;
@@ -129,13 +130,13 @@ const DexieAdminPanel = () => {
     }, [businessId]);
 
     const handleClearCache = async () => {
-        if (window.confirm('האם אתה בטוח שברצונך לנקות את כל הנתונים המקומיים?')) {
+        if (window.confirm(tr("האם אתה בטוח שברצונך לנקות את כל הנתונים המקומיים?"))) {
             try {
                 await clearAllData();
-                setMessage({ type: 'success', text: 'הקאש המקומי נוקה. מרענן...' });
+                setMessage({ type: 'success', text: tr("הקאש המקומי נוקה. מרענן...") });
                 setTimeout(() => window.location.reload(), 1500);
             } catch (err) {
-                setMessage({ type: 'error', text: 'שגיאה: ' + err.message });
+                setMessage({ type: 'error', text: tr("שגיאה: ") + err.message });
             }
         }
     };
@@ -147,7 +148,7 @@ const DexieAdminPanel = () => {
             <div className="min-h-screen bg-slate-50 flex items-center justify-center">
                 <div className="flex flex-col items-center gap-4">
                     <RefreshCw className="animate-spin text-blue-600" size={48} />
-                    <p className="text-slate-600 font-bold text-lg animate-pulse">מסנכרן נתונים מהשרת המקומי...</p>
+                    <p className="text-slate-600 font-bold text-lg animate-pulse">{tr("מסנכרן נתונים מהשרת המקומי...")}</p>
                 </div>
             </div>
         );
@@ -156,14 +157,14 @@ const DexieAdminPanel = () => {
     return (
         <div className="min-h-screen bg-slate-50 text-slate-800 font-heebo pb-12" dir="rtl">
             <UnifiedHeader 
-                title="מבט משמרת" 
-                subtitle={`שרת: ${serverHealth.online ? 'פעיל' : 'מנותק'}`}
+                title={tr("מבט משמרת")} 
+                subtitle={tr("שרת: {0}", serverHealth.online ? 'פעיל' : 'מנותק')}
             >
                 <div className="flex items-center gap-3">
                     <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 shadow-sm">
                         <Zap size={14} className="text-amber-500" />
-                        <span className="text-slate-500">זמן הכנה:</span>
-                        <span className="text-slate-800">8 דק׳</span>
+                        <span className="text-slate-500">{tr("זמן הכנה:")}</span>
+                        <span className="text-slate-800">{tr("8 דק׳")}</span>
                     </div>
                     <button 
                         onClick={() => loadDashboardData()}
@@ -179,31 +180,31 @@ const DexieAdminPanel = () => {
                 {/* KPI Cards - Compact Row */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                     <StatCard 
-                        title="פדיון יומי" 
+                        title={tr("פדיון יומי")} 
                         value={formatCurrency(stats.totalRevenue)} 
                         icon={<TrendingUp size={22} />}
-                        trend="+12% מאתמול"
+                        trend={tr("+12% מאתמול")}
                         color="from-emerald-500 to-teal-600"
                     />
                     <StatCard 
-                        title="הזמנות" 
+                        title={tr("הזמנות")} 
                         value={stats.ordersToday} 
                         icon={<ShoppingCart size={22} />}
-                        trend={`${stats.activeOrders} פתוחות`}
+                        trend={tr("{0} פתוחות", stats.activeOrders)}
                         color="from-blue-500 to-indigo-600"
                     />
                     <StatCard 
-                        title="KDS עומס" 
+                        title={tr("KDS עומס")} 
                         value={`${stats.activeOrders * 3} דק׳`}
                         icon={<Clock size={22} />}
-                        trend="זמן המתנה משוער"
+                        trend={tr("זמן המתנה משוער")}
                         color="from-orange-500 to-amber-600"
                     />
                     <StatCard 
-                        title="לקוחות" 
+                        title={tr("לקוחות")} 
                         value={stats.customers} 
                         icon={<Users size={22} />}
-                        trend="3 חדשים היום"
+                        trend={tr("3 חדשים היום")}
                         color="from-purple-500 to-fuchsia-600"
                     />
                 </div>
@@ -216,7 +217,7 @@ const DexieAdminPanel = () => {
                             <div className="flex items-center justify-between mb-6">
                                 <h2 className="text-lg font-black flex items-center gap-2">
                                     <BarChart3 size={20} className="text-blue-500" />
-                                    קטגוריות חזקות (היום)
+                                    {tr("קטגוריות חזקות (היום)")}
                                 </h2>
                             </div>
                             
@@ -239,7 +240,7 @@ const DexieAdminPanel = () => {
                                     </div>
                                 ))}
                                 {topCategories.length === 0 && (
-                                    <div className="text-center py-8 text-slate-400 italic">אין נתוני מכירות להצגה</div>
+                                    <div className="text-center py-8 text-slate-400 italic">{tr("אין נתוני מכירות להצגה")}</div>
                                 )}
                             </div>
                         </section>
@@ -248,15 +249,15 @@ const DexieAdminPanel = () => {
                             <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 blur-2xl" />
                             <h2 className="text-lg font-black flex items-center gap-2 mb-2">
                                 <Award size={20} />
-                                פריט השעה
+                                {tr("פריט השעה")}
                             </h2>
                             <div className="flex items-center gap-4 mt-4">
                                 <div className="w-16 h-16 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center">
                                     <Flame size={32} className="text-amber-300" />
                                 </div>
                                 <div>
-                                    <div className="text-2xl font-black">הפוך גדול</div>
-                                    <div className="text-white/60 text-sm">24 יחידות נמכרו בשעה האחרונה</div>
+                                    <div className="text-2xl font-black">{tr("הפוך גדול")}</div>
+                                    <div className="text-white/60 text-sm">{tr("24 יחידות נמכרו בשעה האחרונה")}</div>
                                 </div>
                             </div>
                         </section>
@@ -269,7 +270,7 @@ const DexieAdminPanel = () => {
                                 <div className="p-2 bg-blue-50 text-blue-600 rounded-xl">
                                     <Activity size={20} />
                                 </div>
-                                פעילות רציפה
+                                {tr("פעילות רציפה")}
                             </h2>
                         </div>
 
@@ -285,36 +286,36 @@ const DexieAdminPanel = () => {
                         <section className="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-sm">
                             <h2 className="text-lg font-black mb-4 flex items-center gap-2">
                                 <ShieldAlert size={18} className="text-amber-500" />
-                                מצב מערכת
+                                {tr("מצב מערכת")}
                             </h2>
                             <div className="space-y-4">
-                                <StatusRow label="מסד נתונים" status={serverHealth.online} />
-                                <StatusRow label="מדפסת מטבח" status={true} />
-                                <StatusRow label="חיבור אינטרנט" status={true} />
-                                <StatusRow label="סנכרון ענן" status={true} />
+                                <StatusRow label={tr("מסד נתונים")} status={serverHealth.online} />
+                                <StatusRow label={tr("מדפסת מטבח")} status={true} />
+                                <StatusRow label={tr("חיבור אינטרנט")} status={true} />
+                                <StatusRow label={tr("סנכרון ענן")} status={true} />
                             </div>
                             
                             <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col gap-3">
                                 <MaintenanceButton 
                                     icon={<Trash2 size={16} />}
-                                    label="ניקוי קאש"
+                                    label={tr("ניקוי קאש")}
                                     onClick={handleClearCache}
                                 />
                                 <MaintenanceButton 
                                     icon={<RefreshCw size={16} />}
-                                    label="סנכרון Mirror מתקדם"
+                                    label={tr("סנכרון Mirror מתקדם")}
                                     onClick={() => setIsMirrorModalOpen(true)}
                                 />
                                 <MaintenanceButton 
                                     icon={<Database size={16} />}
-                                    label="סנכרון מלא"
+                                    label={tr("סנכרון מלא")}
                                     onClick={() => loadDashboardData()}
                                 />
                                 <MaintenanceButton 
                                     icon={<Trash2 size={16} />}
-                                    label="ניקוי כפילויות מלאי"
+                                    label={tr("ניקוי כפילויות מלאי")}
                                     onClick={async () => {
-                                        if (window.confirm('האם לבצע ניקוי כפילויות מלאי בבסיס הנתונים? (ישאר רק העותק הכי מעודכן של כל פריט)')) {
+                                        if (window.confirm(tr("האם לבצע ניקוי כפילויות מלאי בבסיס הנתונים? (ישאר רק העותק הכי מעודכן של כל פריט)"))) {
                                             setIsRefreshing(true);
                                             try {
                                                 const res = await fetch(`${API_URL}/api/admin/inventory/cleanup-duplicates`, {
@@ -330,7 +331,7 @@ const DexieAdminPanel = () => {
                                                     throw new Error(result.error);
                                                 }
                                             } catch (err) {
-                                                alert('שגיאה בניקוי: ' + err.message);
+                                                alert(tr("שגיאה בניקוי: ") + err.message);
                                             } finally {
                                                 setIsRefreshing(false);
                                             }
@@ -341,9 +342,9 @@ const DexieAdminPanel = () => {
                         </section>
 
                         <div className="bg-slate-900 rounded-[2rem] p-6 text-white text-center">
-                            <div className="text-slate-500 text-xs uppercase font-bold tracking-widest mb-1">יתרת SMS</div>
+                            <div className="text-slate-500 text-xs uppercase font-bold tracking-widest mb-1">{tr("יתרת SMS")}</div>
                             <div className="text-4xl font-black text-amber-400">{stats.smsBalance}</div>
-                            <div className="text-white/40 text-[10px] mt-2">מומלץ להטעין מתחת ל-50</div>
+                            <div className="text-white/40 text-[10px] mt-2">{tr("מומלץ להטעין מתחת ל-50")}</div>
                         </div>
                     </div>
 
@@ -397,8 +398,8 @@ const ActivityItem = ({ item }) => (
                 <ShoppingCart size={20} />
             </div>
             <div>
-                <div className="font-bold text-slate-800">הזמנה #{item.order_number}</div>
-                <div className="text-xs text-slate-400">{item.customer_name || 'לקוח מזדמן'}</div>
+                <div className="font-bold text-slate-800">{tr("הזמנה #")}{item.order_number}</div>
+                <div className="text-xs text-slate-400">{item.customer_name || tr("לקוח מזדמן")}</div>
             </div>
         </div>
         <div className="text-left">
@@ -474,7 +475,7 @@ const MirrorSourceModal = ({ isOpen, onClose, businessId, onSyncComplete }) => {
     }, [isOpen]);
 
     const handleSync = async (ip) => {
-        if (!window.confirm(`האם להתחיל סנכרון Mirror מהכתובת ${ip}? תהליך זה עלול לקחת כמה דקות.`)) return;
+        if (!window.confirm(tr("האם להתחיל סנכרון Mirror מהכתובת {0}? תהליך זה עלול לקחת כמה דקות.", ip))) return;
         
         setSyncing(true);
         try {
@@ -485,13 +486,13 @@ const MirrorSourceModal = ({ isOpen, onClose, businessId, onSyncComplete }) => {
             });
             const result = await res.json();
             if (result.success) {
-                alert('סנכרון הושלם בהצלחה!');
+                alert(tr("סנכרון הושלם בהצלחה!"));
                 onSyncComplete();
             } else {
                 throw new Error(result.error);
             }
         } catch (err) {
-            alert('סנכרון נכשל: ' + err.message);
+            alert(tr("סנכרון נכשל: ") + err.message);
         } finally {
             setSyncing(false);
         }
@@ -508,8 +509,8 @@ const MirrorSourceModal = ({ isOpen, onClose, businessId, onSyncComplete }) => {
             >
                 <div className="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                     <div>
-                        <h2 className="text-2xl font-black text-slate-900">גילוי מקורות נתונים</h2>
-                        <p className="text-slate-500 text-xs font-bold uppercase tracking-wider">בחר מכשיר ממנו תרצה למשוך גיבוי</p>
+                        <h2 className="text-2xl font-black text-slate-900">{tr("גילוי מקורות נתונים")}</h2>
+                        <p className="text-slate-500 text-xs font-bold uppercase tracking-wider">{tr("בחר מכשיר ממנו תרצה למשוך גיבוי")}</p>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full transition-colors text-slate-400">
                         <XCircle size={24} />
@@ -520,14 +521,14 @@ const MirrorSourceModal = ({ isOpen, onClose, businessId, onSyncComplete }) => {
                     {loading ? (
                         <div className="py-20 flex flex-col items-center justify-center gap-4 text-slate-400">
                             <RefreshCw size={48} className="animate-spin text-blue-500" />
-                            <p className="font-bold animate-pulse text-lg">מחפש מכשירים ברשת...</p>
+                            <p className="font-bold animate-pulse text-lg">{tr("מחפש מכשירים ברשת...")}</p>
                         </div>
                     ) : sources.length === 0 ? (
                         <div className="py-20 text-center space-y-4">
                             <div className="text-6xl">🔍</div>
-                            <h3 className="text-xl font-bold text-slate-800">לא נמצאו מכשירים פעילים</h3>
-                            <p className="text-slate-500 text-sm max-w-xs mx-auto">וודא שהמכשירים האחרים מחוברים ל-Tailscale ושהתוכנה פועלת עליהם.</p>
-                            <button onClick={discoverSources} className="px-6 py-2 bg-blue-600 text-white rounded-xl font-bold">נסה שוב</button>
+                            <h3 className="text-xl font-bold text-slate-800">{tr("לא נמצאו מכשירים פעילים")}</h3>
+                            <p className="text-slate-500 text-sm max-w-xs mx-auto">{tr("וודא שהמכשירים האחרים מחוברים ל-Tailscale ושהתוכנה פועלת עליהם.")}</p>
+                            <button onClick={discoverSources} className="px-6 py-2 bg-blue-600 text-white rounded-xl font-bold">{tr("נסה שוב")}</button>
                         </div>
                     ) : (
                         sources.map((source) => (
@@ -553,7 +554,7 @@ const MirrorSourceModal = ({ isOpen, onClose, businessId, onSyncComplete }) => {
                                         <div className="text-xs text-slate-400 font-mono">{source.lastIp}</div>
                                         {source.latestOrderAt && (
                                             <div className="text-[10px] text-blue-500 font-bold mt-1 uppercase">
-                                                הזמנה אחרונה: {new Date(source.latestOrderAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}
+                                                {tr("הזמנה אחרונה:")}{" "}{new Date(source.latestOrderAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}
                                             </div>
                                         )}
                                     </div>
@@ -574,7 +575,7 @@ const MirrorSourceModal = ({ isOpen, onClose, businessId, onSyncComplete }) => {
                                                 : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                                         }`}
                                     >
-                                        {syncing ? 'מסנכרן...' : 'משוך נתונים'}
+                                        {syncing ? tr("מסנכרן...") : tr("משוך נתונים")}
                                     </button>
                                 </div>
                             </div>
@@ -585,10 +586,10 @@ const MirrorSourceModal = ({ isOpen, onClose, businessId, onSyncComplete }) => {
                 <div className="p-6 bg-slate-50 border-t border-slate-100 flex justify-between items-center">
                     <button onClick={discoverSources} className="text-slate-400 hover:text-blue-600 transition-colors flex items-center gap-2 text-xs font-bold uppercase tracking-widest">
                         <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-                        רענן רשימה
+                        {tr("רענן רשימה")}
                     </button>
                     <button onClick={onClose} className="px-8 py-3 bg-white border border-slate-200 text-slate-600 rounded-2xl font-bold text-sm hover:bg-slate-100 transition-all">
-                        ביטול
+                        {tr("ביטול")}
                     </button>
                 </div>
             </motion.div>

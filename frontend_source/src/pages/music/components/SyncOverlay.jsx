@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { RefreshCw, HardDrive, AlertCircle, CheckCircle2, ChevronRight, Music, X } from 'lucide-react';
 import { getBackendApiUrl } from '@/utils/apiUtils';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const MUSIC_API_URL = getBackendApiUrl();
 
@@ -97,7 +97,7 @@ const SyncOverlay = ({ isOpen, onClose, onSyncComplete }) => {
                             >
                                 <div className="flex items-center gap-3 mb-8 p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-2xl">
                                     <AlertCircle className="w-6 h-6 text-yellow-500" />
-                                    <span className="text-yellow-200 font-medium">{tr("נמצאו")}{" "}{pendingCount}{" "}{tr("שירים שממתינים לסינכרון לדיסק RANTUNES")}</span>
+                                    <span className="text-yellow-200 font-medium">{trJsx("נמצאו {0} שירים שממתינים לסינכרון לדיסק RANTUNES", pendingCount)}</span>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-8 h-full">

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Trash2, Search, BookOpen, Loader2, Plus, Minus, X, CheckCircle2, AlertCircle } from 'lucide-react';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 /**
  * EditRecipePanel — Inline recipe tab for edit mode.
@@ -480,7 +480,7 @@ const EditRecipePanel = ({
           <div className="mt-3 pt-3 border-t border-amber-100/50">
             <div className="flex flex-col gap-1 px-1">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-600">{tr("עלות מתכון")}{variantItem ? tr(" (עם {0})", variantItem.name || '') : ''}{" "}{tr("כוללת:")}</span>
+                <span className="text-xs font-bold text-slate-600">{trJsx("עלות מתכון{0} כוללת:", variantItem ? tr(" (עם {0})", variantItem.name || '') : '')}</span>
                 <span className="text-base font-black text-amber-700">
                   ₪{totalCost.toFixed(2)}
                 </span>

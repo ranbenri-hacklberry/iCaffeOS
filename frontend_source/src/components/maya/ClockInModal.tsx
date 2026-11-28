@@ -280,7 +280,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
             {/* Location Badge */}
             <div className="inline-flex items-center gap-2 mt-3 bg-slate-800/40 backdrop-blur-sm border border-slate-700/50 px-3 py-1.5 rounded-full">
               <MapPin size={14} className="text-cyan-400" />
-              <span className="text-xs font-medium text-white/70">{location}</span>
+              <span className="text-xs font-medium text-white/70">{tr(location)}</span>
             </div>
           </motion.div>
         )}
@@ -405,12 +405,12 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
 
                   {/* Label */}
                   <h4 className="text-xl font-black text-white mb-1 text-center">
-                    {role.label}
+                    {tr(role.label)}
                   </h4>
 
                   {/* Description */}
                   <p className="text-xs text-white/50 text-center">
-                    {role.description}
+                    {tr(role.description)}
                   </p>
 
                   {/* Last Used Indicator */}
@@ -454,7 +454,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
                   {tr("נרשמת בהצלחה!")}
                 </h3>
                 <p className="text-white/90 text-xl font-medium px-8 leading-relaxed">
-                  "{completionComment}"
+                  "{tr(completionComment)}"
                 </p>
               </motion.div>
             ) : (
@@ -471,7 +471,7 @@ export const ClockInModal: React.FC<ClockInModalProps> = ({
 
                 <h3 className="text-2xl font-bold text-white mb-2">{tr("נרשם למשמרת...")}</h3>
                 <p className="text-white/60 text-sm">
-                  {ROLES.find(r => r.id === selectedRole)?.label}
+                  {tr(ROLES.find(r => r.id === selectedRole)?.label)}
                 </p>
               </>
             )}

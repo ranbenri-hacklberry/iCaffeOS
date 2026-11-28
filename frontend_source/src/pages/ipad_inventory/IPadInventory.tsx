@@ -452,7 +452,7 @@ export const IPadInventory: React.FC<IPadInventoryProps> = ({ onExit }) => {
                     toast.type === 'error' ? 'bg-rose-600' : 'bg-slate-900/95 backdrop-blur-md'
                 } text-white font-bold border border-white/10`}>
                     {toast.type === 'error' ? <AlertTriangle size={24} /> : <Check size={24} className="text-emerald-400" />}
-                    <span className="text-lg">{toast.message}</span>
+                    <span className="text-lg">{tr(toast.message)}</span>
                 </div>
             )}
 

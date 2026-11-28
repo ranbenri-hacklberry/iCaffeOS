@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import '@/styles/music.css';
 
 import { getBackendApiUrl } from '@/utils/apiUtils';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const MUSIC_API_URL = getBackendApiUrl();
 
@@ -115,7 +115,7 @@ const DirectoryScanner = ({ isOpen, onClose, onScan }) => {
                         <ol className="text-white/70 text-sm space-y-1 list-decimal list-inside">
                             <li>{tr("פתח את Finder")}</li>
                             <li>{tr("נווט לתיקיית המוזיקה בדיסק החיצוני")}</li>
-                            <li>{tr("לחץ")}{" "}<span className="bg-white/20 px-2 py-0.5 rounded text-xs">Cmd + Option + C</span>{" "}{tr("להעתקת הנתיב")}</li>
+                            <li>{trJsx("לחץ {0} להעתקת הנתיב", <span className="bg-white/20 px-2 py-0.5 rounded text-xs">Cmd + Option + C</span>)}</li>
                             <li>{tr("הדבק כאן")}</li>
                         </ol>
                     </div>
@@ -243,9 +243,7 @@ const DirectoryScanner = ({ isOpen, onClose, onScan }) => {
                                     {result.message || (result.success ? tr("הסריקה הושלמה!") : tr("שגיאה בסריקה"))}
                                 </p>
                                 {result.stats && (
-                                    <p className="text-white/60 text-sm mt-1">
-                                        {tr("נמצאו")}{" "}{result.stats.artists}{" "}{tr("אמנים,")}{" "}{result.stats.albums}{" "}{tr("אלבומים,")}{" "}{result.stats.songs}{" "}{tr("שירים")}
-                                    </p>
+                                    <p className="text-white/60 text-sm mt-1">{trJsx("נמצאו {0} אמנים, {1} אלבומים, {2} שירים", result.stats.artists, result.stats.albums, result.stats.songs)}</p>
                                 )}
                             </div>
                         </motion.div>

@@ -5,7 +5,7 @@ import { sendSms } from '@/services/smsService';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { InventoryItem } from '@/pages/ipad_inventory/types';
-import { tr, uiLocale } from '@/lib/i18n/tr';
+import { tr, uiLocale, trJsx } from '@/lib/i18n/tr';
 
 interface LowStockReportModalProps {
     isOpen: boolean;
@@ -206,11 +206,7 @@ const LowStockReportModal: React.FC<LowStockReportModalProps> = ({ isOpen, onClo
                                         </motion.div>
                                     </div>
                                     <h3 className="text-3xl font-black text-slate-800 mb-2">{tr("נשלח בהצלחה!")}</h3>
-                                    <p className="text-gray-500 text-lg max-w-sm">
-                                        {tr("דוח החוסרים נשלח ל")}<b>{ownerName}</b>.
-                                        <br />
-                                        {tr("הוא קיבל את הרשימה המעודכנת וידאג לכל מה שצריך.")}
-                                    </p>
+                                    <p className="text-gray-500 text-lg max-w-sm">{trJsx("דוח החוסרים נשלח ל{0}.{1}הוא קיבל את הרשימה המעודכנת וידאג לכל מה שצריך.", <b>{ownerName}</b>, <br />)}</p>
 
                                     <motion.button
                                         whileHover={{ scale: 1.05 }}
@@ -327,9 +323,7 @@ const LowStockReportModal: React.FC<LowStockReportModalProps> = ({ isOpen, onClo
                         {/* Footer (Hide on success) */}
                         {!showSuccess && (
                             <div className="p-6 bg-white border-t border-gray-100 flex items-center justify-between shrink-0">
-                                <div className="text-sm text-gray-500 font-medium">
-                                    {tr("סה״כ")}{" "}{lowStockItems.length}{" "}{tr("פריטים בחוסר")}
-                                </div>
+                                <div className="text-sm text-gray-500 font-medium">{trJsx("סה״כ {0} פריטים בחוסר", lowStockItems.length)}</div>
                                 <button
                                     onClick={handleSmsSend}
                                     disabled={lowStockItems.length === 0 || sending}

@@ -275,7 +275,7 @@ const OrderEditModal = ({
                                         <div className="flex flex-wrap gap-1">
                                             {visibleMods.map((mod, i) => (
                                                 <span key={i} className={`mod-label text-xs ${getModColorClass(mod.resolvedName, mod.shortName)} ${item.is_early_delivered ? 'opacity-50' : ''}`}>
-                                                    {mod.shortName}
+                                                    {tr(mod.shortName)}
                                                 </span>
                                             ))}
                                         </div>

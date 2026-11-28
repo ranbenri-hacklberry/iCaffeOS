@@ -78,7 +78,7 @@ const PreviewPanel = ({ onItemSelect, activeId, localItems }) => {
                                         : 'bg-white text-slate-500 border border-slate-100 hover:bg-slate-50'
                                     }`}
                             >
-                                {cat}
+                                {tr(cat)}
                             </motion.button>
                         ))}
                     </div>

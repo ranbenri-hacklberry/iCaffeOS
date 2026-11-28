@@ -113,7 +113,7 @@ const MenuItemGrid = ({ filteredItems = [], onAddToCart }) => {
                   {item?.name}
                 </h3>
                 <p className="text-sm text-muted-foreground line-clamp-2">
-                  {item?.description}
+                  {tr(item?.description)}
                 </p>
               </div>
 

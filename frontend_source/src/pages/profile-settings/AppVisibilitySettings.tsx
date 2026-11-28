@@ -7,13 +7,13 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
-import { tr } from '@/lib/i18n/tr';
+import { tr, trJsx } from '@/lib/i18n/tr';
 
 // Define all available apps with their metadata
 const AVAILABLE_APPS = [
   {
     id: 'manager',
-    name: 'תקוקפיט (Dashboard)',
+    name: 'קוקפיט (Dashboard)',
     description: tr("מכירות, מפריט, מלאי ומשימות"),
     icon: BarChart3,
     color: 'purple',
@@ -61,7 +61,7 @@ const AVAILABLE_APPS = [
   },
   {
     id: 'mobile-kds',
-    name: 'תכנות וייצור',
+    name: 'תכנון וייצור',
     description: tr("פתיחה, סגירה ומשימות יום"),
     icon: List,
     color: 'cyan',
@@ -277,7 +277,7 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
                     {tr(app.name)}
                   </h4>
                   <p className="text-xs text-slate-600 font-medium truncate">
-                    {app.description}
+                    {tr(app.description)}
                   </p>
                 </div>
 
@@ -298,9 +298,7 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
       {/* Info text */}
       <div className="flex items-start gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
         <Eye className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
-        <p className="text-xs text-blue-800 font-medium leading-relaxed">
-          <span className="font-bold">{tr("טיפ:")}</span>{" "}{tr("בחר רק את האפליקציות שבהן אתה משתמש באופן קבוע. האפליקציות שלא נבחרו לא יופיעו במסך הראשי, אבל תמיד תוכל להחזיר אותן מכאן.")}
-        </p>
+        <p className="text-xs text-blue-800 font-medium leading-relaxed">{trJsx("{0} בחר רק את האפליקציות שבהן אתה משתמש באופן קבוע. האפליקציות שלא נבחרו לא יופיעו במסך הראשי, אבל תמיד תוכל להחזיר אותן מכאן.", <span className="font-bold">{tr("טיפ:")}</span>)}</p>
       </div>
 
       {/* Success Message */}
@@ -311,7 +309,7 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
           className="p-3 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2"
         >
           <CheckCircle className="w-5 h-5 text-green-600" />
-          <p className="text-sm text-green-800 font-bold">{successMessage}</p>
+          <p className="text-sm text-green-800 font-bold">{tr(successMessage)}</p>
         </motion.div>
       )}
 

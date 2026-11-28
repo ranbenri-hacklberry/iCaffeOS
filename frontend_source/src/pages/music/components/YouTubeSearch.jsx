@@ -3,7 +3,7 @@ import { Search, Youtube, WifiOff, Loader2, Music, AlertTriangle, Cloud, CloudOf
 import { motion, AnimatePresence } from 'framer-motion';
 
 import { getBackendApiUrl } from '@/utils/apiUtils';
-import { tr } from '@/lib/i18n/tr';
+import { tr, trJsx } from '@/lib/i18n/tr';
 
 const YouTubeSearch = ({ onPlayTrack, initialQuery = '' }) => {
     const [query, setQuery] = useState(initialQuery);
@@ -170,7 +170,7 @@ const YouTubeSearch = ({ onPlayTrack, initialQuery = '' }) => {
                             </button>
                             <div className="min-w-0">
                                 <h3 className="text-white font-bold truncate">{selectedPlaylist.title}</h3>
-                                <p className="text-xs text-slate-400">{tr("פלייליסט •")}{" "}{playlistItems.length}{" "}{tr("שירים")}</p>
+                                <p className="text-xs text-slate-400">{trJsx("פלייליסט • {0} שירים", playlistItems.length)}</p>
                             </div>
                         </div>
                         <img src={selectedPlaylist.thumbnail} className="w-12 h-12 rounded-lg object-cover flex-shrink-0" alt="" />
@@ -200,10 +200,7 @@ const YouTubeSearch = ({ onPlayTrack, initialQuery = '' }) => {
                                     ${selectedItems.size > 0
                                         ? 'bg-red-600 hover:bg-red-500 text-white shadow-lg'
                                         : 'bg-slate-700 text-slate-500 cursor-not-allowed'}`}
-                            >
-                                <Download size={14} />
-                                {tr("הורד")}{" "}{selectedItems.size}{" "}{tr("שירים")}
-                            </button>
+                            >{trJsx("{0}הורד {1} שירים", <Download size={14} />, selectedItems.size)}</button>
                         </div>
                     )}
                 </div>

@@ -4,7 +4,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useDropzone } from 'react-dropzone';
 import { FileSpreadsheet, CheckCircle, AlertTriangle, ArrowRight, Sparkles } from 'lucide-react';
 import * as XLSX from 'xlsx';
-import { tr } from '@/lib/i18n/tr';
+import { tr, trJsx } from '@/lib/i18n/tr';
 
 const MenuDataImporter = () => {
     const { processExcelData, setStep, items } = useOnboardingStore();
@@ -184,7 +184,7 @@ const MenuDataImporter = () => {
                             <FileSpreadsheet size={40} />
                         </div>
                         <h3 className="text-xl font-bold text-emerald-400">{tr("תפריט קיים נמצא")}</h3>
-                        <p className="text-slate-400">{tr("מצאנו את התפריט שהעלית קודם (")}{items.length}{" "}{tr("פריטים).")}</p>
+                        <p className="text-slate-400">{trJsx("מצאנו את התפריט שהעלית קודם ({0} פריטים).", items.length)}</p>
                         <button
                             onClick={() => setUploadState('idle')}
                             className="text-xs text-indigo-400 underline hover:text-indigo-300"

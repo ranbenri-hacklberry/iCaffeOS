@@ -65,7 +65,7 @@ const HumorousLoader = ({ variant = 'full' }: HumorousLoaderProps) => {
                 </div>
 
                 <p className="mt-4 text-xs font-bold text-slate-700 dir-rtl leading-relaxed px-2 min-h-[2.5rem] flex items-center justify-center">
-                    {activeMessages[msgIndex]}
+                    {tr(activeMessages[msgIndex])}
                 </p>
             </div>
         );
@@ -79,7 +79,7 @@ const HumorousLoader = ({ variant = 'full' }: HumorousLoaderProps) => {
                 <div className="space-y-2">
                     <span className="text-xs font-black text-indigo-500 uppercase tracking-[0.3em] animate-pulse block">Gemini 3 Pro Processing</span>
                     <h4 className="text-lg font-black text-slate-900 bg-white/80 p-4 rounded-xl border border-indigo-50 shadow-sm min-h-[4.5rem] flex items-center justify-center leading-tight">
-                        {activeMessages[msgIndex]}
+                        {tr(activeMessages[msgIndex])}
                     </h4>
                 </div>
 

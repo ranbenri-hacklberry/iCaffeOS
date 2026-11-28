@@ -15,7 +15,7 @@ import { supabase } from '@/lib/supabase';
 import EditRecipePanel from './EditRecipePanel';
 import EditTrainingPanel from './EditTrainingPanel';
 import EditAdvancedPanel from './EditAdvancedPanel';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const formatPrice = (price = 0) => {
   const numPrice = Number(price);
@@ -104,7 +104,7 @@ const MilkCard = ({ label, Icon, price, isSelected, onClick, emoji }) => {
       `}
     >
       {emoji ? (
-        <span className={`text-2xl transition-transform duration-200 ${isSelected ? "scale-110" : ""}`}>{emoji}</span>
+        <span className={`text-2xl transition-transform duration-200 ${isSelected ? "scale-110" : ""}`}>{tr(emoji)}</span>
       ) : (
         <Icon
           size={24}
@@ -112,7 +112,7 @@ const MilkCard = ({ label, Icon, price, isSelected, onClick, emoji }) => {
           className={`transition-transform duration-200 ${isSelected ? "scale-110" : ""}`}
         />
       )}
-      <span className="text-sm">{label}</span>
+      <span className="text-sm">{tr(label)}</span>
       {price > 0 && (
         <span className={`text-xs font-medium ${isSelected ? "text-orange-500" : "text-slate-400"}`}>
           +₪{price}
@@ -142,11 +142,11 @@ const ModifierPill = ({ label, Icon, isSelected, onClick, variant = "default", p
       `}
     >
       {emoji ? (
-        <span className="text-lg">{emoji}</span>
+        <span className="text-lg">{tr(emoji)}</span>
       ) : (
         <Icon size={18} strokeWidth={isSelected ? 2.5 : 2} />
       )}
-      <span className="text-sm">{label}</span>
+      <span className="text-sm">{tr(label)}</span>
       {price !== undefined && price > 0 && (
         <span className={`text-xs ${isSelected ? "text-white/80" : "text-slate-400"}`}>
           +₪{price}
@@ -1966,7 +1966,7 @@ const ModifierModal = (props) => {
                         </button>
                         <div className="w-12 text-center text-sm font-black text-slate-800 tabular-nums flex items-center justify-center gap-1 text-emerald-700">
                           <Package size={12} />
-                          <span>{editStock}</span>
+                          <span>{tr(editStock)}</span>
                         </div>
                         <button
                           onClick={() => setEditStock(prev => (prev || 0) + 1)}
@@ -2015,7 +2015,7 @@ const ModifierModal = (props) => {
                     {selectedItem.name}
                     {itemQuantity > 1 && (
                       <span className="text-red-600 animate-pulse border-r-2 border-red-600/20 pr-2 mr-1">
-                        x{itemQuantity}
+                        x{tr(itemQuantity)}
                       </span>
                     )}
                   </h2>
@@ -2046,7 +2046,7 @@ const ModifierModal = (props) => {
                   </button>
 
                   <div className="w-12 text-center text-lg font-black text-slate-800 tabular-nums">
-                    {itemQuantity}
+                    {tr(itemQuantity)}
                   </div>
 
                   <button
@@ -2085,7 +2085,7 @@ const ModifierModal = (props) => {
                         : 'bg-white/80 text-slate-500 hover:bg-orange-50 hover:text-orange-600 border border-slate-200/60'
                     }`}
                   >
-                    <span>{tab.label}</span>
+                    <span>{tr(tab.label)}</span>
                   </button>
                 ))}
               </div>
@@ -2106,7 +2106,7 @@ const ModifierModal = (props) => {
                   ) : (
                     <AlertCircle size={14} className="text-slate-400" />
                   )}
-                  <span>{enhanceProgress}</span>
+                  <span>{tr(enhanceProgress)}</span>
                 </div>
               )}
 
@@ -2163,11 +2163,9 @@ const ModifierModal = (props) => {
               )}
               <div>
                 <div style={{ color: 'white', fontWeight: 'bold', fontSize: 14 }}>
-                  {tr("זוהה:")}{" "}{aiDetection.productName}
+                  {tr("זוהה:")}{" "}{tr(aiDetection.productName)}
                 </div>
-                <div style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12 }}>
-                  {tr("ביטחון:")}{" "}{Math.round(aiDetection.confidence * 100)}{tr("% · וקטורים:")}{" "}{aiDetection.vectorCount}/10
-                </div>
+                <div style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12 }}>{trJsx("ביטחון: {0}% · וקטורים: {1}/10", Math.round(aiDetection.confidence * 100), aiDetection.vectorCount)}</div>
               </div>
             </div>
           )}
@@ -2423,7 +2421,7 @@ const ModifierModal = (props) => {
                       <div className="flex items-center justify-between mb-2 px-1">
                         <div className="flex items-center gap-1.5">
                           <span className="text-lg">{activeGroup.icon || '📋'}</span>
-                          <span className="text-sm font-bold text-slate-700">{activeGroup.name}</span>
+                          <span className="text-sm font-bold text-slate-700">{tr(activeGroup.name)}</span>
                         </div>
                         <button
                           onClick={() => {
@@ -2781,7 +2779,7 @@ const ModifierModal = (props) => {
                         if (!linkingItem) return null;
                         return (
                           <div className="mt-3 bg-slate-50 rounded-xl border border-slate-200 p-3">
-                            <p className="text-[11px] font-bold text-slate-500 mb-2">{tr("🔗 קישור \"")}{linkingItem.name}{tr("\" לפריט מלאי:")}</p>
+                            <p className="text-[11px] font-bold text-slate-500 mb-2">{trJsx("🔗 קישור \"{0}\" לפריט מלאי:", linkingItem.name)}</p>
                             <input
                               type="text"
                               value={linkSearch}
@@ -2817,7 +2815,7 @@ const ModifierModal = (props) => {
                                       }}
                                       className="w-full flex items-center justify-between px-3 py-2 hover:bg-orange-50 text-right border-b border-slate-50 last:border-0"
                                     >
-                                      <span className="text-sm font-medium text-slate-700">{opt.name}</span>
+                                      <span className="text-sm font-medium text-slate-700">{tr(opt.name)}</span>
                                       <span className="text-[10px] text-slate-400">{opt.display_unit || opt.base_unit || opt.unit || ''}</span>
                                     </button>
                                   ))}
@@ -3041,7 +3039,7 @@ const ModifierModal = (props) => {
                   const shouldHideTitle = (group.name || '').toLowerCase() === 'מותאם אישית' || (group.name || '').toLowerCase() === 'custom';
                   return (
                     <div key={group.id} className={`flex flex-col gap-2 p-3 rounded-2xl shadow-sm border ${isEditMode ? 'bg-orange-50/30 border-orange-100' : 'bg-white border-gray-100'}`}>
-                      {!shouldHideTitle && <h4 className="text-sm font-black text-slate-800 px-1">{group.name}</h4>}
+                      {!shouldHideTitle && <h4 className="text-sm font-black text-slate-800 px-1">{tr(group.name)}</h4>}
                       <div className={`grid gap-2 ${isEditMode
                         ? 'grid-cols-1'
                         : isMultipleSelect
@@ -3103,7 +3101,7 @@ const ModifierModal = (props) => {
                               {(() => {
                                 const autoEmoji = detectGroupIcon(value.name || value.value_name || '');
                                 if (autoEmoji !== '📋') {
-                                  return <span className={`text-2xl transition-transform duration-200 ${isSelected ? "scale-110" : ""}`}>{autoEmoji}</span>;
+                                  return <span className={`text-2xl transition-transform duration-200 ${isSelected ? "scale-110" : ""}`}>{tr(autoEmoji)}</span>;
                                 }
                                 const IconComponent = getIconForValue(value.name || value.value_name, group.title || group.name);
                                 return <IconComponent size={24} strokeWidth={isSelected ? 2.5 : 2} className={`transition-transform duration-200 ${isSelected ? "scale-110" : ""}`} />;
@@ -3181,7 +3179,7 @@ const ModifierModal = (props) => {
                              >
                                <IconComponent size={16} className={isSelected ? 'text-orange-600' : 'text-slate-400'} />
                               <span className={`text-sm font-bold ${isSelected ? 'text-orange-700' : 'text-slate-600'}`}>
-                                {displayName}
+                                {tr(displayName)}
                               </span>
                               {effectivePrice > 0 && (
                                 <span className="text-[10px] text-slate-400 ml-1">+{effectivePrice}₪</span>
@@ -3282,7 +3280,7 @@ const ModifierModal = (props) => {
                   <span>{tr("📷 למד מוצר")}</span>
                   {vectorCount > 0 && (
                     <span className="text-[10px] bg-sky-200/60 text-sky-700 px-2 py-0.5 rounded-full font-black">
-                      {vectorCount}/{maxVectors}
+                      {vectorCount}/{tr(maxVectors)}
                     </span>
                   )}
                 </button>
@@ -3390,7 +3388,7 @@ const ModifierModal = (props) => {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[11px] font-bold text-slate-500">{tr("וקטורים שנלמדו")}</span>
                 <span className={`text-[11px] font-black tabular-nums ${vectorCount >= maxVectors ? 'text-emerald-600' : 'text-sky-600'}`}>
-                  {vectorCount} / {maxVectors}
+                  {vectorCount} / {tr(maxVectors)}
                 </span>
               </div>
               <div className="flex gap-1">
@@ -3444,7 +3442,7 @@ const ModifierModal = (props) => {
                   <div className="absolute inset-0 bg-emerald-500/20 flex items-center justify-center backdrop-blur-[1px]">
                     <div className="flex items-center gap-2 bg-emerald-600/90 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-lg">
                       <CheckCircle2 size={16} />
-                      <span>{tr("נלמד! (")}{vectorCount}/{maxVectors})</span>
+                      <span>{tr("נלמד! (")}{vectorCount}/{tr(maxVectors)})</span>
                     </div>
                   </div>
                 )}
@@ -3456,7 +3454,7 @@ const ModifierModal = (props) => {
                         <span>{tr("שגיאה")}</span>
                       </div>
                       {errorDetail && (
-                        <span className="text-[10px] text-red-100 max-w-[200px] text-center">{errorDetail}</span>
+                        <span className="text-[10px] text-red-100 max-w-[200px] text-center">{tr(errorDetail)}</span>
                       )}
                     </div>
                   </div>
@@ -3465,9 +3463,7 @@ const ModifierModal = (props) => {
             </div>
 
             {/* Guidance */}
-            <p className="text-[10px] text-slate-400 text-center px-5 leading-relaxed font-medium">
-              {tr("מומלץ לצלם 5 תמונות של")}{" "}<span className="text-sky-600 font-bold">{tr("חזית")}</span>{" "}{tr("המוצר ו-5 תמונות של")}{" "}<span className="text-orange-600 font-bold">{tr("גב")}</span>{" "}{tr("המוצר מזוויות שונות")}
-            </p>
+            <p className="text-[10px] text-slate-400 text-center px-5 leading-relaxed font-medium">{trJsx("מומלץ לצלם 5 תמונות של {0} המוצר ו-5 תמונות של {1} המוצר מזוויות שונות", <span className="text-sky-600 font-bold">{tr("חזית")}</span>, <span className="text-orange-600 font-bold">{tr("גב")}</span>)}</p>
 
             {/* Footer */}
             <div className="p-4 border-t border-slate-100 flex gap-3">
@@ -3506,7 +3502,7 @@ const ModifierModal = (props) => {
                 }`}
               >
                 {trainingStatus === 'idle' && vectorCount >= maxVectors && <><CheckCircle2 size={16} />{" "}{tr("מלא! צלם להחלפה")}</>}
-                {trainingStatus === 'idle' && vectorCount < maxVectors && <><Camera size={16} />{" "}{tr("צלם ולמד (")}{vectorCount + 1}/{maxVectors})</>}
+                {trainingStatus === 'idle' && vectorCount < maxVectors && <><Camera size={16} />{" "}{tr("צלם ולמד (")}{vectorCount + 1}/{tr(maxVectors)})</>}
                 {trainingStatus === 'capturing' && <><Loader2 size={16} className="animate-spin" />{" "}{tr("מצלם...")}</>}
                 {(trainingStatus === 'processing' || trainingStatus === 'storing') && <><Loader2 size={16} className="animate-spin" />{" "}{tr("מעבד...")}</>}
                 {trainingStatus === 'success' && <><CheckCircle2 size={16} />{" "}{tr("נלמד! המשך צילום")}</>}
@@ -3577,7 +3573,7 @@ const ModifierModal = (props) => {
                         onClick={() => addRecipeIngredient(opt)}
                         className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-amber-50 text-right transition-colors border-b border-slate-50 last:border-0"
                       >
-                        <span className="text-sm font-medium text-slate-700">{opt.name}</span>
+                        <span className="text-sm font-medium text-slate-700">{tr(opt.name)}</span>
                         <div className="flex items-center gap-2">
                           <span className="text-[11px] text-slate-400">{opt.display_unit || opt.base_unit || ''}</span>
                           {opt.price > 0 && <span className="text-[11px] text-amber-600 font-bold">₪{opt.price.toFixed(2)}</span>}
@@ -3679,7 +3675,7 @@ const ModifierModal = (props) => {
                         <div key={group.id || groupIdx} className="space-y-2">
                           <div className="flex items-center justify-between px-1 mb-2">
                             <span className="text-[12px] font-bold text-orange-500 uppercase tracking-wide">
-                              {group.icon || '🔗'} {group.name} ({groupLinkedItems.length})
+                              {group.icon || '🔗'} {tr(group.name)} ({groupLinkedItems.length})
                             </span>
                           </div>
                           
@@ -3713,7 +3709,7 @@ const ModifierModal = (props) => {
                               <div className="flex-1 min-w-0">
                                 <span className="text-sm font-semibold text-slate-700 block truncate">{finalActiveItem.name}</span>
                                 <span className="text-[10px] text-slate-400">
-                                  {finalActiveItem.unit} | ₪{(finalActiveItem.price * 1000).toFixed(2)}/{finalActiveItem.unit === 'יח׳' ? tr("יח׳") : tr("ליטר")}
+                                  {tr(finalActiveItem.unit)} | ₪{(finalActiveItem.price * 1000).toFixed(2)}/{finalActiveItem.unit === 'יח׳' ? tr("יח׳") : tr("ליטר")}
                                 </span>
                               </div>
                               <div className="flex items-center gap-1.5 bg-amber-50 rounded-lg px-1.5 py-1">
@@ -3778,7 +3774,7 @@ const ModifierModal = (props) => {
                         <div key={`additive-${group.id || groupIdx}`} className="space-y-2">
                           <div className="flex items-center px-1 mb-1">
                             <span className="text-[12px] font-bold text-emerald-500 uppercase tracking-wide">
-                              {group.icon || '➕'} {group.name}{" "}{tr("(אופציונלי)")}
+                              {group.icon || '➕'} {tr(group.name)}{" "}{tr("(אופציונלי)")}
                             </span>
                           </div>
                           {groupItems.map(item => {
@@ -3838,7 +3834,7 @@ const ModifierModal = (props) => {
                         {/* Name & Unit */}
                         <div className="flex-1 min-w-0">
                           <span className="text-sm font-semibold text-slate-700 block truncate">{ing.name}</span>
-                          <span className="text-[10px] text-slate-400">{ing.unit} | ₪{ing.price.toFixed(2)}/{ing.unit}</span>
+                          <span className="text-[10px] text-slate-400">{tr(ing.unit)} | ₪{ing.price.toFixed(2)}/{tr(ing.unit)}</span>
                         </div>
                         
                         {/* Quantity Controls */}
@@ -3918,7 +3914,7 @@ const ModifierModal = (props) => {
                 return (
                   <div className="flex flex-col gap-1 mb-3 px-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-slate-600">{tr("עלות מתכון")}{variantItem && !variantItem.isDefault ? tr(" (עם {0})", variantItem.name || '') : ''}{tr("כוללת:")}</span>
+                      <span className="text-sm font-bold text-slate-600">{trJsx("עלות מתכון{0}כוללת:", variantItem && !variantItem.isDefault ? tr(" (עם {0})", variantItem.name || '') : '')}</span>
                       <span className="text-lg font-black text-amber-700">
                         ₪{totalCost.toFixed(2)}
                       </span>

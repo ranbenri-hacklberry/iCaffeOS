@@ -7,7 +7,7 @@ import { liveQuery } from 'dexie';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell } from 'recharts';
 import { isKitchenPrep } from '@/utils/kdsUtils';
-import { tr, uiLocale, uiDir } from '@/lib/i18n/tr';
+import { tr, uiLocale, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const PAYMENT_LABELS = {
   cash: tr("💵 מזומן"),
@@ -1078,7 +1078,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-center justify-center w-12 h-10 bg-gray-100 rounded-lg text-gray-600 shrink-0">
               <Clock size={12} className="mb-0.5 opacity-70" />
-              <span className="font-bold font-mono text-xs">{timeStr}</span>
+              <span className="font-bold font-mono text-xs">{tr(timeStr)}</span>
             </div>
             
             <div className="flex flex-col">
@@ -1088,10 +1088,10 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                 </span>
                 {order.order_origin && (
                   <span className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-[9px] font-bold text-slate-500">
-                    {order.order_origin}
+                    {tr(order.order_origin)}
                   </span>
                 )}
-                <span className="text-[10px] text-gray-450 font-bold font-mono">#{orderNum}</span>
+                <span className="text-[10px] text-gray-450 font-bold font-mono">#{tr(orderNum)}</span>
                 
                 {/* Inline Phone and SMS Badge */}
                 {cleanPhone && !cleanPhone.startsWith('GUEST_') ? (
@@ -1120,7 +1120,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                     return (
                       <div className="mt-0.5">
                         <span className="px-1.5 py-0.5 bg-orange-50 border border-orange-100 rounded text-[10px] font-black text-orange-600 inline-flex items-center gap-0.5">
-                          <span>⏱️ {diffMins}{" "}{tr("דק׳ הכנה")}</span>
+                          <span>⏱️ {tr(diffMins)}{" "}{tr("דק׳ הכנה")}</span>
                         </span>
                       </div>
                     );
@@ -1188,13 +1188,13 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                                 )}
                                 {item.notes && (
                                   <span className="text-[10px] text-orange-600 mt-1 font-bold">
-                                    {tr("📝 הערה:")}{" "}{item.notes}
+                                    {tr("📝 הערה:")}{" "}{tr(item.notes)}
                                   </span>
                                 )}
                               </div>
                             </td>
                             <td className="py-3 px-3 text-center font-mono font-bold text-gray-700">
-                              {item.quantity}x
+                              {tr(item.quantity)}x
                             </td>
                             <td className="py-3 px-3 text-left font-medium text-gray-900">
                               {formatCurrency((item.price || item.menu_items?.price || 0) * item.quantity)}
@@ -1254,7 +1254,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                               <span className="text-base">✅</span>
                               <div className="flex flex-col">
                                 <span className="font-bold text-xs">{tr("מסרון נשלח בהצלחה!")}</span>
-                                <span className="text-[10px] opacity-85">{tr("נשלח בהצלחה בשעה")}{" "}{time}{" "}{tr("למספר")}{" "}{cleanPhone}</span>
+                                <span className="text-[10px] opacity-85">{trJsx("נשלח בהצלחה בשעה {0} למספר {1}", time, cleanPhone)}</span>
                               </div>
                             </div>
                             <button 
@@ -1337,7 +1337,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                             <span className="text-base">💬</span>
                             <div className="flex flex-col">
                               <span className="font-bold text-xs">{tr("לא נשלחה הודעה")}</span>
-                              <span className="text-[10px] opacity-85">{tr("לא נמצאו לוגים של מסרונים למספר")}{" "}{cleanPhone}{" "}{tr("עבור הזמנה זו.")}</span>
+                              <span className="text-[10px] opacity-85">{trJsx("לא נמצאו לוגים של מסרונים למספר {0} עבור הזמנה זו.", cleanPhone)}</span>
                             </div>
                           </div>
                           <button 
@@ -1552,7 +1552,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
                   isActive ? pill.activeBg : `${pill.color} hover:bg-white/50`
                 }`}
               >
-                <span>{pill.label}</span>
+                <span>{tr(pill.label)}</span>
                 <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${isActive ? 'bg-white/20 text-white' : 'bg-slate-200/60 text-slate-700'}`}>
                   {pill.count}
                 </span>
@@ -1577,9 +1577,7 @@ const SalesDashboard = ({ mode = 'orders' }) => {
 
           if (filteredOrders.length === 0) {
             return (
-              <div className="text-center py-12 text-slate-400 border border-dashed border-slate-200 rounded-2xl text-sm bg-white/50">
-                {tr("אין הזמנות")}{" "}{labelStr}{" "}{tr("כעת")}
-              </div>
+              <div className="text-center py-12 text-slate-400 border border-dashed border-slate-200 rounded-2xl text-sm bg-white/50">{trJsx("אין הזמנות {0} כעת", labelStr)}</div>
             );
           }
 

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { PartyPopper, Sparkles, Coffee } from 'lucide-react';
-import { tr, uiLocale, uiDir } from '@/lib/i18n/tr';
+import { tr, uiLocale, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
   useEffect(() => {
@@ -143,9 +143,7 @@ const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
               <span className="text-2xl">📢</span>
               <div className="flex-1">
                 <p className="text-blue-800 font-black text-sm mb-1">{tr("הזמנה לא שולמה!")}</p>
-                <p className="text-blue-700 text-xs font-bold leading-relaxed">
-                  {tr("ניתן לחזור להזמנה בכל זמן כדי לסיים את התשלום דרך")}{" "}<span className="underline decoration-2 underline-offset-2">{tr("מסך השירות")}</span>.
-                </p>
+                <p className="text-blue-700 text-xs font-bold leading-relaxed">{trJsx("ניתן לחזור להזמנה בכל זמן כדי לסיים את התשלום דרך {0}.", <span className="underline decoration-2 underline-offset-2">{tr("מסך השירות")}</span>)}</p>
               </div>
             </div>
           )}
@@ -188,9 +186,7 @@ const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
               </div>
 
               {!loyaltyRewardEarned && (
-                <p className="text-xs font-medium text-amber-600/80 mt-1">
-                  {tr("עוד")}{" "}{Math.max(0, 10 - Math.min(loyaltyCoffeeCount, 10))}{" "}{tr("לקפה מתנה ☕")}
-                </p>
+                <p className="text-xs font-medium text-amber-600/80 mt-1">{trJsx("עוד {0} לקפה מתנה ☕", Math.max(0, 10 - Math.min(loyaltyCoffeeCount, 10)))}</p>
               )}
             </div>
           )}
@@ -204,10 +200,7 @@ const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
           >
             {tr("הזמנה חדשה")}
           </button>
-          <p className="text-sm font-bold text-slate-400 flex items-center justify-center gap-2">
-            <span className="animate-spin inline-block">⏳</span>
-            {tr("חוזרים למסך הראשי...")}
-          </p>
+          <p className="text-sm font-bold text-slate-400 flex items-center justify-center gap-2">{trJsx("{0}חוזרים למסך הראשי...", <span className="animate-spin inline-block">⏳</span>)}</p>
         </div>
       </div>
     </div>

@@ -537,7 +537,7 @@ const ModeSelectionScreen = () => {
                         </button>
                     </div>
                     <div className="text-[10px] text-slate-500 font-mono opacity-50">
-                        v{appVersion}
+                        v{tr(appVersion)}
                     </div>
                 </div>
             </div>
@@ -565,11 +565,11 @@ const ModeSelectionScreen = () => {
                                     <div>
                                         <div className="flex items-center gap-2 mb-1">
                                             <span className="bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider">
-                                                {err.service}
+                                                {tr(err.service)}
                                             </span>
                                             <span className="text-white font-bold">{tr("שגיאת חיבור")}</span>
                                         </div>
-                                        <p className="text-slate-400 text-sm font-mono break-all">{err.message}</p>
+                                        <p className="text-slate-400 text-sm font-mono break-all">{tr(err.message)}</p>
                                     </div>
 
                                     {err.dashboard && (

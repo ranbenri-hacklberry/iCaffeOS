@@ -337,7 +337,7 @@ const PinEntry = ({ onVerify }) => {
             <div className="grid grid-cols-3 gap-3 w-64" dir="ltr">
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0, 'del'].map((n, i) => (
                     <button key={i} onClick={() => n === 'C' ? setPin('') : n === 'del' ? setPin(p => p.slice(0, -1)) : handleNum(n)} disabled={loading} className={`h-14 rounded-xl font-bold bg-slate-100 dark:bg-slate-700`}>
-                        {n}
+                        {tr(n)}
                     </button>
                 ))}
             </div>

@@ -6,7 +6,7 @@ import db from '@/db/database';
 import { initialLoad } from '@/services/syncService';
 import { useAuth } from '@/context/AuthContext';
 import { getBackendApiUrl, CORTEX_CLOUD_URL, BACKEND_CLOUD_URL } from '@/utils/apiUtils';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 /**
  * SyncStatusModal - Auto-detects missing data and syncs from Supabase
@@ -275,9 +275,7 @@ const SyncStatusModal = () => {
                                 <CheckCircle size={20} className="text-green-600 mt-0.5" />
                                 <div className="flex-1">
                                     <p className="font-bold text-green-800 mb-2">{tr("הנתונים נטענו בהצלחה!")}</p>
-                                    <p className="text-sm text-green-700 mb-3">
-                                        {tr("סה\"כ")}{" "}{totalRecords}{" "}{tr("רשומות מ-")}{Object.keys(progress).length}{" "}{tr("טבלאות")}
-                                    </p>
+                                    <p className="text-sm text-green-700 mb-3">{trJsx("סה\"כ {0} רשומות מ-{1} טבלאות", totalRecords, Object.keys(progress).length)}</p>
                                     <div className="grid grid-cols-2 gap-2 text-xs text-green-700">
                                         {Object.entries(progress).slice(0, 6).map(([table, count]) => (
                                             <div key={table} className="flex justify-between bg-white/50 rounded px-2 py-1">

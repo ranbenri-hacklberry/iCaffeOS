@@ -7,7 +7,7 @@ import TripleCheckCard from '@/components/manager/TripleCheckCard';
 import { Search, Truck, Plus, X, ArrowRight, Package, ShoppingCart, Check, ChevronLeft, ChevronRight, Settings, PlusCircle, Save, AlertTriangle } from 'lucide-react';
 import ConfirmationModal from '@/components/ui/ConfirmationModal';
 import { logInventoryAction } from '@/lib/inventoryLog';
-import { tr, uiLocale, uiDir } from '@/lib/i18n/tr';
+import { tr, uiLocale, uiDir, trJsx } from '@/lib/i18n/tr';
 
 
 /**
@@ -976,7 +976,7 @@ const InventoryScreen = () => {
           <div className="px-4 py-2 flex items-center justify-between max-w-4xl mx-auto w-full">
             <button onClick={goBackToSuppliers} className="flex items-center gap-2 text-blue-600 font-bold hover:text-blue-800 transition-colors">
               <ChevronRight size={20} />
-              <span>{activeSupplierName}</span>
+              <span>{tr(activeSupplierName)}</span>
             </button>
             <button onClick={() => setShowItemModal(true)} className="bg-blue-600 text-white rounded-xl px-4 py-2 font-bold shadow-md shadow-blue-200 hover:bg-blue-700 transition-colors flex items-center gap-2">
               <PlusCircle size={20} />
@@ -1033,7 +1033,7 @@ const InventoryScreen = () => {
                       {/* Content Section */}
                       <div className="flex-1 flex flex-col justify-center min-w-0 h-full py-1">
                         <h3 className="font-bold text-gray-800 text-base leading-tight truncate mb-1 group-hover:text-blue-700 transition-colors">
-                          {group.supplier.name}
+                          {tr(group.supplier.name)}
                         </h3>
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-medium text-slate-500 bg-gray-50 px-2 py-0.5 rounded-md border border-gray-100">
@@ -1073,7 +1073,7 @@ const InventoryScreen = () => {
                           ? 'bg-blue-600 text-white shadow-lg'
                           : 'bg-white text-gray-400 border border-gray-100 hover:border-gray-300'}`}
                     >
-                      {cat}
+                      {tr(cat)}
                     </button>
                   ))}
                 </div>
@@ -1129,7 +1129,7 @@ const InventoryScreen = () => {
                       <div className="bg-gray-50 px-4 py-3 border-b border-gray-100 flex justify-between items-center">
                         <h3 className="font-black text-gray-800 flex items-center gap-2">
                           <Truck size={18} className="text-blue-500" />
-                          {group.supplierName}
+                          {tr(group.supplierName)}
                         </h3>
                         <span className="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-0.5 rounded-full">
                           {group.items.length}{" "}{tr("פריטים")}
@@ -1139,7 +1139,7 @@ const InventoryScreen = () => {
                         <div className="space-y-3 mb-4">
                           {group.items.map((item, idx) => (
                             <div key={idx} className="flex justify-between items-center text-sm border-b border-dashed border-gray-100 pb-2 last:border-0">
-                              <span className="text-gray-800 font-medium">{item.itemName}</span>
+                              <span className="text-gray-800 font-medium">{tr(item.itemName)}</span>
                               <div className="flex items-center gap-3">
                                 <span className="font-mono bg-gray-100 px-2 rounded text-gray-600">
                                   {item.qty} {item.unit === 'גרם' ? tr("יחידות") : item.unit}
@@ -1182,7 +1182,7 @@ const InventoryScreen = () => {
                         <span>{tr("חזור להזמנות")}</span>
                       </button>
                       <div className="text-right">
-                        <h3 className="font-black text-slate-800">{receivingSession.supplierName}</h3>
+                        <h3 className="font-black text-slate-800">{tr(receivingSession.supplierName)}</h3>
                         <p className="text-[10px] text-slate-400 font-bold">{tr("קבלה ללא חשבונית • וודא כמויות בפועל")}</p>
                       </div>
                     </div>
@@ -1242,7 +1242,7 @@ const InventoryScreen = () => {
                           {order.items.map((it, idx) => (
                             <li key={idx} className="text-sm flex justify-between text-gray-700 border-b border-gray-50 pb-1 last:border-0">
                               <span className="font-medium">{it.name}</span>
-                              <span className="font-black text-slate-800">{it.qty} {it.unit}</span>
+                              <span className="font-black text-slate-800">{it.qty} {tr(it.unit)}</span>
                             </li>
                           ))}
                         </ul>
@@ -1289,7 +1289,7 @@ const InventoryScreen = () => {
                           onClick={() => toggleDay(idx)}
                           className={`flex-1 aspect-square rounded-xl font-black text-lg transition-all flex items-center justify-center border-2 ${isSelected ? 'bg-blue-600 border-blue-600 text-white shadow-lg shadow-blue-200' : 'bg-white border-gray-100 text-gray-400 hover:border-blue-200'}`}
                         >
-                          {day}
+                          {tr(day)}
                         </button>
                       );
                     })}
@@ -1331,7 +1331,7 @@ const InventoryScreen = () => {
                 {/* ── CORE DETAILS & CATALOG Datalist ─────────────── */}
                 <datalist id="catalog-list">
                   {globalCatalog.map(c => (
-                    <option key={c.id} value={c.name}>{c.category}</option>
+                    <option key={c.id} value={c.name}>{tr(c.category)}</option>
                   ))}
                 </datalist>
 
@@ -1432,7 +1432,7 @@ const InventoryScreen = () => {
                   </div>
                   {newItemData.display_unit && parseFloat(newItemData.conversion_factor) > 1 && (
                     <p className="text-[10px] text-indigo-700 bg-white border border-indigo-100 rounded-xl px-3 py-2">
-                      ✅ 1 {newItemData.display_unit} = {parseFloat(newItemData.conversion_factor)} {newItemData.base_unit}{" "}{tr("· המלאי ההתחלתי יחושב אוטומטית")}
+                      ✅ 1 {tr(newItemData.display_unit)} = {parseFloat(newItemData.conversion_factor)} {tr(newItemData.base_unit)}{" "}{tr("· המלאי ההתחלתי יחושב אוטומטית")}
                     </p>
                   )}
                   <div>
@@ -1547,9 +1547,7 @@ const InventoryScreen = () => {
               </div>
               
               <h4 className="text-2xl font-black text-slate-800 mb-2">{tr("מצאנו את הפריט! 🚀")}</h4>
-              <p className="text-lg font-bold text-slate-600 mb-6">
-                {tr("הפריט")}{" "}<span className="text-blue-600">"{catalogAlert.itemName}"</span>{" "}{tr("קיים בקטלוג הגלובלי.")}
-              </p>
+              <p className="text-lg font-bold text-slate-600 mb-6">{trJsx("הפריט {0} קיים בקטלוג הגלובלי.", <span className="text-blue-600">"{tr(catalogAlert.itemName)}"</span>)}</p>
 
               <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-8">
                 <div className="flex items-center gap-2 justify-center mb-1">
@@ -1588,7 +1586,7 @@ const NumberPicker = ({ value, onChange, label, unit = '', stepSmall = 1, stepLa
     <div className="bg-white rounded-xl border border-gray-100 p-2 shadow-sm flex items-center justify-between gap-2 h-16">
       {/* Label */}
       <label className="text-xs font-black text-gray-500 shrink-0 w-20 leading-3 whitespace-normal text-right pl-1 flex items-center h-full">
-        {label}
+        {tr(label)}
       </label>
 
       <div className="flex items-center gap-2 flex-1 justify-end h-full">
@@ -1601,7 +1599,7 @@ const NumberPicker = ({ value, onChange, label, unit = '', stepSmall = 1, stepLa
         {/* Value */}
         <div className="min-w-[4rem] text-center flex flex-col justify-center">
           <div className="text-xl font-black text-slate-800 tracking-tight leading-none">{format(value)}</div>
-          {unit && <div className="text-[10px] font-bold text-gray-400 mt-0.5">{unit}</div>}
+          {unit && <div className="text-[10px] font-bold text-gray-400 mt-0.5">{tr(unit)}</div>}
         </div>
 
         {/* Increase (Horizontal Row) */}

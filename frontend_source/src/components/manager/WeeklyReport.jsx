@@ -337,7 +337,7 @@ export const WeeklyReport = ({ initialWeekOffset = -1 }) => {
       <div className="flex-1 flex flex-col items-center justify-center min-h-[400px] text-center p-4">
         <AlertTriangle className="text-red-500 mb-2" size={48} />
         <h3 className="text-lg font-bold text-gray-800">{tr("תקלה בטעינת הדוח")}</h3>
-        <p className="text-sm text-gray-500 mt-1 max-w-sm">{error}</p>
+        <p className="text-sm text-gray-500 mt-1 max-w-sm">{tr(error)}</p>
         <button 
           onClick={() => setSelectedWeekOffset(selectedWeekOffset)} // Trigger refetch
           className="mt-4 px-4 py-2 bg-orange-500 text-white font-bold rounded-xl text-sm shadow hover:bg-orange-600 active:scale-95 transition-all"
@@ -433,7 +433,7 @@ export const WeeklyReport = ({ initialWeekOffset = -1 }) => {
       <div className="hidden print:block text-center space-y-1 pb-4 border-b border-gray-200">
         <h1 className="text-xl font-black text-gray-900">{tr("דוח מכירות -")}{" "}{currentUser?.business_name || tr("עגלת הקפה")}</h1>
         <p className="text-sm font-bold text-gray-500">
-          {tr("טווח תאריכים:")}{" "}{periodLabel}
+          {tr("טווח תאריכים:")}{" "}{tr(periodLabel)}
         </p>
       </div>
 
@@ -471,7 +471,7 @@ export const WeeklyReport = ({ initialWeekOffset = -1 }) => {
                 ₪{processedData.totalRevenue.toLocaleString(uiLocale(), { maximumFractionDigits: 0 })}
               </div>
               <div className="text-[11px] text-orange-100 font-bold mt-1">
-                {periodLabel}
+                {tr(periodLabel)}
               </div>
             </div>
 
@@ -542,7 +542,7 @@ export const WeeklyReport = ({ initialWeekOffset = -1 }) => {
                       : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
-                  <span>{category.name}</span>
+                  <span>{tr(category.name)}</span>
                 </button>
               );
             })}
@@ -570,7 +570,7 @@ export const WeeklyReport = ({ initialWeekOffset = -1 }) => {
               {/* Category Header */}
               <div className="bg-slate-50 border-b border-gray-100 px-5 py-4 flex items-center justify-between">
                 <h3 className="font-black text-gray-800 text-sm sm:text-base flex items-center gap-2">
-                  <span>{category.name}</span>
+                  <span>{tr(category.name)}</span>
                   <span className="text-xs bg-slate-200 text-slate-600 font-bold px-2 py-0.5 rounded-full">
                     {activeItems.length}{" "}{tr("מנות פעילות")}
                   </span>
@@ -587,7 +587,7 @@ export const WeeklyReport = ({ initialWeekOffset = -1 }) => {
                     <tr className="border-b border-gray-100 text-[10px] sm:text-[11px] font-bold text-gray-400 uppercase tracking-wider bg-slate-50/50">
                       <th className="px-2 sm:px-5 py-3 text-right">{tr("שם המנה")}</th>
                       {currentColumns.map(col => (
-                        <th key={col.key} dir={reportMode === 'daily' ? 'ltr' : undefined} className={`px-1 sm:px-3 py-3 text-center w-8 sm:w-16 ${reportMode === 'daily' ? 'whitespace-nowrap' : ''}`}>{col.label}</th>
+                        <th key={col.key} dir={reportMode === 'daily' ? 'ltr' : undefined} className={`px-1 sm:px-3 py-3 text-center w-8 sm:w-16 ${reportMode === 'daily' ? 'whitespace-nowrap' : ''}`}>{tr(col.label)}</th>
                       ))}
                       <th className="px-1 sm:px-4 py-3 text-center w-12 sm:w-24">{tr("סה\"כ כמות")}</th>
                       <th className="px-2 sm:px-5 py-3 text-left w-20 sm:w-28">{tr("סה\"כ פדיון")}</th>
@@ -638,7 +638,7 @@ export const WeeklyReport = ({ initialWeekOffset = -1 }) => {
                       {/* Days/Weeks Total Quantities */}
                       {currentColumns.map(col => (
                         <td key={col.key} className="px-1 sm:px-3 py-4 text-center">
-                          {category.totals[col.key]}
+                          {tr(category.totals[col.key])}
                         </td>
                       ))}
 

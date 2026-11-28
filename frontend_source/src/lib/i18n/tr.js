@@ -10,6 +10,7 @@
  * Language is per device (localStorage 'i18nextLng', shared with i18next).
  * Changing language reloads the app so module-level constants re-evaluate.
  */
+import { createElement, Fragment } from 'react';
 import en from '@/locales/ui/en.json';
 import ar from '@/locales/ui/ar.json';
 
@@ -37,15 +38,39 @@ export const uiDir = () => getLangMeta().dir;
 export const uiLocale = () => getLangMeta().locale;
 export const isRTL = () => uiDir() === 'rtl';
 
+const lookup = (text) => {
+  if (current === 'he' || typeof text !== 'string') return text;
+  const d = DICTS[current];
+  const hit = d && Object.prototype.hasOwnProperty.call(d, text) ? d[text] : undefined;
+  return typeof hit === 'string' && hit ? hit : text;
+};
+
+/** Translate a UI string. Non-strings (numbers, null, elements) pass through unchanged. */
 export function tr(text, ...args) {
-  let out = text;
-  if (current !== 'he') {
-    const d = DICTS[current];
-    const hit = d && d[text];
-    if (typeof hit === 'string' && hit) out = hit;
-  }
+  if (typeof text !== 'string') return text;
+  let out = lookup(text);
   if (args.length) out = out.replace(/\{(\d+)\}/g, (m, i) => (args[+i] ?? ''));
   return out;
+}
+
+/**
+ * Translate a whole JSX sentence whose placeholders are React nodes or values:
+ *   trJsx("ההזמנה {0} מוכנה", <b>{num}</b>)
+ * Returns an array of nodes in the translated order, so sentences are never
+ * split into separately-translated fragments. In Hebrew the output sequence is
+ * identical to the original children.
+ */
+export function trJsx(text, ...args) {
+  const out = lookup(text);
+  const parts = out.split(/\{(\d+)\}/);
+  const nodes = [];
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 2 === 0) { if (parts[i]) nodes.push(parts[i]); continue; }
+    const v = args[+parts[i]];
+    if (v === undefined || v === null || v === false || v === true) continue;
+    nodes.push(typeof v === 'object' ? createElement(Fragment, { key: 'p' + i }, v) : v);
+  }
+  return nodes;
 }
 
 export function applyDocumentLang() {

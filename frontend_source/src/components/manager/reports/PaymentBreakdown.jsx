@@ -1,6 +1,6 @@
 import React from 'react';
 import { Banknote, CreditCard, Gift, Smartphone, Wallet, CircleHelp, Clock, RotateCcw, Star, XCircle, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { tr, uiLocale, uiDir } from '@/lib/i18n/tr';
+import { tr, uiLocale, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const fmt = (n, digits = 0) =>
   `₪${Number(n || 0).toLocaleString(uiLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
@@ -116,9 +116,9 @@ export const PaymentBreakdown = ({ data, periodLabel }) => {
       <div className={`flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-[11px] sm:text-xs font-bold border-t ${isReconciled ? 'bg-emerald-50 text-emerald-800 border-emerald-100' : 'bg-red-50 text-red-700 border-red-100'}`} data-testid="pay-reconcile">
         <span className="flex items-center gap-1.5">
           {isReconciled ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
-          <span className="flex flex-wrap items-center gap-x-1"><span className="whitespace-nowrap">{tr("התאמה: התקבל")}{" "}<span dir="ltr">{fmt(received, 2)}</span></span><span className="whitespace-nowrap">{tr("+ פתוח")}{" "}<span dir="ltr">{fmt(open.amount, 2)}</span></span><span className="whitespace-nowrap">= <span dir="ltr">{fmt(reconciledTotal, 2)}</span></span></span>
+          <span className="flex flex-wrap items-center gap-x-1"><span className="whitespace-nowrap">{trJsx("התאמה: התקבל {0}", <span dir="ltr">{fmt(received, 2)}</span>)}</span><span className="whitespace-nowrap">{trJsx("+ פתוח {0}", <span dir="ltr">{fmt(open.amount, 2)}</span>)}</span><span className="whitespace-nowrap">= <span dir="ltr">{fmt(reconciledTotal, 2)}</span></span></span>
         </span>
-        <span className="whitespace-nowrap">{tr("סה\"כ פדיון בדוח:")}{" "}<span dir="ltr">{fmt(revenue, 2)}</span> {isReconciled ? '✓' : tr("(פער)")}</span>
+        <span className="whitespace-nowrap">{trJsx("סה\"כ פדיון בדוח: {0} {1}", <span dir="ltr">{fmt(revenue, 2)}</span>, isReconciled ? '✓' : tr("(פער)"))}</span>
       </div>
     </div>
   );

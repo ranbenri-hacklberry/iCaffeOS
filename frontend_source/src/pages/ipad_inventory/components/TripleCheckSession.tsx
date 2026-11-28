@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { X, Check, CheckSquare, Square, AlertTriangle, Plus, Minus, PackageCheck } from 'lucide-react';
 import { ReceivingSession, ReceivingSessionItem, InventoryItem } from '@/pages/ipad_inventory/types';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const MotionDiv = motion.div as any;
 const MotionButton = motion.button as any;
@@ -167,9 +167,7 @@ export const TripleCheckSession: React.FC<TripleCheckSessionProps> = ({
                         </div>
 
                         {estimatedTotal > 0 && (
-                            <div className="text-xs text-slate-500 font-bold bg-slate-100 px-3 py-1.5 rounded-xl">
-                                {tr("סה\"כ משוער:")}{" "}<b className="text-slate-900">₪{estimatedTotal.toFixed(2)}</b>
-                            </div>
+                            <div className="text-xs text-slate-500 font-bold bg-slate-100 px-3 py-1.5 rounded-xl">{trJsx("סה\"כ משוער: {0}", <b className="text-slate-900">₪{estimatedTotal.toFixed(2)}</b>)}</div>
                         )}
                     </div>
 
@@ -196,7 +194,7 @@ export const TripleCheckSession: React.FC<TripleCheckSessionProps> = ({
                             ) : (
                                 <Check size={18} strokeWidth={3} />
                             )}
-                            <span>{tr("אישור ועדכון מלאי (")}{checkedCount}{" "}{tr("פריטים)")}</span>
+                            <span>{trJsx("אישור ועדכון מלאי ({0} פריטים)", checkedCount)}</span>
                         </MotionButton>
                     </div>
                 </div>

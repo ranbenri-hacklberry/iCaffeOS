@@ -67,7 +67,7 @@ const LoadingFallback = ({ message = tr("טוען אפליקציה...") }) => {
                     </div>
 
                     <p className="text-white/60 text-[12px] font-mono animate-pulse uppercase tracking-widest min-h-[20px] text-center">
-                        {currentMessage}
+                        {tr(currentMessage)}
                     </p>
 
                     {showReload && (

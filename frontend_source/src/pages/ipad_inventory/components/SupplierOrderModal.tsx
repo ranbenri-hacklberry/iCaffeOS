@@ -6,7 +6,7 @@ import { getPackagingLevels, convertFromBase, convertToBase } from '@/pages/ipad
 import { sendSms } from '@/services/smsService';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
-import { tr, uiLocale, uiDir } from '@/lib/i18n/tr';
+import { tr, uiLocale, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const MotionDiv = motion.div as any;
 
@@ -408,7 +408,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                     <h2 className="text-xl md:text-2xl font-black text-slate-900">{supplier.name}</h2>
                                     {supplier.contact_person && (
                                         <span className="text-xs bg-slate-100 text-slate-600 font-bold px-2.5 py-0.5 rounded-full">
-                                            {tr("איש קשר:")}{" "}{supplier.contact_person}
+                                            {tr("איש קשר:")}{" "}{tr(supplier.contact_person)}
                                         </span>
                                     )}
                                 </div>
@@ -509,7 +509,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                                             </span>
                                                             {isPack && (
                                                                 <span className="text-[10px] font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-md border border-amber-200">
-                                                                    {tr("מארז של")}{" "}{row.caseQty} {row.unitName}
+                                                                    {tr("מארז של")}{" "}{row.caseQty} {tr(row.unitName)}
                                                                 </span>
                                                             )}
                                                             {hasPending && (
@@ -521,9 +521,9 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
 
                                                         {/* Stock breakdown */}
                                                         <div className="flex items-center gap-3 mt-1 text-xs text-slate-500 font-bold flex-wrap">
-                                                            <span>{tr("ספירה בפועל:")}{" "}<b className="text-slate-800">{row.currentStock}</b> {row.unitName}</span>
+                                                            <span>{trJsx("ספירה בפועל: {0} {1}", <b className="text-slate-800">{tr(row.currentStock)}</b>, row.unitName)}</span>
                                                             <span>•</span>
-                                                            <span>{tr("יעד:")}{" "}<b className="text-orange-600">{row.targetStock || '—'}</b> {row.unitName}</span>
+                                                            <span>{trJsx("יעד: {0} {1}", <b className="text-orange-600">{row.targetStock || '—'}</b>, row.unitName)}</span>
                                                             {row.costPerUnit > 0 && (
                                                                 <>
                                                                     <span>•</span>
@@ -558,7 +558,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                                                 className="w-full bg-transparent border-none text-center font-black text-slate-800 text-sm focus:outline-none p-0"
                                                                 placeholder="0"
                                                             />
-                                                            <span className="text-[9px] text-slate-400 font-bold block leading-none">{row.unitName}</span>
+                                                            <span className="text-[9px] text-slate-400 font-bold block leading-none">{tr(row.unitName)}</span>
                                                         </div>
                                                         <button
                                                             type="button"
@@ -595,7 +595,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                 <span>{tr("טלפון ספק:")}{" "}{supplier.phone_number || tr("לא הוגדר")}</span>
                             </div>
                             <pre className="text-xs md:text-sm font-sans whitespace-pre-wrap leading-relaxed text-emerald-300">
-                                {messageText}
+                                {tr(messageText)}
                             </pre>
                         </div>
                     </div>
@@ -607,12 +607,12 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                             {estimatedTotalCost > 0 && (
                                 <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-emerald-200">
                                     <DollarSign size={16} />
-                                    <span>{tr("סה״כ עלות משוערת: ~₪")}{estimatedTotalCost.toFixed(2)}{" "}{tr("(לפני מע״מ)")}</span>
+                                    <span>{trJsx("סה״כ עלות משוערת: ~₪{0} (לפני מע״מ)", estimatedTotalCost.toFixed(2))}</span>
                                 </div>
                             )}
                             {actionSuccess && (
                                 <span className="text-xs font-bold text-emerald-600 flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-lg">
-                                    <Check size={14} /> {actionSuccess}
+                                    <Check size={14} /> {tr(actionSuccess)}
                                 </span>
                             )}
                         </div>

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { OnboardingItem } from '@/pages/onboarding/types/onboardingTypes';
 import { supabase } from '@/lib/supabase';
 import { useOnboardingStore } from '@/pages/onboarding/store/useOnboardingStore';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 interface InventoryItem {
     id: number | string;
@@ -213,9 +213,9 @@ const TabRecipe = ({ localItem, setLocalItem }: TabRecipeProps) => {
                             </button>
 
                             <div className="flex-1 min-w-0">
-                                <div className="text-xs font-bold text-slate-700 leading-tight truncate">{step.ingredient}</div>
+                                <div className="text-xs font-bold text-slate-700 leading-tight truncate">{tr(step.ingredient)}</div>
                                 <div className="text-[10px] text-slate-400 flex items-center gap-1 mt-0.5">
-                                    <span className="bg-slate-50 px-1.5 py-px rounded">₪{step.cost?.toFixed(2)} / {step.unit}</span>
+                                    <span className="bg-slate-50 px-1.5 py-px rounded">₪{step.cost?.toFixed(2)} / {tr(step.unit)}</span>
                                 </div>
                             </div>
 
@@ -359,9 +359,7 @@ const TabRecipe = ({ localItem, setLocalItem }: TabRecipeProps) => {
                                     <Package size={32} className="text-blue-500" />
                                 </div>
                                 <h3 className="text-xl font-black text-slate-900 mb-2">{tr("מוצר מהקטלוג הגלובלי")}</h3>
-                                <p className="text-sm text-slate-500 font-medium leading-relaxed">
-                                    {tr("האם להוסיף את")}{" "}<span className="font-black text-slate-900">"{confirmItem.name}"</span>{" "}{tr("גם לרשימת המלאי של הסניף?")}
-                                </p>
+                                <p className="text-sm text-slate-500 font-medium leading-relaxed">{trJsx("האם להוסיף את {0} גם לרשימת המלאי של הסניף?", <span className="font-black text-slate-900">"{confirmItem.name}"</span>)}</p>
                                 <p className="text-[10px] text-slate-400 mt-2 italic font-medium">
                                     {tr("זה יאפשר לך לנהל ספקים ולעקוב אחר עלויות הקנייה של המוצר בסניף זה.")}
                                 </p>

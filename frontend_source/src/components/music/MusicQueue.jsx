@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, Reorder, AnimatePresence } from 'framer-motion';
 import { List, GripVertical, X, Music, Play, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { useMusic } from '@/context/MusicContext';
-import { tr } from '@/lib/i18n/tr';
+import { tr, trJsx } from '@/lib/i18n/tr';
 
 /**
  * Persistent Music Queue UI
@@ -98,9 +98,7 @@ const MusicQueue = ({ onReorder, onRemove }) => {
                         <Sparkles className="w-5 h-5 text-purple-400" />
                         {tr("תור הנגינה")}
                     </h3>
-                    <p className="text-white/40 text-xs font-bold uppercase tracking-widest mt-0.5">
-                        {items.length}{" "}{tr("רצועות •")}{" "}{(items.reduce((acc, s) => acc + (s.duration || 0), 0) / 60).toFixed(0)}{" "}{tr("דקות")}
-                    </p>
+                    <p className="text-white/40 text-xs font-bold uppercase tracking-widest mt-0.5">{trJsx("{0} רצועות • {1} דקות", items.length, (items.reduce((acc, s) => acc + (s.duration || 0), 0) / 60).toFixed(0))}</p>
                 </div>
             </div>
 
@@ -169,10 +167,7 @@ const MusicQueue = ({ onReorder, onRemove }) => {
                 {/* 2. Now Playing Section (Hero Card) */}
                 {currentSong && (
                     <div className="relative z-10 my-4 transform transition-all duration-300 hover:scale-[1.02]">
-                        <p className="text-purple-300 text-[10px] font-black uppercase tracking-[0.2em] mb-3 pr-2 flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
-                            {tr("מתנגן כעת")}
-                        </p>
+                        <p className="text-purple-300 text-[10px] font-black uppercase tracking-[0.2em] mb-3 pr-2 flex items-center gap-2">{trJsx("{0}מתנגן כעת", <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />)}</p>
                         <div className="p-5 rounded-[2.5rem] bg-gradient-to-br from-purple-500/20 to-indigo-500/10 border border-purple-500/30 shadow-xl flex items-center gap-5 relative overflow-hidden group">
                             {/* Animated background glow */}
                             <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/20 blur-[50px] -mr-10 -mt-10 animate-pulse" />

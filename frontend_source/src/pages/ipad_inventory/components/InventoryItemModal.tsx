@@ -581,9 +581,9 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                         onClick={() => setPriceViewMode(m.key as any)}
                         className={`flex flex-col items-center px-3 py-1 rounded-xl transition min-w-0 ${priceViewMode === m.key ? "bg-emerald-600 text-white shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
                     >
-                        <span className="text-xs font-bold leading-tight">{m.label}</span>
+                        <span className="text-xs font-bold leading-tight">{tr(m.label)}</span>
                         {priceViewMode === m.key && m.subLabel && (
-                            <span className="text-[9px] font-medium opacity-90 leading-tight">{m.subLabel}</span>
+                            <span className="text-[9px] font-medium opacity-90 leading-tight">{tr(m.subLabel)}</span>
                         )}
                     </button>
                 ))}
@@ -699,12 +699,12 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                         className="w-full h-10 bg-white border border-emerald-300 rounded-lg pr-2 pl-8 text-sm font-bold text-slate-700 focus:outline-none focus:border-emerald-500 appearance-none"
                                                     >
                                                         <option value="">{tr("ללא אריזת אב")}</option>
-                                                        {PACKAGING_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                                                        {PACKAGING_TYPES.map(t => <option key={t} value={t}>{tr(t)}</option>)}
                                                     </select>
                                                 </SelectWrapper>
                                             </div>
                                             <div>
-                                                <label className="block text-[10px] font-bold text-emerald-600 mb-1">{tr("כמות ב")}{formData.unit}</label>
+                                                <label className="block text-[10px] font-bold text-emerald-600 mb-1">{tr("כמות ב")}{tr(formData.unit)}</label>
                                                 <input
                                                     type="number"
                                                     inputMode="numeric"
@@ -734,7 +734,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                         </div>
                                         {Number(editPkgPrice) > 0 && Number(editPkgQty) > 0 && (
                                             <p className="text-xs text-emerald-600 font-medium mt-1">
-                                                = ₪{(Number(editPkgPrice) / Number(editPkgQty)).toFixed(2)}{" "}{tr("ל")}{formData.unit}
+                                                = ₪{(Number(editPkgPrice) / Number(editPkgQty)).toFixed(2)}{" "}{tr("ל")}{tr(formData.unit)}
                                             </p>
                                         )}
                                     </div>
@@ -750,7 +750,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                     <SelectWrapper>
                                                         <select value={level.name} onChange={e => updatePackagingLevel(realIdx, "name", e.target.value)} className="w-full h-10 bg-white border border-teal-200 rounded-lg pr-2 pl-8 text-sm font-bold text-slate-700 focus:outline-none focus:border-teal-400 appearance-none">
                                                             <option value="">{tr("בחר...")}</option>
-                                                            {PACKAGING_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                                                            {PACKAGING_TYPES.map(t => <option key={t} value={t}>{tr(t)}</option>)}
                                                         </select>
                                                     </SelectWrapper>
                                                     <div className="flex items-center gap-1">
@@ -812,7 +812,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                         <div className="flex flex-wrap gap-1.5 mb-1.5">
                                             {parseSupplierProductNames(formData.supplier_product_name).map((tag, i) => (
                                                 <span key={i} className="inline-flex items-center gap-1 bg-orange-50 text-orange-700 px-2.5 py-1 rounded-full text-xs font-bold border border-orange-100">
-                                                    {tag}
+                                                    {tr(tag)}
                                                     <button onClick={() => removeTag(i)} className="hover:text-rose-500 transition"><X size={12} /></button>
                                                 </span>
                                             ))}
@@ -847,7 +847,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                 <SelectWrapper>
                                                     <select value={formData.category} onChange={e => handleCategoryChange(e.target.value)} className="modal-input appearance-none pr-4 pl-10">
                                                         <option value="">{tr("בחר קטגוריה...")}</option>
-                                                        {allCategories.map(c => <option key={c} value={c}>{c}</option>)}
+                                                        {allCategories.map(c => <option key={c} value={c}>{tr(c)}</option>)}
                                                         <option value="__custom__">{tr("+ חדשה")}</option>
                                                     </select>
                                                 </SelectWrapper>
@@ -869,7 +869,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                     onChange={e => handleUnitChange(e.target.value)}
                                                     className="modal-input appearance-none pr-4 pl-10 font-black text-slate-800"
                                                 >
-                                                    {UNITS.map(u => <option key={u} value={u}>{u}</option>)}
+                                                    {UNITS.map(u => <option key={u} value={u}>{tr(u)}</option>)}
                                                 </select>
                                             </SelectWrapper>
                                         </FieldLabel>
@@ -896,7 +896,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
 
                                     {/* Foodcost helper info banner */}
                                     <p className="text-[11.5px] text-slate-500 font-medium px-1">
-                                        {wpuHint}
+                                        {tr(wpuHint)}
                                     </p>
 
                                     {/* Counting Steps Steppers */}
@@ -904,7 +904,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                         <div className="flex items-center justify-between">
                                             <span className="text-xs font-bold text-slate-600">{tr("קפיצת ספירה באייפד")}</span>
                                             <span className="text-[11px] font-bold text-orange-600">
-                                                {countStepHint}
+                                                {tr(countStepHint)}
                                             </span>
                                         </div>
                                         <div className="flex gap-2">
@@ -922,7 +922,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                     }}
                                                     className={`flex-1 py-2.5 rounded-xl text-xs md:text-sm font-black transition-all ${formData.count_step === s.value ? "bg-orange-600 text-white shadow-sm ring-2 ring-orange-200" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
                                                 >
-                                                    {s.label}
+                                                    {tr(s.label)}
                                                 </button>
                                             ))}
                                         </div>
@@ -942,7 +942,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                                         className="modal-input [appearance:textfield] font-black text-slate-800 text-lg pr-3 pl-10"
                                                     />
                                                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-black text-slate-400 select-none">
-                                                        {formData.unit}
+                                                        {tr(formData.unit)}
                                                     </span>
                                                 </div>
                                                 <button
@@ -975,7 +975,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                                             <div className="flex gap-1 flex-wrap">
                                                 {recipeSteps.map(s => (
                                                     <button key={s.value} type="button" onClick={() => updateField("recipe_step", s.value)} className={`flex-1 min-w-[40px] h-10 rounded-xl text-xs font-black transition ${formData.recipe_step === s.value ? "bg-orange-600 text-white shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
-                                                        {s.label}
+                                                        {tr(s.label)}
                                                     </button>
                                                 ))}
                                             </div>
@@ -1076,9 +1076,9 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
 
 const FieldLabel: React.FC<{ label: string; helper?: string; children: React.ReactNode }> = ({ label, helper, children }) => (
     <div>
-        <label className="block text-sm font-bold text-slate-700 mb-1.5">{label}</label>
+        <label className="block text-sm font-bold text-slate-700 mb-1.5">{tr(label)}</label>
         {children}
-        {helper && <p className="text-xs text-slate-400 font-medium mt-1">{helper}</p>}
+        {helper && <p className="text-xs text-slate-400 font-medium mt-1">{tr(helper)}</p>}
     </div>
 );
 
@@ -1097,7 +1097,7 @@ const StepperInput: React.FC<{
 
     return (
         <div className="flex flex-col gap-1.5 w-full">
-            <label className="text-xs font-bold text-slate-500 block truncate">{label}</label>
+            <label className="text-xs font-bold text-slate-500 block truncate">{tr(label)}</label>
             <div className="flex items-center bg-slate-50 p-1 rounded-xl border border-slate-200 h-12">
                 <button
                     type="button"
@@ -1120,7 +1120,7 @@ const StepperInput: React.FC<{
                     />
                     {suffix && (
                         <span className="text-[9px] text-slate-400 font-bold uppercase select-none mt-0.5 leading-none">
-                            {suffix}
+                            {tr(suffix)}
                         </span>
                     )}
                 </div>

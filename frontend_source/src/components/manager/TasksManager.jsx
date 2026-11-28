@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { PlusCircle, X, Check, ClipboardList, ChevronLeft, Trash2, Coffee, ExternalLink } from 'lucide-react';
 import ConfirmationModal from '@/components/ui/ConfirmationModal';
 import { TASK_CATEGORIES, isCategoryMatch, getCategoryAliases } from '@/config/taskCategories';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 // Variants for smooth animation
 const taskVariants = {
@@ -431,7 +431,7 @@ const TasksManager = () => {
                   : 'text-gray-500 hover:text-gray-700'
                   }`}
               >
-                {tabLabels[tab]}
+                {tr(tabLabels[tab])}
               </button>
             ))}
           </div>
@@ -465,7 +465,7 @@ const TasksManager = () => {
             {filteredTasks.length === 0 ? (
               <div className="text-center py-20 text-gray-400 flex flex-col items-center gap-4">
                 <ClipboardList size={48} className="text-gray-200" />
-                <p className="text-lg font-bold text-gray-500">{tr("אין משימות")}{" "}{tabLabels[activeTab]}</p>
+                <p className="text-lg font-bold text-gray-500">{tr("אין משימות")}{" "}{tr(tabLabels[activeTab])}</p>
                 <button
                   onClick={handleAddNew}
                   className="text-blue-600 font-bold hover:underline"
@@ -589,7 +589,7 @@ const TasksManager = () => {
                                 )}
                                 {!isPrepTask && task.description && (
                                   <span className="text-xs text-gray-400 truncate max-w-[150px]">
-                                    {task.description}
+                                    {tr(task.description)}
                                   </span>
                                 )}
                               </div>
@@ -752,7 +752,7 @@ const TasksManager = () => {
                               : 'bg-white text-gray-400 border border-gray-200'
                               }`}
                           >
-                            {dayName}
+                            {tr(dayName)}
                           </button>
                         );
                       })}
@@ -822,11 +822,7 @@ const TasksManager = () => {
                 {/* Content */}
                 <div className="p-6">
                   <div className="bg-blue-50 border border-blue-100 rounded-2xl p-4 text-center">
-                    <p className="text-sm text-blue-800 font-medium leading-relaxed">
-                      {tr("משימה זו נוצרה אוטומטית מהגדרות הפריט בתפריט.")}
-                      <br />
-                      {tr("כדי לערוך אותה, יש לגשת לפריט עצמו בניהול התפריט.")}
-                    </p>
+                    <p className="text-sm text-blue-800 font-medium leading-relaxed">{trJsx("משימה זו נוצרה אוטומטית מהגדרות הפריט בתפריט.{0}כדי לערוך אותה, יש לגשת לפריט עצמו בניהול התפריט.", <br />)}</p>
                   </div>
                 </div>
 
@@ -897,7 +893,7 @@ const TasksManager = () => {
                     return (
                       <div key={idx} className="flex flex-col items-center">
                         <span className={`text-xs font-bold mb-1 ${isActive ? 'text-blue-600' : 'text-gray-400'}`}>
-                          {dayLabel}
+                          {tr(dayLabel)}
                         </span>
                         {/* Up Arrow */}
                         <button

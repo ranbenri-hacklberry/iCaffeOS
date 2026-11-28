@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Truck, Package, Phone, Check, Loader2, User } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const ShipmentModal = ({
     isOpen,
@@ -326,9 +326,7 @@ const ShipmentModal = ({
                                         <Truck size={32} />
                                     </div>
                                     <h3 className="font-bold text-lg text-gray-800">{tr("הזמנה זו כבר משויכת לשליח")}</h3>
-                                    <p className="text-gray-500 text-sm max-w-[250px]">
-                                        {tr("השליח")}{" "}<strong>{order.driver_name}</strong>{" "}{tr("כבר קיבל את הפרטים. שינוי שליח דורש אישור מנהל.")}
-                                    </p>
+                                    <p className="text-gray-500 text-sm max-w-[250px]">{trJsx("השליח {0} כבר קיבל את הפרטים. שינוי שליח דורש אישור מנהל.", <strong>{order.driver_name}</strong>)}</p>
 
                                     {!showPinInput ? (
                                         <button

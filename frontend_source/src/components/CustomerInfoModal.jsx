@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import NumericKeypad from '@/components/NumericKeypad';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 /**
  * CustomerInfoModal - Unified modal for collecting/editing customer phone and name
@@ -583,7 +583,7 @@ const CustomerInfoModal = ({
                             {error && (
                                 <div className="text-red-600 text-sm font-bold text-center flex items-center justify-center gap-1">
                                     <span>⚠️</span>
-                                    {error}
+                                    {tr(error)}
                                 </div>
                             )}
 
@@ -685,7 +685,7 @@ const CustomerInfoModal = ({
                     {error && (
                         <div className="text-red-600 text-sm font-bold text-center flex items-center justify-center gap-1">
                             <span>⚠️</span>
-                            {error}
+                            {tr(error)}
                         </div>
                     )}
                 </div>
@@ -756,9 +756,7 @@ const CustomerInfoModal = ({
                                 <UserCheck size={32} className="text-blue-600" />
                             </div>
                             <h2 className={`text-2xl font-black ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{tr("לקוח קיים נמצא")}</h2>
-                            <p className={`font-medium mt-2 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
-                                {tr("הטלפון")}{" "}{pendingCustomer.phone}{" "}{tr("שייך ל-")}{pendingCustomer.name}
-                            </p>
+                            <p className={`font-medium mt-2 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>{trJsx("הטלפון {0} שייך ל-{1}", pendingCustomer.phone, pendingCustomer.name)}</p>
                         </div>
 
                         {/* Content */}

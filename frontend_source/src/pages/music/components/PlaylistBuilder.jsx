@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { useAlbums } from '@/hooks/useAlbums';
 import { useMusic } from '@/context/MusicContext';
 import '@/styles/music.css';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 /**
  * Playlist builder modal - create smart playlists based on preferences
@@ -92,9 +92,7 @@ const PlaylistBuilder = ({ onClose, onSuccess }) => {
 
                     {/* Max songs */}
                     <div className="mb-6">
-                        <label className="text-white/60 text-sm block mb-2">
-                            {tr("מספר שירים מקסימלי:")}{" "}<span className="text-purple-400 font-bold">{maxSongs}</span>
-                        </label>
+                        <label className="text-white/60 text-sm block mb-2">{trJsx("מספר שירים מקסימלי: {0}", <span className="text-purple-400 font-bold">{maxSongs}</span>)}</label>
                         <input
                             type="range"
                             min="10"

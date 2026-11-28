@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 import { useCachedImage } from '@/hooks/useCachedImage';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const ProductDetailModal = ({ isOpen, item, onClose, onAddToCart }) => {
     const { isDarkMode } = useTheme();
@@ -111,8 +111,8 @@ const ProductDetailModal = ({ isOpen, item, onClose, onAddToCart }) => {
                                                 }`}>
                                                 <Icon size={20} />
                                             </div>
-                                            <span className="text-xs font-bold text-slate-400">{label}</span>
-                                            <span className="text-sm font-bold truncate w-full">{value}</span>
+                                            <span className="text-xs font-bold text-slate-400">{tr(label)}</span>
+                                            <span className="text-sm font-bold truncate w-full">{tr(value)}</span>
                                         </div>
                                     ))}
                                 </div>
@@ -139,9 +139,7 @@ const ProductDetailModal = ({ isOpen, item, onClose, onAddToCart }) => {
                                 </div>
                                 <h3 className="text-2xl font-bold mb-3">{tr("פרטים נוספים עושים דרכם...")}</h3>
                                 <p className={`max-w-xs mb-8 text-lg ${isDarkMode ? 'text-slate-400' : 'text-slate-600'
-                                    }`}>
-                                    {tr("עוד לא הספקנו להוציא תעודת זהות רשמית ל-")}{item.name}{tr(", אבל נתי מכיר כל עלה וכל ענף שלו!")}
-                                </p>
+                                    }`}>{trJsx("עוד לא הספקנו להוציא תעודת זהות רשמית ל-{0}, אבל נתי מכיר כל עלה וכל ענף שלו!", item.name)}</p>
                                 <a
                                     href={whatsappUrl}
                                     target="_blank"
@@ -167,7 +165,7 @@ const ProductDetailModal = ({ isOpen, item, onClose, onAddToCart }) => {
                                 >
                                     <Minus size={20} strokeWidth={3} />
                                 </button>
-                                <span className="w-16 text-center text-xl font-black tabular-nums">{quantity}</span>
+                                <span className="w-16 text-center text-xl font-black tabular-nums">{tr(quantity)}</span>
                                 <button
                                     onClick={() => setQuantity(q => q + 1)}
                                     className="w-12 h-12 flex items-center justify-center rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 active:scale-90 transition-all shadow-md"

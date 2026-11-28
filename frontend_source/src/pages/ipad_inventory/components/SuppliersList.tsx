@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ShoppingBag, ChevronLeft } from 'lucide-react';
 import { Supplier } from '@/pages/ipad_inventory/types';
-import { tr } from '@/lib/i18n/tr';
+import { tr, trJsx } from '@/lib/i18n/tr';
 
 const MotionButton = motion.button as any;
 
@@ -134,19 +134,15 @@ const SuppliersList: React.FC<SuppliersListProps> = ({
                                         </span>
                                         {(supplierShortageCounts[String(supplier.id)] || 0) > 0 && (
                                             <span className="text-[10px] font-black bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full border border-rose-200">
-                                                📦 {supplierShortageCounts[String(supplier.id)]}{" "}{tr("להזמנה")}
+                                                📦 {tr(supplierShortageCounts[String(supplier.id)])}{" "}{tr("להזמנה")}
                                             </span>
                                         )}
                                     </div>
                                     {info?.status === 'order_today' && (
-                                        <span className="text-xs font-bold text-amber-600 mt-0.5">
-                                            {tr("🚛 אספקה יום")}{" "}{tr(info.deliveryDay)}{" "}{tr("· הזמנה עד")}{" "}{info.cutoff || '—'}
-                                        </span>
+                                        <span className="text-xs font-bold text-amber-600 mt-0.5">{trJsx("🚛 אספקה יום {0} · הזמנה עד {1}", tr(info.deliveryDay), info.cutoff || '—')}</span>
                                     )}
                                     {info?.status === 'upcoming' && (
-                                        <span className="text-xs text-slate-400 mt-0.5">
-                                            {tr("אספקה")}{" "}{tr(info.deliveryDay)}{" "}{tr("· הזמנה")}{" "}{tr(info.orderDay)}{info.cutoff ? tr(" עד {0}", info.cutoff) : ''}
-                                        </span>
+                                        <span className="text-xs text-slate-400 mt-0.5">{trJsx("אספקה {0} · הזמנה {1}{2}", tr(info.deliveryDay), tr(info.orderDay), info.cutoff ? tr(" עד {0}", info.cutoff) : '')}</span>
                                     )}
                                 </div>
                                 <ChevronLeft

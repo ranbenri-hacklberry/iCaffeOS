@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { MessageSquare, ExternalLink } from 'lucide-react';
 import { getSmsBalance } from '@/services/smsService';
-import { tr } from '@/lib/i18n/tr';
+import { tr, trJsx } from '@/lib/i18n/tr';
 
 const SmsBalanceWidget = () => {
     const [balance, setBalance] = useState(null);
@@ -30,9 +30,7 @@ const SmsBalanceWidget = () => {
             className="inline-flex items-center gap-2 bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white px-3 py-1.5 rounded-full transition-all text-sm mb-3 group border border-white/5 hover:border-white/20"
         >
             <MessageSquare size={14} className={balance < 50 ? "text-red-400" : "text-emerald-400"} />
-            <span className="font-medium">
-                {tr("יתרת הודעות:")}{" "}<span className={balance < 50 ? "text-red-400 font-bold" : "text-emerald-400 font-bold"}>{balance !== null ? balance : '---'}</span>
-            </span>
+            <span className="font-medium">{trJsx("יתרת הודעות: {0}", <span className={balance < 50 ? "text-red-400 font-bold" : "text-emerald-400 font-bold"}>{balance !== null ? balance : '---'}</span>)}</span>
             <ExternalLink size={12} className="opacity-50 group-hover:opacity-100 transition-opacity" />
         </a>
     );

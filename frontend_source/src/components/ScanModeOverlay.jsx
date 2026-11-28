@@ -484,7 +484,7 @@ export default function ScanModeOverlay({
               </button>
               {error && (
                 <div style={{ color: '#fca5a5', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <AlertTriangle size={12} /> {error}
+                  <AlertTriangle size={12} /> {tr(error)}
                 </div>
               )}
             </div>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLocationCluster } from '@/hooks/useLocationCluster';
-import { tr } from '@/lib/i18n/tr';
+import { tr, trJsx } from '@/lib/i18n/tr';
 
 const regionLocalization: Record<string, string> = {
   'Jordan Valley': tr("בקעת הירדן 🌾"),
@@ -25,9 +25,7 @@ export const RegionSelectorOverride: React.FC = () => {
   return (
     <div className="flex flex-col gap-3 p-4 bg-[#1c1a19] border border-stone-800 rounded-2xl shadow-lg w-full max-w-sm">
       <div className="flex justify-between items-center">
-        <span className="text-white font-medium text-sm">
-          {tr("אזור פעיל:")}{" "}<span className="text-amber-500 font-bold">{getLocalizedName(selectedRegion?.name || tr("לא נבחר"))}</span>
-        </span>
+        <span className="text-white font-medium text-sm">{trJsx("אזור פעיל: {0}", <span className="text-amber-500 font-bold">{getLocalizedName(selectedRegion?.name || tr("לא נבחר"))}</span>)}</span>
         {isOverridden && (
           <button 
             onClick={clearOverride}

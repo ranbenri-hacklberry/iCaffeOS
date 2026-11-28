@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Button from '@/components/ui/Button';
-import { uiDir } from '@/lib/i18n/tr';
+import { uiDir, tr } from '@/lib/i18n/tr';
 
 
 const CategoryNavigationBar = ({ categories = [], onCategoryChange }) => {
@@ -47,7 +47,7 @@ const CategoryNavigationBar = ({ categories = [], onCategoryChange }) => {
                 onClick={() => handleCategorySelect(category?.id)}
               >
                 <span className="font-medium text-sm px-2">
-                  {category?.name}
+                  {tr(category?.name)}
                 </span>
               </Button>
             ))}

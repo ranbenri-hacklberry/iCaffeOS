@@ -307,8 +307,8 @@ const PaymentSelectionModal = ({
                 <IconComponent size={24} />
               </div>
               <div>
-                <h2 className={`text-xl font-black ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>{config?.title}</h2>
-                <p className={`text-sm ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>{config?.subtitle}</p>
+                <h2 className={`text-xl font-black ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>{tr(config?.title)}</h2>
+                <p className={`text-sm ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>{tr(config?.subtitle)}</p>
               </div>
             </div>
           </div>
@@ -340,7 +340,7 @@ const PaymentSelectionModal = ({
             <div className="w-full space-y-2 text-center">
               {config?.instructions.map((instruction, idx) => (
                 <p key={idx} className={`text-base font-medium ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
-                  {instruction}
+                  {tr(instruction)}
                 </p>
               ))}
             </div>

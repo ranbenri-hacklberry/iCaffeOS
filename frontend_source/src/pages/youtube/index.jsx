@@ -6,7 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
 import UnifiedHeader from '@/components/UnifiedHeader';
 import { getBackendApiUrl } from '@/utils/apiUtils';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const MUSIC_API_URL = getBackendApiUrl();
 
@@ -342,7 +342,7 @@ const YouTubePage = () => {
                                 </button>
                                 <div className="min-w-0">
                                     <h3 className="text-white font-bold text-lg truncate" dir="ltr" style={{ textAlign: 'right' }}>{selectedPlaylist.title}</h3>
-                                    <p className="text-sm text-white/40">{tr("פלייליסט •")}{" "}{playlistItems.length}{" "}{tr("שירים")}</p>
+                                    <p className="text-sm text-white/40">{trJsx("פלייליסט • {0} שירים", playlistItems.length)}</p>
                                 </div>
                             </div>
                             <img src={selectedPlaylist.thumbnail} className="w-14 h-14 rounded-xl object-cover flex-shrink-0 border border-white/10" alt="" />
@@ -370,10 +370,7 @@ const YouTubePage = () => {
                                         ${selectedItems.size > 0
                                             ? 'bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white shadow-lg shadow-red-600/30'
                                             : 'bg-white/5 text-white/30 cursor-not-allowed border border-white/10'}`}
-                                >
-                                    <Download size={16} />
-                                    {tr("הורד")}{" "}{selectedItems.size}{" "}{tr("שירים")}
-                                </button>
+                                >{trJsx("{0}הורד {1} שירים", <Download size={16} />, selectedItems.size)}</button>
                             </div>
                         )}
                     </div>

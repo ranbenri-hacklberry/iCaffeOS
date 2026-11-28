@@ -30,6 +30,7 @@ import {
 import { db } from '@/db/database';
 import { useAuth } from '@/context/AuthContext';
 import { getBackendApiUrl } from '@/utils/apiUtils';
+import { tr, trJsx } from '@/lib/i18n/tr';
 
 // Configuration for the three layers
 const CLOUD_URL = import.meta.env.VITE_SUPABASE_URL;
@@ -62,25 +63,25 @@ const cloudSupabase = getSafeClient(CLOUD_URL, CLOUD_KEY);
 const dockerSupabase = getSafeClient(DOCKER_URL, DOCKER_KEY);
 
 const COMPARABLE_TABLES = [
-    { id: 'businesses', label: 'פרופיל עסק', dexie: 'businesses' },
-    { id: 'employees', label: 'עובדים', dexie: 'employees' },
-    { id: 'item_category', label: 'קטגוריות', dexie: 'item_category' },
-    { id: 'menu_items', label: 'פריטי תפריט', dexie: 'menu_items' },
-    { id: 'optiongroups', label: 'קבוצות תוספות', dexie: 'optiongroups' },
-    { id: 'optionvalues', label: 'ערכי תוספות', dexie: 'optionvalues', noBusinessId: true },
-    { id: 'menuitemoptions', label: 'קישורי תוספות', dexie: 'menuitemoptions', noBusinessId: true },
-    { id: 'inventory_items', label: 'פריטי מלאי', dexie: 'inventory_items' },
-    { id: 'prepared_items_inventory', label: 'מלאי מוכנים', dexie: 'prepared_items_inventory' },
-    { id: 'recurring_tasks', label: 'משימות מחזוריות', dexie: 'recurring_tasks' },
-    { id: 'tasks', label: 'משימות', dexie: 'tasks' },
-    { id: 'task_completions', label: 'ביצועי משימות', dexie: 'task_completions' },
-    { id: 'customers', label: 'לקוחות', dexie: 'customers' },
-    { id: 'loyalty_cards', label: 'כרטיסי מועדון', dexie: 'loyalty_cards' },
-    { id: 'loyalty_transactions', label: 'עסקאות מועדון', dexie: 'loyalty_transactions', isHistorical: true },
-    { id: 'orders', label: 'הזמנות', dexie: 'orders', isHistorical: true },
-    { id: 'order_items', label: 'פריטי הזמנה', dexie: 'order_items', isHistorical: true },
-    { id: 'suppliers', label: 'ספקים', dexie: 'suppliers' },
-    { id: 'discounts', label: 'הנחות', dexie: 'discounts' },
+    { id: 'businesses', label: tr("פרופיל עסק"), dexie: 'businesses' },
+    { id: 'employees', label: tr("עובדים"), dexie: 'employees' },
+    { id: 'item_category', label: tr("קטגוריות"), dexie: 'item_category' },
+    { id: 'menu_items', label: tr("פריטי תפריט"), dexie: 'menu_items' },
+    { id: 'optiongroups', label: tr("קבוצות תוספות"), dexie: 'optiongroups' },
+    { id: 'optionvalues', label: tr("ערכי תוספות"), dexie: 'optionvalues', noBusinessId: true },
+    { id: 'menuitemoptions', label: tr("קישורי תוספות"), dexie: 'menuitemoptions', noBusinessId: true },
+    { id: 'inventory_items', label: tr("פריטי מלאי"), dexie: 'inventory_items' },
+    { id: 'prepared_items_inventory', label: tr("מלאי מוכנים"), dexie: 'prepared_items_inventory' },
+    { id: 'recurring_tasks', label: tr("משימות מחזוריות"), dexie: 'recurring_tasks' },
+    { id: 'tasks', label: tr("משימות"), dexie: 'tasks' },
+    { id: 'task_completions', label: tr("ביצועי משימות"), dexie: 'task_completions' },
+    { id: 'customers', label: tr("לקוחות"), dexie: 'customers' },
+    { id: 'loyalty_cards', label: tr("כרטיסי מועדון"), dexie: 'loyalty_cards' },
+    { id: 'loyalty_transactions', label: tr("עסקאות מועדון"), dexie: 'loyalty_transactions', isHistorical: true },
+    { id: 'orders', label: tr("הזמנות"), dexie: 'orders', isHistorical: true },
+    { id: 'order_items', label: tr("פריטי הזמנה"), dexie: 'order_items', isHistorical: true },
+    { id: 'suppliers', label: tr("ספקים"), dexie: 'suppliers' },
+    { id: 'discounts', label: tr("הנחות"), dexie: 'discounts' },
 ];
 
 const DatabaseExplorer = () => {
@@ -250,7 +251,7 @@ const DatabaseExplorer = () => {
                                                 className="px-2 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-bold flex items-center gap-1 transition-all"
                                             >
                                                 <RefreshCw size={10} className={retryLoading ? 'animate-spin' : ''} />
-                                                נסה שוב
+                                                {tr("נסה שוב")}
                                             </button>
                                         )}
                                     </div>
@@ -294,8 +295,8 @@ const DatabaseExplorer = () => {
                                 <ListFilter size={24} />
                             </div>
                             <div>
-                                <h3 className="text-2xl font-black text-white">תור סנכרון</h3>
-                                <p className="text-slate-400 text-sm">ניהול שינויים מקומיים שממתינים לענן</p>
+                                <h3 className="text-2xl font-black text-white">{tr("תור סנכרון")}</h3>
+                                <p className="text-slate-400 text-sm">{tr("ניהול שינויים מקומיים שממתינים לענן")}</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-3">
@@ -306,7 +307,7 @@ const DatabaseExplorer = () => {
                                     className="flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm transition-all disabled:opacity-50"
                                 >
                                     <RefreshCw className={`w-4 h-4 ${retryLoading ? 'animate-spin' : ''}`} />
-                                    סנכרן הכל
+                                    {tr("סנכרן הכל")}
                                 </button>
                             )}
                             <button onClick={onClose} className="p-2 hover:bg-slate-800 rounded-xl transition-colors">
@@ -320,16 +321,16 @@ const DatabaseExplorer = () => {
                             <div className="p-4 bg-slate-800/20 flex items-center justify-between border-b border-slate-800">
                                 <div className="flex items-center gap-2">
                                     <span className={`w-2 h-2 rounded-full ${pendingItems.length > 0 ? 'bg-amber-500 animate-pulse' : 'bg-slate-600'}`} />
-                                    <h4 className="font-bold text-white text-sm">ממתינים לסנכרון ({pendingItems.length})</h4>
+                                    <h4 className="font-bold text-white text-sm">{tr("ממתינים לסנכרון (")}{pendingItems.length})</h4>
                                 </div>
                             </div>
                             <div className="flex-1 overflow-auto p-4 custom-scrollbar">
                                 {loading ? (
-                                    <div className="text-center py-20 text-slate-500">טוען...</div>
+                                    <div className="text-center py-20 text-slate-500">{tr("טוען...")}</div>
                                 ) : pendingItems.length === 0 ? (
                                     <div className="text-center py-20 flex flex-col items-center gap-4 opacity-50">
                                         <CheckCircle2 size={32} className="text-emerald-500" />
-                                        <p className="text-white font-bold">אין ממתינים</p>
+                                        <p className="text-white font-bold">{tr("אין ממתינים")}</p>
                                     </div>
                                 ) : (
                                     pendingItems.map(item => <QueueItem key={item.id} item={item} />)
@@ -340,13 +341,13 @@ const DatabaseExplorer = () => {
                         <div className="flex-1 flex flex-col min-h-0 order-1 md:order-2">
                             <div className="p-4 bg-slate-800/20 flex items-center gap-2 border-b border-slate-800">
                                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                                <h4 className="font-bold text-white text-sm">סונכרנו לאחרונה ({doneItems.length})</h4>
+                                <h4 className="font-bold text-white text-sm">{tr("סונכרנו לאחרונה (")}{doneItems.length})</h4>
                             </div>
                             <div className="flex-1 overflow-auto p-4 custom-scrollbar">
                                 {loading ? (
-                                    <div className="text-center py-20 text-slate-500 italic">טוען...</div>
+                                    <div className="text-center py-20 text-slate-500 italic">{tr("טוען...")}</div>
                                 ) : doneItems.length === 0 ? (
-                                    <div className="text-center py-20 text-slate-500 text-xs italic opacity-30">אין היסטוריה קרובה</div>
+                                    <div className="text-center py-20 text-slate-500 text-xs italic opacity-30">{tr("אין היסטוריה קרובה")}</div>
                                 ) : (
                                     doneItems.map(item => <QueueItem key={item.id} item={item} />)
                                 )}
@@ -400,8 +401,8 @@ const DatabaseExplorer = () => {
                                 <AlertTriangle size={24} />
                             </div>
                             <div>
-                                <h3 className="text-2xl font-black text-white">פתרון חוסר התאמות</h3>
-                                <p className="text-slate-400 text-sm">נמצאו {conflictData.length} טבלאות עם הבדלים בין הענן לדוקר</p>
+                                <h3 className="text-2xl font-black text-white">{tr("פתרון חוסר התאמות")}</h3>
+                                <p className="text-slate-400 text-sm">{trJsx("נמצאו {0} טבלאות עם הבדלים בין הענן לדוקר", conflictData.length)}</p>
                             </div>
                         </div>
                         <button onClick={onClose} className="p-2 hover:bg-slate-800 rounded-xl">
@@ -411,21 +412,21 @@ const DatabaseExplorer = () => {
 
                     {/* Quick Actions */}
                     <div className="px-6 py-3 bg-slate-800/50 border-b border-slate-700/50 flex items-center justify-between">
-                        <span className="text-sm text-slate-400">בחירה מהירה:</span>
+                        <span className="text-sm text-slate-400">{tr("בחירה מהירה:")}</span>
                         <div className="flex gap-2">
                             <button
                                 onClick={() => selectAll('cloud')}
                                 className="px-3 py-1.5 rounded-lg bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 text-xs font-bold transition-all flex items-center gap-1"
                             >
                                 <Cloud size={14} />
-                                בחר ענן לכולם
+                                {tr("בחר ענן לכולם")}
                             </button>
                             <button
                                 onClick={() => selectAll('docker')}
                                 className="px-3 py-1.5 rounded-lg bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 text-xs font-bold transition-all flex items-center gap-1"
                             >
                                 <Server size={14} />
-                                בחר דוקר לכולם
+                                {tr("בחר דוקר לכולם")}
                             </button>
                         </div>
                     </div>
@@ -435,10 +436,10 @@ const DatabaseExplorer = () => {
                         <table className="w-full">
                             <thead>
                                 <tr className="text-slate-500 text-xs uppercase tracking-wide">
-                                    <th className="text-right py-3 px-4">טבלה</th>
-                                    <th className="text-center py-3 px-4">ענן (Cloud)</th>
-                                    <th className="text-center py-3 px-4">דוקר (Docker)</th>
-                                    <th className="text-center py-3 px-4">בחירה</th>
+                                    <th className="text-right py-3 px-4">{tr("טבלה")}</th>
+                                    <th className="text-center py-3 px-4">{tr("ענן (Cloud)")}</th>
+                                    <th className="text-center py-3 px-4">{tr("דוקר (Docker)")}</th>
+                                    <th className="text-center py-3 px-4">{tr("בחירה")}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -466,13 +467,13 @@ const DatabaseExplorer = () => {
                                                     onClick={() => setSelections(p => ({ ...p, [c.tableId]: 'cloud' }))}
                                                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${selections[c.tableId] === 'cloud' ? 'bg-blue-500 text-white ring-2 ring-blue-400' : 'bg-slate-700 text-slate-400 hover:bg-slate-600'}`}
                                                 >
-                                                    ענן
+                                                    {tr("ענן")}
                                                 </button>
                                                 <button
                                                     onClick={() => setSelections(p => ({ ...p, [c.tableId]: 'docker' }))}
                                                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${selections[c.tableId] === 'docker' ? 'bg-orange-500 text-white ring-2 ring-orange-400' : 'bg-slate-700 text-slate-400 hover:bg-slate-600'}`}
                                                 >
-                                                    דוקר
+                                                    {tr("דוקר")}
                                                 </button>
                                             </div>
                                         </td>
@@ -485,14 +486,14 @@ const DatabaseExplorer = () => {
                     {/* Footer */}
                     <div className="p-6 border-t border-slate-800 bg-slate-950/50 flex justify-between items-center">
                         <p className="text-sm text-slate-500">
-                            הנתונים שתבחר יהפכו למקור האמת ויסונכרנו לכל השכבות
+                            {tr("הנתונים שתבחר יהפכו למקור האמת ויסונכרנו לכל השכבות")}
                         </p>
                         <div className="flex gap-3">
                             <button
                                 onClick={onClose}
                                 className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition-all"
                             >
-                                ביטול
+                                {tr("ביטול")}
                             </button>
                             <button
                                 onClick={handleResolve}
@@ -502,12 +503,12 @@ const DatabaseExplorer = () => {
                                 {resolving ? (
                                     <>
                                         <RefreshCw size={16} className="animate-spin" />
-                                        מסנכרן...
+                                        {tr("מסנכרן...")}
                                     </>
                                 ) : (
                                     <>
                                         <CheckCircle2 size={16} />
-                                        החל שינויים
+                                        {tr("החל שינויים")}
                                     </>
                                 )}
                             </button>
@@ -560,7 +561,7 @@ const DatabaseExplorer = () => {
                             className={`flex items-center gap-2 px-2 py-1 rounded text-xs transition-all ${copied ? 'text-green-400 bg-green-900/20' : 'text-green-500/70 hover:text-green-400 hover:bg-green-900/10'}`}
                         >
                             {copied ? <Check size={14} /> : <Copy size={14} />}
-                            {copied ? 'הועתק!' : 'העתק לוג'}
+                            {copied ? tr("הועתק!") : tr("העתק לוג")}
                         </button>
 
                         {!isRunning && (
@@ -594,14 +595,14 @@ const DatabaseExplorer = () => {
                     {/* Terminal Footer */}
                     <div className="px-4 py-3 bg-green-950/30 border-t border-green-900/50 flex justify-between items-center">
                         <span className="text-green-600/60 text-xs font-mono">
-                            {logs.length} log entries • {isRunning ? 'מסנכרן...' : 'הושלם'}
+                            {logs.length} log entries • {isRunning ? tr("מסנכרן...") : tr("הושלם")}
                         </span>
                         {!isRunning && (
                             <button
                                 onClick={onClose}
                                 className="px-4 py-1.5 rounded-lg bg-green-900/30 hover:bg-green-900/50 text-green-400 text-xs font-mono transition-all"
                             >
-                                סגור
+                                {tr("סגור")}
                             </button>
                         )}
                     </div>
@@ -697,7 +698,7 @@ DIAGNOSTICS:
             // Copy to clipboard
             try {
                 await navigator.clipboard.writeText(previewText);
-                alert(`✅ הועתקו ${data.length} רשומות ללוח!`);
+                alert(tr("✅ הועתקו {0} רשומות ללוח!", data.length));
             } catch (clipErr) {
                 // Fallback if clipboard API fails (rare but possible in some contexts)
                 console.warn("Clipboard copy failed", clipErr);
@@ -707,7 +708,7 @@ DIAGNOSTICS:
                 textArea.select();
                 document.execCommand('copy');
                 document.body.removeChild(textArea);
-                alert(`✅ הועתקו ${data.length} רשומות ללוח! (Fallback)`);
+                alert(tr("✅ הועתקו {0} רשומות ללוח! (Fallback)", data.length));
             }
 
         } catch (e) {
@@ -817,7 +818,7 @@ DIAGNOSTICS:
 
         } catch (err) {
             console.error('Global refresh failed:', err);
-            setError('נכשלה טעינת הנתונים המשולבת. וודא שחיבור ה-מקומי (Docker) פעיל.');
+            setError(tr("נכשלה טעינת הנתונים המשולבת. וודא שחיבור ה-מקומי (Docker) פעיל."));
         } finally {
             setIsGlobalRefreshing(false);
         }
@@ -828,7 +829,7 @@ DIAGNOSTICS:
      * With Terminal logging and Conflict Detection
      */
     const purgeDockerTable = async (tableId) => {
-        if (!window.confirm(`⚠️ האם אתה בטוח שברצונך למחוק את כל הנתונים בטבלת [${tableId}] מה-Docker המקומי? פעולה זו אינה הפיכה.`)) return;
+        if (!window.confirm(tr("⚠️ האם אתה בטוח שברצונך למחוק את כל הנתונים בטבלת [{0}] מה-Docker המקומי? פעולה זו אינה הפיכה.", tableId))) return;
 
         try {
             const baseUrl = getBackendApiUrl();
@@ -839,13 +840,13 @@ DIAGNOSTICS:
             });
             const result = await res.json();
             if (result.success) {
-                alert(`✅ הטבלה ${tableId} נוקתה לחלוטין!`);
+                alert(tr("✅ הטבלה {0} נוקתה לחלוטין!", tableId));
                 fetchAllStats(); // Refresh counts
             } else {
                 throw new Error(result.error);
             }
         } catch (e) {
-            alert(`❌ ניקוי נכשל: ${e.message}`);
+            alert(tr("❌ ניקוי נכשל: {0}", e.message));
         }
     };
 
@@ -876,7 +877,7 @@ DIAGNOSTICS:
         try {
             // Step 1: Cloud -> Docker (background)
             addLog('🌐 Triggering Cloud → Docker sync (background)...', 'default');
-            setSyncProgress({ current: 5, total: 100, message: 'מסנכרן ענן לדוקר (רקע)...' });
+            setSyncProgress({ current: 5, total: 100, message: tr("מסנכרן ענן לדוקר (רקע)...") });
 
             try {
                 const baseUrl = getBackendApiUrl();
@@ -893,7 +894,7 @@ DIAGNOSTICS:
 
             try {
                 // Step 2: Wipe Dexie completely
-                setSyncProgress({ current: 15, total: 100, message: 'מנקה נתונים ישנים מהדפדפן...' });
+                setSyncProgress({ current: 15, total: 100, message: tr("מנקה נתונים ישנים מהדפדפן...") });
                 addLog('🧹 Dexie: Wiping all local tables...', 'warning');
                 await db.transaction('rw', db.tables, async () => {
                     await Promise.all(db.tables.map(table => table.clear()));
@@ -942,7 +943,7 @@ DIAGNOSTICS:
                 const isHistorical = historicalTables.includes(t.remote);
                 const label = isHistorical ? `${t.remote} (3d)` : t.remote;
 
-                setSyncProgress({ current: progress, total: 100, message: `טוען ${label} מהדוקר...` });
+                setSyncProgress({ current: progress, total: 100, message: tr("טוען {0} מהדוקר...", label) });
 
                 try {
                     const baseUrl = getBackendApiUrl();
@@ -991,9 +992,9 @@ DIAGNOSTICS:
             // Step 4: Conflict Detection & Auto-Resolution (Last-Write-Wins by updated_at)
             addLog('', 'default');
             addLog('🔍 CHECKING DATA CONSISTENCY (Cloud ↔ Docker):', 'info');
-            addLog('   Using Last-Write-Wins: הרשומה החדשה יותר תמיד מנצחת', 'info');
+            addLog(tr("   Using Last-Write-Wins: הרשומה החדשה יותר תמיד מנצחת"), 'info');
             addLog('─────────────────────────────────', 'info');
-            setSyncProgress({ current: 90, total: 100, message: 'בודק עקביות נתונים...' });
+            setSyncProgress({ current: 90, total: 100, message: tr("בודק עקביות נתונים...") });
 
             let autoResolvedCount = 0;
             let skippedCount = 0;
@@ -1013,14 +1014,14 @@ DIAGNOSTICS:
                     if (cloudCount !== dockerCount) {
                         // Show detailed comparison in terminal
                         addLog(`  📊 ${table.id.padEnd(25)}`, 'info');
-                        addLog(`      Cloud:  ${cloudCount} rows ${hasUpdatedAtColumn ? `(עודכן: ${cloud?.latestUpdatedAt || 'N/A'})` : ''}`, cloudCount > 0 ? 'default' : 'warning');
-                        addLog(`      Docker: ${dockerCount} rows ${hasUpdatedAtColumn ? `(עודכן: ${docker?.latestUpdatedAt || 'N/A'})` : ''}`, dockerCount > 0 ? 'default' : 'warning');
+                        addLog(`      Cloud:  ${cloudCount} rows ${hasUpdatedAtColumn ? tr("(עודכן: {0})", cloud?.latestUpdatedAt || 'N/A') : ''}`, cloudCount > 0 ? 'default' : 'warning');
+                        addLog(`      Docker: ${dockerCount} rows ${hasUpdatedAtColumn ? tr("(עודכן: {0})", docker?.latestUpdatedAt || 'N/A') : ''}`, dockerCount > 0 ? 'default' : 'warning');
 
                         if (!hasUpdatedAtColumn) {
-                            addLog(`      ⚠️ טבלה ללא updated_at - משתמש ב-Cloud כברירת מחדל`, 'warning');
+                            addLog(tr("      ⚠️ טבלה ללא updated_at - משתמש ב-Cloud כברירת מחדל"), 'warning');
                         }
 
-                        addLog(`      → בוחר: ${winner.toUpperCase()} (${reason})`, winner === 'cloud' ? 'info' : 'success');
+                        addLog(tr("      → בוחר: {0} ({1})", winner.toUpperCase(), reason), winner === 'cloud' ? 'info' : 'success');
 
                         // Auto-resolve using the timestamp-based winner
                         try {
@@ -1033,21 +1034,21 @@ DIAGNOSTICS:
                             const result = await resolveRes.json();
                             if (result.success) {
                                 if (result.synced === 0 && (cloudCount > 0 || dockerCount > 0)) {
-                                    addLog(`      ⚠️ סונכרנו 0 רשומות מ-${winner} (יתכן שאין נתונים תואמים ל-ID)`, 'warning');
+                                    addLog(tr("      ⚠️ סונכרנו 0 רשומות מ-{0} (יתכן שאין נתונים תואמים ל-ID)", winner), 'warning');
                                 } else {
-                                    addLog(`      ✓ סונכרנו ${result.synced} רשומות מ-${winner}`, 'success');
+                                    addLog(tr("      ✓ סונכרנו {0} רשומות מ-{1}", result.synced, winner), 'success');
                                 }
                                 autoResolvedCount++;
                             }
                         } catch (resolveErr) {
-                            addLog(`      ✗ נכשל: ${resolveErr.message}`, 'error');
+                            addLog(tr("      ✗ נכשל: {0}", resolveErr.message), 'error');
                         }
                     } else if (cloudCount > 0) {
                         // Counts match - no action needed
                         skippedCount++;
                     }
                 } catch (e) {
-                    addLog(`  ⚠️ ${table.id}: שגיאה - ${e.message}`, 'warning');
+                    addLog(tr("  ⚠️ {0}: שגיאה - {1}", table.id, e.message), 'warning');
                 }
             }
 
@@ -1055,20 +1056,20 @@ DIAGNOSTICS:
             addLog('', 'default');
             addLog('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
             if (autoResolvedCount > 0) {
-                addLog(`✅ תוקנו ${autoResolvedCount} הבדלים (Last-Write-Wins)`, 'success');
+                addLog(tr("✅ תוקנו {0} הבדלים (Last-Write-Wins)", autoResolvedCount), 'success');
             }
             if (skippedCount > 0) {
-                addLog(`📋 ${skippedCount} טבלאות תקינות - לא נדרש תיקון`, 'default');
+                addLog(tr("📋 {0} טבלאות תקינות - לא נדרש תיקון", skippedCount), 'default');
             }
             if (autoResolvedCount === 0 && skippedCount === 0) {
-                addLog('✅ הסנכרון הושלם - אין נתונים להשוואה', 'success');
+                addLog(tr("✅ הסנכרון הושלם - אין נתונים להשוואה"), 'success');
             } else {
-                addLog('✅ הסנכרון הושלם בהצלחה!', 'success');
+                addLog(tr("✅ הסנכרון הושלם בהצלחה!"), 'success');
             }
             addLog('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
             setConflicts([]); // Clear any old conflicts
 
-            setSyncProgress({ current: 100, total: 100, message: '✅ סנכרון הושלם בהצלחה!' });
+            setSyncProgress({ current: 100, total: 100, message: tr("✅ סנכרון הושלם בהצלחה!") });
             setTimeout(() => {
                 setSyncProgress({ current: 0, total: 0, message: '' });
                 fetchAllStats();
@@ -1076,7 +1077,7 @@ DIAGNOSTICS:
 
         } catch (err) {
             addLog(`❌ FATAL ERROR: ${err.message}`, 'error');
-            setError(`סנכרון נכשל: ${err.message}`);
+            setError(tr("סנכרון נכשל: {0}", err.message));
         } finally {
             setSyncLoading(false);
             // Re-enable background sync after a short delay
@@ -1102,7 +1103,7 @@ DIAGNOSTICS:
         addLog('🔧 RESOLVING CONFLICTS:', 'info');
         const businessId = selectedBusinessId;
         if (!businessId) {
-            addLog('❌ שגיאה: לא נבחר עסק לסנכרון', 'error');
+            addLog(tr("❌ שגיאה: לא נבחר עסק לסנכרון"), 'error');
             setSyncLoading(false);
             return;
         }
@@ -1209,7 +1210,7 @@ DIAGNOSTICS:
      * AND Wipe Join Tables (menuitemoptions, optionvalues) to force re-sync
      */
     const pruneDexieData = async () => {
-        if (!window.confirm('האם אתה בטוח שברצונך לנקות נתונים מהדפדפן? \n\n1. הזמנות ישנות מ-3 ימים יימחקו.\n2. טבלאות קישור (menuitemoptions/optionvalues) ינוקו לגמרי כדי להכריח סנכרון מחדש.\n\nהמידע יישאר בטוח בענן וב-Docker.')) return;
+        if (!window.confirm(tr("האם אתה בטוח שברצונך לנקות נתונים מהדפדפן? \n\n1. הזמנות ישנות מ-3 ימים יימחקו.\n2. טבלאות קישור (menuitemoptions/optionvalues) ינוקו לגמרי כדי להכריח סנכרון מחדש.\n\nהמידע יישאר בטוח בענן וב-Docker."))) return;
 
         setIsGlobalRefreshing(true);
         try {
@@ -1223,12 +1224,12 @@ DIAGNOSTICS:
                 .below(isoDate)
                 .toArray();
 
-            let orderMsg = 'לא היו הזמנות ישנות.';
+            let orderMsg = tr("לא היו הזמנות ישנות.");
             if (oldOrders.length > 0) {
                 const ids = oldOrders.map(o => o.id);
                 await db.orders.bulkDelete(ids);
                 await db.order_items.where('order_id').anyOf(ids).delete();
-                orderMsg = `${ids.length} הזמנות הוסרו.`;
+                orderMsg = tr("{0} הזמנות הוסרו.", ids.length);
             }
 
             // 2. Wipe Join Tables (to fix the sync issue)
@@ -1237,11 +1238,11 @@ DIAGNOSTICS:
             await db.optiongroups.clear(); // Clear groups too to be safe
             await db.prepared_items_inventory.clear(); // Wipe prepared items to fix stuck 0
 
-            alert(`✅ בוצע ניקוי Dexie!\n\n- ${orderMsg}\n- כל טבלאות התוספות והמלאי נוקו.\n\nכעת לחץ על 'סנכרון אנכי מלא' כדי למשוך נתונים נקיים מה-Docker.`);
+            alert(tr("✅ בוצע ניקוי Dexie!\n\n- {0}\n- כל טבלאות התוספות והמלאי נוקו.\n\nכעת לחץ על 'סנכרון אנכי מלא' כדי למשוך נתונים נקיים מה-Docker.", orderMsg));
 
             await fetchAllStats();
         } catch (err) {
-            setError(`ניקוי נכשל: ${err.message}`);
+            setError(tr("ניקוי נכשל: {0}", err.message));
         } finally {
             setIsGlobalRefreshing(false);
         }
@@ -1275,7 +1276,7 @@ DIAGNOSTICS:
                         </button>
                         <div className="flex flex-col">
                             <h1 className="text-xl font-black bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
-                                השוואת בסיסי נתונים
+                                {tr("השוואת בסיסי נתונים")}
                             </h1>
                             <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
                                 Cloud • Local Docker • Browser Cache
@@ -1287,20 +1288,20 @@ DIAGNOSTICS:
                         <button
                             onClick={pruneDexieData}
                             className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 font-bold text-xs border border-slate-700 transition-all flex items-center gap-2"
-                            title="מנקה נתונים ישנים מהדפדפן בלבד"
+                            title={tr("מנקה נתונים ישנים מהדפדפן בלבד")}
                         >
                             <Monitor className="w-4 h-4" />
-                            ניקוי Dexie
+                            {tr("ניקוי Dexie")}
                         </button>
 
                         <button
                             onClick={async () => {
-                                if (!window.confirm("⚠️ סנכרון גרעיני!\n\nפעולה זו תמחק את כל הנתונים בדפדפן\nותטען אותם **ישירות מהדוקר** (לא מהענן).\n\nזה יבטיח זהות מושלמת ל-Docker.\n\nהאם להמשיך?")) return;
+                                if (!window.confirm(tr("⚠️ סנכרון גרעיני!\n\nפעולה זו תמחק את כל הנתונים בדפדפן\nותטען אותם **ישירות מהדוקר** (לא מהענן).\n\nזה יבטיח זהות מושלמת ל-Docker.\n\nהאם להמשיך?"))) return;
 
                                 try {
                                     setIsGlobalRefreshing(true);
                                     setSyncLoading(true);
-                                    setSyncProgress({ current: 5, total: 100, message: 'מוחק נתונים ישנים...' });
+                                    setSyncProgress({ current: 5, total: 100, message: tr("מוחק נתונים ישנים...") });
 
                                     // Step 1: WIPE ALL DEXIE TABLES
                                     await db.transaction('rw', db.tables, async () => {
@@ -1337,8 +1338,8 @@ DIAGNOSTICS:
                                     for (let i = 0; i < tablesToSync.length; i++) {
                                         const t = tablesToSync[i];
                                         const progress = Math.round(((i + 1) / tablesToSync.length) * 90) + 5;
-                                        const label = t.recentDays ? `${t.remote} (${t.recentDays} ימים)` : t.remote;
-                                        setSyncProgress({ current: progress, total: 100, message: `טוען ${label} מהדוקר...` });
+                                        const label = t.recentDays ? tr("{0} ({1} ימים)", t.remote, t.recentDays) : t.remote;
+                                        setSyncProgress({ current: progress, total: 100, message: tr("טוען {0} מהדוקר...", label) });
 
                                         try {
                                             let url = `/api/admin/docker-dump/${t.remote}?businessId=${businessId}`;
@@ -1357,14 +1358,14 @@ DIAGNOSTICS:
                                         }
                                     }
 
-                                    setSyncProgress({ current: 100, total: 100, message: '✅ סנכרון מהדוקר הושלם!' });
+                                    setSyncProgress({ current: 100, total: 100, message: tr("✅ סנכרון מהדוקר הושלם!") });
                                     setTimeout(() => {
                                         setSyncProgress({ current: 0, total: 0, message: '' });
                                         fetchAllStats();
                                     }, 2000);
 
                                 } catch (e) {
-                                    alert("שגיאה: " + e.message);
+                                    alert(tr("שגיאה: ") + e.message);
                                     console.error(e);
                                 } finally {
                                     setIsGlobalRefreshing(false);
@@ -1374,7 +1375,7 @@ DIAGNOSTICS:
                             className="px-4 py-2 rounded-xl bg-emerald-900/20 hover:bg-emerald-900/40 text-emerald-400 hover:text-emerald-200 font-bold text-xs border border-emerald-900/30 transition-all flex items-center gap-2"
                         >
                             <DatabaseZap className="w-4 h-4" />
-                            סנכרון מדוקר (Nuclear)
+                            {tr("סנכרון מדוקר (Nuclear)")}
                         </button>
 
                         <div className="flex items-center bg-slate-800/50 border border-slate-700/50 rounded-xl px-3 py-1 gap-2">
@@ -1384,7 +1385,7 @@ DIAGNOSTICS:
                                 onChange={(e) => setSelectedBusinessId(e.target.value)}
                                 className="bg-transparent border-none text-white text-sm focus:ring-0 cursor-pointer outline-none"
                             >
-                                <option value="" disabled className="bg-slate-900">בחר עסק...</option>
+                                <option value="" disabled className="bg-slate-900">{tr("בחר עסק...")}</option>
                                 {businesses.map(b => (
                                     <option key={b.id} value={b.id} className="bg-slate-900 text-white">
                                         {b.name}
@@ -1397,7 +1398,7 @@ DIAGNOSTICS:
                             <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                             <input
                                 type="text"
-                                placeholder="חיפוש טבלה..."
+                                placeholder={tr("חיפוש טבלה...")}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="bg-slate-800/50 border border-slate-700/50 rounded-xl pr-10 pl-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all w-64"
@@ -1409,7 +1410,7 @@ DIAGNOSTICS:
                             className={`flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-bold text-sm transition-all active:scale-95 shadow-lg shadow-purple-900/40 ${syncLoading ? 'opacity-70 cursor-wait' : ''}`}
                         >
                             <RefreshCw className={`w-4 h-4 ${syncLoading ? 'animate-spin' : ''}`} />
-                            {syncLoading ? 'מסנכרן את כל השכבות...' : 'סנכרון אנכי מלא'}
+                            {syncLoading ? tr("מסנכרן את כל השכבות...") : tr("סנכרון אנכי מלא")}
                         </button>
 
                         <button
@@ -1417,7 +1418,7 @@ DIAGNOSTICS:
                             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 border border-amber-500/20 font-bold text-sm transition-all"
                         >
                             <ListFilter size={16} />
-                            תור סנכרון
+                            {tr("תור סנכרון")}
                         </button>
 
                         {/* Conflict Resolution Button - Shows when conflicts exist */}
@@ -1427,7 +1428,7 @@ DIAGNOSTICS:
                                 className="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-500/30 font-bold text-sm transition-all animate-pulse"
                             >
                                 <AlertTriangle size={16} />
-                                פתור קונפליקטים ({conflicts.length})
+                                {tr("פתור קונפליקטים (")}{conflicts.length})
                             </button>
                         )}
                     </div>
@@ -1479,22 +1480,22 @@ DIAGNOSTICS:
                     <StatusCard
                         icon={<Cloud className="text-blue-400" />}
                         title="Cloud Supabase"
-                        status="מחובר"
-                        sub="בסיס נתונים מרכזי"
+                        status={tr("מחובר")}
+                        sub={tr("בסיס נתונים מרכזי")}
                         color="blue"
                     />
                     <StatusCard
                         icon={<DatabaseZap className="text-orange-400" />}
                         title="Local Docker"
-                        status="פעיל"
+                        status={tr("פעיל")}
                         sub="Supabase Edge Node"
                         color="orange"
                     />
                     <StatusCard
                         icon={<HardDrive className="text-emerald-400" />}
                         title="Dexie (Browser)"
-                        status="תקין"
-                        sub="זכרון מטמון מקומי"
+                        status={tr("תקין")}
+                        sub={tr("זכרון מטמון מקומי")}
                         color="emerald"
                     />
                 </div>
@@ -1505,20 +1506,20 @@ DIAGNOSTICS:
                         <table className="w-full text-right">
                             <thead className="bg-slate-800/50 text-slate-400 text-xs font-bold uppercase tracking-widest border-b border-slate-800">
                                 <tr className="border-b border-slate-800/50">
-                                    <th rowSpan="2" className="px-6 py-4">שם הטבלה</th>
-                                    <th colSpan="2" className="px-6 py-2 text-center bg-blue-500/5 border-x border-slate-800">Cloud (ענן)</th>
-                                    <th colSpan="2" className="px-6 py-2 text-center bg-orange-500/5 border-x border-slate-800">Docker (מקומי)</th>
-                                    <th colSpan="2" className="px-6 py-2 text-center bg-emerald-500/5 border-x border-slate-800">Dexie (דפדפן)</th>
-                                    <th rowSpan="2" className="px-6 py-4 text-center">סטטוס סנכרון</th>
+                                    <th rowSpan="2" className="px-6 py-4">{tr("שם הטבלה")}</th>
+                                    <th colSpan="2" className="px-6 py-2 text-center bg-blue-500/5 border-x border-slate-800">{tr("Cloud (ענן)")}</th>
+                                    <th colSpan="2" className="px-6 py-2 text-center bg-orange-500/5 border-x border-slate-800">{tr("Docker (מקומי)")}</th>
+                                    <th colSpan="2" className="px-6 py-2 text-center bg-emerald-500/5 border-x border-slate-800">{tr("Dexie (דפדפן)")}</th>
+                                    <th rowSpan="2" className="px-6 py-4 text-center">{tr("סטטוס סנכרון")}</th>
                                     <th rowSpan="2" className="px-6 py-4"></th>
                                 </tr>
                                 <tr>
-                                    <th className="px-2 py-2 text-[9px] text-center border-l border-slate-800">רשומות</th>
-                                    <th className="px-2 py-2 text-[9px] text-center border-r border-slate-800">עמודות</th>
-                                    <th className="px-2 py-2 text-[9px] text-center border-l border-slate-800">רשומות</th>
-                                    <th className="px-2 py-2 text-[9px] text-center border-r border-slate-800">עמודות</th>
-                                    <th className="px-2 py-2 text-[9px] text-center border-l border-slate-800">רשומות</th>
-                                    <th className="px-2 py-2 text-[9px] text-center border-r border-slate-800">עמודות</th>
+                                    <th className="px-2 py-2 text-[9px] text-center border-l border-slate-800">{tr("רשומות")}</th>
+                                    <th className="px-2 py-2 text-[9px] text-center border-r border-slate-800">{tr("עמודות")}</th>
+                                    <th className="px-2 py-2 text-[9px] text-center border-l border-slate-800">{tr("רשומות")}</th>
+                                    <th className="px-2 py-2 text-[9px] text-center border-r border-slate-800">{tr("עמודות")}</th>
+                                    <th className="px-2 py-2 text-[9px] text-center border-l border-slate-800">{tr("רשומות")}</th>
+                                    <th className="px-2 py-2 text-[9px] text-center border-r border-slate-800">{tr("עמודות")}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-800">
@@ -1584,7 +1585,7 @@ DIAGNOSTICS:
                                                         </span>
                                                         {table.isHistorical && (
                                                             <span className="text-[9px] bg-blue-500/10 text-blue-300 px-1.5 py-0.5 rounded border border-blue-500/20">
-                                                                3 ימים
+                                                                {tr("3 ימים")}
                                                             </span>
                                                         )}
                                                         {/* Nuclear Wipe Button */}
@@ -1594,11 +1595,11 @@ DIAGNOSTICS:
                                                                 purgeDockerTable(table.id);
                                                             }}
                                                             className="p-1.5 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors group relative"
-                                                            title="ניקוי רדיקלי (Docker)"
+                                                            title={tr("ניקוי רדיקלי (Docker)")}
                                                         >
                                                             <Trash2 size={16} />
                                                             <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 whitespace-nowrap pointer-events-none border border-red-500/30">
-                                                                ניקוי רדיקלי (Docker)
+                                                                {tr("ניקוי רדיקלי (Docker)")}
                                                             </span>
                                                         </button>
 
@@ -1610,16 +1611,16 @@ DIAGNOSTICS:
                                                             className="px-3 py-1 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 text-xs rounded-lg border border-blue-500/30 transition-all flex items-center gap-2"
                                                         >
                                                             <Cloud size={14} />
-                                                            עדכן מהענן
+                                                            {tr("עדכן מהענן")}
                                                         </button>
 
                                                         <button
                                                             onClick={async (e) => {
                                                                 e.stopPropagation();
-                                                                if (!window.confirm(`⚠️ האם לבצע סנכרון נקי לטבלת ${table.label}? \n\nתהליך זה ימחק את הטבלה בדפדפן ויטען אותה מחדש מהדוקר.`)) return;
+                                                                if (!window.confirm(tr("⚠️ האם לבצע סנכרון נקי לטבלת {0}? \n\nתהליך זה ימחק את הטבלה בדפדפן ויטען אותה מחדש מהדוקר.", table.label))) return;
                                                                 try {
                                                                     setSyncLoading(true);
-                                                                    setSyncProgress({ current: 0, total: 100, message: `מנקה ${table.label}...` });
+                                                                    setSyncProgress({ current: 0, total: 100, message: tr("מנקה {0}...", table.label) });
                                                                     await db[table.dexie].clear();
 
                                                                     const businessId = selectedBusinessId;
@@ -1633,7 +1634,7 @@ DIAGNOSTICS:
                                                                     }
                                                                     await fetchAllStats();
                                                                 } catch (err) {
-                                                                    alert(`שגיאה: ${err.message}`);
+                                                                    alert(tr("שגיאה: {0}", err.message));
                                                                 } finally {
                                                                     setSyncLoading(false);
                                                                 }
@@ -1641,7 +1642,7 @@ DIAGNOSTICS:
                                                             className="px-3 py-1 bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 text-xs rounded-lg border border-orange-500/30 transition-all flex items-center gap-2"
                                                         >
                                                             <DatabaseZap size={14} />
-                                                            סנכרון נקי (Docker)
+                                                            {tr("סנכרון נקי (Docker)")}
                                                         </button>
                                                     </div>
                                                 </div>
@@ -1701,7 +1702,7 @@ DIAGNOSTICS:
                                                     <button
                                                         onClick={(e) => { e.stopPropagation(); inspectDexieTable(table.id); }}
                                                         className="p-1 rounded-md transition-all text-[9px] flex items-center gap-1 text-slate-600 hover:text-purple-400"
-                                                        title="הצג נתונים גולמיים"
+                                                        title={tr("הצג נתונים גולמיים")}
                                                     >
                                                         <Eye size={10} />
                                                         DATA
@@ -1715,17 +1716,17 @@ DIAGNOSTICS:
                                                 {allMatched ? (
                                                     <div className={`flex items-center justify-center gap-1.5 text-[11px] font-black px-3 py-1 rounded-full border ${isRecentMatched ? 'text-blue-400 bg-blue-500/10 border-blue-500/20' : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'}`}>
                                                         <CheckCircle2 size={12} />
-                                                        {isRecentMatched ? 'סונכרן (3 ימים)' : 'מסונכרן'}
+                                                        {isRecentMatched ? tr("סונכרן (3 ימים)") : tr("מסונכרן")}
                                                     </div>
                                                 ) : hasError ? (
                                                     <div className="flex items-center justify-center gap-1.5 text-red-400 text-[11px] font-black bg-red-500/10 px-3 py-1 rounded-full border border-red-500/20">
                                                         <AlertCircle size={12} />
-                                                        שגיאת חיבור
+                                                        {tr("שגיאת חיבור")}
                                                     </div>
                                                 ) : (
                                                     <div className="flex items-center justify-center gap-1.5 text-orange-400 text-[11px] font-black bg-orange-500/10 px-3 py-1 rounded-full border border-orange-500/20">
                                                         <RefreshCw size={12} />
-                                                        ממתין לעדכון
+                                                        {tr("ממתין לעדכון")}
                                                     </div>
                                                 )}
                                             </td>
@@ -1959,7 +1960,7 @@ const TableDetailsModal = ({ table, stats, onClose, businessId }) => {
                     {loading ? (
                         <div className="flex flex-col items-center justify-center h-full gap-4">
                             <div className="w-12 h-12 border-4 border-purple-500/20 border-t-purple-500 rounded-full animate-spin" />
-                            <p className="text-slate-400 font-bold animate-pulse">טוען נתונים מהשכבה...</p>
+                            <p className="text-slate-400 font-bold animate-pulse">{tr("טוען נתונים מהשכבה...")}</p>
                         </div>
                     ) : data.length > 0 ? (
                         <div className="bg-slate-950/50 rounded-2xl border border-slate-800 overflow-hidden">
@@ -1991,14 +1992,14 @@ const TableDetailsModal = ({ table, stats, onClose, businessId }) => {
                     ) : (
                         <div className="flex flex-col items-center justify-center h-full opacity-30 text-center">
                             <Monitor size={64} className="mb-4" />
-                            <p className="text-xl font-bold">אין נתונים בשכבה הזו</p>
+                            <p className="text-xl font-bold">{tr("אין נתונים בשכבה הזו")}</p>
                         </div>
                     )}
                 </div>
 
                 <div className="p-6 bg-slate-950/50 border-t border-slate-800 flex justify-between items-center text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                    <span>מספר עמודות בטבלה: {columns.length}</span>
-                    <span>מזהה עסק פעיל: {selectedBusinessId}</span>
+                    <span>{tr("מספר עמודות בטבלה:")}{" "}{columns.length}</span>
+                    <span>{tr("מזהה עסק פעיל:")}{" "}{selectedBusinessId}</span>
                 </div>
             </motion.div>
         </div>

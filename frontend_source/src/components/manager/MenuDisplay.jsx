@@ -8,7 +8,7 @@ import {
   ArrowRight, Plus, X, Soup, Pizza, Salad, Cake, Wine, Beer,
   Sparkles, Flame, Package
 } from 'lucide-react';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const MenuEditModal = lazy(() => import('./MenuEditModal'));
 const CategoryManager = lazy(() => import('./CategoryManager'));
@@ -266,9 +266,7 @@ const MenuDisplay = () => {
 
         {/* Search results header */}
         {searchTerm && !activeCategory && (
-          <div className="mb-4 text-sm text-gray-500 font-medium">
-            {tr("תוצאות חיפוש עבור:")}{" "}<span className="text-gray-800 font-bold">"{searchTerm}{tr("\" (נמצאו")}{" "}{displayItems.length})</span>
-          </div>
+          <div className="mb-4 text-sm text-gray-500 font-medium">{trJsx("תוצאות חיפוש עבור: {0}", <span className="text-gray-800 font-bold">"{searchTerm}{tr("\" (נמצאו")}{" "}{displayItems.length})</span>)}</div>
         )}
 
         {/* VIEW: Category Cards Grid - Same design as item cards */}

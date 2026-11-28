@@ -12,7 +12,7 @@ import { db } from '@/db/database';
 import UnifiedHeader from '@/components/UnifiedHeader';
 import TaskManagementView from '@/components/kds/TaskManagementView';
 import { isCategoryMatch, getCategoryAliases, TASK_CATEGORIES } from '@/config/taskCategories';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const PrepPage = () => {
     const navigate = useNavigate();
@@ -756,7 +756,7 @@ const PrepPage = () => {
                     </button>
                     <div className="w-10 text-center flex flex-col justify-center leading-none">
                         <span className={`text-sm font-black ${hasChange ? 'text-indigo-600' : 'text-slate-600'}`}>
-                            {currentVal}
+                            {tr(currentVal)}
                         </span>
                         <span className="text-[9px] text-slate-400 font-bold">{item.unit || tr("יח'")}</span>
                     </div>
@@ -919,11 +919,7 @@ const PrepPage = () => {
                         <h2 className="text-4xl md:text-5xl font-black text-slate-800 tracking-tight mb-4 text-center">
                             {tr("הכל מוכן! עבודה מצוינת.")}
                         </h2>
-                        <p className="text-xl font-medium text-slate-400 max-w-md text-center leading-relaxed">
-                            {tr("אין משימות פתוחות כרגע.")}
-                            <br />
-                            {tr("זה הזמן לקחת הפסקה קצרה או לעזור בעמדות אחרות.")}
-                        </p>
+                        <p className="text-xl font-medium text-slate-400 max-w-md text-center leading-relaxed">{trJsx("אין משימות פתוחות כרגע.{0}זה הזמן לקחת הפסקה קצרה או לעזור בעמדות אחרות.", <br />)}</p>
                     </motion.div>
                 ) : (
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 mx-auto max-w-[1600px]">
@@ -1035,9 +1031,7 @@ const PrepPage = () => {
                             <h2 className="text-2xl font-black text-slate-800 text-center mb-4">{tr("השלמת הכנה / הפשרה")}</h2>
 
                             <div className="bg-slate-50 p-6 rounded-3xl space-y-4 mb-8 text-center">
-                                <p className="font-bold text-slate-600 leading-relaxed italic">
-                                    {tr("\"ניתן לעדכן את המלאי בכל עת במסך המלאי הראשי תחת כפתור")}{" "}<span className="text-indigo-600">{tr("'מלאי הכנות'")}</span>{" "}{tr("(מימין למטה)\"")}
-                                </p>
+                                <p className="font-bold text-slate-600 leading-relaxed italic">{trJsx("\"ניתן לעדכן את המלאי בכל עת במסך המלאי הראשי תחת כפתור {0} (מימין למטה)\"", <span className="text-indigo-600">{tr("'מלאי הכנות'")}</span>)}</p>
                                 <div className="h-px bg-slate-200 w-24 mx-auto" />
                                 <p className="text-sm text-slate-400 font-bold">
                                     {tr("הפריט יוסר כעת מרשימת המשימות ויועדכן בקופה.")}
@@ -1089,13 +1083,9 @@ const PrepPage = () => {
 
                             <h2 className="text-3xl font-black text-slate-800 mb-2">{tr("רגע אחד!")}</h2>
                             <div className="flex flex-col gap-1 mb-6">
-                                <p className="text-lg font-bold text-slate-600">
-                                    {tr("ישנן")}{" "}<span className="text-orange-600 font-black text-xl mx-1">{openOrdersCount}</span>{" "}{tr("הזמנות פתוחות.")}
-                                </p>
+                                <p className="text-lg font-bold text-slate-600">{trJsx("ישנן {0} הזמנות פתוחות.", <span className="text-orange-600 font-black text-xl mx-1">{openOrdersCount}</span>)}</p>
                                 {staleOrdersCount > 0 && (
-                                    <p className="text-sm font-bold text-slate-400">
-                                        {tr("מתוכן")}{" "}<span className="text-rose-500">{staleOrdersCount}</span>{" "}{tr("הזמנות משמרות קודמות (\"זומבים\")")}
-                                    </p>
+                                    <p className="text-sm font-bold text-slate-400">{trJsx("מתוכן {0} הזמנות משמרות קודמות (\"זומבים\")", <span className="text-rose-500">{staleOrdersCount}</span>)}</p>
                                 )}
                                 <p className="text-sm text-slate-400 font-medium mt-1">
                                     {tr("לפני סגירת המשמרת, מומלץ לסיים את הטיפול בהן.")}
@@ -1115,10 +1105,7 @@ const PrepPage = () => {
                                     <button
                                         onClick={handleClearStale}
                                         className="w-full py-4 bg-rose-50 text-rose-600 rounded-[1.2rem] font-black text-lg hover:bg-rose-100 active:scale-[0.98] transition-all flex items-center justify-center gap-2 border-2 border-rose-100"
-                                    >
-                                        <RotateCcw size={20} />
-                                        {tr("נקה")}{" "}{staleOrdersCount}{" "}{tr("הזמנות ישנות")}
-                                    </button>
+                                    >{trJsx("{0}נקה {1} הזמנות ישנות", <RotateCcw size={20} />, staleOrdersCount)}</button>
                                 )}
 
                                 <button
@@ -1147,11 +1134,7 @@ const PrepPage = () => {
                         </div>
                         <div className="flex-1">
                             <h3 className="text-white font-black text-xl mb-1">{tr("עודכן בהצלחה!")}</h3>
-                            <p className="text-slate-400 text-sm font-bold leading-relaxed">
-                                {tr("מלאי")}{" "}<span className="text-emerald-400">"{successItemName}"</span>{" "}{tr("עודכן.")}
-                                <br />
-                                {tr("ניתן לערוך את המלאי במסך מלאי בכפתור")}{" "}<span className="text-white">{tr("\"ספירה ודיווח\"")}</span>{" "}{tr("מימין למטה.")}
-                            </p>
+                            <p className="text-slate-400 text-sm font-bold leading-relaxed">{trJsx("מלאי {0} עודכן.{1}ניתן לערוך את המלאי במסך מלאי בכפתור {2} מימין למטה.", <span className="text-emerald-400">"{tr(successItemName)}"</span>, <br />, <span className="text-white">{tr("\"ספירה ודיווח\"")}</span>)}</p>
                         </div>
                     </motion.div>
                 )}

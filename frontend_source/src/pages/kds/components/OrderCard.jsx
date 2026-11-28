@@ -79,7 +79,7 @@ const PrepTimer = memo(({ order, isHistory, isReady }) => {
 
   return (
     <div className={`flex items-center justify-center min-w-[36px] px-2 py-0.5 rounded-md border text-base font-bold h-7 shadow-sm transition-colors ${timerTone}`}>
-      <span className="font-mono dir-ltr flex-1 text-center">{duration}</span>
+      <span className="font-mono dir-ltr flex-1 text-center">{tr(duration)}</span>
     </div>
   );
 });
@@ -268,7 +268,7 @@ const OrderCard = memo(({
             <span className={`flex items-center justify-center rounded-lg font-black shrink-0 mt-0.5 ${badgeSizeClass} ${!isLiteMode ? 'shadow-sm' : ''} ${
               item.quantity > 1 ? 'bg-orange-600 text-white ring-2 ring-orange-200' : (order.type === 'delayed' ? 'bg-gray-300 text-gray-600' : 'bg-slate-900 text-white')
               }`}>
-              {item.quantity}
+              {tr(item.quantity)}
             </span>
 
             {/* 🔥 Urgent Badge */}
@@ -321,7 +321,7 @@ const OrderCard = memo(({
 
                       {visibleMods.map((mod, i) => (
                         <span key={i} className={`mod-label inline-block ${getModColorClass(mod.fullName, mod.shortName)} ${modSizeClass} px-1.5 py-px rounded leading-snug min-h-[auto] max-w-full text-right whitespace-pre-wrap break-words`}>
-                          {mod.shortName}
+                          {tr(mod.shortName)}
                         </span>
                       ))}
                     </div>
@@ -401,7 +401,7 @@ const OrderCard = memo(({
               </button>
             )}
             <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-black transition-colors bg-gray-50 border-gray-200 text-gray-500">
-              <span className="font-mono dir-ltr">{order.timestamp}</span>
+              <span className="font-mono dir-ltr">{tr(order.timestamp)}</span>
             </div>
             {/* 📱 SMS Status Badge */}
             {smsStatus && (
@@ -471,7 +471,7 @@ const OrderCard = memo(({
                      {order.duration2 && (
                        <div className="flex items-center gap-2 text-[11px] opacity-80">
                           <span className="text-slate-500">#2</span>
-                          <span className="font-black text-slate-600">{order.duration2}</span>
+                          <span className="font-black text-slate-600">{tr(order.duration2)}</span>
                        </div>
                      )}
                   </div>
@@ -598,7 +598,7 @@ const OrderCard = memo(({
                     {isKanban && isPartiallyPacked && (
                       <div className="absolute left-0 bottom-0 top-0 flex items-center justify-center bg-green-100 text-green-800 text-xs font-bold px-3 rounded-xl border border-green-200 shadow-sm z-10 transition-all">
                         <Box size={14} className="ml-1 text-green-600" />
-                        <span>{packedCount}/{totalItems}{" "}{tr("ארוז")}</span>
+                        <span>{packedCount}/{tr(totalItems)}{" "}{tr("ארוז")}</span>
                       </div>
                     )}
 

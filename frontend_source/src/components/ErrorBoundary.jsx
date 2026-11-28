@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { tr } from '@/lib/i18n/tr';
+import { tr, trJsx } from '@/lib/i18n/tr';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -80,10 +80,7 @@ class ErrorBoundary extends React.Component {
               </h3>
 
               <p className={`text-xl font-medium mb-10 leading-relaxed opacity-80 ${document.documentElement.classList.contains('dark') ? 'text-slate-300' : 'text-slate-600'
-                }`}>
-                {tr("משהו השתבש בבישול של הרכיב הזה.")}{" "}<br />
-                {tr("אל דאגה, השף כבר רץ לכיוון המטף! 👨‍🍳🔥")}
-              </p>
+                }`}>{trJsx("משהו השתבש בבישול של הרכיב הזה. {0}אל דאגה, השף כבר רץ לכיוון המטף! 👨‍🍳🔥", <br />)}</p>
 
               <div className="flex flex-col gap-4">
                 <motion.button

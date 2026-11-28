@@ -2827,7 +2827,7 @@ const MenuOrderingInterface = () => {
       <div className={`min-h-screen font-heebo transition-colors duration-300 ${isDarkMode ? 'bg-slate-900' : 'bg-gray-50'}`} dir={uiDir()}>
         <div className="flex items-center justify-center min-h-screen">
           <div className="text-center">
-            <p className={`text-lg font-medium mb-4 ${isDarkMode ? 'text-red-400' : 'text-red-600'}`}>{error}</p>
+            <p className={`text-lg font-medium mb-4 ${isDarkMode ? 'text-red-400' : 'text-red-600'}`}>{tr(error)}</p>
             <button
               onClick={fetchMenuItems}
               className="px-4 py-2 bg-orange-500 text-white rounded-xl hover:bg-orange-600 transition-colors font-bold shadow-lg"
@@ -3302,7 +3302,7 @@ const MenuOrderingInterface = () => {
 
       {/* Version Number */}
       <div className="fixed bottom-1 left-2 text-[10px] text-gray-400 font-mono z-50 pointer-events-none opacity-50">
-        {APP_VERSION}
+        {tr(APP_VERSION)}
       </div>
 
 

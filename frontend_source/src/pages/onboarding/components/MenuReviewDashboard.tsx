@@ -15,7 +15,7 @@ import CategoryDesignModal from '@/pages/onboarding/components/menu-editor/edito
 import MenuItemEditModal from '@/pages/onboarding/components/menu-editor/editor/MenuItemEditModal';
 // ManagerAuthModal removed - PIN is checked in HierarchicalDashboard before navigation
 import UnifiedHeader from '@/components/UnifiedHeader';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const MenuReviewDashboard = () => {
     const { currentUser } = useAuth();
@@ -204,11 +204,7 @@ const MenuReviewDashboard = () => {
                     onClick={() => setSelectedCategory('Pending')}
                     className={`px-5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest whitespace-nowrap transition-all border flex items-center gap-2
                         ${selectedCategory === 'Pending' ? 'bg-amber-500 border-amber-500 text-white shadow-md' : 'bg-amber-50 border-amber-100 text-amber-600 hover:bg-amber-100'}`}
-                >
-                    <Clock size={12} />
-                    {tr("ממתינים לאישור")}
-                    <span className={`opacity-60 text-[9px] ${selectedCategory === 'Pending' ? 'text-white' : ''}`}>{stats.pending}</span>
-                </button>
+                >{trJsx("{0}ממתינים לאישור{1}", <Clock size={12} />, <span className={`opacity-60 text-[9px] ${selectedCategory === 'Pending' ? 'text-white' : ''}`}>{stats.pending}</span>)}</button>
             </div>
 
             {/* Grid */}

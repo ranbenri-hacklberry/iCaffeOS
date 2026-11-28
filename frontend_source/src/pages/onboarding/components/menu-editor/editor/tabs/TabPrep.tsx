@@ -99,7 +99,7 @@ const TabPrep = ({ localItem, setLocalItem }: TabPrepProps) => {
                                             }`}
                                     >
                                         {area.icon}
-                                        <span className="text-[10px] font-black">{area.label}</span>
+                                        <span className="text-[10px] font-black">{tr(area.label)}</span>
                                     </button>
                                 );
                             })}
@@ -229,7 +229,7 @@ const TabPrep = ({ localItem, setLocalItem }: TabPrepProps) => {
 
                                         return (
                                             <div key={day.key} className="flex items-center gap-4 bg-white border border-slate-100 p-2 rounded-2xl shadow-sm hover:border-indigo-100 transition-colors">
-                                                <div className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-50 font-black text-slate-500 text-sm shadow-inner uppercase">{day.label}</div>
+                                                <div className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-50 font-black text-slate-500 text-sm shadow-inner uppercase">{tr(day.label)}</div>
 
                                                 {/* Shift Toggles */}
                                                 <div className="flex flex-1 bg-slate-50 rounded-[1.15rem] p-1 gap-1 justify-center max-w-[220px]">
@@ -254,7 +254,7 @@ const TabPrep = ({ localItem, setLocalItem }: TabPrepProps) => {
                                                             title={s.label}
                                                         >
                                                             {s.icon}
-                                                            <span className="text-[10px] font-black">{s.label}</span>
+                                                            <span className="text-[10px] font-black">{tr(s.label)}</span>
                                                         </button>
                                                     ))}
                                                 </div>
@@ -275,7 +275,7 @@ const TabPrep = ({ localItem, setLocalItem }: TabPrepProps) => {
                                                         <Plus size={14} />
                                                     </button>
 
-                                                    <div className="w-8 text-center font-black text-slate-800 text-sm">{val}</div>
+                                                    <div className="w-8 text-center font-black text-slate-800 text-sm">{tr(val)}</div>
 
                                                     <button onClick={() => setLocalItem(prev => {
                                                         const pars = prev.inventorySettings?.dailyPars || { sunday: 0, monday: 0, tuesday: 0, wednesday: 0, thursday: 0, friday: 0, saturday: 0 } as any;

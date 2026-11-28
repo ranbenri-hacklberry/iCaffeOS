@@ -19,7 +19,7 @@ import {
   Film
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { tr, uiDir } from '@/lib/i18n/tr';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const VideoCreator = () => {
   const { currentUser } = useAuth();
@@ -421,9 +421,7 @@ const VideoCreator = () => {
                 </div>
 
                 {/* Credits Info */}
-                <div className="mt-4 text-sm text-white/60">
-                  {tr("נותרו")}{" "}{creditsRemaining}{" "}{tr("יחידות להיום")}
-                </div>
+                <div className="mt-4 text-sm text-white/60">{trJsx("נותרו {0} יחידות להיום", creditsRemaining)}</div>
               </motion.div>
             </div>
           )}

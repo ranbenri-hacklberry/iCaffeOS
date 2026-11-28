@@ -1,6 +1,6 @@
 import React from 'react';
 import { OptionGroup } from '@/components/manager/types';
-import { tr } from '@/lib/i18n/tr';
+import { tr, trJsx } from '@/lib/i18n/tr';
 
 interface MenuOptionsEditorProps {
   value: Record<string, any>;
@@ -60,9 +60,7 @@ const MenuOptionsEditor: React.FC<MenuOptionsEditorProps> = ({
           <p className="text-xs text-gray-500">{tr("לא הוגדרו אפשרויות מיוחדות.")}</p>
         )}
         {value?.allows_plant_milk_mod && (
-          <div className="text-xs text-gray-600">
-            {tr("תוספת מחיר לחלב צמחי:")}{" "}<strong>{value?.plant_milk_mod_price || 0}₪</strong>
-          </div>
+          <div className="text-xs text-gray-600">{trJsx("תוספת מחיר לחלב צמחי: {0}", <strong>{value?.plant_milk_mod_price || 0}₪</strong>)}</div>
         )}
       </div>
     );

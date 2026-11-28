@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Check, CreditCard, Banknote, Gift, Star, Clock, History, Trophy, PartyPopper } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import db from '@/db/database';
-import { tr, uiLocale, uiDir } from '@/lib/i18n/tr';
+import { tr, uiLocale, uiDir, trJsx } from '@/lib/i18n/tr';
 
 /**
  * KDS Payment Modal - Used to collect payment for orders from KDS
@@ -224,7 +224,7 @@ const KDSPaymentModal = ({
                                 <Star size={20} />
                             </div>
                             <div>
-                                <h2 className="text-xl font-black text-slate-800">{tr("אימות תשלום (")}{methodLabel})</h2>
+                                <h2 className="text-xl font-black text-slate-800">{tr("אימות תשלום (")}{tr(methodLabel)})</h2>
                                 <p className="text-xs text-slate-500 font-bold">{tr("יש לאמת את האסמכתא לפני אישור")}</p>
                             </div>
                         </div>
@@ -268,8 +268,8 @@ const KDSPaymentModal = ({
                         <div className="flex items-center gap-3">
                             <div className={`w-10 h-10 ${config?.iconBg} rounded-full flex items-center justify-center ${config?.iconColor}`}><IconComponent size={20} /></div>
                             <div>
-                                <h2 className="text-xl font-black text-slate-800">{config?.title}</h2>
-                                <p className="text-xs font-bold text-slate-400">{config?.subtitle}</p>
+                                <h2 className="text-xl font-black text-slate-800">{tr(config?.title)}</h2>
+                                <p className="text-xs font-bold text-slate-400">{tr(config?.subtitle)}</p>
                             </div>
                         </div>
                         <button onClick={onClose} className="p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
@@ -285,7 +285,7 @@ const KDSPaymentModal = ({
                             {config?.instructions.map((ins, idx) => (
                                 <div key={idx} className="flex items-start gap-3">
                                     <div className="w-6 h-6 bg-slate-200 rounded-full flex items-center justify-center text-sm font-bold text-slate-600 shrink-0">{idx + 1}</div>
-                                    <p className="text-sm text-slate-700 font-medium">{ins}</p>
+                                    <p className="text-sm text-slate-700 font-medium">{tr(ins)}</p>
                                 </div>
                             ))}
                         </div>
@@ -310,7 +310,7 @@ const KDSPaymentModal = ({
                             <PartyPopper size={40} strokeWidth={2.5} className="mt-[-2px]" />
                         </div>
                         <div className="space-y-1">
-                            <h2 className="text-2xl font-black text-slate-800 flex items-center justify-center gap-2">{tr("מעולה!")}{" "}<span className="text-xl">🎉</span></h2>
+                            <h2 className="text-2xl font-black text-slate-800 flex items-center justify-center gap-2">{trJsx("מעולה! {0}", <span className="text-xl">🎉</span>)}</h2>
                             <p className="text-sm text-slate-500 font-bold">{tr("ההזמנה שולמה בהצלחה")}</p>
                         </div>
                     </div>
@@ -379,7 +379,7 @@ const KDSPaymentModal = ({
                                 <div className="flex items-center gap-1.5 text-xs text-slate-400">
                                     <span>#{order.orderNumber}</span>
                                     <span>•</span>
-                                    <span>{customerName}</span>
+                                    <span>{tr(customerName)}</span>
                                 </div>
                             </div>
                         </div>
@@ -415,7 +415,7 @@ const KDSPaymentModal = ({
                                     className={`flex flex-col items-center justify-center gap-1.5 rounded-xl transition-all border-2 border-transparent hover:scale-[1.02] active:scale-[0.98] shadow-sm hover:shadow-md ${['cash', 'credit_card'].includes(m.id) ? 'col-span-2 h-32 p-4' : 'col-span-1 h-20 p-2'} ${m.color}`}
                                 >
                                     <m.icon size={24} />
-                                    <span className="font-bold text-sm truncate w-full text-center">{m.label}</span>
+                                    <span className="font-bold text-sm truncate w-full text-center">{tr(m.label)}</span>
                                 </button>
                             ))}
                         </div>

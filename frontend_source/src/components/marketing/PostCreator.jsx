@@ -493,9 +493,9 @@ const PostCreator = ({ businessId, onClose }) => {
                                             className="p-4 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-purple-500/50 rounded-2xl transition-all text-right"
                                         >
                                             <Icon className="w-8 h-8 text-purple-400 mb-2" />
-                                            <h3 className="text-white font-bold">{type.label}</h3>
-                                            <p className="text-slate-400 text-xs">{type.desc}</p>
-                                            <span className="text-purple-400 text-xs font-mono mt-1 block">{type.ratio}</span>
+                                            <h3 className="text-white font-bold">{tr(type.label)}</h3>
+                                            <p className="text-slate-400 text-xs">{tr(type.desc)}</p>
+                                            <span className="text-purple-400 text-xs font-mono mt-1 block">{tr(type.ratio)}</span>
                                         </button>
                                     );
                                 })}
@@ -659,7 +659,7 @@ const PostCreator = ({ businessId, onClose }) => {
                                                         }`}
                                                     >
                                                         <span>{p.icon}</span>
-                                                        <span>{p.label}</span>
+                                                        <span>{tr(p.label)}</span>
                                                     </button>
                                                 );
                                             })}
@@ -677,7 +677,7 @@ const PostCreator = ({ businessId, onClose }) => {
                                 {/* Error */}
                                 {error && (
                                     <div className="bg-red-500/20 border border-red-500/50 rounded-xl p-3 text-red-300 text-sm">
-                                        {error}
+                                        {tr(error)}
                                     </div>
                                 )}
 

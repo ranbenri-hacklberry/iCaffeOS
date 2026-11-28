@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/lib/supabase';
 import { fetchManagerItemOptions, clearOptionsCache } from '@/lib/managerApi';
 import CategoryManager from '@/components/manager/CategoryManager';
-import { tr, uiDir, uiLocale } from '@/lib/i18n/tr';
+import { tr, uiDir, uiLocale, trJsx } from '@/lib/i18n/tr';
 
 // Reusable animated accordion section to prevent layout jumps
 const AnimatedSection = ({ show, children }) => (
@@ -1739,7 +1739,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                     <Trash2 size={32} />
                                 </div>
                                 <h3 className="text-xl font-black text-gray-800 text-center">{tr("אישור מחיקת מנה")}</h3>
-                                <p className="text-sm text-gray-500 text-center">{tr("אנא הזן קוד אישי לאישור המחיקה.")}<br />{tr("פעולה זו אינה הפיכה.")}</p>
+                                <p className="text-sm text-gray-500 text-center">{trJsx("אנא הזן קוד אישי לאישור המחיקה.{0}פעולה זו אינה הפיכה.", <br />)}</p>
 
                                 <input
                                     type="password"
@@ -1777,7 +1777,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                     <Save size={32} />
                                 </div>
                                 <h3 className="text-xl font-black text-gray-800 text-center">{tr("שינויים לא נשמרו")}</h3>
-                                <p className="text-sm text-gray-500 text-center">{tr("יש לך שינויים שלא נשמרו.")}<br />{tr("האם לשמור לפני היציאה?")}</p>
+                                <p className="text-sm text-gray-500 text-center">{trJsx("יש לך שינויים שלא נשמרו.{0}האם לשמור לפני היציאה?", <br />)}</p>
 
                                 <div className="flex gap-3 w-full mt-2">
                                     <button
@@ -1917,7 +1917,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                 className={`h-14 px-3 rounded-xl flex flex-col items-center justify-center font-bold transition-all shrink-0 border-2 ${currentMode.color} cursor-pointer hover:brightness-95`}
                                             >
                                                 <div className="flex items-center justify-center gap-1">
-                                                    <span className="text-xs leading-tight whitespace-nowrap">KDS: {currentMode.label}</span>
+                                                    <span className="text-xs leading-tight whitespace-nowrap">KDS: {tr(currentMode.label)}</span>
                                                 </div>
                                                 <span className="text-[9px] opacity-60 font-medium">{tr("(לחץ לשינוי)")}</span>
                                             </button>
@@ -1970,8 +1970,8 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                         }`}
                                                     title={isFromCategory ? tr("ברירת מחדל מהקטגוריה") : ''}
                                                 >
-                                                    <span className="text-base">{area.emoji}</span>
-                                                    <span>{area.label}</span>
+                                                    <span className="text-base">{tr(area.emoji)}</span>
+                                                    <span>{tr(area.label)}</span>
                                                 </button>
                                             );
                                         });
@@ -2266,7 +2266,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         {!showModifiersSection && selectedGroupIds.size > 0 && (
                                             <div className="flex flex-col items-center justify-center px-3 py-1.5 rounded-xl border min-w-[3.5rem] bg-blue-50 border-blue-100 text-blue-600">
                                                 <span className="text-[9px] font-bold text-blue-400 leading-none mb-0.5">{tr("קבוצות")}</span>
-                                                <span className="font-black text-lg leading-none">{selectedGroupIds.size}</span>
+                                                <span className="font-black text-lg leading-none">{tr(selectedGroupIds.size)}</span>
                                             </div>
                                         )}
                                         <div className={`p-1 rounded-full text-gray-400 transition-transform duration-300 ${showModifiersSection ? 'rotate-180 bg-gray-100' : ''}`}>
@@ -2281,7 +2281,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         {/* Debug Info */}
                                         {process.env.NODE_ENV === 'development' && (
                                             <div className="text-xs text-gray-400 bg-gray-50 p-2 rounded-lg mb-2">
-                                                Debug: allGroups={allGroups.length}, selectedGroupIds={selectedGroupIds.size}, sortedGroups={sortedGroups.length}
+                                                Debug: allGroups={allGroups.length}, selectedGroupIds={tr(selectedGroupIds.size)}, sortedGroups={sortedGroups.length}
                                             </div>
                                         )}
 
@@ -2306,7 +2306,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         {sortedGroups.filter(g => selectedGroupIds.has(g.id)).map(group => (
                                             <div key={group.id} className="border border-blue-100 rounded-2xl bg-white overflow-hidden">
                                                 <div className="flex items-center justify-between p-4 bg-blue-50/40 border-b border-blue-100">
-                                                    <span className="font-black text-slate-700">{group.name}</span>
+                                                    <span className="font-black text-slate-700">{tr(group.name)}</span>
                                                     <div className="flex gap-2">
                                                         {group.menu_item_id && groupDeleteCandidateId === group.id ? (
                                                             <div className="flex items-center gap-2 bg-white p-1 rounded-xl shadow border border-red-100">
@@ -2364,7 +2364,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                                     className="p-3 flex items-center justify-between cursor-pointer select-none"
                                                                 >
                                                                     <div className="flex items-center gap-3">
-                                                                        <div className="font-bold text-gray-800">{ov.value_name}</div>
+                                                                        <div className="font-bold text-gray-800">{tr(ov.value_name)}</div>
                                                                     </div>
                                                                     <div className="flex items-center gap-3">
                                                                         <div className="text-sm font-bold text-teal-700">
@@ -2913,7 +2913,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                             { key: 'saturday', label: tr("שבת") },
                                                         ].map((day) => (
                                                             <div key={day.key} className="flex items-center justify-between bg-white border border-gray-100 p-2 rounded-2xl shadow-sm hover:border-blue-200 transition-colors">
-                                                                <div className="font-black text-gray-600 px-2 text-sm">{day.label}</div>
+                                                                <div className="font-black text-gray-600 px-2 text-sm">{tr(day.label)}</div>
                                                                 <div className="flex items-center gap-2 h-10 w-[160px] relative" dir={uiDir()}>
                                                                     <button
                                                                         type="button"
@@ -2987,7 +2987,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                 {/* Group Header */}
                                                 <div className="p-4 flex items-center justify-between bg-blue-50/50">
                                                     <div>
-                                                        <h3 className="font-black text-gray-800 text-lg">{group.name}</h3>
+                                                        <h3 className="font-black text-gray-800 text-lg">{tr(group.name)}</h3>
                                                         <p className="text-xs text-blue-400 font-bold">{tr("קבוצה פרטית למנה זו")}</p>
                                                     </div>
                                                     <button
@@ -3013,7 +3013,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                             </button>
 
                                                             <div className="flex justify-between items-start pr-1">
-                                                                <span className="font-bold text-gray-800 text-sm">{ov.value_name}</span>
+                                                                <span className="font-bold text-gray-800 text-sm">{tr(ov.value_name)}</span>
                                                             </div>
 
                                                             {/* Price Picker (Styled like Inventory) */}
@@ -3157,7 +3157,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                 />
                                                 {nameWarning && (
                                                     <div className="absolute top-full right-0 mt-1 text-xs font-bold text-orange-600 bg-orange-50 px-2 py-1 rounded-md shadow-sm border border-orange-100 w-full animate-in fade-in slide-in-from-top-1 z-10">
-                                                        {nameWarning}
+                                                        {tr(nameWarning)}
                                                     </div>
                                                 )}
                                             </div>
@@ -3242,7 +3242,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                         ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
                                                         : 'bg-white border-gray-200 text-gray-600 hover:border-blue-300 hover:bg-blue-50/30'}`}
                                                 >
-                                                    <span className="font-bold text-xs truncate pl-1">{name}</span>
+                                                    <span className="font-bold text-xs truncate pl-1">{tr(name)}</span>
                                                     {isSelected && <CheckCircle size={14} strokeWidth={3} className="shrink-0" />}
                                                 </button>
                                             );
@@ -3276,7 +3276,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                 errorBanner && (
                     <div className="fixed top-24 left-1/2 -translate-x-1/2 bg-red-600/95 backdrop-blur-md text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3 z-[60] animate-in slide-in-from-top-4 fade-in">
                         <div className="bg-white rounded-full p-1"><X size={14} className="text-red-600" strokeWidth={3} /></div>
-                        <div className="font-bold">{errorBanner}</div>
+                        <div className="font-bold">{tr(errorBanner)}</div>
                     </div>
                 )
             }
@@ -3294,7 +3294,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                             </div>
                             <div className="p-6 text-center">
                                 <p className="text-gray-600 font-medium leading-relaxed mb-6">
-                                    {generalError.message}
+                                    {tr(generalError.message)}
                                 </p>
 
                                 <div className="flex flex-col gap-3">

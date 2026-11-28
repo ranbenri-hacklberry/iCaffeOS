@@ -29,7 +29,7 @@ import {
 } from 'lucide-react';
 import { sendSms } from '@/services/smsService';
 import FaceScannerReusable from '@/components/maya/FaceScannerReusable';
-import { tr, uiLocale } from '@/lib/i18n/tr';
+import { tr, uiLocale, trJsx } from '@/lib/i18n/tr';
 
 const EmployeeManager = () => {
     const { currentUser } = useAuth();
@@ -610,9 +610,7 @@ const EmployeeManager = () => {
                                                 {faceEmbedding && (
                                                     <div className="flex items-center justify-center gap-2 text-green-600 bg-green-50 px-4 py-2 rounded-xl border border-green-200">
                                                         <CheckCircle size={16} />
-                                                        <span className="text-sm font-bold">
-                                                            {tr("זיהוי פנים הושלם (")}{(faceConfidence * 100).toFixed(0)}{tr("% דיוק)")}
-                                                        </span>
+                                                        <span className="text-sm font-bold">{trJsx("זיהוי פנים הושלם ({0}% דיוק)", (faceConfidence * 100).toFixed(0))}</span>
                                                     </div>
                                                 )}
                                             </motion.div>

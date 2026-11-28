@@ -15,7 +15,7 @@ import TabModifiers from '@/pages/onboarding/components/menu-editor/editor/tabs/
 import TabRecipe from '@/pages/onboarding/components/menu-editor/editor/tabs/TabRecipe';
 import TabPrep from '@/pages/onboarding/components/menu-editor/editor/tabs/TabPrep';
 import ManagerAuthModal from '@/components/ManagerAuthModal';
-import { tr, uiLocale, uiDir } from '@/lib/i18n/tr';
+import { tr, uiLocale, uiDir, trJsx } from '@/lib/i18n/tr';
 
 interface MenuItemEditModalProps {
     item: OnboardingItem;
@@ -234,9 +234,7 @@ const MenuItemEditModal = ({ item, onClose }: MenuItemEditModalProps) => {
                                     <span className="mr-2 text-slate-300 text-sm font-normal">/ {localItem.englishName || 'Unnamed'}</span>
                                 </h2>
                                 {currentStock !== null && (
-                                    <p className="text-emerald-500 font-bold text-xs mt-1">
-                                        {tr("במלאי כעת:")}{" "}{currentStock}{" "}{tr("יחידות")}
-                                    </p>
+                                    <p className="text-emerald-500 font-bold text-xs mt-1">{trJsx("במלאי כעת: {0} יחידות", currentStock)}</p>
                                 )}
                             </div>
                         </div>

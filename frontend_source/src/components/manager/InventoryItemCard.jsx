@@ -7,7 +7,7 @@ import {
     Scale, Trash2, Info, FlaskConical
 } from 'lucide-react';
 import ManagerAuthModal from '@/components/ManagerAuthModal';
-import { tr, uiDir, uiLocale } from '@/lib/i18n/tr';
+import { tr, uiDir, uiLocale, trJsx } from '@/lib/i18n/tr';
 
 /**
  * ─────────────────────────────────────────────────────────────
@@ -615,10 +615,7 @@ const InventoryItemCard = ({
                                 {editData.settings.display_unit && parseFloat(editData.settings.conversion_factor) > 1 && (
                                     <div className="mt-2 flex items-center gap-1.5 text-[10px] text-indigo-700 bg-white border border-indigo-100 rounded-xl px-3 py-2">
                                         <Info size={11} />
-                                        <span>
-                                            1 {editData.display_unit || editData.settings.display_unit} = {parseFloat(editData.settings.conversion_factor)} {editData.base_unit}
-                                            {tr("· הצוות יזין יחידות, המערכת תחשב")}{" "}{editData.base_unit}{" "}{tr("אוטומטית")}
-                                        </span>
+                                        <span>{trJsx("1 {0} = {1} {2}· הצוות יזין יחידות, המערכת תחשב {3} אוטומטית", editData.display_unit || editData.settings.display_unit, parseFloat(editData.settings.conversion_factor), editData.base_unit, editData.base_unit)}</span>
                                     </div>
                                 )}
                             </div>

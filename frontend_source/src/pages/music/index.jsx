@@ -55,7 +55,7 @@ import ExternalIngestManager from '@/pages/music/components/ExternalIngestManage
 
 import { getBackendApiUrl } from '@/utils/apiUtils';
 import '@/styles/music.css';
-import { tr, uiDir, uiLocale } from '@/lib/i18n/tr';
+import { tr, uiDir, uiLocale, trJsx } from '@/lib/i18n/tr';
 
 const isStandaloneRanTunes = import.meta.env.VITE_STANDALONE_RANTUNES === 'true';
 const MUSIC_API_URL = getBackendApiUrl();
@@ -1011,9 +1011,7 @@ const MusicPageContent = () => {
                         <div className="max-w-7xl mx-auto px-6 py-2 flex items-center justify-between gap-4">
                             <div className="flex items-center gap-2">
                                 <RefreshCw className="w-4 h-4 text-white animate-pulse" />
-                                <span className="text-white text-sm font-bold">
-                                    {tr("זוהה פער בספרייה:")}{" "}{pendingSyncCount}{" "}{tr("שירים ממתינים לסינכרון לדיסק RANTUNES")}
-                                </span>
+                                <span className="text-white text-sm font-bold">{trJsx("זוהה פער בספרייה: {0} שירים ממתינים לסינכרון לדיסק RANTUNES", pendingSyncCount)}</span>
                             </div>
                             <div className="flex items-center gap-3">
                                 <button
@@ -1191,7 +1189,7 @@ const MusicPageContent = () => {
                             <div className="flex-1 flex items-center min-w-0 pl-1 pr-3" dir={uiDir()}>
                                 <div className="min-w-0 text-right w-full">
                                     <p className="text-white text-sm font-bold truncate leading-tight">
-                                        {currentSong?.title}
+                                        {tr(currentSong?.title)}
                                     </p>
                                     <p className="text-white/60 text-xs truncate leading-tight mt-0.5 uppercase tracking-wider">
                                         {currentSong?.artist?.name || currentSong?.artist_name || 'Unknown Artist'}
@@ -1257,9 +1255,7 @@ const MusicPageContent = () => {
                         <div className="p-4">
                             <div className="music-glass rounded-2xl p-4 border border-red-500/30">
                                 <p className="text-white font-bold mb-1">{tr("שרת המוזיקה לא מוגדר")}</p>
-                                <p className="text-white/60 text-sm">
-                                    {tr("חסרים משתני סביבה בשרת:")}{" "}<span className="font-mono">SUPABASE_URL</span>{" "}{tr("ו-")}<span className="font-mono">SUPABASE_SERVICE_KEY</span>{tr(". בלי זה לא ניתן לשמור/לקרוא את ספריית המוזיקה.")}
-                                </p>
+                                <p className="text-white/60 text-sm">{trJsx("חסרים משתני סביבה בשרת: {0} ו-{1}. בלי זה לא ניתן לשמור/לקרוא את ספריית המוזיקה.", <span className="font-mono">SUPABASE_URL</span>, <span className="font-mono">SUPABASE_SERVICE_KEY</span>)}</p>
                             </div>
                         </div>
                     )}
@@ -1360,10 +1356,7 @@ const MusicPageContent = () => {
                                                     {/* Currently playing song */}
                                                     {playlist[0] && (
                                                         <div className="mb-2" ref={activeSongRef}>
-                                                            <div className="text-purple-300 text-[10px] font-black uppercase tracking-[0.2em] mb-2 pr-2 flex items-center gap-2">
-                                                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
-                                                                {tr("מתנגן כעת")}
-                                                            </div>
+                                                            <div className="text-purple-300 text-[10px] font-black uppercase tracking-[0.2em] mb-2 pr-2 flex items-center gap-2">{trJsx("{0}מתנגן כעת", <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />)}</div>
                                                             <SongRow
                                                                 song={playlist[0]}
                                                                 isCurrentSong={true}
@@ -1471,7 +1464,7 @@ const MusicPageContent = () => {
                                                         : 'text-white/60 hover:text-white hover:bg-white/10'}`}
                                             >
                                                 <Icon className="w-4 h-4" />
-                                                <span className="font-medium text-sm">{tab.label}</span>
+                                                <span className="font-medium text-sm">{tr(tab.label)}</span>
                                             </button>
                                         );
                                     })}
@@ -1522,10 +1515,7 @@ const MusicPageContent = () => {
                                                 return (
                                                     <div className="flex flex-col">
                                                         <div className="mb-2">
-                                                            <div className="text-purple-300 text-[10px] font-black uppercase tracking-[0.2em] mb-2 pr-2 flex items-center gap-2">
-                                                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
-                                                                {tr("מתנגן כעת")}
-                                                            </div>
+                                                            <div className="text-purple-300 text-[10px] font-black uppercase tracking-[0.2em] mb-2 pr-2 flex items-center gap-2">{trJsx("{0}מתנגן כעת", <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />)}</div>
                                                             <SongRow
                                                                 song={activeSong}
                                                                 isCurrentSong={true}
@@ -1752,11 +1742,7 @@ const MusicPageContent = () => {
                                         <AlertCircle className="w-10 h-10 text-amber-400" />
                                     </div>
                                     <h3 className="text-white text-2xl font-bold mb-3">{tr("כונן לא מחובר")}</h3>
-                                    <p className="text-white/60 mb-8">
-                                        {tr("לא הצלחנו לזהות את כונן המוזיקה.")}
-                                        <br />
-                                        {tr("וודא שהכונן מחובר כראוי ונסה שוב.")}
-                                    </p>
+                                    <p className="text-white/60 mb-8">{trJsx("לא הצלחנו לזהות את כונן המוזיקה.{0}וודא שהכונן מחובר כראוי ונסה שוב.", <br />)}</p>
 
                                     <div className="flex gap-3 justify-center">
                                         <button
@@ -1909,11 +1895,7 @@ const MusicPageContent = () => {
                                         <Trash2 className="w-10 h-10 text-red-500" />
                                     </div>
                                     <h3 className="text-white text-2xl font-bold mb-3">{tr("אישור מחיקה")}</h3>
-                                    <p className="text-white/60 mb-6">
-                                        {tr("האם אתה בטוח שברצונך למחוק את")}{" "}{itemToDelete.type === 'album' ? tr("האלבום") : itemToDelete.type === 'playlist' ? tr("הפלייליסט") : tr("השיר")}
-                                        <br />
-                                        <span className="text-white font-bold">"{itemToDelete.item.name || itemToDelete.item.title}"</span>?
-                                    </p>
+                                    <p className="text-white/60 mb-6">{trJsx("האם אתה בטוח שברצונך למחוק את {0}{1}{2}?", itemToDelete.type === 'album' ? tr("האלבום") : itemToDelete.type === 'playlist' ? tr("הפלייליסט") : tr("השיר"), <br />, <span className="text-white font-bold">"{itemToDelete.item.name || itemToDelete.item.title}"</span>)}</p>
 
                                     {(itemToDelete.type === 'album' || itemToDelete.type === 'song') && (
                                         <div className="bg-white/5 p-4 rounded-2xl mb-8 flex items-center justify-between cursor-pointer hover:bg-white/10 transition-colors"
