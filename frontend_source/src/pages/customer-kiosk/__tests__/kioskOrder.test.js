@@ -1,8 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   normalizeModifierGroups, defaultSelections, toggleSelection, missingRequired,
-  toSelectedOptions, addLine, cartTotal, cartCount, buildKioskOrderPayload, submitKioskOrder,
+  toSelectedOptions, addLine, cartTotal, cartCount, buildKioskOrderPayload, submitKioskOrder, kioskCustomerName,
 } from '../kioskOrder';
+import { localName } from '../kioskI18n';
 
 const burger = {
   id: 1, name: 'סמאש סטיישן', price: 66, kds_routing_logic: 'MADE_TO_ORDER',
@@ -56,8 +57,8 @@ describe('kiosk cart + payload', () => {
     expect(p.p_payment_method).toBeNull();
     expect(p.p_edit_mode).toBe(false);
     expect(p.p_business_id).toBe('biz');
-    expect(p.p_order_type).toBe('takeaway');
-    expect(p.p_customer_name).toBe('דנה · קיוסק');
+    expect(p.p_order_type).toBe('dine_in'); // regular order on the KDS
+    expect(p.p_customer_name).toBe('דנה · קיוסק · לקחת');
     expect(p.p_customer_phone.startsWith('GUEST_1_')).toBe(true);
     expect(p.p_final_total).toBe(161);
     const [b, c] = p.p_items;
@@ -78,5 +79,20 @@ describe('kiosk cart + payload', () => {
     const rpc = vi.fn();
     expect(await submitKioskOrder({ rpc }, { lines: [] })).toEqual({ ok: false, error: 'empty' });
     expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe('kiosk naming + translations', () => {
+  it('flags take-away only in the customer name', () => {
+    expect(kioskCustomerName('', 'dine_in')).toBe('קיוסק');
+    expect(kioskCustomerName('', 'takeaway')).toBe('קיוסק · לקחת');
+  });
+  it('uses translations when present and falls back to Hebrew', () => {
+    const cat = { name: 'סמאש', name_he: 'סמאש', name_en: 'Smash', name_ar: 'سماش' };
+    expect([localName(cat, 'he'), localName(cat, 'en'), localName(cat, 'ar')]).toEqual(['סמאש', 'Smash', 'سماش']);
+    const plain = { name: 'ספיישלים' };
+    expect([localName(plain, 'en'), localName(plain, 'ar')]).toEqual(['ספיישלים', 'ספיישלים']);
+    expect(localName({ name: 'קלאסי', english_name: 'Classic', name_ar: 'كلاسيك' }, 'en')).toBe('Classic');
+    expect(localName({ name: 'קלאסי', english_name: 'Classic', name_ar: 'كلاسيك' }, 'ar')).toBe('كلاسيك');
   });
 });

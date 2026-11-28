@@ -151,14 +151,21 @@ export const lineToBackendItem = (line) => {
   };
 };
 
-export const kioskCustomerName = (name) => {
+export const KIOSK_TAKEAWAY_TAG = 'לקחת';
+
+/**
+ * Name shown on the KDS ticket. Staff-facing, so always Hebrew regardless of the customer's UI language.
+ * Take-away is flagged here (not via order_type) so the order is a regular order on the KDS.
+ */
+export const kioskCustomerName = (name, orderType) => {
   const n = (name || '').trim().slice(0, 40);
-  return n ? `${n} · ${KIOSK_NAME_TAG}` : KIOSK_NAME_TAG;
+  const parts = [n, KIOSK_NAME_TAG, ...(orderType === 'takeaway' ? [KIOSK_TAKEAWAY_TAG] : [])].filter(Boolean);
+  return parts.join(' · ');
 };
 
 export const buildKioskOrderPayload = ({ lines, businessId, customerName, orderType, now = Date.now(), rand = Math.random }) => ({
   p_customer_phone: `GUEST_${now}_${rand().toString(36).substring(2, 11)}`,
-  p_customer_name: kioskCustomerName(customerName),
+  p_customer_name: kioskCustomerName(customerName, orderType),
   p_items: lines.map(lineToBackendItem),
   p_is_paid: false, // pay at the counter
   p_customer_id: null,
@@ -176,7 +183,7 @@ export const buildKioskOrderPayload = ({ lines, businessId, customerName, orderT
   p_discount_id: null,
   p_discount_amount: 0,
   p_business_id: businessId || null,
-  p_order_type: orderType === 'takeaway' ? 'takeaway' : 'dine_in',
+  p_order_type: 'dine_in', // same value the POS uses → regular order on the KDS; take-away is flagged in the customer name
   p_delivery_address: null,
   p_delivery_fee: 0,
   p_delivery_notes: null,

@@ -16,26 +16,23 @@ Same RPC as the POS: `submit_order_v3`, payload built like the POS `prepareItemF
 (see `kioskOrder.js`, covered by `__tests__/kioskOrder.test.js`).
 - `p_is_paid=false`, `p_payment_method=null` → the order appears on the KDS as unpaid and the cashier takes payment there.
 - `p_customer_name` = "<name> · קיוסק" (or "קיוסק") so staff can tell kiosk orders apart.
-- `p_order_type` = `dine_in` or `takeaway` (free-text column, no constraint).
+- `p_order_type` is always `dine_in` (what the POS uses), so kiosk orders are regular orders on the KDS. Take-away is flagged only in the customer name: "<name> · קיוסק · לקחת".
 - Not done (POS-only extras): client-side stock decrement, loyalty, discounts, offline queue (kiosk shows "please order at the counter" when offline).
 
 ## Setup on a device
 Log in as the business on the tablet, then open `/kiosk` (exempt from device-mode redirects).
 
-## Translations of menu content (needs a migration — NOT applied)
-Supported now without schema changes:
-- item English name: existing `menu_items.english_name`
-- modifier group/value names: `name_en` / `name_ar` keys inside the `menu_items.modifiers` JSONB
+## Translations of menu content
+Migration `supabase/migrations/20261128140000_menu_translations_ar_en.sql` (down: `supabase/migrations_down/…down.sql`):
+- `item_category.name_en`, `item_category.name_ar` (new, nullable)
+- `menu_items.name_ar` (already added by `20261128090000_menu_items_ar_sku_vat`; created here only if missing)
+- item English name = existing `menu_items.english_name`; modifier names = `name_en` / `name_ar` keys in the `modifiers` JSONB.
 
-Needs columns (proposed, for approval):
-```sql
--- restore point first (pg_dump of public.item_category, public.menu_items)
-ALTER TABLE public.item_category ADD COLUMN IF NOT EXISTS name_en text;
-ALTER TABLE public.item_category ADD COLUMN IF NOT EXISTS name_ar text;
-ALTER TABLE public.menu_items    ADD COLUMN IF NOT EXISTS name_ar text;
-```
-The kiosk already reads `name_en` / `name_ar` when present and falls back to the Hebrew name.
-Note: `useMenuItems` and other selects would not need changes (kiosk uses `select('*')`).
+Applied LOCALLY on scarlet-zodiac (:54322) on 2026-11-28 after a full `pg_dump -Fc` (verified by restore into a scratch DB; row counts and a menu_items md5 matched). Not applied to the cloud project.
+The kiosk shows the translation when present and falls back to the Hebrew name.
+
+Cloud parity (later, with approval): apply the same migration to cloud BEFORE row sync resumes. `tr_sync_menu_items` (`push_to_remote_worker`) upserts `to_jsonb(NEW)` of menu_items to the remote REST API, so every menu_items column (name_ar, and sku/vat_rate from the earlier migration) must exist remotely first. The migration only adds columns (no row triggers fire, nothing was queued: `sync_queue` count unchanged at 487).
+Registered in `supabase_migrations.schema_migrations`? No (applied with psql, same as 20261128090000); register when promoting.
 
 ## Screenshots
 Mock backend (Playwright request interception, nothing forwarded to 127.0.0.1:54321):
