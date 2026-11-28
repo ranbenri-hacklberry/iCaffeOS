@@ -37,3 +37,13 @@ Registered in `supabase_migrations.schema_migrations`? No (applied with psql, sa
 ## Screenshots
 Mock backend (Playwright request interception, nothing forwarded to 127.0.0.1:54321):
 `~/b2b-demos/kiosk-shoot.cjs` against a build served by `~/b2b-demos/static-server.cjs` on 127.0.0.1:4193.
+
+## Menu editor translations
+EN + AR fields were added to the menu editor (`/menu-editor` category modal and item edit in `ModifierModal`; also CategoryManager, MenuEditModal, and the iPad EditPanel).
+
+- Item English is stored in `menu_items.english_name` (there is no `menu_items.name_en`).
+- Item Arabic is `menu_items.name_ar`. Category English/Arabic are `item_category.name_en` / `name_ar`.
+- Empty fields are saved as NULL and the kiosk falls back to the Hebrew name.
+- Arabic inputs are `dir=rtl`, English `dir=ltr`.
+- No new migration in this change. Saving writes to local scarlet-zodiac through the existing Supabase client.
+- `tr_sync_menu_items` is still active (`is_sync_active=true`). A live save on a real menu_item will enqueue a sync row; do not test-write to live items while the queue/cloud must stay untouched.

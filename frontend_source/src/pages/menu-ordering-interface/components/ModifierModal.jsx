@@ -15,6 +15,8 @@ import { supabase } from '@/lib/supabase';
 import EditRecipePanel from './EditRecipePanel';
 import EditTrainingPanel from './EditTrainingPanel';
 import EditAdvancedPanel from './EditAdvancedPanel';
+import TranslationFields from '@/components/menu/TranslationFields';
+import { itemTranslationPayload } from '@/lib/menuTranslations';
 
 const formatPrice = (price = 0) => {
   const numPrice = Number(price);
@@ -502,7 +504,7 @@ const ModifierModal = (props) => {
       try {
         const { data, error } = await supabase
           .from('item_category')
-          .select('id, name, name_he')
+          .select('id, name, name_he, name_en, name_ar')
           .eq('business_id', bId)
           .or('is_deleted.is.null,is_deleted.eq.false')
           .order('position', { ascending: true });
@@ -1089,6 +1091,8 @@ const ModifierModal = (props) => {
     setIsEditMode(true);
     setEditData({
       name: selectedItem?.name || '',
+      english_name: selectedItem?.english_name || '',
+      name_ar: selectedItem?.name_ar || '',
       price: selectedItem?.price || selectedItem?.sale_price || 0,
       image_url: selectedItem?.image || selectedItem?.image_url || '',
       category: selectedItem?.category_id || selectedItem?._categoryId || selectedItem?.category || ''
@@ -1299,6 +1303,8 @@ const ModifierModal = (props) => {
       setIsEditMode(true);
       setEditData({
         name: selectedItem?.name || '',
+        english_name: selectedItem?.english_name || '',
+        name_ar: selectedItem?.name_ar || '',
         price: selectedItem?.price || selectedItem?.sale_price || 0,
         image_url: selectedItem?.image || selectedItem?.image_url || '',
         category: selectedItem?.category_id || selectedItem?._categoryId || selectedItem?.category || ''
@@ -1664,6 +1670,7 @@ const ModifierModal = (props) => {
       const selectedCategoryObj = categoriesList.find(c => c.id === editData.category);
       const menuUpdate = {
         name: editData.name,
+        ...itemTranslationPayload(editData),
         price: Number(editData.price),
         modifiers: updatedModifiers,
         category_id: editData.category || null,
@@ -1754,6 +1761,7 @@ const ModifierModal = (props) => {
       } else if (onItemUpdated) {
         onItemUpdated(finalItemId, {
           name: editData.name,
+          ...itemTranslationPayload(editData),
           price: Number(editData.price),
           image_url: editData.image_url || selectedItem.image_url,
           modifiers: updatedModifiers,
@@ -1925,6 +1933,14 @@ const ModifierModal = (props) => {
                     </select>
                   </div>
                 </div>
+                <TranslationFields
+                  compact
+                  idPrefix="item-name"
+                  english={editData.english_name}
+                  arabic={editData.name_ar}
+                  onEnglish={(v) => setEditData(prev => ({ ...prev, english_name: v }))}
+                  onArabic={(v) => setEditData(prev => ({ ...prev, name_ar: v }))}
+                />
 
                 {/* Row 2: Price & Stock/Availability */}
                 <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100/50 w-full">

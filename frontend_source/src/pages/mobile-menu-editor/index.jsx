@@ -9,6 +9,8 @@ import MenuCategoryFilter from '../menu-ordering-interface/components/MenuCatego
 import MenuItemCard from '../menu-ordering-interface/components/MenuItemCard';
 import ModifierModal from '../menu-ordering-interface/components/ModifierModal';
 import { supabase } from '@/lib/supabase';
+import TranslationFields from '@/components/menu/TranslationFields';
+import { categoryTranslationPayload } from '@/lib/menuTranslations';
 
 const MobileMenuEditor = () => {
   const { currentUser } = useAuth();
@@ -39,6 +41,8 @@ const MobileMenuEditor = () => {
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null); // null = create, object = edit
   const [categoryName, setCategoryName] = useState('');
+  const [categoryNameEn, setCategoryNameEn] = useState('');
+  const [categoryNameAr, setCategoryNameAr] = useState('');
   const [isSavingCategory, setIsSavingCategory] = useState(false);
 
   // Modals Caching (as required by ModifierModal)
@@ -132,9 +136,13 @@ const MobileMenuEditor = () => {
     if (category) {
       setEditingCategory(category);
       setCategoryName(category.name_he || category.name || '');
+      setCategoryNameEn(category.name_en || '');
+      setCategoryNameAr(category.name_ar || '');
     } else {
       setEditingCategory(null);
       setCategoryName('');
+      setCategoryNameEn('');
+      setCategoryNameAr('');
     }
     setShowCategoryModal(true);
   }, []);
@@ -154,6 +162,7 @@ const MobileMenuEditor = () => {
           .update({
             name: trimmed,
             name_he: trimmed,
+            ...categoryTranslationPayload({ name_en: categoryNameEn, name_ar: categoryNameAr }),
           })
           .eq('id', editingCategory.id);
         
@@ -167,6 +176,7 @@ const MobileMenuEditor = () => {
           .insert({
             name: trimmed,
             name_he: trimmed,
+            ...categoryTranslationPayload({ name_en: categoryNameEn, name_ar: categoryNameAr }),
             business_id: bizId,
             position: nextPos,
           });
@@ -177,6 +187,8 @@ const MobileMenuEditor = () => {
       
       setShowCategoryModal(false);
       setCategoryName('');
+      setCategoryNameEn('');
+      setCategoryNameAr('');
       setEditingCategory(null);
       fetchCategories();
     } catch (err) {
@@ -184,7 +196,7 @@ const MobileMenuEditor = () => {
     } finally {
       setIsSavingCategory(false);
     }
-  }, [categoryName, editingCategory, categories, currentUser?.business_id, fetchCategories]);
+  }, [categoryName, categoryNameEn, categoryNameAr, editingCategory, categories, currentUser?.business_id, fetchCategories]);
 
   const handleReorderCategories = useCallback(async (reorderedCategories) => {
     try {
@@ -322,7 +334,7 @@ const MobileMenuEditor = () => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               onClick={e => e.stopPropagation()}
-              className={`w-full max-w-sm rounded-[2rem] overflow-hidden p-6 border shadow-2xl ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}
+              className={`w-full max-w-md rounded-[2rem] overflow-hidden p-6 border shadow-2xl ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}
             >
               <h3 className="text-lg font-black mb-1">
                 {editingCategory ? '✏️ עריכת קטגוריה' : '➕ הוספת קטגוריה חדשה'}
@@ -340,14 +352,21 @@ const MobileMenuEditor = () => {
                     handleSaveCategory();
                   }
                 }}
-                className={`w-full px-4 py-3 rounded-2xl border text-sm font-medium outline-none transition-all mb-6
+                className={`w-full px-4 py-3 rounded-2xl border text-sm font-medium outline-none transition-all mb-3
                   ${isDarkMode 
                     ? 'bg-slate-800 border-slate-700 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20' 
                     : 'bg-slate-50 border-slate-200 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20'
                   }`}
               />
+              <TranslationFields
+                idPrefix="cat-name"
+                english={categoryNameEn}
+                arabic={categoryNameAr}
+                onEnglish={setCategoryNameEn}
+                onArabic={setCategoryNameAr}
+              />
 
-              <div className="flex gap-3 justify-end">
+              <div className="flex gap-3 justify-end mt-5">
                 <button
                   onClick={() => setShowCategoryModal(false)}
                   className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'}`}

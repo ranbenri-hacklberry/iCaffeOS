@@ -6,6 +6,8 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from '@dnd-kit/utilities';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
+import TranslationFields from '@/components/menu/TranslationFields';
+import { categoryTranslationPayload } from '@/lib/menuTranslations';
 
 // Common emojis for categories
 const EMOJI_OPTIONS = ['☕', '🥤', '🥐', '🥗', '🥪', '🍰', '🍕', '🍔', '🌮', '🍜', '🍱', '🍣', '🥘', '🧁', '🍦', '🧃', '🍵', '🫖'];
@@ -61,6 +63,14 @@ const SortableCategory = ({ category, index, onToggleVisibility, onToggleOnline,
                             className="flex-1 px-3 py-2 border-2 border-gray-200 rounded-lg font-medium outline-none focus:border-blue-400"
                         />
                     </div>
+                    <TranslationFields
+                      compact
+                      idPrefix="cat-mgr"
+                      english={editData.name_en}
+                      arabic={editData.name_ar}
+                      onEnglish={(v) => setEditData({ ...editData, name_en: v })}
+                      onArabic={(v) => setEditData({ ...editData, name_ar: v })}
+                    />
                     <div className="flex items-center gap-2">
                         <span className="text-sm font-bold text-gray-500">אמוג'י:</span>
                         <div className="flex flex-wrap gap-1">
@@ -206,7 +216,7 @@ const CategoryManager = ({ isOpen, onClose, onCategoryCreated }) => {
     const [newCategoryName, setNewCategoryName] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
     const [editingId, setEditingId] = useState(null);
-    const [editData, setEditData] = useState({ name: '', name_he: '', icon: '' });
+    const [editData, setEditData] = useState({ name: '', name_he: '', name_en: '', name_ar: '', icon: '' });
     const [orderChanged, setOrderChanged] = useState(false);
     const [activeDragId, setActiveDragId] = useState(null);
     const [generalError, setGeneralError] = useState(null); // Error Modal State
@@ -229,7 +239,7 @@ const CategoryManager = ({ isOpen, onClose, onCategoryCreated }) => {
         try {
             const { data, error } = await supabase
                 .from('item_category')
-                .select('id, name, name_he, icon, position, prep_areas, is_deleted, is_hidden, is_visible_online')
+                .select('id, name, name_he, name_en, name_ar, icon, position, prep_areas, is_deleted, is_hidden, is_visible_online')
                 .eq('business_id', user.business_id)
                 .or('is_deleted.is.null,is_deleted.eq.false')
                 .order('position', { ascending: true });
@@ -410,6 +420,8 @@ const CategoryManager = ({ isOpen, onClose, onCategoryCreated }) => {
             setEditData({
                 name: cat?.name || '',
                 name_he: cat?.name_he || '',
+                name_en: cat?.name_en || '',
+                name_ar: cat?.name_ar || '',
                 icon: cat?.icon || '☕'
             });
         }
@@ -423,6 +435,7 @@ const CategoryManager = ({ isOpen, onClose, onCategoryCreated }) => {
                 .update({
                     name: data.name.trim() || data.name_he.trim(),
                     name_he: data.name_he.trim(),
+                    ...categoryTranslationPayload(data),
                     icon: data.icon || '☕'
                 })
                 .eq('id', categoryId);
