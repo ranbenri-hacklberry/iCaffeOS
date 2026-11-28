@@ -2730,5 +2730,365 @@
  "מנהל ראשי": [
   "Main manager",
   "المدير الرئيسي"
+ ],
+ "טוען מצב חיבור...": [
+  "Loading connection status...",
+  "جارٍ تحميل حالة الاتصال..."
+ ],
+ "הפרסום לרשתות עדיין לא הופעל בעסק הזה": [
+  "Social publishing isn't enabled for this business yet",
+  "النشر على الشبكات الاجتماعية غير مفعّل لهذه المنشأة بعد"
+ ],
+ "אפשר כבר לכתוב פוסטים, לראות תצוגה מקדימה ולשמור טיוטות. החיבור לפייסבוק ולאינסטגרם יופעל אחרי שתוגדר אפליקציית Meta של iCaffeOS.": [
+  "You can already write posts, preview them and save drafts. Connecting Facebook and Instagram will be enabled once the iCaffeOS Meta app is set up.",
+  "يمكنك الآن كتابة المنشورات ومعاينتها وحفظ المسودات. سيتم تفعيل الربط مع فيسبوك وإنستغرام بعد إعداد تطبيق Meta الخاص بـ iCaffeOS."
+ ],
+ "שירות הפרסום לא זמין כרגע": [
+  "The publishing service is unavailable right now",
+  "خدمة النشر غير متاحة حاليًا"
+ ],
+ "לא הצלחנו להגיע לשרת הפרסום. הטיוטות נשמרות במכשיר.": [
+  "We couldn't reach the publishing server. Drafts are saved on this device.",
+  "تعذّر الوصول إلى خادم النشر. المسودات محفوظة على هذا الجهاز."
+ ],
+ "ממתין להגדרת אפליקציית Meta בשרת": [
+  "Waiting for the Meta app to be configured on the server",
+  "بانتظار إعداد تطبيق Meta على الخادم"
+ ],
+ "חסר בשרת:": [
+  "Missing on the server:",
+  "ناقص في الخادم:"
+ ],
+ "החיבור פג או בוטל בפייסבוק. צריך להתחבר מחדש.": [
+  "The connection expired or was revoked on Facebook. Please reconnect.",
+  "انتهت صلاحية الاتصال أو أُلغي في فيسبوك. يجب إعادة الاتصال."
+ ],
+ "עוד לא חיברתם דף פייסבוק": [
+  "No Facebook Page connected yet",
+  "لم تربطوا صفحة فيسبوك بعد"
+ ],
+ "דף פייסבוק עסקי שיש לכם בו הרשאה ליצור תוכן.": [
+  "A Facebook business Page where you can create content.",
+  "صفحة فيسبوك تجارية لديكم صلاحية إنشاء محتوى فيها."
+ ],
+ "לאינסטגרם: חשבון מקצועי (עסקי או יוצר) שמקושר לדף.": [
+  "For Instagram: a professional (business or creator) account linked to the Page.",
+  "لإنستغرام: حساب احترافي (تجاري أو صانع محتوى) مرتبط بالصفحة."
+ ],
+ "מפרסמים לדף בלבד. פרסום לקבוצות חסום.": [
+  "Posts go to the Page only. Posting to groups is blocked.",
+  "النشر على الصفحة فقط. النشر في المجموعات محظور."
+ ],
+ "חיבור פייסבוק / אינסטגרם": [
+  "Connect Facebook / Instagram",
+  "ربط فيسبوك / إنستغرام"
+ ],
+ "בחרו את הדף שאליו נפרסם": [
+  "Choose the Page to publish to",
+  "اختاروا الصفحة التي سننشر عليها"
+ ],
+ "מחובר לדף {0}": [
+  "Connected to the Page {0}",
+  "متصل بالصفحة {0}"
+ ],
+ "אין חשבון אינסטגרם מקושר": [
+  "No linked Instagram account",
+  "لا يوجد حساب إنستغرام مرتبط"
+ ],
+ "בדיקת חיבור": [
+  "Check connection",
+  "فحص الاتصال"
+ ],
+ "ניתוק": [
+  "Disconnect",
+  "قطع الاتصال"
+ ],
+ "מצב הדמיה · בלי Meta אמיתי": [
+  "Demo mode · no real Meta",
+  "وضع المحاكاة · بدون Meta حقيقي"
+ ],
+ "רענון": [
+  "Refresh",
+  "تحديث"
+ ],
+ "כאן יופיע הטקסט של הפוסט...": [
+  "Your post text will appear here...",
+  "سيظهر نص المنشور هنا..."
+ ],
+ "עכשיו": [
+  "Just now",
+  "الآن"
+ ],
+ "לאינסטגרם צריך תמונה.": [
+  "Instagram needs an image.",
+  "إنستغرام يحتاج إلى صورة."
+ ],
+ "בחרו רשת כדי לראות תצוגה מקדימה": [
+  "Choose a network to see a preview",
+  "اختاروا شبكة لرؤية المعاينة"
+ ],
+ "אפשר להעלות רק תמונה.": [
+  "Only images can be uploaded.",
+  "يمكن رفع الصور فقط."
+ ],
+ "הטיוטה נשמרה במכשיר.": [
+  "Draft saved on this device.",
+  "تم حفظ المسودة على هذا الجهاز."
+ ],
+ "העלאת התמונה נכשלה.": [
+  "Image upload failed.",
+  "فشل رفع الصورة."
+ ],
+ "פייסבוק": [
+  "Facebook",
+  "فيسبوك"
+ ],
+ "אינסטגרם": [
+  "Instagram",
+  "إنستغرام"
+ ],
+ "הפרסום נכשל.": [
+  "Publishing failed.",
+  "فشل النشر."
+ ],
+ "פרסום לרשתות": [
+  "Social publishing",
+  "النشر على الشبكات"
+ ],
+ "פוסטים לפייסבוק ולאינסטגרם של העסק, עם תצוגה מקדימה ואישור לפני פרסום": [
+  "Posts for the business's Facebook and Instagram, with a preview and approval before publishing",
+  "منشورات لفيسبوك وإنستغرام الخاصين بالمنشأة، مع معاينة وموافقة قبل النشر"
+ ],
+ "הדפדפן חסם את החלון הקופץ. אפשרו חלונות קופצים ונסו שוב.": [
+  "The browser blocked the pop-up. Allow pop-ups and try again.",
+  "حظر المتصفح النافذة المنبثقة. اسمحوا بالنوافذ المنبثقة وحاولوا مجددًا."
+ ],
+ "הדף נבחר.": [
+  "Page selected.",
+  "تم اختيار الصفحة."
+ ],
+ "הבחירה נכשלה.": [
+  "Selection failed.",
+  "فشل الاختيار."
+ ],
+ "החיבור תקין.": [
+  "Connection is OK.",
+  "الاتصال سليم."
+ ],
+ "הבדיקה נכשלה.": [
+  "Check failed.",
+  "فشل الفحص."
+ ],
+ "לנתק את פייסבוק ואינסטגרם? הטוקנים יימחקו מהשרת.": [
+  "Disconnect Facebook and Instagram? The tokens will be deleted from the server.",
+  "قطع الاتصال بفيسبوك وإنستغرام؟ سيتم حذف الرموز من الخادم."
+ ],
+ "פוסט חדש": [
+  "New post",
+  "منشور جديد"
+ ],
+ "מה חדש בבית הקפה? למשל: מאפה חדש, מבצע בוקר או אירוע ערב": [
+  "What's new at the café? E.g. a new pastry, a breakfast deal or an evening event",
+  "ما الجديد في المقهى؟ مثلًا: معجنات جديدة، عرض صباحي أو أمسية خاصة"
+ ],
+ "החלפת תמונה": [
+  "Replace image",
+  "استبدال الصورة"
+ ],
+ "הוספת תמונה": [
+  "Add image",
+  "إضافة صورة"
+ ],
+ "הסרה": [
+  "Remove",
+  "إزالة"
+ ],
+ "תיאור התמונה (לנגישות)": [
+  "Image description (accessibility)",
+  "وصف الصورة (لإمكانية الوصول)"
+ ],
+ "לפרסם עכשיו": [
+  "Publish now",
+  "النشر الآن"
+ ],
+ "לתזמן": [
+  "Schedule",
+  "جدولة"
+ ],
+ "צריך לחבר דף פייסבוק לפני פרסום": [
+  "Connect a Facebook Page before publishing",
+  "يجب ربط صفحة فيسبوك قبل النشر"
+ ],
+ "תזמון פוסט": [
+  "Schedule post",
+  "جدولة المنشور"
+ ],
+ "פרסום": [
+  "Publish",
+  "نشر"
+ ],
+ "שמירת טיוטה": [
+  "Save draft",
+  "حفظ مسودة"
+ ],
+ "תצוגה מקדימה": [
+  "Preview",
+  "معاينة"
+ ],
+ "היסטוריית פוסטים": [
+  "Post history",
+  "سجل المنشورات"
+ ],
+ "לבטל את הפוסט המתוזמן? הוא לא יתפרסם.": [
+  "Cancel the scheduled post? It won't be published.",
+  "إلغاء المنشور المجدول؟ لن يتم نشره."
+ ],
+ "ביטול תזמון": [
+  "Cancel schedule",
+  "إلغاء الجدولة"
+ ],
+ "עוד לא פורסמו פוסטים.": [
+  "No posts published yet.",
+  "لم يتم نشر أي منشورات بعد."
+ ],
+ "ההיסטוריה תופיע כאן אחרי חיבור הדף.": [
+  "History will appear here once the Page is connected.",
+  "سيظهر السجل هنا بعد ربط الصفحة."
+ ],
+ "טיוטות במכשיר": [
+  "Drafts on this device",
+  "المسودات على هذا الجهاز"
+ ],
+ "מחיקת טיוטה": [
+  "Delete draft",
+  "حذف المسودة"
+ ],
+ "אין טיוטות שמורות.": [
+  "No saved drafts.",
+  "لا توجد مسودات محفوظة."
+ ],
+ "לאשר פרסום?": [
+  "Approve publishing?",
+  "تأكيد النشر؟"
+ ],
+ "הפוסט יתוזמן ל-{0} ב: {1}": [
+  "The post will be scheduled for {0} on: {1}",
+  "سيُجدول المنشور إلى {0} على: {1}"
+ ],
+ "הפוסט יפורסם עכשיו ב: {0}": [
+  "The post will be published now on: {0}",
+  "سيُنشر المنشور الآن على: {0}"
+ ],
+ "כן, לפרסם": [
+  "Yes, publish",
+  "نعم، انشر"
+ ],
+ "בחרו לפחות רשת אחת.": [
+  "Choose at least one network.",
+  "اختاروا شبكة واحدة على الأقل."
+ ],
+ "באינסטגרם עד {0} תווים.": [
+  "Instagram allows up to {0} characters.",
+  "إنستغرام يسمح حتى {0} حرفًا."
+ ],
+ "באינסטגרם עד {0} האשטגים.": [
+  "Instagram allows up to {0} hashtags.",
+  "إنستغرام يسمح حتى {0} وسمًا."
+ ],
+ "הפוסט ריק.": [
+  "The post is empty.",
+  "المنشور فارغ."
+ ],
+ "פרסום לקבוצות פייסבוק חסום.": [
+  "Posting to Facebook groups is blocked.",
+  "النشر في مجموعات فيسبوك محظور."
+ ],
+ "בחרו מועד לתזמון.": [
+  "Choose a time to schedule.",
+  "اختاروا موعدًا للجدولة."
+ ],
+ "בפייסבוק מתזמנים לפחות 11 דקות קדימה.": [
+  "Facebook posts must be scheduled at least 11 minutes ahead.",
+  "يجب جدولة منشورات فيسبوك قبل 11 دقيقة على الأقل."
+ ],
+ "אפשר לתזמן עד 30 יום קדימה.": [
+  "You can schedule up to 30 days ahead.",
+  "يمكن الجدولة حتى 30 يومًا مقدمًا."
+ ],
+ "פורסם": [
+  "Published",
+  "نُشر"
+ ],
+ "מתוזמן": [
+  "Scheduled",
+  "مجدول"
+ ],
+ "בתור": [
+  "Queued",
+  "في الطابور"
+ ],
+ "סה\"כ קניות": [
+  "Total spend",
+  "إجمالي المشتريات"
+ ],
+ "ביקור אחרון": [
+  "Last visit",
+  "آخر زيارة"
+ ],
+ "ניקובי מועדון": [
+  "Club stamps",
+  "أختام النادي"
+ ],
+ "הצטרף": [
+  "Joined",
+  "انضم"
+ ],
+ "חברי מועדון": [
+  "Club members",
+  "أعضاء النادي"
+ ],
+ "פעילים ב-30 יום": [
+  "Active in 30 days",
+  "نشطون خلال 30 يومًا"
+ ],
+ "חיפוש לפי שם או טלפון...": [
+  "Search by name or phone...",
+  "البحث بالاسم أو الهاتف..."
+ ],
+ "הכי הרבה הזמנות": [
+  "Most orders",
+  "الأكثر طلبات"
+ ],
+ "הכי הרבה קניות": [
+  "Highest spend",
+  "الأعلى مشتريات"
+ ],
+ "טוען לקוחות...": [
+  "Loading customers...",
+  "جارٍ تحميل الزبائن..."
+ ],
+ "שגיאה בטעינת הלקוחות:": [
+  "Error loading customers:",
+  "خطأ في تحميل الزبائن:"
+ ],
+ "לא נמצאו לקוחות": [
+  "No customers found",
+  "لم يتم العثور على زبائن"
+ ],
+ "מוצגים 500 הראשונים מתוך {0}. אפשר לייצא את כולם ל-CSV.": [
+  "Showing the first 500 of {0}. You can export all of them to CSV.",
+  "يتم عرض أول 500 من أصل {0}. يمكن تصدير الجميع إلى CSV."
+ ],
+ "ניהול והגדרות": [
+  "Management & settings",
+  "الإدارة والإعدادات"
+ ],
+ "הזמנות, לקוחות, דוחות, עובדים וחיבורים": [
+  "Orders, customers, reports, staff and connections",
+  "الطلبات، الزبائن، التقارير، الموظفون والاتصالات"
+ ],
+ "פייסבוק ואינסטגרם 📣": [
+  "Facebook & Instagram 📣",
+  "فيسبوك وإنستغرام 📣"
  ]
 }

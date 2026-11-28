@@ -13,8 +13,8 @@ import { tr, trJsx } from '@/lib/i18n/tr';
 const AVAILABLE_APPS = [
   {
     id: 'manager',
-    name: 'קוקפיט (Dashboard)',
-    description: tr("מכירות, מפריט, מלאי ומשימות"),
+    name: 'פרסום לרשתות',
+    description: tr("פייסבוק ואינסטגרם 📣"),
     icon: BarChart3,
     color: 'purple',
     minAccessLevel: null // Available to all

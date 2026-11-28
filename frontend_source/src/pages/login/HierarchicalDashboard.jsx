@@ -13,8 +13,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
     Coffee, Monitor, ChefHat, Package, BarChart3, Palette,
     Lock, ShieldAlert, Settings, LogOut, AlertTriangle, UserCircle,
-    Clock, CheckCircle, MonitorPlay, Smartphone, Layout, Music, Database, QrCode, Hotel, Building
-} from 'lucide-react';
+    Clock, CheckCircle, MonitorPlay, Smartphone, Layout, Music, Database, QrCode, Hotel, Building, Megaphone } from 'lucide-react';
 import HeroCard from '../../components/HeroCard';
 import { PosWireframe, KdsWireframe } from '../../components/DashboardWireframes';
 import PinCodeModal from '../../components/PinCodeModal';
@@ -92,7 +91,8 @@ const HierarchicalDashboard = () => {
     };
 
     const handleNavigation = (route, modeName) => {
-        setMode(modeName || route.replace('/', ''));
+        // modeName === null: open a screen without changing the device mode (e.g. /social)
+        if (modeName !== null) setMode(modeName || route.replace('/', ''));
         navigate(route);
     };
 
@@ -359,10 +359,10 @@ const HierarchicalDashboard = () => {
                         </motion.button>
                     )}
 
-                    {/* Advanced Info - PIN Protected */}
+                    {/* Social publishing - PIN Protected (replaces the old "advanced info" cockpit; its data moved to owner-settings tabs) */}
                     {isAppVisible('manager') && (
                         <motion.button
-                            onClick={() => handleAdminFeature('/data-manager-interface', tr("הקוקפיט (מידע מתקדם)"), 'manager')}
+                            onClick={() => handleAdminFeature('/social', tr("פרסום לרשתות"), null)}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.5, duration: 0.5 }}
@@ -388,11 +388,11 @@ const HierarchicalDashboard = () => {
                             <div className="relative z-10" dir={uiDir()}>
                                 <div className="flex items-center justify-between mb-3">
                                     <div className="w-12 h-12 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl flex items-center justify-center shadow-lg shadow-teal-400/30 group-hover:rotate-[-6deg] transition-transform duration-300">
-                                        <BarChart3 size={24} className="text-white" />
+                                        <Megaphone size={24} className="text-white" />
                                     </div>
                                 </div>
-                                <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-black text-slate-800`}>{tr("מידע מתקדם")}</h3>
-                                <p className="text-[10px] text-slate-400 font-bold mt-1">{tr("דוחות וסטטיסטיקות 📊")}</p>
+                                <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-black text-slate-800`}>{tr("פרסום לרשתות")}</h3>
+                                <p className="text-[10px] text-slate-400 font-bold mt-1">{tr("פייסבוק ואינסטגרם 📣")}</p>
 
                             </div>
                         </motion.button>

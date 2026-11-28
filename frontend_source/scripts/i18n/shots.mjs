@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const require = createRequire('/Users/rani/icaffeos-assistant/shots/node_modules/');
 const { chromium } = require('playwright-core');
 const EXE = process.env.HOME + '/Library/Caches/ms-playwright/chromium-1254/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing';
-const BASE = 'http://127.0.0.1:4391';
+const BASE = process.env.BASE || 'http://127.0.0.1:4391';
 const OUT = process.env.OUT || '/Users/rani/Projects/icaffeos-i18n/shots';
 const langs = (process.env.LANGS || 'en,ar').split(',');
 const only = process.argv[2] ? process.argv[2].split(',') : null;
@@ -27,6 +27,19 @@ const PAGES = [
   ['owner-settings', '/owner-settings', true, [], false],
   ['maya', '/maya', true, [], false],
 ];
+if (process.env.PAGESET === 'social') {
+  PAGES.length = 0;
+  PAGES.push(
+    ['home', '/mode-selection', true, [], false],
+    ['social', '/mode-selection', true, ['פרסום לרשתות'], true],
+    ['social-draft', '/social', true, ['type:☕ מאפה חדש בויטרינה! קרואסון פיסטוק טרי כל בוקר מ-7:00 #בוקרטוב #קפה'], true],
+    ['management-settings', '/owner-settings', true, [], false],
+    ['management-orders', '/owner-settings', true, ['הזמנות'], false],
+    ['management-customers', '/owner-settings', true, ['לקוחות'], false],
+    ['management-reports', '/owner-settings', true, ['דוחות'], false],
+    ['management-team', '/owner-settings', true, ['עובדים'], false],
+  );
+}
 const blocked = [];
 const browser = await chromium.launch({ executablePath: EXE, headless: true });
 for (const lang of langs) {
@@ -58,6 +71,7 @@ for (const lang of langs) {
       await page.goto(BASE + path, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForTimeout(6000);
       for (const c of clicks) {
+        if (c.startsWith('type:')) { await page.locator('textarea').first().fill(lang === 'he' ? c.slice(5) : (lang === 'en' ? '☕ New in the display case! Fresh pistachio croissant every morning from 7:00 #goodmorning #coffee' : '☕ جديد في الواجهة! كرواسون فستق طازج كل صباح من الساعة 7:00 #صباح_الخير #قهوة')); await page.waitForTimeout(800); continue; }
         const txt = c.startsWith('=') ? c.slice(1) : T(lang, c);
         await page.getByText(txt, { exact: true }).locator('visible=true').first().click({ timeout: 8000 });
         await page.waitForTimeout(6000);

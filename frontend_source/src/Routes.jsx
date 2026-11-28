@@ -29,6 +29,7 @@ import ConnectPage from "./pages/login/ConnectPage";
 import MenuOrderingInterface from './pages/menu-ordering-interface';
 import KdsScreen from './pages/kds';
 import DataManagerInterface from './pages/data-manager-interface';
+import SocialPublishing from './pages/social';
 import SuperAdminDashboard from './pages/super-admin';
 import SuperAdminPortal from './pages/super-admin/SuperAdminPortal';
 import DatabaseExplorer from './pages/super-admin/DatabaseExplorer';
@@ -141,6 +142,7 @@ const ProtectedRoute = ({ children }) => {
     '/owner-settings',
     '/hotel',
     '/data-manager-interface',
+    '/social',
     '/dexie-admin',
   ];
   const isDeviceModeExempt = DEVICE_MODE_EXEMPT.some(
@@ -348,6 +350,14 @@ const AppRoutes = () => {
 
       {/* Admin Utility - Fix Super Admin */}
       <Route path="/admin-fix-superadmin" element={<AdminFixSuperAdmin />} />
+
+      <Route path="/social" element={
+        <ProtectedRoute>
+          <ErrorBoundary>
+            <SocialPublishing />
+          </ErrorBoundary>
+        </ProtectedRoute>
+      } />
 
       <Route path="/data-manager-interface" element={
         <ProtectedRoute>
