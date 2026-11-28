@@ -22,19 +22,35 @@ const kdsStyles = `
 
   .cart-item-name {
 
-    font-size: 1rem; 
+    font-size: 0.875rem;
 
     font-weight: 700;
 
     color: #111827;
 
-    display: inline;
+    display: -webkit-box;
+
+    -webkit-box-orient: vertical;
+
+    -webkit-line-clamp: 2;
+
+    line-clamp: 2;
+
+    overflow: hidden;
+
+    overflow-wrap: anywhere;
+
+    word-break: break-word;
 
     margin-left: 6px;
 
-    line-height: 1.3;
+    line-height: 1.25;
 
     vertical-align: middle;
+
+    min-width: 0;
+
+    max-width: 100%;
 
   }
 

@@ -89,13 +89,13 @@ const CartItem = React.memo(({ item, onRemove, onEdit, onToggleDelay, isRestrict
         >
             {/* Right Side: Quantity + Name + Mods */}
             <div className="flex-1 flex flex-col items-start min-w-0">
-                <div className="flex items-center gap-[5px] w-full">
+                <div className="flex items-start gap-[5px] w-full min-w-0">
                     {item.quantity > 1 && (
                         <span className="bg-orange-100 text-orange-700 text-xs font-bold px-1 rounded border border-orange-200 shrink-0">
                             x{item.quantity}
                         </span>
                     )}
-                    <span className={`font-bold text-base truncate leading-tight ${item.isDelayed
+                    <span className={`dish-name flex-1 ${item.isDelayed
                         ? (isDarkMode ? 'text-amber-400' : 'text-amber-800')
                         : (isDarkMode ? 'text-slate-200' : 'text-gray-800')
                         }`}>

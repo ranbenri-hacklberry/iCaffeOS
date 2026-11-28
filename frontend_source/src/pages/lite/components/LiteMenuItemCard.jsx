@@ -78,8 +78,8 @@ const LiteMenuItemCard = ({ item, onAddToCart }) => {
                         </div>
                     )}
 
-                    <div className="flex items-baseline justify-between gap-3" dir="rtl">
-                        <h3 className="text-xl font-bold text-white leading-tight drop-shadow-lg truncate flex-1 tracking-wide">
+                    <div className="flex items-start justify-between gap-2" dir="rtl">
+                        <h3 className="dish-name flex-1 text-white drop-shadow-lg">
                             {item?.name}
                         </h3>
                         <div className="flex flex-col items-end shrink-0">

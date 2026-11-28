@@ -19,6 +19,14 @@ const localStorageMock = (function() {
 
 Object.defineProperty(window, 'localStorage', { value: localStorageMock });
 
+vi.mock('@/context/ThemeContext', () => ({
+    useTheme: () => ({ isDarkMode: false, toggleTheme: vi.fn() })
+}));
+
+vi.mock('@/hooks/useCachedImage', () => ({
+    useCachedImage: () => ({ displayUrl: '/api/placeholder/400/300' })
+}));
+
 // Mock Hooks
 vi.mock('@/context/AuthContext', () => ({
     useAuth: () => ({
@@ -117,6 +125,29 @@ describe('Menuitemcard Auto-Generated Tests', () => {
                 expect(btn).toBeInTheDocument();
                 console.log(`  Button ${i+1}: "${btn.textContent}" (Class: ${btn.className})`);
             });
+        }
+    });
+
+    it('wraps long dish names on two lines instead of a single-line truncate', () => {
+        const names = {
+            he: 'שוקו פרלינים בלגי עם קצפת וניל ביתית ועוגיות',
+            en: 'Belgian Praline Hot Chocolate with House Vanilla Whipped Cream',
+            ar: 'شوكولاتة ساخنة بالبرالين البلجيكي مع كريمة الفانيليا المنزلية'
+        };
+
+        for (const [lang, name] of Object.entries(names)) {
+            const { container, unmount } = render(
+                <MemoryRouter>
+                    <Component item={{ name, price: '₪22', image: '/api/placeholder/400/300' }} />
+                </MemoryRouter>
+            );
+            const heading = container.querySelector('h3');
+            expect(heading, `${lang} heading`).toBeTruthy();
+            expect(heading.textContent).toBe(name);
+            expect(heading.className).toContain('dish-name');
+            expect(heading.className).not.toContain('truncate');
+            expect(heading.className).not.toMatch(/text-xl/);
+            unmount();
         }
     });
 });

@@ -283,3 +283,19 @@ body {
 .animate-pulse-red {
   animation: pulse-red 2s infinite;
 }
+
+/* POS dish names: smaller type, wrap 2 lines, ellipsis only if still overflowing */
+.dish-name {
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

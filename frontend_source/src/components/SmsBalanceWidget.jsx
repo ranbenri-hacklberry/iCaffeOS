@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { MessageSquare, ExternalLink } from 'lucide-react';
 import { getSmsBalance } from '@/services/smsService';
 
-const SmsBalanceWidget = () => {
+const SmsBalanceWidget = ({ variant = 'dark', label = 'יתרת הודעות' }) => {
     const [balance, setBalance] = useState(null);
     const [loading, setLoading] = useState(true);
+    const light = variant === 'light';
 
     useEffect(() => {
         // Initial Fetch
@@ -19,18 +20,22 @@ const SmsBalanceWidget = () => {
         return () => window.removeEventListener('sms-balance-updated', handleUpdate);
     }, []);
 
-    if (loading) return <div className="h-6 w-24 bg-white/5 rounded-full animate-pulse mx-auto mb-3" />;
+    if (loading) return <div className={`h-6 w-24 rounded-full animate-pulse mx-auto mb-3 ${light ? 'bg-slate-200' : 'bg-white/5'}`} />;
 
     return (
         <a
             href="https://itnewsletter.itnewsletter.co.il/app/login.html"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white px-3 py-1.5 rounded-full transition-all text-sm mb-3 group border border-white/5 hover:border-white/20"
+            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full transition-all text-sm mb-3 group border ${
+                light
+                    ? 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    : 'bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border-white/5 hover:border-white/20'
+            }`}
         >
-            <MessageSquare size={14} className={balance < 50 ? "text-red-400" : "text-emerald-400"} />
+            <MessageSquare size={14} className={balance < 50 ? "text-red-400" : (light ? "text-emerald-600" : "text-emerald-400")} />
             <span className="font-medium">
-                יתרת הודעות: <span className={balance < 50 ? "text-red-400 font-bold" : "text-emerald-400 font-bold"}>{balance !== null ? balance : '---'}</span>
+                {label}: <span className={balance < 50 ? "text-red-500 font-bold" : (light ? "text-emerald-700 font-bold" : "text-emerald-400 font-bold")}>{balance !== null ? balance : '---'}</span>
             </span>
             <ExternalLink size={12} className="opacity-50 group-hover:opacity-100 transition-opacity" />
         </a>

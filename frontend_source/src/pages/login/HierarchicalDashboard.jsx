@@ -1,8 +1,6 @@
 /**
- * Hierarchical Smart Dashboard - 3-Tier Mode Selection
- * Tier 1: Hero Cards (POS, KDS) with Live Data
- * Tier 2: Action Cards (Preps, Inventory, Advanced, Menu)
- * Tier 3: Admin Row (Compact Icons)
+ * Home launcher (direction 1, light refined): large POS / KDS / iMusic tiles,
+ * management actions below, muted pastels, blurred business photos.
  */
 
 import React, { useState, useEffect } from 'react';
@@ -11,19 +9,155 @@ import { useAuth } from '../../context/AuthContext';
 import { useDashboardLiveData } from '../../hooks/useDashboardLiveData';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-    Coffee, Monitor, ChefHat, Package, BarChart3, Palette,
-    Lock, ShieldAlert, Settings, LogOut, AlertTriangle, UserCircle,
-    Clock, CheckCircle, MonitorPlay, Smartphone, Layout, Music, Database, QrCode, Hotel, Building
+    ChefHat, Package, BarChart3, Palette,
+    Lock, ShieldAlert, Settings, LogOut, UserCircle,
+    Clock, MonitorPlay, Smartphone, Layout, Music, Database, QrCode, Hotel, Building
 } from 'lucide-react';
-import HeroCard from '../../components/HeroCard';
-import { PosWireframe, KdsWireframe } from '../../components/DashboardWireframes';
 import PinCodeModal from '../../components/PinCodeModal';
 import SmsBalanceWidget from '../../components/SmsBalanceWidget';
+import HomeStationTile, { HomeActionCard } from '../../components/HomeStationTile';
+import { useVenueAtmosphereImages } from '../../hooks/useVenueAtmosphereImages';
+import { useTranslation } from 'react-i18next';
+
+
+const HOME_COPY = {
+    he: {
+        hello: 'שלום',
+        posSub: 'הזמנות ותשלום',
+        connected: 'מחובר',
+        kdsSub: 'מסך מטבח',
+        preparing: 'בהכנה',
+        loading: 'טוען...',
+        musicSub: 'ניהול אווירה ופלייליסטים',
+        playing: 'מתנגן',
+        activeCount: 'פעילות',
+        tasks: 'הכנות/משימות',
+        opening: 'פתיחה',
+        preps: 'הכנות',
+        closing: 'סגירה',
+        inventory: 'ניהול מלאי',
+        stockOk: 'מלאי תקין',
+        stockLow: 'מתחת למינימום',
+        advanced: 'מידע מתקדם',
+        reports: 'דוחות וסטטיסטיקות',
+        menu: 'עריכת תפריט',
+        menuSub: 'פריטים וקטגוריות',
+        cockpit: 'הקוקפיט',
+        cockpitSub: 'ניהול מלא מהנייד',
+        profile: 'הגדרות פרופיל',
+        qr: 'QR Code הגדרות רשת',
+        hotelStaff: 'לוח בקרה למלון',
+        hotelAdmin: 'ניהול מלון (מנהלים)',
+        settings: 'הגדרות מערכת',
+        logout: 'התנתק',
+        dbSync: 'סנכרון מסד נתונים',
+        superAdmin: 'Super Admin',
+        sms: 'יתרת הודעות',
+        qrTitle: 'QR קוד הגדרות מכשיר',
+        qrHelp: 'סרוק את ה-QR קוד באמצעות אפליקציית הטאבלט/טלפון כדי להגדיר חיבור רשת אוטומטי לעסק.',
+        close: 'סגור',
+        sudo: 'מצב מנהל זמני',
+        kitchenLine: (active, ready) => `${active} בהכנה`,
+        activeLine: (n) => `${n} פעילות`,
+        lowStock: (n) => `${n} מתחת למינימום`,
+        openCount: (n) => `${n}`,
+    },
+    en: {
+        hello: 'Hello',
+        posSub: 'Orders and payment',
+        connected: 'Connected',
+        kdsSub: 'Kitchen display',
+        preparing: 'in prep',
+        loading: 'Loading...',
+        musicSub: 'Ambience and playlists',
+        playing: 'Playing',
+        activeCount: 'active',
+        tasks: 'Prep / tasks',
+        opening: 'opening',
+        preps: 'prep',
+        closing: 'closing',
+        inventory: 'Inventory',
+        stockOk: 'Stock is good',
+        stockLow: 'below minimum',
+        advanced: 'Advanced info',
+        reports: 'Reports and stats',
+        menu: 'Menu editor',
+        menuSub: 'Items and categories',
+        cockpit: 'Cockpit',
+        cockpitSub: 'Full management on mobile',
+        profile: 'Profile settings',
+        qr: 'Network QR settings',
+        hotelStaff: 'Hotel staff board',
+        hotelAdmin: 'Hotel management',
+        settings: 'System settings',
+        logout: 'Sign out',
+        dbSync: 'Database sync',
+        superAdmin: 'Super Admin',
+        sms: 'SMS balance',
+        qrTitle: 'Device setup QR code',
+        qrHelp: 'Scan this QR code with the tablet or phone app to set up an automatic network connection for the business.',
+        close: 'Close',
+        sudo: 'Temporary manager mode',
+        kitchenLine: (active, ready) => `${active} in prep`,
+        activeLine: (n) => `${n} active`,
+        lowStock: (n) => `${n} below minimum`,
+        openCount: (n) => `${n}`,
+    },
+    ar: {
+        hello: 'مرحبا',
+        posSub: 'الطلبات والدفع',
+        connected: 'متصل',
+        kdsSub: 'شاشة المطبخ',
+        preparing: 'قيد التحضير',
+        loading: 'جارٍ التحميل...',
+        musicSub: 'الأجواء وقوائم التشغيل',
+        playing: 'قيد التشغيل',
+        activeCount: 'نشطة',
+        tasks: 'التحضيرات والمهام',
+        opening: 'افتتاح',
+        preps: 'تحضيرات',
+        closing: 'إغلاق',
+        inventory: 'إدارة المخزون',
+        stockOk: 'المخزون سليم',
+        stockLow: 'تحت الحد الأدنى',
+        advanced: 'معلومات متقدمة',
+        reports: 'تقارير وإحصاءات',
+        menu: 'تعديل القائمة',
+        menuSub: 'أصناف وفئات',
+        cockpit: 'لوحة القيادة',
+        cockpitSub: 'إدارة كاملة من الجوال',
+        profile: 'إعدادات الملف',
+        qr: 'إعدادات شبكة QR',
+        hotelStaff: 'لوحة الفندق',
+        hotelAdmin: 'إدارة الفندق',
+        settings: 'إعدادات النظام',
+        logout: 'تسجيل الخروج',
+        dbSync: 'مزامنة قاعدة البيانات',
+        superAdmin: 'Super Admin',
+        sms: 'رصيد الرسائل',
+        qrTitle: 'رمز QR لإعدادات الجهاز',
+        qrHelp: 'امسح رمز QR بتطبيق الجهاز اللوحي أو الهاتف لإعداد اتصال الشبكة تلقائياً للنشاط.',
+        close: 'إغلاق',
+        sudo: 'وضع مدير مؤقت',
+        kitchenLine: (active, ready) => `${active} قيد التحضير`,
+        activeLine: (n) => `${n} نشطة`,
+        lowStock: (n) => `${n} تحت الحد الأدنى`,
+        openCount: (n) => `${n}`,
+    },
+};
 
 const HierarchicalDashboard = () => {
     const navigate = useNavigate();
     const { currentUser, setMode, logout } = useAuth();
     const liveData = useDashboardLiveData(currentUser?.business_id);
+    const photos = useVenueAtmosphereImages(currentUser?.business_id);
+    const { i18n } = useTranslation();
+    const lang = ((i18n?.language || localStorage.getItem('i18nextLng') || 'he').split('-')[0] || 'he').toLowerCase();
+    const loc = ['he', 'en', 'ar'].includes(lang) ? lang : 'he';
+    const dir = loc === 'en' ? 'ltr' : 'rtl';
+    const t = HOME_COPY[loc];
+    const photoAt = (i) => (photos.length ? photos[i % photos.length] : null);
+
 
     const [pinModal, setPinModal] = useState({ isOpen: false, targetRoute: null, featureName: '' });
     const [sudoAccess, setSudoAccess] = useState(null); // Temporary admin access
@@ -130,86 +264,97 @@ const HierarchicalDashboard = () => {
         ? rawName
         : (currentUser?.business_name || 'iCaffe');
 
+
+    const kdsSubtitle = !liveData.loading
+        ? `${t.kdsSub} · ${t.kitchenLine(liveData.kds.activeOrders, liveData.kds.readyOrders)}`
+        : t.loading;
+    const kdsStats = !liveData.loading
+        ? t.activeLine(liveData.kds.activeOrders + liveData.kds.readyOrders)
+        : t.loading;
+
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4 sm:p-6 font-heebo" dir="rtl">
-            <div className="max-w-7xl w-full">
-                {/* Header */}
+        <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex items-center justify-center p-4 sm:p-6 font-heebo relative overflow-hidden" dir={dir}>
+            {photoAt(0) && (
+                <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+                    <img
+                        src={photoAt(0)}
+                        alt=""
+                        className="w-full h-full object-cover scale-110"
+                        style={{ filter: 'blur(36px) saturate(0.6) brightness(1.08)', opacity: 0.28 }}
+                    />
+                    <div className="absolute inset-0 bg-[#F8FAFC]/82" />
+                </div>
+            )}
+
+            <div className="relative max-w-7xl w-full">
                 <div className="text-center mb-4 sm:mb-8">
-                    <h1 className="text-2xl sm:text-3xl font-black text-white mb-2">
-                        שלום, {displayName} 👋
+                    <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+                        {t.hello}, {displayName}
                     </h1>
-                    <SmsBalanceWidget />
-                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-500/20 border border-green-500/30 rounded-full">
-                        <span className="w-2 h-2 rounded-full bg-green-400 shadow-[0_0_8px_rgba(34,197,94,0.6)] animate-pulse" />
-                        <span className="text-sm font-bold text-green-400">
+                    <SmsBalanceWidget variant="light" label={t.sms} />
+                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 border border-emerald-200/80 rounded-full">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                        <span className="text-sm font-bold text-emerald-800">
                             {currentUser?.business_name || 'iCaffe'}
                         </span>
                     </div>
 
-                    {/* Sudo Access Indicator */}
                     {sudoAccess && (
                         <motion.div
-                            // 1. כניסה חלקה (Entrance Only) - Removed 'y' to prevent screen jumping
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ duration: 0.4 }}
-                            className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 bg-amber-500/20 border border-amber-500/30 rounded-full"
+                            className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 bg-amber-50 border border-amber-200/80 rounded-full"
                         >
-                            <ShieldAlert size={14} className="text-amber-400" />
-                            <span className="text-xs font-bold text-amber-400">
-                                Sudo Mode: {sudoAccess.name}
+                            <ShieldAlert size={14} className="text-amber-600" />
+                            <span className="text-xs font-bold text-amber-800">
+                                {t.sudo}: {sudoAccess.name}
                             </span>
                         </motion.div>
                     )}
                 </div>
 
-                {/* ========== TIER 1: HERO CARDS ========== */}
-                <div className={`grid gap-4 sm:gap-8 mb-4 sm:mb-8 grid-cols-1 md:grid-cols-3`}>
-                    {/* Manager Cockpit - FIRST ON MOBILE */}
+                <div className="grid gap-4 sm:gap-6 mb-4 sm:mb-8 grid-cols-1 md:grid-cols-3">
                     {isMobile && isAppVisible('manager') && (
-                        <HeroCard
-                            title="הקוקפיט"
-                            subtitle="ניהול מלא מהנייד 🚀"
+                        <HomeStationTile
+                            title={t.cockpit}
+                            subtitle={t.cockpitSub}
                             icon={Layout}
-                            Pattern={() => (
-                                <div className="absolute inset-0 flex items-center justify-center opacity-10">
-                                    <Monitor size={120} />
-                                </div>
-                            )}
-                            gradient="bg-gradient-to-br from-amber-400 via-orange-500 to-amber-600"
-                            stats="Online"
+                            tone="cockpit"
+                            imageUrl={photoAt(0)}
+                            stats={t.connected}
                             delay={0.05}
-                            onClick={() => handleNavigation('/data-manager-interface', 'manager')}
                             compact={isMobile}
+                            dir={dir}
+                            onClick={() => handleNavigation('/data-manager-interface', 'manager')}
                         />
                     )}
 
-                    {/* POS - Hero Card (HIDDEN ON MOBILE per user request) */}
                     {!isMobile && isAppVisible('kiosk') && (
-                        <HeroCard
+                        <HomeStationTile
                             title="POS"
-                            subtitle="מערכת הזמנות ותשלום"
+                            subtitle={t.posSub}
                             icon={MonitorPlay}
-                            Pattern={PosWireframe}
-                            gradient="bg-gradient-to-br from-orange-400 via-red-500 to-pink-600"
-                            stats="Online"
+                            tone="pos"
+                            imageUrl={photoAt(0)}
+                            stats={t.connected}
                             delay={0.1}
+                            dir={dir}
                             onClick={() => handleNavigation('/?new=true', 'kiosk')}
                         />
                     )}
 
-
-                    {/* KDS/Service - Hero Card with Live Data */}
-                    {/* On mobile → navigate to /mobile-kds, on tablet/desktop → /kds */}
                     {isAppVisible('kds') && (
-                        <HeroCard
+                        <HomeStationTile
                             title="KDS"
-                            subtitle={!liveData.loading ? `מסך מטבח • ${liveData.kds.activeOrders} בהכנה` : "טוען..."}
+                            subtitle={kdsSubtitle}
                             icon={isMobile ? Smartphone : ChefHat}
-                            Pattern={KdsWireframe}
-                            gradient="bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600"
-                            stats={!liveData.loading ? `${liveData.kds.activeOrders + liveData.kds.readyOrders} פעילות` : "טוען..."}
+                            tone="kds"
+                            imageUrl={photoAt(1)}
+                            stats={kdsStats}
                             delay={0.2}
+                            compact={isMobile}
+                            dir={dir}
                             onClick={() => {
                                 if (isMobile) {
                                     setMode('kds');
@@ -218,319 +363,186 @@ const HierarchicalDashboard = () => {
                                     handleNavigation('/kds', 'kds');
                                 }
                             }}
-                            compact={isMobile}
                         />
                     )}
 
                     {isAppVisible('music') && (
-                        <HeroCard
+                        <HomeStationTile
                             title="iMusic"
-                            subtitle="ניהול אווירה ופלייליסטים"
+                            subtitle={t.musicSub}
                             icon={Music}
-                            Pattern={() => (
-                                <div className="absolute inset-0 flex items-center justify-center opacity-10">
-                                    <Coffee size={120} />
-                                </div>
-                            )}
-                            gradient="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500"
-                            stats="Active"
+                            tone="music"
+                            imageUrl={photoAt(2)}
+                            stats={t.playing}
                             delay={0.3}
-                            onClick={() => handleNavigation('/music', 'music')}
                             compact={isMobile}
+                            dir={dir}
+                            onClick={() => handleNavigation('/music', 'music')}
                         />
                     )}
                 </div>
 
-
-                {/* ========== TIER 2: ACTION CARDS ========== */}
                 <div className={`grid gap-3 sm:gap-4 mb-4 sm:mb-6 ${[isAppVisible('manager'), isAppVisible('prep'), isAppVisible('inventory'), isAppVisible('advanced'), isAppVisible('menu-editor')].filter(Boolean).length === 1
                     ? 'grid-cols-1'
                     : 'grid-cols-2 md:grid-cols-4'
                     }`}>
 
-
-
-
-
-                    {/* Preps/Tasks with Live Data */}
                     {isAppVisible('prep') && (
-                        <motion.button
+                        <HomeActionCard
+                            title={t.tasks}
+                            subtitle={!liveData.loading && liveData.tasks.openTasks > 0
+                                ? [liveData.tasks.opening > 0 ? `${liveData.tasks.opening} ${t.opening}` : null,
+                                   liveData.tasks.preps > 0 ? `${liveData.tasks.preps} ${t.preps}` : null,
+                                   liveData.tasks.closing > 0 ? `${liveData.tasks.closing} ${t.closing}` : null]
+                                    .filter(Boolean).join(' · ')
+                                : undefined}
+                            icon={ChefHat}
+                            tone="music"
+                            imageUrl={photoAt(3)}
+                            compact={isMobile}
+                            dir={dir}
+                            badge={!liveData.loading && liveData.tasks.openTasks > 0 ? (
+                                <><Clock size={12} />{t.openCount(liveData.tasks.openTasks)}</>
+                            ) : null}
                             onClick={() => handleNavigation('/prep', 'prep')}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.3, duration: 0.5 }}
-                            whileHover={{ scale: 1.04, y: -5 }}
-                            whileTap={{ scale: 0.96 }}
-                            className={`relative bg-gradient-to-br from-violet-50 via-white to-indigo-50 rounded-3xl ${isMobile ? 'p-4 min-h-[90px]' : 'p-5 min-h-[140px]'} shadow-md overflow-hidden border border-violet-100/60 group transition-all duration-300 hover:shadow-xl hover:shadow-violet-200/30`}
-                        >
-
-                            {/* Playful bubbles */}
-                            <div className="absolute -top-3 -right-3 w-14 h-14 bg-violet-200/40 rounded-full group-hover:scale-125 transition-transform duration-500" />
-                            <div className="absolute bottom-2 left-2 w-8 h-8 bg-indigo-200/30 rounded-full group-hover:translate-y-[-4px] transition-transform duration-700" />
-                            <div className="absolute top-1/2 -left-2 w-6 h-6 bg-purple-100/40 rounded-full" />
-
-                            <div className="relative z-10" dir="rtl">
-                                <div className="flex items-center justify-between mb-3">
-                                    <div className="w-12 h-12 bg-gradient-to-br from-violet-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-violet-400/30 group-hover:rotate-[-6deg] transition-transform duration-300">
-                                        <ChefHat size={24} className="text-white" />
-                                    </div>
-                                    {!liveData.loading && liveData.tasks.openTasks > 0 && (
-                                        <motion.div
-                                            initial={{ scale: 0 }}
-                                            animate={{ scale: 1 }}
-                                            className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-violet-600 to-indigo-600 rounded-full shadow-md"
-                                        >
-                                            <Clock size={13} className="text-violet-200" />
-                                            <span className="text-base font-black text-white leading-none">
-                                                {liveData.tasks.openTasks}
-                                            </span>
-                                        </motion.div>
-                                    )}
-                                </div>
-                                <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-black text-slate-800`}>הכנות/משימות</h3>
-
-                                {/* Breakdown tags */}
-                                {!liveData.loading && liveData.tasks.openTasks > 0 && (
-                                    <div className="flex flex-wrap gap-1 mt-2">
-                                        {liveData.tasks.opening > 0 && (
-                                            <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-full">{liveData.tasks.opening} פתיחה</span>
-                                        )}
-                                        {liveData.tasks.preps > 0 && (
-                                            <span className="text-[10px] font-bold text-violet-700 bg-violet-50 border border-violet-200/60 px-2 py-0.5 rounded-full">{liveData.tasks.preps} הכנות</span>
-                                        )}
-                                        {liveData.tasks.closing > 0 && (
-                                            <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/60 px-2 py-0.5 rounded-full">{liveData.tasks.closing} סגירה</span>
-                                        )}
-                                    </div>
-                                )}
-
-                            </div>
-                        </motion.button>
+                        />
                     )}
 
-                    {/* Inventory with Alert Badge */}
                     {isAppVisible('inventory') && (
-                        <motion.button
+                        <HomeActionCard
+                            title={t.inventory}
+                            subtitle={!liveData.loading && liveData.inventory.hasAlert
+                                ? t.lowStock(liveData.inventory.lowStockCount)
+                                : (!liveData.loading ? t.stockOk : undefined)}
+                            icon={Package}
+                            tone="kds"
+                            imageUrl={photoAt(4)}
+                            compact={isMobile}
+                            dir={dir}
                             onClick={() => handleNavigation('/inventory', 'inventory')}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.4, duration: 0.5 }}
-                            whileHover={{ scale: 1.04, y: -5 }}
-                            whileTap={{ scale: 0.96 }}
-                            className={`relative bg-gradient-to-br from-sky-50 via-white to-blue-50 rounded-3xl ${isMobile ? 'p-4 min-h-[90px]' : 'p-5 min-h-[140px]'} shadow-md overflow-hidden border border-sky-100/60 group transition-all duration-300 hover:shadow-xl hover:shadow-sky-200/30`}
-                        >
-
-                            {/* Playful bubbles */}
-                            <div className="absolute -top-3 -right-3 w-14 h-14 bg-sky-200/40 rounded-full group-hover:scale-125 transition-transform duration-500" />
-                            <div className="absolute bottom-2 left-2 w-8 h-8 bg-blue-200/30 rounded-full group-hover:translate-y-[-4px] transition-transform duration-700" />
-                            <div className="absolute top-1/2 -left-2 w-6 h-6 bg-cyan-100/40 rounded-full" />
-
-                            {/* Stock Alert Badge */}
-                            {!liveData.loading && liveData.inventory.hasAlert && (
-                                <div className="absolute top-3 left-3 z-20">
-                                    <motion.div
-                                        initial={{ scale: 0 }}
-                                        animate={{ scale: 1 }}
-                                        className="flex items-center gap-1 px-2.5 py-1 bg-red-500 rounded-full shadow-lg shadow-red-300/40"
-                                    >
-                                        <AlertTriangle size={12} className="text-white animate-pulse" />
-                                        <span className="text-xs font-black text-white">{liveData.inventory.lowStockCount}</span>
-                                    </motion.div>
-                                </div>
-                            )}
-
-                            <div className="relative z-10" dir="rtl">
-                                <div className="flex items-center justify-between mb-3">
-                                    <div className={`w-12 h-12 bg-gradient-to-br from-sky-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-sky-400/30 group-hover:rotate-[-6deg] transition-transform duration-300`}>
-                                        <Package size={24} className="text-white" />
-                                    </div>
-                                </div>
-                                <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-black text-slate-800`}>ניהול מלאי</h3>
-                                {!liveData.loading && liveData.inventory.hasAlert ? (
-                                    <p className="text-[10px] font-bold text-red-500 mt-1">{liveData.inventory.lowStockCount} מתחת למינימום ⚠️</p>
-                                ) : (
-                                    <div className="flex items-center gap-1.5 mt-1">
-                                        <CheckCircle size={10} className="text-emerald-500" />
-                                        <p className="text-[10px] text-emerald-600 font-bold">מלאי תקין 👍</p>
-                                    </div>
-                                )}
-                            </div>
-                        </motion.button>
+                        />
                     )}
 
-                    {/* Advanced Info - PIN Protected */}
                     {isAppVisible('manager') && (
-                        <motion.button
-                            onClick={() => handleAdminFeature('/data-manager-interface', 'הקוקפיט (מידע מתקדם)', 'manager')}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.5, duration: 0.5 }}
-                            whileHover={{ scale: 1.04, y: -5 }}
-                            whileTap={{ scale: 0.96 }}
-                            className={`relative bg-gradient-to-br from-teal-50 via-white to-cyan-50 rounded-3xl ${isMobile ? 'p-4 min-h-[90px]' : 'p-5 min-h-[140px]'} shadow-md overflow-hidden border border-teal-100/60 group transition-all duration-300 hover:shadow-xl hover:shadow-teal-200/30`}
-                        >
-
-                            {/* Lock Icon for Non-Admin */}
-                            {!isAdmin && !sudoAccess && (
-                                <div className="absolute top-3 left-3 z-20">
-                                    <div className="w-6 h-6 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center shadow-md shadow-amber-300/40">
-                                        <Lock size={12} className="text-white" />
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Playful bubbles */}
-                            <div className="absolute -top-3 -right-3 w-14 h-14 bg-teal-200/40 rounded-full group-hover:scale-125 transition-transform duration-500" />
-                            <div className="absolute bottom-2 left-2 w-8 h-8 bg-cyan-200/30 rounded-full group-hover:translate-y-[-4px] transition-transform duration-700" />
-                            <div className="absolute top-1/2 -left-2 w-6 h-6 bg-emerald-100/40 rounded-full" />
-
-                            <div className="relative z-10" dir="rtl">
-                                <div className="flex items-center justify-between mb-3">
-                                    <div className="w-12 h-12 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl flex items-center justify-center shadow-lg shadow-teal-400/30 group-hover:rotate-[-6deg] transition-transform duration-300">
-                                        <BarChart3 size={24} className="text-white" />
-                                    </div>
-                                </div>
-                                <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-black text-slate-800`}>מידע מתקדם</h3>
-                                <p className="text-[10px] text-slate-400 font-bold mt-1">דוחות וסטטיסטיקות 📊</p>
-
-                            </div>
-                        </motion.button>
+                        <HomeActionCard
+                            title={t.advanced}
+                            subtitle={t.reports}
+                            icon={BarChart3}
+                            tone="kds"
+                            imageUrl={photoAt(5)}
+                            compact={isMobile}
+                            dir={dir}
+                            lock={!isAdmin && !sudoAccess ? <Lock size={12} /> : null}
+                            onClick={() => handleAdminFeature('/data-manager-interface', t.advanced, 'manager')}
+                        />
                     )}
 
-                    {/* Menu Editor - Admin Locked */}
                     {isAppVisible('menu-editor') && (
-                        <motion.button
-                            onClick={() => handleAdminFeature('/menu-editor', 'עריכת תפריט', 'menu-editor')}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.6, duration: 0.5 }}
-                            whileHover={{ scale: 1.04, y: -5 }}
-                            whileTap={{ scale: 0.96 }}
-                            className={`relative bg-gradient-to-br from-rose-50 via-white to-pink-50 rounded-3xl ${isMobile ? 'p-4 min-h-[90px]' : 'p-5 min-h-[140px]'} shadow-md overflow-hidden border border-rose-100/60 group transition-all duration-300 hover:shadow-xl hover:shadow-rose-200/30`}
-                        >
-
-                            {/* Playful bubbles */}
-                            <div className="absolute -top-3 -right-3 w-14 h-14 bg-rose-200/40 rounded-full group-hover:scale-125 transition-transform duration-500" />
-                            <div className="absolute bottom-2 left-2 w-8 h-8 bg-pink-200/30 rounded-full group-hover:translate-y-[-4px] transition-transform duration-700" />
-                            <div className="absolute top-1/2 -left-2 w-6 h-6 bg-fuchsia-100/40 rounded-full" />
-
-                            {/* Lock Icon for Non-Admin */}
-                            {!isAdmin && !sudoAccess && (
-                                <div className="absolute top-3 left-3 z-20">
-                                    <div className="w-6 h-6 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center shadow-md shadow-amber-300/40">
-                                        <Lock size={12} className="text-white" />
-                                    </div>
-                                </div>
-                            )}
-
-                            <div className="relative z-10" dir="rtl">
-                                <div className="flex items-center justify-between mb-3">
-                                    <div className="w-12 h-12 bg-gradient-to-br from-rose-500 to-pink-600 rounded-2xl flex items-center justify-center shadow-lg shadow-rose-400/30 group-hover:rotate-[-6deg] transition-transform duration-300">
-                                        <Palette size={24} className="text-white" />
-                                    </div>
-                                </div>
-                                <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-black text-slate-800`}>עריכת תפריט</h3>
-                                <p className="text-[10px] text-slate-400 font-bold mt-1">פריטים וקטגוריות 🎨</p>
-
-                            </div>
-                        </motion.button>
+                        <HomeActionCard
+                            title={t.menu}
+                            subtitle={t.menuSub}
+                            icon={Palette}
+                            tone="pos"
+                            imageUrl={photoAt(6)}
+                            compact={isMobile}
+                            dir={dir}
+                            lock={!isAdmin && !sudoAccess ? <Lock size={12} /> : null}
+                            onClick={() => handleAdminFeature('/menu-editor', t.menu, 'menu-editor')}
+                        />
                     )}
-
-
                 </div>
 
-                {/* ========== TIER 3: ADMIN ROW (Compact Icons) ========== */}
                 <div className="flex items-center justify-center gap-3">
-                    {/* Profile Settings */}
                     <motion.button
+                        type="button"
                         onClick={() => navigate('/profile-settings')}
                         whileTap={{ scale: 0.95 }}
-                        className="w-12 h-12 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl flex items-center justify-center"
-                        title="הגדרות פרופיל"
+                        className="w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-50"
+                        title={t.profile}
                     >
-                        <UserCircle size={20} className="text-white" />
+                        <UserCircle size={20} />
                     </motion.button>
 
-                    {/* Super Admin */}
                     {isSuperAdmin && (
                         <motion.button
+                            type="button"
                             onClick={() => navigate('/super-admin')}
                             whileTap={{ scale: 0.95 }}
-                            className="w-12 h-12 bg-red-500/20 backdrop-blur-sm border border-red-400/30 rounded-xl flex items-center justify-center"
-                            title="Super Admin"
+                            className="w-12 h-12 bg-rose-50 border border-rose-200 rounded-xl flex items-center justify-center text-rose-500 hover:bg-rose-100"
+                            title={t.superAdmin}
                         >
-                            <ShieldAlert size={20} className="text-red-400" />
+                            <ShieldAlert size={20} />
                         </motion.button>
                     )}
 
-                    {/* DB Sync - Super Admin only */}
                     {isSuperAdmin && (
                         <motion.button
+                            type="button"
                             onClick={() => navigate('/super-admin/db')}
                             whileTap={{ scale: 0.95 }}
-                            className="w-12 h-12 bg-cyan-500/20 backdrop-blur-sm border border-cyan-400/30 rounded-xl flex items-center justify-center"
-                            title="סנכרון מסד נתונים"
+                            className="w-12 h-12 bg-teal-50 border border-teal-200 rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-100"
+                            title={t.dbSync}
                         >
-                            <Database size={20} className="text-cyan-400" />
+                            <Database size={20} />
                         </motion.button>
                     )}
 
-                    {/* QR Code Settings - Admin Only with PIN */}
                     <motion.button
+                        type="button"
                         onClick={() => {
                             if (isAdmin || sudoAccess) {
                                 showQrCode();
                             } else {
-                                setPinModal({ isOpen: true, targetRoute: 'show_qr', featureName: 'הגדרות רשת QR' });
+                                setPinModal({ isOpen: true, targetRoute: 'show_qr', featureName: t.qr });
                             }
                         }}
                         whileTap={{ scale: 0.95 }}
-                        className="w-12 h-12 bg-indigo-500/20 backdrop-blur-sm border border-indigo-400/30 rounded-xl flex items-center justify-center transition-all hover:bg-indigo-500/30 active:scale-95"
-                        title="QR Code הגדרות רשת"
+                        className="w-12 h-12 bg-violet-50 border border-violet-200 rounded-xl flex items-center justify-center text-violet-500 hover:bg-violet-100"
+                        title={t.qr}
                     >
-                        <QrCode size={20} className="text-indigo-400" />
+                        <QrCode size={20} />
                     </motion.button>
 
-                    {/* Hotel Staff Dashboard */}
                     <motion.button
+                        type="button"
                         onClick={() => navigate('/hotel/staff')}
                         whileTap={{ scale: 0.95 }}
-                        className="w-12 h-12 bg-emerald-500/20 backdrop-blur-sm border border-emerald-400/30 rounded-xl flex items-center justify-center transition-all hover:bg-emerald-500/30 active:scale-95"
-                        title="לוח בקרה למלון"
+                        className="w-12 h-12 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-100"
+                        title={t.hotelStaff}
                     >
-                        <Hotel size={20} className="text-emerald-400" />
+                        <Hotel size={20} />
                     </motion.button>
 
-                    {/* Hotel Management Dashboard (Admin Only) */}
                     {isAdmin && (
                         <motion.button
+                            type="button"
                             onClick={() => navigate('/hotel/admin')}
                             whileTap={{ scale: 0.95 }}
-                            className="w-12 h-12 bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 rounded-xl flex items-center justify-center transition-all hover:bg-blue-500/30 active:scale-95"
-                            title="ניהול מלון (מנהלים)"
+                            className="w-12 h-12 bg-sky-50 border border-sky-200 rounded-xl flex items-center justify-center text-sky-600 hover:bg-sky-100"
+                            title={t.hotelAdmin}
                         >
-                            <Building size={20} className="text-blue-400" />
+                            <Building size={20} />
                         </motion.button>
                     )}
 
-                    {/* Settings */}
                     <motion.button
-                        onClick={() => handleAdminFeature('/owner-settings', 'הגדרות', 'owner-settings')}
+                        type="button"
+                        onClick={() => handleAdminFeature('/owner-settings', t.settings, 'owner-settings')}
                         whileTap={{ scale: 0.95 }}
-                        className="w-12 h-12 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl flex items-center justify-center transition-all hover:bg-white/20 active:scale-95"
-                        title="הגדרות מערכת"
+                        className="w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-50"
+                        title={t.settings}
                     >
-                        <Settings size={20} className="text-white" />
+                        <Settings size={20} />
                     </motion.button>
 
-                    {/* Logout */}
                     <motion.button
+                        type="button"
                         onClick={logout}
                         whileTap={{ scale: 0.95 }}
-                        className="w-12 h-12 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl flex items-center justify-center transition-all hover:bg-white/20 active:scale-95"
-                        title="התנתק"
+                        className="w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-50"
+                        title={t.logout}
                     >
-                        <LogOut size={20} className="text-white" />
+                        <LogOut size={20} />
                     </motion.button>
                 </div>
             </div>
@@ -560,8 +572,8 @@ const HierarchicalDashboard = () => {
                             className="w-full max-w-[400px] bg-slate-900 border border-cyan-500/30 rounded-3xl p-6 text-center shadow-2xl shadow-cyan-500/10"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <h3 className="text-xl font-bold text-white mb-2">QR קוד הגדרות מכשיר</h3>
-                            <p className="text-xs text-slate-400 mb-6">סרוק את ה-QR קוד באמצעות אפליקציית הטאבלט/טלפון כדי להגדיר חיבור רשת אוטומטי לעסק.</p>
+                            <h3 className="text-xl font-bold text-white mb-2">{t.qrTitle}</h3>
+                            <p className="text-xs text-slate-400 mb-6">{t.qrHelp}</p>
                             
                             <div className="bg-white p-4 rounded-2xl inline-block mb-6 shadow-lg">
                                 <img
@@ -579,7 +591,7 @@ const HierarchicalDashboard = () => {
                                 onClick={() => setShowQrModal(false)}
                                 className="w-full py-2.5 bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-bold rounded-xl transition-colors"
                             >
-                                סגור
+                                {t.close}
                             </button>
                         </motion.div>
                     </motion.div>
