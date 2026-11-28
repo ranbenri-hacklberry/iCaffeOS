@@ -503,7 +503,7 @@ const WhatsAppConnect = () => {
                             ].map((feature, i) => (
                                 <div key={i} className="flex items-center gap-2 text-sm text-slate-400">
                                     <CheckCircle size={14} className="text-green-500/70" />
-                                    <span>{feature}</span>
+                                    <span>{tr(feature)}</span>
                                 </div>
                             ))}
                         </div>

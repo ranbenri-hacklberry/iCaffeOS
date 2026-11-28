@@ -1,0 +1,175 @@
+2599	Downloading...	جارٍ التنزيل...
+2600	songs downloaded	أغانٍ تم تنزيلها بنجاح
+2601	• {0} failed	• فشل {0}
+2602	The songs were added to the library automatically	تم تسجيل الأغاني في المكتبة تلقائيًا
+2603	Download more	تنزيل المزيد
+2604	To the music library	إلى مكتبة الموسيقى
+2605	Enter a manager code to download	أدخل رمز المدير للتنزيل
+2606	SMS messages	رسائل SMS
+2607	No conversations	لا توجد محادثات
+2608	Type a message...	اكتب رسالة...
+2609	Welcome to SMS	مرحبًا بك في SMS
+2610	Choose a conversation or start a new one	اختر محادثة أو ابدأ محادثة جديدة
+2611	Name (optional)	الاسم (اختياري)
+2612	Contact name	اسم جهة الاتصال
+2613	Start conversation	بدء محادثة
+2614	No messages	لا توجد رسائل
+2615	E.g.: make this button green...	مثال: اجعل هذا الزر أخضر...
+2616	Payment approved	تمت الموافقة على الدفع
+2617	Confirmation sent	تم إرسال التأكيد
+2618	Second course	طبق ثانٍ
+2619	Payment verified	تم التحقق من الدفع
+2620	Awaiting payment confirmation	بانتظار تأكيد الدفع
+2621	Reject	رفض
+2622	Seen!	شاهدت!
+2623	Hand to courier	تسليم للمندوب
+2624	Mark as delivered	وضع علامة تم التسليم
+2625	Packing order #	تغليف الطلب #
+2626	Choose a courier for pickup	اختر مندوبًا للاستلام
+2627	No name	بدون اسم
+2628	No phone	بدون هاتف
+2629	Courier	مندوب
+2630	No couriers found	لم يتم العثور على مندوبين
+2631	Make sure employees have "is_driver = true" in the employees table.	تأكد من تعيين "is_driver = true" للموظفين في جدول employees.
+2632	Back to item list	العودة لقائمة الأصناف
+2633	Message sent!	تم إرسال الرسالة بنجاح!
+2634	Error sending the message. Try again.	خطأ في إرسال الرسالة. حاول مجددًا.
+2635	Message content	محتوى الرسالة
+2636	Type your message here...	اكتب الرسالة هنا...
+2637	Quick messages	رسائل سريعة
+2638	Send now	إرسال الآن
+2639	Please enter a 4-digit code	يرجى إدخال رمز من 4 أرقام
+2640	Wrong code or no manager permission	رمز خاطئ أو لا توجد صلاحية مدير
+2641	Error verifying code	خطأ في التحقق من الرمز
+2642	In-house courier	مندوب داخلي
+2643	Error saving courier details	خطأ في حفظ بيانات المندوب
+2644	Packing & shipping	إدارة التغليف والشحن
+2645	Packing items	تغليف الأصناف
+2646	Courier details	بيانات المندوب
+2647	Item list	قائمة الأصناف
+2648	This order is already assigned to a courier	هذا الطلب مُسند إلى مندوب بالفعل
+2649	The courier	المندوب
+2650	already got the details. Changing courier requires manager approval.	استلم التفاصيل بالفعل. تغيير المندوب يتطلب موافقة المدير.
+2651	Change courier (manager only)	تغيير المندوب (للمدير فقط)
+2652	Choose courier	اختر مندوبًا
+2653	In-house team	الفريق الداخلي
+2654	No couriers in the system	لا يوجد مندوبون في النظام
+2655	Courier name (manual entry)	اسم المندوب (إدخال يدوي)
+2656	Courier name	اسم المندوب
+2657	Contact phone	هاتف للتواصل
+2658	Save (without sending)	حفظ (بدون إرسال)
+2659	Save and send out for delivery	حفظ وإرسال للتوصيل
+2660	Waiting for instructions	بانتظار التعليمات
+2661	Maya is thinking about the prompt...	Maya تفكر في الوصف...
+2662	Creating the image...	جارٍ إنشاء الصورة...
+2663	Adding Hebrew text...	جارٍ إضافة النص العبري...
+2664	Modern	عصري
+2665	Warm & inviting	دافئ وجذاب
+2666	Luxury	فاخر
+2667	Street	شبابي
+2668	Local (ComfyUI)	محلي (ComfyUI)
+2669	Local generation - no cost, requires ComfyUI	إنشاء محلي - بدون تكلفة، يتطلب ComfyUI
+2670	Design studio	استوديو التصميم
+2671	Museum-quality professional design - no API key	تصميم احترافي بجودة عالية - بدون API key
+2672	Aurora - fast and creative, requires an API key	Aurora - سريع ومبدع، يتطلب API key
+2673	Please choose an image file	يرجى اختيار ملف صورة
+2674	Maximum image size is 10MB	الحد الأقصى لحجم الصورة 10MB
+2675	Please describe the promotion	يرجى إدخال وصف للعرض
+2676	Error processing the prompt	خطأ في معالجة الوصف
+2677	Error adding the text	خطأ في إضافة النص
+2678	Digital ad agency	وكالة إعلانات رقمية
+2679	Create professional marketing materials in Hebrew - fully automatic	إنشاء مواد تسويقية احترافية بالعبرية - تلقائيًا بالكامل
+2680	What are we promoting today?	ماذا سننشر اليوم؟
+2681	Describe the promotion or product	صف العرض أو المنتج
+2682	E.g.: Summer deal - iced coffee and a pastry for just ₪25!	مثال: عرض الصيف - قهوة باردة ومعجنات بـ 25 ₪ فقط!
+2683	Text on image (optional)	نص على الصورة (اختياري)
+2684	The text that will appear on the image	النص الذي سيظهر على الصورة
+2685	Image generation provider	مزوّد إنشاء الصور
+2686	Background image (optional)	صورة خلفية (اختياري)
+2687	Upload an image as a base - the AI will use it as inspiration for style and colors	ارفع صورة كأساس - سيستخدمها الذكاء الاصطناعي كمصدر إلهام للنمط والألوان
+2688	Background image set	تم تعيين صورة الخلفية
+2689	Advanced settings	إعدادات متقدمة
+2690	Text position	موضع النص
+2691	Top	أعلى
+2692	Center	وسط
+2693	Bottom	أسفل
+2694	Text size	حجم النص
+2695	Small	صغير
+2696	Medium	متوسط
+2697	Large	كبير
+2698	Text color	لون النص
+2699	Add logo	إضافة شعار
+2700	Background image influence:	تأثير صورة الخلفية:
+2701	Keep the original	الحفاظ على الأصل
+2702	More creative	أكثر إبداعًا
+2703	Low value = the image stays close to the original background. High value = more creative freedom for the AI	قيمة منخفضة = تبقى الصورة قريبة من الخلفية الأصلية. قيمة مرتفعة = حرية إبداعية أكبر للذكاء الاصطناعي
+2704	Create ad	إنشاء إعلان
+2705	Enriched prompt (English):	الوصف المحسّن (بالإنجليزية):
+2706	Download image	تنزيل الصورة
+2707	Quick templates	قوالب سريعة
+2708	Daily deal	عرض اليوم
+2709	Special event	مناسبة خاصة
+2710	Story	ستوري
+2711	Instagram / Facebook story	ستوري إنستغرام / فيسبوك
+2712	Post	منشور
+2713	Square feed post	منشور مربع للصفحة
+2714	Banner	بانر
+2715	Wide banner for website/Facebook	بانر عريض للموقع/فيسبوك
+2716	Portrait	عمودي
+2717	Instagram portrait	صورة عمودية لإنستغرام
+2718	Local	محلي
+2720	Error improving the text	خطأ في تحسين النص
+2721	Error uploading the logo	خطأ في رفع الشعار
+2722	Error uploading the background	خطأ في رفع الخلفية
+2723	Please enter a headline	يرجى إدخال عنوان
+2724	Can't load the dish image	تعذّر تحميل صورة الطبق
+2725	Create new post	إنشاء منشور جديد
+2726	Ready! 🎉	جاهز! 🎉
+2727	Choose a dish from the menu	اختر طبقًا من القائمة
+2728	Headline *	العنوان *
+2729	Improve with AI	تحسين بالذكاء الاصطناعي
+2730	This week's deal!	عرض الأسبوع!
+2731	Additional text (optional)	نص إضافي (اختياري)
+2732	More details...	تفاصيل إضافية...
+2733	Background style	نمط الخلفية
+2734	Logo	الشعار
+2735	Upload a logo with a transparent background (PNG)	ارفع شعارًا بخلفية شفافة (PNG)
+2736	Generation engine	محرك الإنشاء
+2737	✨ The dish photo is used as the base - we'll just add headlines	✨ ستُستخدم صورة الطبق كأساس - سنضيف العناوين فقط
+2738	Adding headlines...	جارٍ إضافة العناوين...
+2739	Add headlines	إضافة عناوين
+2740	Creating the image...	جارٍ إنشاء الصورة...
+2741	This may take a few seconds	قد يستغرق ذلك بضع ثوانٍ
+2742	Add album	إضافة ألبوم
+2743	Search and import a full album	ابحث واستورد ألبومًا كاملًا
+2744	Add song	إضافة أغنية
+2745	Search and import a single song	ابحث واستورد أغنية واحدة
+2746	Add playlist	إضافة قائمة تشغيل
+2747	Import a playlist from YouTube	استيراد قائمة تشغيل من YouTube
+2748	Add artist	إضافة فنان
+2749	Add new music	إضافة موسيقى جديدة
+2750	Choose songs to import	اختر الأغاني للاستيراد
+2751	{0} songs selected	تم اختيار {0} أغانٍ
+2752	Back to search	العودة إلى البحث
+2753	Importing songs...	جارٍ استيراد الأغاني...
+2754	This may take a few minutes	قد تستغرق هذه العملية بضع دقائق
+2755	Songs to import	أغانٍ للاستيراد
+2756	Import selected songs	استيراد الأغاني المختارة
+2757	Lower server volume	خفض الصوت في الخادم
+2758	Raise server volume	رفع الصوت في الخادم
+2759	Volume down	خفض الصوت
+2760	Volume up	رفع الصوت
+2761	Nothing playing	لا توجد أغنية قيد التشغيل
+2762	Choose a song to start	اختر أغنية للبدء
+2763	Playing now	يُشغَّل الآن
+2764	Play queue	قائمة التشغيل
+2765	tracks •	مقاطع •
+2766	minutes	دقائق
+2767	Recently played (	شُغّلت مؤخرًا (
+2768	Up next	التالي في القائمة
+2769	Add to queue	إضافة إلى قائمة الانتظار
+2770	How would you like to add "	كيف تريد إضافة "
+2771	Play after the current song	تشغيل بعد الأغنية الحالية
+2772	Your pick goes to the top of the queue	سيظهر اختيارك في أعلى قائمة الانتظار
+2773	Shuffle into the queue	خلط ضمن قائمة الانتظار
+2774	The content will be mixed randomly into the list	سيُدمج المحتوى بشكل عشوائي في القائمة
