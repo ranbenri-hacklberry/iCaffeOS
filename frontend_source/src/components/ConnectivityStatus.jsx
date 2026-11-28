@@ -34,7 +34,8 @@ const ConnectivityStatus = ({ mode = 'fixed', invert = false, forceShow = false,
         location.pathname.startsWith('/mode-selection') ||
         location.pathname.startsWith('/menu-ordering') ||
         location.pathname.startsWith('/menu-editor') ||
-        location.pathname.startsWith('/ipad-menu-editor');
+        location.pathname.startsWith('/ipad-menu-editor') ||
+        location.pathname.startsWith('/kiosk'); // customer kiosk: no staff status chrome
 
     useEffect(() => {
         const checkStatus = async () => {

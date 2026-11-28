@@ -62,6 +62,7 @@ import AdminFixSuperAdmin from './pages/admin-fix-superadmin';
 import SMSDashboard from './components/SMSDashboard';
 import StaffDashboard from './pages/hotel/StaffDashboard';
 import HotelDashboard from './pages/hotel/HotelDashboard';
+import CustomerKiosk from './pages/customer-kiosk';
 
 
 // Wrapper for AdGenerator to provide props
@@ -142,6 +143,7 @@ const ProtectedRoute = ({ children }) => {
     '/hotel',
     '/data-manager-interface',
     '/dexie-admin',
+    '/kiosk', // customer self-order kiosk (logged-in business device)
   ];
   const isDeviceModeExempt = DEVICE_MODE_EXEMPT.some(
     (p) => location.pathname === p || location.pathname.startsWith(p + '/')
@@ -265,6 +267,13 @@ const AppRoutes = () => {
       <Route path="/" element={
         <ProtectedRoute>
           <MenuOrderingInterface />
+        </ProtectedRoute>
+      } />
+
+      {/* Customer self-service ordering kiosk */}
+      <Route path="/kiosk" element={
+        <ProtectedRoute>
+          <CustomerKiosk />
         </ProtectedRoute>
       } />
 
