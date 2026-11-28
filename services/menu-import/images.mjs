@@ -25,13 +25,32 @@ export function buildWorkflow({ prompt, width, height, steps = 4, seed }) {
   };
 }
 
-/** Prompt for a menu item photo. `phrase` is a short English name; user text is length-limited and quoted as data. */
+/**
+ * Built-in dish-photo prompt (the template used for the B2B demo images; confirmed against ComfyUI history).
+ * Final text for phrase "Smash Station double smash burger", style "studio":
+ *   Appetizing professional food photograph of Smash Station double smash burger, appetizing food photo, no text, no logo, no brand,
+ *   on a light neutral studio surface, centered, soft natural window light, shallow depth of field, sharp focus, restaurant menu photo,
+ *   no text, no people, no hands, no logos
+ * Params: FLUX.2 klein 9B Q8 GGUF, 512x512, 4 steps, euler, BasicGuider (see buildWorkflow).
+ * Tip that made the demo images good: pass a DESCRIPTIVE English dish name as `phrase` (name + key ingredients).
+ */
+export const IMAGE_PROMPT_LEAD = 'Appetizing professional food photograph of';
+export const IMAGE_PROMPT_DEFAULT_EXTRA = 'appetizing food photo, no text, no logo, no brand';
+export const IMAGE_PROMPT_BACKGROUNDS = {
+  studio: 'on a light neutral studio surface',
+  plain: 'on a clean plain white background',
+  rustic: 'on a rustic wooden cafe table',
+};
+export const IMAGE_PROMPT_TAIL = 'centered, soft natural window light, shallow depth of field, sharp focus, restaurant menu photo, no text, no people, no hands, no logos';
+
+/** `phrase` is a short English dish name; user text is length-limited and quoted as data. A caller's `extra` is added after the default extra. */
 export function buildImagePrompt({ phrase, description = '', category = '', style = 'studio', extra = '' }) {
   const clip = (s, n) => String(s || '').replace(/[\u0000-\u001f"]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
-  const bg = style === 'plain' ? 'on a clean plain white background' : style === 'rustic' ? 'on a rustic wooden cafe table' : 'on a light neutral studio surface';
-  const parts = [`Appetizing professional food photograph of ${clip(phrase, 80)}`];
-  if (clip(extra, 160)) parts.push(clip(extra, 160));
-  parts.push(`${bg}, centered, soft natural window light, shallow depth of field, sharp focus, restaurant menu photo, no text, no people, no hands, no logos`);
+  const bg = IMAGE_PROMPT_BACKGROUNDS[style] || IMAGE_PROMPT_BACKGROUNDS.studio;
+  const parts = [`${IMAGE_PROMPT_LEAD} ${clip(phrase, 80)}`, IMAGE_PROMPT_DEFAULT_EXTRA];
+  const e = clip(extra, 160);
+  if (e && e !== IMAGE_PROMPT_DEFAULT_EXTRA) parts.push(e);
+  parts.push(`${bg}, ${IMAGE_PROMPT_TAIL}`);
   void description; void category;
   return parts.join(', ');
 }

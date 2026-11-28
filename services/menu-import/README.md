@@ -23,6 +23,14 @@ node --test test/*.test.mjs
 The frontend reaches it through the Vite proxy (`/api/menu-import` -> 127.0.0.1:8799, `xfwd`), same origin, so no CORS.
 Run the proxy with `vite preview --host 127.0.0.1 --port <n>` (never bind 0.0.0.0).
 
+## Built-in image prompt (`images.mjs`, `buildImagePrompt`)
+
+Default template, used for the B2B demo photos, 512x512, 4 steps, euler (FLUX.2 klein 9B Q8):
+
+`Appetizing professional food photograph of <english dish name>, appetizing food photo, no text, no logo, no brand, on a light neutral studio surface, centered, soft natural window light, shallow depth of field, sharp focus, restaurant menu photo, no text, no people, no hands, no logos`
+
+Styles `plain` / `rustic` only swap the surface. A caller's `prompt` is appended after the default extra. For best results send a descriptive English `nameEn` (dish name + key ingredients); if it is missing the service translates the Hebrew name with the local LLM.
+
 ## Safety rules enforced in code
 
 * Binds loopback only; refuses ports 4028, 4177, 3001, 8797, 8798; refuses the protected model; upstream URLs must be loopback.

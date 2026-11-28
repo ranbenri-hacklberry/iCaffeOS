@@ -1,7 +1,7 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createMenuImportService } from '../server.mjs';
-import { createImageQueue, buildWorkflow, buildImagePrompt } from '../images.mjs';
+import { createImageQueue, buildWorkflow, buildImagePrompt, IMAGE_PROMPT_DEFAULT_EXTRA } from '../images.mjs';
 import { sanitizeMapping, sanitizeEnrichment } from '../llm.mjs';
 import { createLimiter } from '../limits.mjs';
 
@@ -236,6 +236,17 @@ describe('image generation', () => {
     assert.equal((await go()).status, 202); assert.equal((await go()).status, 202);
     assert.equal((await go()).status, 429);
     await t.close();
+  });
+  test('built-in prompt template is exactly the one used for the B2B demo images', () => {
+    const demo = 'Appetizing professional food photograph of Smash Station double smash burger, appetizing food photo, no text, no logo, no brand, on a light neutral studio surface, centered, soft natural window light, shallow depth of field, sharp focus, restaurant menu photo, no text, no people, no hands, no logos';
+    // default call (no extra) and the demo call (extra == default) give the identical text
+    assert.equal(buildImagePrompt({ phrase: 'Smash Station double smash burger' }), demo);
+    assert.equal(buildImagePrompt({ phrase: 'Smash Station double smash burger', style: 'studio', extra: IMAGE_PROMPT_DEFAULT_EXTRA }), demo);
+    // other styles only swap the surface; a custom extra is added after the default one
+    assert.ok(buildImagePrompt({ phrase: 'X', style: 'plain' }).includes('on a clean plain white background'));
+    assert.ok(buildImagePrompt({ phrase: 'X', extra: 'on a white ceramic plate' }).includes('no brand, on a white ceramic plate, on a light neutral studio surface'));
+    const w = buildWorkflow({ prompt: 'p', width: 512, height: 512, seed: 1 });
+    assert.equal(w[6].inputs.steps, 4); assert.equal(w[7].inputs.sampler_name, 'euler'); assert.equal(w[1].inputs.unet_name, 'flux-2-klein-9b-Q8_0.gguf');
   });
   test('prompt builder strips quotes/control chars and caps length', () => {
     const p = buildImagePrompt({ phrase: 'A "quoted"\nnewline ' + 'x'.repeat(300), extra: 'e'.repeat(500) });
