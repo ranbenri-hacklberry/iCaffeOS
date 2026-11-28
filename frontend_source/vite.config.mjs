@@ -134,6 +134,8 @@ export default defineConfig(async ({ mode }) => {
   });
 
   const proxy = {
+        // Social publishing service (services/social-meta, 127.0.0.1 only). Must stay before "/api".
+        "/api/social/meta": { target: env.SOCIAL_META_URL || "http://127.0.0.1:8796", changeOrigin: false, secure: false },
         "/item": { target: backendTarget, changeOrigin: true, secure: false },
         "/api/marketing": { target: backendTarget, changeOrigin: true, secure: false },
         "/api/maya": { target: backendTarget, changeOrigin: true, secure: false },

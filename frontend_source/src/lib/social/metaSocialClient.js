@@ -5,6 +5,8 @@
  * Feature flag: VITE_FEATURE_SOCIAL_PUBLISHING=1 enables server calls. When off, every call resolves to a
  * "disabled" state and nothing leaves the browser — the screen works as a draft/preview composer.
  * Publishing always needs confirm:true + an idempotency key; the server stays authoritative.
+ * Access: business + manager PIN -> HttpOnly session cookie set by the service (createSession). Every request carries
+ * X-iCaffeOS-Social: 1 (the service refuses POSTs without it).
  */
 const BASE = '/api/social/meta';
 
@@ -18,7 +20,7 @@ async function call(path, { businessId, method = 'GET', body, headers } = {}) {
     const res = await fetch(`${BASE}${path}${path.includes('?') ? '&' : '?'}${qs(businessId)}`, {
       method,
       credentials: 'include',
-      headers: body instanceof Blob ? headers : { 'Content-Type': 'application/json', ...(headers || {}) },
+      headers: body instanceof Blob ? { 'X-iCaffeOS-Social': '1', ...(headers || {}) } : { 'Content-Type': 'application/json', 'X-iCaffeOS-Social': '1', ...(headers || {}) },
       body: body === undefined ? undefined : body instanceof Blob ? body : JSON.stringify({ ...body, businessId }),
     });
     const data = await res.json().catch(() => ({}));
@@ -30,11 +32,13 @@ async function call(path, { businessId, method = 'GET', body, headers } = {}) {
 
 /**
  * Normalised connection state for the UI:
- *  disabled | unavailable | setup (Meta app not configured) | not_connected | reauth | select_page | connected
+ *  disabled | unavailable | pin (manager PIN needed) | setup (Meta app not configured) | not_connected | reauth |
+ *  select_page | connected
  */
 export async function getStatus(businessId) {
   if (!SOCIAL_ENABLED) return { state: 'disabled' };
   const { ok, status, data } = await call('/status', { businessId });
+  if (status === 401 && data?.code === 'PIN_REQUIRED') return { state: 'pin' };
   if (!ok || !data.connector) return { state: 'unavailable', httpStatus: status };
   const c = data.connector;
   if (!c.configured) return { state: 'setup', missing: c.missing || [], mode: c.mode };
@@ -44,6 +48,12 @@ export async function getStatus(businessId) {
   if (conn.status === 'select_page') return { state: 'select_page', connection: conn, mode: c.mode };
   return { state: 'connected', connection: conn, mode: c.mode, mediaHostPublic: !!c.mediaHostPublic, guard: c.guard };
 }
+
+/** Manager PIN -> session for this business. accessToken: the device's own Supabase session (go-live verifier). */
+export const createSession = (businessId, pin, accessToken) =>
+  call('/session', { businessId, method: 'POST', body: { pin: String(pin || ''), ...(accessToken ? { accessToken } : {}) } });
+export const endSession = (businessId) => call('/session/logout', { businessId, method: 'POST', body: {} });
+export const getSession = (businessId) => call('/session', { businessId });
 
 export function startConnect(businessId) {
   if (!SOCIAL_ENABLED) return null;
