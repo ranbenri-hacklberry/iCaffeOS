@@ -53,6 +53,7 @@ import IPadMenuEditor from './pages/ipad-menu-editor';
 import WizardLayout from './pages/onboarding/components/WizardLayout';
 import MenuReviewDashboard from './pages/onboarding/components/MenuReviewDashboard';
 import MobileMenuEditor from './pages/mobile-menu-editor';
+import MenuImportPage, { MenuImportSandbox } from './pages/menu-import';
 import IPadInventoryPage from './pages/ipad_inventory/IPadInventoryPage';
 import FaceScannerTest from './pages/FaceScannerTest';
 import EnrollFace from './pages/EnrollFace';
@@ -396,6 +397,15 @@ const AppRoutes = () => {
           <WizardLayout />
         </ProtectedRoute>
       } />
+
+      <Route path="/menu-import" element={
+        <ProtectedRoute>
+          <ErrorBoundary>
+            <MenuImportPage />
+          </ErrorBoundary>
+        </ProtectedRoute>
+      } />
+      {import.meta.env.VITE_MENU_IMPORT_SANDBOX === '1' && <Route path="/menu-import-sandbox" element={<MenuImportSandbox />} />}
 
       <Route path="/menu-editor" element={
         <ProtectedRoute>

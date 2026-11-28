@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useOnboardingStore } from '@/pages/onboarding/store/useOnboardingStore';
 import { useTheme } from '@/context/ThemeContext';
 import { useDropzone } from 'react-dropzone';
@@ -8,6 +9,7 @@ import { tr, trJsx } from '@/lib/i18n/tr';
 
 const MenuDataImporter = () => {
     const { processExcelData, setStep, items } = useOnboardingStore();
+    const navigate = useNavigate();
     const { isDarkMode } = useTheme();
 
     const initialUploadState = items.length > 0 ? 'exists' : 'idle';
@@ -113,6 +115,11 @@ const MenuDataImporter = () => {
                         We'll parse your Excel file to build your digital menu.
                         Don't have the file ready? <button onClick={handleDownloadTemplate} className="text-emerald-400 underline hover:text-emerald-300 font-bold">Download our template</button>.
                     </p>
+
+                    <button type="button" onClick={() => navigate('/menu-import')} data-testid="onboarding-open-menu-import"
+                        className="px-4 py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-black shadow-md active:scale-95 transition-all">
+                        {tr("ייבוא תפריט מקובץ")} · {tr("המודל המקומי מתאים את העמודות")}
+                    </button>
 
                     <div className={`p-4 rounded-2xl border flex items-center gap-4 text-right transform transition-all hover:scale-[1.02]
                         ${isDarkMode ? 'bg-indigo-500/10 border-indigo-500/30' : 'bg-indigo-50 border-indigo-200'}`}>

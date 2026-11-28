@@ -1,7 +1,9 @@
 import React, { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { House, Plus, FolderPlus, Loader2, Edit, Trash2 } from 'lucide-react';
+import { House, Plus, FolderPlus, Loader2, Edit, Trash2, FileSpreadsheet, ImageIcon } from 'lucide-react';
+import ImageEditor from '@/components/menu-image-editor/ImageEditor';
+import { health as menuImportHealth } from '@/lib/menuImport/aiClient';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useMenuItems } from '../menu-ordering-interface/hooks/useMenuItems';
@@ -41,6 +43,22 @@ const MobileMenuEditor = () => {
   const [editingCategory, setEditingCategory] = useState(null); // null = create, object = edit
   const [categoryName, setCategoryName] = useState('');
   const [isSavingCategory, setIsSavingCategory] = useState(false);
+
+  // Per-item image editor (crop / rotate / adjust / background removal / replace / regenerate with local FLUX)
+  const [imageEditItem, setImageEditItem] = useState(null);
+  const [aiSvc, setAiSvc] = useState(null);
+  const openImageEditor = useCallback((item) => {
+    setImageEditItem(item);
+    menuImportHealth().then((r) => setAiSvc(r.ok ? r.data : { imageGen: false, bgRemove: false }));
+  }, []);
+  const saveItemImage = useCallback(async (dataUrl) => {
+    const item = imageEditItem;
+    if (!item) return;
+    const { error } = await supabase.from('menu_items').update({ image_url: dataUrl }).eq('id', item.id);
+    if (error) { console.error('❌ [ImageEditor] save failed', error); return; }
+    updateMenuItemLocally(item.id, { image_url: dataUrl });
+    setImageEditItem(null);
+  }, [imageEditItem, updateMenuItemLocally]);
 
   // Modals Caching (as required by ModifierModal)
   const [modifierOptionsCache, setModifierOptionsCache] = useState({});
@@ -217,6 +235,16 @@ const MobileMenuEditor = () => {
 
         {/* Category Actions directly in the top row */}
         <div className="flex items-center gap-1.5">
+          {/* Import a menu from an Excel / CSV file */}
+          <button
+            onClick={() => navigate('/menu-import')}
+            data-testid="open-menu-import"
+            className={`flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 border
+              ${isDarkMode ? 'bg-orange-500/10 hover:bg-orange-500/20 border-orange-500/40 text-orange-300' : 'bg-orange-600 hover:bg-orange-700 border-orange-600 text-white'}`}
+          >
+            <FileSpreadsheet size={12} />
+            <span>{tr("ייבוא תפריט מקובץ")}</span>
+          </button>
           {/* Add Category Button */}
           <button
             onClick={() => handleOpenCategoryModal(null)}
@@ -271,12 +299,22 @@ const MobileMenuEditor = () => {
             
             {/* Display Items */}
             {filteredItems.map(item => (
-              <MenuItemCard
-                key={item.id}
-                item={item}
-                onAddToCart={handleEditItemClick}
-                enhancingStatus={enhancingItems[item.id]}
-              />
+              <div key={item.id} className="relative">
+                <MenuItemCard
+                  item={item}
+                  onAddToCart={handleEditItemClick}
+                  enhancingStatus={enhancingItems[item.id]}
+                />
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); openImageEditor(item); }}
+                  className="absolute top-2 end-2 z-20 p-1.5 rounded-full bg-white/90 text-slate-700 shadow border border-slate-200 hover:bg-orange-500 hover:text-white transition-colors"
+                  aria-label={tr("עריכת תמונה")}
+                  data-testid="item-image-edit"
+                >
+                  <ImageIcon size={14} />
+                </button>
+              </div>
             ))}
 
             {/* Dotted "Add New Item" Card */}
@@ -368,6 +406,18 @@ const MobileMenuEditor = () => {
           </div>
         )}
       </AnimatePresence>
+
+      {imageEditItem && (
+        <ImageEditor
+          src={imageEditItem.image_url || imageEditItem.image || ''}
+          itemName={imageEditItem.name_he || imageEditItem.name || ''}
+          itemMeta={{ nameEn: imageEditItem.english_name, description: imageEditItem.description, category: imageEditItem.db_category || imageEditItem.category }}
+          imageGenAvailable={!!aiSvc?.imageGen}
+          bgAvailable={!!aiSvc?.bgRemove}
+          onClose={() => setImageEditItem(null)}
+          onSave={saveItemImage}
+        />
+      )}
 
       {/* Modifier Modal - Loaded in Edit Mode directly */}
       {selectedItemForMod && (

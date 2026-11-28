@@ -135,6 +135,9 @@ export default defineConfig(async ({ mode }) => {
 
   const proxy = {
         // Social publishing service (services/social-meta, 127.0.0.1 only). Must stay before "/api".
+        // Menu import AI service (services/menu-import, 127.0.0.1 only): mapping, enrichment, FLUX images, background removal.
+        // xfwd lets the service rate-limit per real client. Must stay before "/api". NOT exposed beyond this narrow prefix.
+        "/api/menu-import": { target: env.MENU_IMPORT_URL || "http://127.0.0.1:8799", changeOrigin: false, secure: false, xfwd: true },
         "/api/social/meta": { target: env.SOCIAL_META_URL || "http://127.0.0.1:8796", changeOrigin: false, secure: false },
         "/item": { target: backendTarget, changeOrigin: true, secure: false },
         "/api/marketing": { target: backendTarget, changeOrigin: true, secure: false },
