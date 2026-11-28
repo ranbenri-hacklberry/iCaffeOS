@@ -1,0 +1,11 @@
+{
+  "name": "icaffeos-menu-import",
+  "private": true,
+  "type": "module",
+  "description": "iCaffeOS menu-import AI service: local Ollama (column mapping + enrichment), local image generation (ComfyUI FLUX), local background removal. Binds 127.0.0.1 only.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "node server.mjs"
+  }
+}

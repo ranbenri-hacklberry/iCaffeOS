@@ -1,0 +1,43 @@
+B440	Start a Mirror sync from {0}? This may take a few minutes.	هل تريد بدء مزامنة Mirror من العنوان {0}؟ قد تستغرق العملية بضع دقائق.
+B441	Sync completed successfully!	اكتملت المزامنة بنجاح!
+B442	Sync failed: 	فشلت المزامنة: 
+B443	Data source discovery	اكتشاف مصادر البيانات
+B444	Choose a device to pull a backup from	اختر جهازًا لسحب نسخة احتياطية منه
+B445	Searching for devices on the network...	جارٍ البحث عن أجهزة في الشبكة...
+B446	No active devices found	لم يتم العثور على أجهزة نشطة
+B447	Make sure the other devices are connected to Tailscale and the app is running on them.	تأكد من أن الأجهزة الأخرى متصلة بـTailscale وأن البرنامج يعمل عليها.
+B448	Last order:	آخر طلب:
+B449	Pull data	سحب البيانات
+B450	Refresh list	تحديث القائمة
+B454	Toasts & sandwiches	توست وساندويشات
+B455	Pastries	معجنات
+B456	Bag	كيس
+B457	Pack	عبوة
+B458	Package	رزمة
+B459	Box	علبة
+B460	Bottle	زجاجة
+B461	Can	علبة معدنية
+B462	Carton	كرتونة
+B463	Bucket	دلو
+B464	Jar	برطمان
+B465	Sleeve	غلاف
+B466	Tray	صينية
+B467	Pallet	منصة نقالة
+B468	Fruit	فواكه
+B469	Frozen fruit	فواكه مجمدة
+B470	Dairy	ألبان
+B471	Spices	بهارات
+B472	Canned goods	معلبات
+B473	Disposables	أدوات استعمال لمرة واحدة
+B474	Spreads	أطعمة قابلة للدهن
+B475	Pizza ingredients	مكونات البيتزا
+B476	Chocolate	شوكولاتة
+B477	Misc.	متفرقات
+B478	Card payment approval	تأكيد الدفع بالبطاقة
+B479	Cash payment	الدفع نقدًا
+B480	Voucher / gift card payment	الدفع بقسيمة / بطاقة هدية
+B481	Terminal	جهاز الدفع
+B482	Milk type	نوع الحليب
+B483	Coffee type	نوع القهوة
+B484	Serving	التقديم
+B485	Custom	مخصص

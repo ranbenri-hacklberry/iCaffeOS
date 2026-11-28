@@ -6,6 +6,7 @@ import { getPackagingLevels, convertFromBase, convertToBase } from '@/pages/ipad
 import { sendSms } from '@/services/smsService';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
+import { tr, uiLocale, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const MotionDiv = motion.div as any;
 
@@ -38,7 +39,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
     supplier,
     items,
     incomingOrders = [],
-    businessName = 'עגלת קפה',
+    businessName = tr("עגלת קפה"),
     onOrderCreated
 }) => {
     const { currentUser } = useAuth();
@@ -106,8 +107,8 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                 orderQty: suggestedOrderQty,
                 selected: suggestedOrderQty > 0 || (targetStock > 0 && currentStock < targetStock),
                 caseQty,
-                unitName: baseLevel.name || item.unit || 'יח׳',
-                caseName: caseLevel.name || 'ארגז',
+                unitName: baseLevel.name || item.unit || tr("יח׳"),
+                caseName: caseLevel.name || tr("ארגז"),
                 costPerUnit: Number(item.cost_per_unit) || 0
             };
         });
@@ -126,7 +127,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
         const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
         const nextDelivery = schedule.find((s: any) => s.day >= today) || schedule[0];
         if (nextDelivery) {
-            setDeliveryDateNote(`ליום ${DAY_NAMES[nextDelivery.day]}`);
+            setDeliveryDateNote(tr("ליום {0}", DAY_NAMES[nextDelivery.day]));
         } else {
             setDeliveryDateNote('');
         }
@@ -195,8 +196,8 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
             orderQty: caseQty > 1 ? caseQty : 1,
             selected: true,
             caseQty,
-            unitName: baseLevel.name || item.unit || 'יח׳',
-            caseName: caseLevel.name || 'ארגז',
+            unitName: baseLevel.name || item.unit || tr("יח׳"),
+            caseName: caseLevel.name || tr("ארגז"),
             costPerUnit: Number(item.cost_per_unit) || 0
         };
 
@@ -216,10 +217,10 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
     // Build formatted message text
     const messageText = useMemo(() => {
         if (!supplier) return '';
-        const supplierGreeting = supplier.contact_person ? `שלום ${supplier.contact_person}` : `שלום ${supplier.name}`;
-        const dateHeader = deliveryDateNote ? ` (${deliveryDateNote})` : ` (${new Date().toLocaleDateString('he-IL')})`;
+        const supplierGreeting = supplier.contact_person ? tr("שלום {0}", supplier.contact_person) : tr("שלום {0}", supplier.name);
+        const dateHeader = deliveryDateNote ? ` (${deliveryDateNote})` : ` (${new Date().toLocaleDateString(uiLocale())})`;
         
-        let text = `${supplierGreeting},\nהזמנה עבור ${businessName}${dateHeader}:\n\n`;
+        let text = tr("{0},\nהזמנה עבור {1}{2}:\n\n", supplierGreeting, businessName, dateHeader);
 
         selectedRows.forEach(r => {
             const hasCases = r.caseQty > 1 && r.orderQty >= r.caseQty;
@@ -239,10 +240,10 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
         });
 
         if (additionalNotes.trim()) {
-            text += `\nהערות: ${additionalNotes.trim()}\n`;
+            text += tr("\nהערות: {0}\n", additionalNotes.trim());
         }
 
-        text += `\nתודה רבה!`;
+        text += tr("\nתודה רבה!");
         return text;
     }, [supplier, businessName, deliveryDateNote, selectedRows, additionalNotes]);
 
@@ -260,7 +261,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
     const saveOrderInternal = async (quiet: boolean = false) => {
         if (!businessId || !supplier) return false;
         if (selectedRows.length === 0) {
-            if (!quiet) alert('אין פריטים נבחרים להזמנה');
+            if (!quiet) alert(tr("אין פריטים נבחרים להזמנה"));
             return false;
         }
 
@@ -305,14 +306,14 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
             return true;
         } catch (err: any) {
             console.error('Error saving supplier order:', err);
-            if (!quiet) alert('שגיאה בשמירת ההזמנה במערכת: ' + err.message);
+            if (!quiet) alert(tr("שגיאה בשמירת ההזמנה במערכת: ") + err.message);
             return false;
         }
     };
 
     const handleSendWhatsApp = async () => {
         if (!supplier?.phone_number) {
-            alert('לא מוגדר מספר טלפון עבור ספק זה. אנא העתק את ההודעה או עדכן טלפון בהגדרות הספק.');
+            alert(tr("לא מוגדר מספר טלפון עבור ספק זה. אנא העתק את ההודעה או עדכן טלפון בהגדרות הספק."));
             return;
         }
 
@@ -334,12 +335,12 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
             window.open(webUrl, '_blank');
         }, 300);
 
-        setActionSuccess('ההזמנה נשמרה ונפתחה בוואטסאפ!');
+        setActionSuccess(tr("ההזמנה נשמרה ונפתחה בוואטסאפ!"));
     };
 
     const handleSendSMS = async () => {
         if (!supplier?.phone_number) {
-            alert('לא מוגדר מספר טלפון עבור ספק זה.');
+            alert(tr("לא מוגדר מספר טלפון עבור ספק זה."));
             return;
         }
         setSendingSms(true);
@@ -349,13 +350,13 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
 
             const res = await sendSms(supplier.phone_number, messageText);
             if (res.success) {
-                setActionSuccess('ההזמנה נשמרה וה-SMS נשלח בהצלחה לספק!');
+                setActionSuccess(tr("ההזמנה נשמרה וה-SMS נשלח בהצלחה לספק!"));
             } else {
-                alert('שגיאה בשליחת SMS: ' + (res.error || 'שגיאה לא ידועה'));
+                alert(tr("שגיאה בשליחת SMS: ") + (res.error || tr("שגיאה לא ידועה")));
             }
         } catch (err: any) {
             console.error('SMS send failed:', err);
-            alert('שגיאה בשליחה: ' + err.message);
+            alert(tr("שגיאה בשליחה: ") + err.message);
         } finally {
             setSendingSms(false);
         }
@@ -366,7 +367,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
             await navigator.clipboard.writeText(messageText);
             setCopied(true);
             setTimeout(() => setCopied(false), 3000);
-            setActionSuccess('ההודעה הועתקה ללוח!');
+            setActionSuccess(tr("ההודעה הועתקה ללוח!"));
         } catch (err) {
             console.error('Failed to copy text:', err);
         }
@@ -388,7 +389,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
 
     return (
         <AnimatePresence>
-            <div className="fixed inset-0 z-[220] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 md:p-4 overflow-y-auto" dir="rtl">
+            <div className="fixed inset-0 z-[220] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 md:p-4 overflow-y-auto" dir={uiDir()}>
                 <MotionDiv
                     initial={{ opacity: 0, scale: 0.95, y: 10 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -407,12 +408,12 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                     <h2 className="text-xl md:text-2xl font-black text-slate-900">{supplier.name}</h2>
                                     {supplier.contact_person && (
                                         <span className="text-xs bg-slate-100 text-slate-600 font-bold px-2.5 py-0.5 rounded-full">
-                                            איש קשר: {supplier.contact_person}
+                                            {tr("איש קשר:")}{" "}{tr(supplier.contact_person)}
                                         </span>
                                     )}
                                 </div>
                                 <p className="text-xs md:text-sm text-slate-500 font-medium mt-0.5">
-                                    הזמנת רכש חכמה מבוססת מלאי יעד (Par Level) וספירת מלאי נוכחית
+                                    {tr("הזמנת רכש חכמה מבוססת מלאי יעד (Par Level) וספירת מלאי נוכחית")}
                                 </p>
                             </div>
                         </div>
@@ -431,12 +432,12 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div className="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-2">
                                 <Calendar size={18} className="text-orange-500 shrink-0" />
-                                <span className="text-xs font-bold text-slate-600 shrink-0">מועד אספקה מבוקש:</span>
+                                <span className="text-xs font-bold text-slate-600 shrink-0">{tr("מועד אספקה מבוקש:")}</span>
                                 <input
                                     type="text"
                                     value={deliveryDateNote}
                                     onChange={e => setDeliveryDateNote(e.target.value)}
-                                    placeholder="למשל: למחר בבוקר / ליום שלישי"
+                                    placeholder={tr("למשל: למחר בבוקר / ליום שלישי")}
                                     className="flex-1 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-orange-500"
                                 />
                             </div>
@@ -449,7 +450,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                         onChange={e => setSelectedAdditionalItemId(e.target.value)}
                                         className="flex-1 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 focus:outline-none"
                                     >
-                                        <option value="">הוסף פריט נוסף של הספק...</option>
+                                        <option value="">{tr("הוסף פריט נוסף של הספק...")}</option>
                                         {availableAdditionalItems.map(item => (
                                             <option key={item.id} value={item.id}>{item.name}</option>
                                         ))}
@@ -460,7 +461,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                         disabled={!selectedAdditionalItemId}
                                         className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition"
                                     >
-                                        הוסף
+                                        {tr("הוסף")}
                                     </button>
                                 </div>
                             )}
@@ -469,13 +470,13 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                         {/* Order Items Table / Cards */}
                         <div className="space-y-2.5">
                             <div className="flex items-center justify-between px-1">
-                                <h3 className="text-sm font-black text-slate-700">פריטים להזמנה ({selectedRows.length})</h3>
-                                <span className="text-xs text-slate-400 font-bold">סמן פריטים והתאם כמויות</span>
+                                <h3 className="text-sm font-black text-slate-700">{tr("פריטים להזמנה (")}{selectedRows.length})</h3>
+                                <span className="text-xs text-slate-400 font-bold">{tr("סמן פריטים והתאם כמויות")}</span>
                             </div>
 
                             {orderRows.length === 0 ? (
                                 <div className="p-8 text-center bg-white rounded-2xl border border-slate-100 text-slate-400 font-bold">
-                                    אין פריטים משוייכים לספק זה במלאי.
+                                    {tr("אין פריטים משוייכים לספק זה במלאי.")}
                                 </div>
                             ) : (
                                 <div className="space-y-2">
@@ -508,25 +509,25 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                                             </span>
                                                             {isPack && (
                                                                 <span className="text-[10px] font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-md border border-amber-200">
-                                                                    מארז של {row.caseQty} {row.unitName}
+                                                                    {tr("מארז של")}{" "}{row.caseQty} {tr(row.unitName)}
                                                                 </span>
                                                             )}
                                                             {hasPending && (
                                                                 <span className="text-[10px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md border border-blue-200">
-                                                                    📦 {row.onOrderQty} בהזמנה פתוחה
+                                                                    📦 {row.onOrderQty}{" "}{tr("בהזמנה פתוחה")}
                                                                 </span>
                                                             )}
                                                         </div>
 
                                                         {/* Stock breakdown */}
                                                         <div className="flex items-center gap-3 mt-1 text-xs text-slate-500 font-bold flex-wrap">
-                                                            <span>ספירה בפועל: <b className="text-slate-800">{row.currentStock}</b> {row.unitName}</span>
+                                                            <span>{trJsx("ספירה בפועל: {0} {1}", <b className="text-slate-800">{tr(row.currentStock)}</b>, row.unitName)}</span>
                                                             <span>•</span>
-                                                            <span>יעד: <b className="text-orange-600">{row.targetStock || '—'}</b> {row.unitName}</span>
+                                                            <span>{trJsx("יעד: {0} {1}", <b className="text-orange-600">{row.targetStock || '—'}</b>, row.unitName)}</span>
                                                             {row.costPerUnit > 0 && (
                                                                 <>
                                                                     <span>•</span>
-                                                                    <span>מחיר יחידה: ₪{row.costPerUnit.toFixed(2)}</span>
+                                                                    <span>{tr("מחיר יחידה: ₪")}{row.costPerUnit.toFixed(2)}</span>
                                                                 </>
                                                             )}
                                                         </div>
@@ -557,7 +558,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                                                 className="w-full bg-transparent border-none text-center font-black text-slate-800 text-sm focus:outline-none p-0"
                                                                 placeholder="0"
                                                             />
-                                                            <span className="text-[9px] text-slate-400 font-bold block leading-none">{row.unitName}</span>
+                                                            <span className="text-[9px] text-slate-400 font-bold block leading-none">{tr(row.unitName)}</span>
                                                         </div>
                                                         <button
                                                             type="button"
@@ -577,12 +578,12 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
 
                         {/* Additional notes */}
                         <div className="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm space-y-1.5">
-                            <label className="block text-xs font-bold text-slate-600">הערות להזמנה לספק (אופציונלי):</label>
+                            <label className="block text-xs font-bold text-slate-600">{tr("הערות להזמנה לספק (אופציונלי):")}</label>
                             <input
                                 type="text"
                                 value={additionalNotes}
                                 onChange={e => setAdditionalNotes(e.target.value)}
-                                placeholder="למשל: נא להביא קרטונים סגורים בלבד / להשאיר ליד הדלת האחורית..."
+                                placeholder={tr("למשל: נא להביא קרטונים סגורים בלבד / להשאיר ליד הדלת האחורית...")}
                                 className="w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-orange-500"
                             />
                         </div>
@@ -590,11 +591,11 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                         {/* Live Message Preview Box */}
                         <div className="bg-slate-900 text-slate-100 p-4 rounded-2xl shadow-inner space-y-2">
                             <div className="flex items-center justify-between text-xs text-slate-400 font-bold border-b border-slate-800 pb-2">
-                                <span>📱 תצוגה מקדימה של ההודעה לספק</span>
-                                <span>טלפון ספק: {supplier.phone_number || 'לא הוגדר'}</span>
+                                <span>{tr("📱 תצוגה מקדימה של ההודעה לספק")}</span>
+                                <span>{tr("טלפון ספק:")}{" "}{supplier.phone_number || tr("לא הוגדר")}</span>
                             </div>
                             <pre className="text-xs md:text-sm font-sans whitespace-pre-wrap leading-relaxed text-emerald-300">
-                                {messageText}
+                                {tr(messageText)}
                             </pre>
                         </div>
                     </div>
@@ -606,12 +607,12 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                             {estimatedTotalCost > 0 && (
                                 <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-black border border-emerald-200">
                                     <DollarSign size={16} />
-                                    <span>סה״כ עלות משוערת: ~₪{estimatedTotalCost.toFixed(2)} (לפני מע״מ)</span>
+                                    <span>{trJsx("סה״כ עלות משוערת: ~₪{0} (לפני מע״מ)", estimatedTotalCost.toFixed(2))}</span>
                                 </div>
                             )}
                             {actionSuccess && (
                                 <span className="text-xs font-bold text-emerald-600 flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-lg">
-                                    <Check size={14} /> {actionSuccess}
+                                    <Check size={14} /> {tr(actionSuccess)}
                                 </span>
                             )}
                         </div>
@@ -623,10 +624,10 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                 type="button"
                                 onClick={handleCopy}
                                 className="h-11 px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs md:text-sm transition flex items-center gap-1.5 active:scale-95"
-                                title="העתק טקסט"
+                                title={tr("העתק טקסט")}
                             >
                                 {copied ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />}
-                                <span>{copied ? 'הועתק!' : 'העתק'}</span>
+                                <span>{copied ? tr("הועתק!") : tr("העתק")}</span>
                             </button>
 
                             {/* Save to system */}
@@ -635,10 +636,10 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                 onClick={handleSaveOrderToSystem}
                                 disabled={savingOrder || selectedRows.length === 0}
                                 className="h-11 px-3.5 bg-slate-800 hover:bg-slate-900 disabled:opacity-50 text-white rounded-xl font-bold text-xs md:text-sm transition flex items-center gap-1.5 active:scale-95"
-                                title="שמור במערכת לקבלת סחורה עתידית"
+                                title={tr("שמור במערכת לקבלת סחורה עתידית")}
                             >
                                 <Package size={16} />
-                                <span>{savingOrder ? 'שומר...' : 'שמור במערכת'}</span>
+                                <span>{savingOrder ? tr("שומר...") : tr("שמור במערכת")}</span>
                             </button>
 
                             {/* Send SMS */}
@@ -647,10 +648,10 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                 onClick={handleSendSMS}
                                 disabled={sendingSms || selectedRows.length === 0 || !supplier.phone_number}
                                 className="h-11 px-3.5 bg-sky-600 hover:bg-sky-700 disabled:opacity-40 text-white rounded-xl font-bold text-xs md:text-sm transition flex items-center gap-1.5 active:scale-95"
-                                title="שלח SMS"
+                                title={tr("שלח SMS")}
                             >
                                 <MessageSquare size={16} />
-                                <span>{sendingSms ? 'שולח...' : 'SMS'}</span>
+                                <span>{sendingSms ? tr("שולח...") : 'SMS'}</span>
                             </button>
 
                             {/* Send WhatsApp (Primary) */}
@@ -661,7 +662,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({
                                 className="h-11 px-5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl font-black text-xs md:text-sm transition flex items-center gap-2 shadow-md shadow-emerald-600/20 active:scale-95"
                             >
                                 <Send size={16} />
-                                <span>שלח בוואטסאפ</span>
+                                <span>{tr("שלח בוואטסאפ")}</span>
                             </button>
                         </div>
                     </div>

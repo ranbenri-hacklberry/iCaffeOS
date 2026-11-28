@@ -68,7 +68,8 @@ export default defineConfig(async ({ mode }) => {
             // ── Try Teltonika Modem First ──
             try {
               const https = await import('https');
-              const modemUrl = `https://192.168.1.1:4433/cgi-bin/sms_send?username=icaffeos&password=Nati1111&number=${phone}&text=${encodeURIComponent(text)}`;
+              if (!env.SMS_MODEM_USER || !env.SMS_MODEM_PASSWORD) throw new Error('SMS_MODEM_USER/SMS_MODEM_PASSWORD not set in .env.local');
+              const modemUrl = `https://192.168.1.1:4433/cgi-bin/sms_send?username=${env.SMS_MODEM_USER}&password=${env.SMS_MODEM_PASSWORD}&number=${phone}&text=${encodeURIComponent(text)}`;
 
               const modemResult = await new Promise((resolve, reject) => {
                 const modemReq = https.get(modemUrl, { rejectUnauthorized: false, timeout: 8000 }, (modemRes) => {
@@ -133,6 +134,11 @@ export default defineConfig(async ({ mode }) => {
   });
 
   const proxy = {
+        // Social publishing service (services/social-meta, 127.0.0.1 only). Must stay before "/api".
+        // Menu import AI service (services/menu-import, 127.0.0.1 only): mapping, enrichment, FLUX images, background removal.
+        // xfwd lets the service rate-limit per real client. Must stay before "/api". NOT exposed beyond this narrow prefix.
+        "/api/menu-import": { target: env.MENU_IMPORT_URL || "http://127.0.0.1:8799", changeOrigin: false, secure: false, xfwd: true },
+        "/api/social/meta": { target: env.SOCIAL_META_URL || "http://127.0.0.1:8796", changeOrigin: false, secure: false },
         "/item": { target: backendTarget, changeOrigin: true, secure: false },
         "/api/marketing": { target: backendTarget, changeOrigin: true, secure: false },
         "/api/maya": { target: backendTarget, changeOrigin: true, secure: false },

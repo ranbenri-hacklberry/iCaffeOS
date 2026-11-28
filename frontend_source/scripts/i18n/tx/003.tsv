@@ -1,0 +1,247 @@
+500	Confirm payment	تأكيد الدفع
+501	No completed orders	لا توجد طلبات مكتملة
+502	Moved to history	تم النقل إلى السجل
+503	Order number: #	رقم الطلب: #
+504	Payment missing!	الدفع ناقص!
+505	The order will wait in the History tab for payment.	سينتظر الطلب في تبويب السجل لتحصيل الدفع.
+506	Don't show again	لا تعرض مجددًا
+507	Got it	فهمت
+508	Customer	الزبون
+509	Are you sure you want to reject this payment confirmation? The customer will need to upload it again.	هل أنت متأكد من رفض تأكيد الدفع؟ سيحتاج الزبون إلى رفعه مجددًا.
+510	Error moving to history:	خطأ في النقل إلى السجل:
+511	Verify payment (	التحقق من الدفع (
+512	Verify the reference before approving	يجب التحقق من المرجع قبل الموافقة
+513	Tap to enlarge	اضغط للتكبير
+514	Amount to verify:	المبلغ للتحقق:
+515	Reject payment	رفض الدفع
+516	Approving...	جارٍ الموافقة...
+517	👍 Approve payment	👍 الموافقة على الدفع
+518	Amount to collect:	المبلغ للتحصيل:
+519	Great!	ممتاز!
+520	The order was paid successfully	تم دفع الطلب بنجاح
+521	Member points balance	رصيد نقاط العضو
+522	SMS sent to the customer successfully!	تم إرسال رسالة SMS للزبون بنجاح!
+523	Back to service screen	العودة لشاشة الخدمة
+524	Collect payment	تحصيل الدفع
+525	Move to history without payment	النقل إلى السجل بدون دفع
+526	The order will be saved as unpaid	سيُحفظ الطلب كغير مدفوع
+527	{0} pcs	{0} وحدة
+528	{0} g	{0} غ
+530	On the house	على حساب المحل
+531	🔥 Urgent	🔥 عاجل
+532	Failed ✗	فشل ✗
+533	More items	أصناف إضافية
+534	Prep time:	مدة التحضير:
+535	Handed to customer ✅	تم التسليم للزبون ✅
+536	Waiting at checker 🧑‍💼	بانتظار المدقق 🧑‍💼
+537	Collect payment: ₪	تحصيل الدفع: ₪
+538	Packed	مغلّف
+539	✅ Sent to checker	✅ أُرسل للمدقق
+540	Order details #	تفاصيل الطلب #
+541	Full edit (change items)	تحرير كامل (تغيير الأصناف)
+542	Add phone	إضافة هاتف
+543	Add name	إضافة اسم
+544	Awaiting approval	بانتظار الموافقة
+545	Being prepared	قيد التحضير
+546	Ready for delivery	جاهز للتوصيل
+547	Ready for pickup	جاهز للاستلام
+548	Sent	تم الإرسال
+549	Completed	مكتمل
+550	Sending to {0} failed - test number	فشل الإرسال إلى {0} - رقم تجريبي
+551	SMS wasn't sent (no internet connection)	لم تُرسل رسالة SMS (لا يوجد اتصال بالإنترنت)
+552	Message sent to {0} successfully! 🎉	تم إرسال الرسالة إلى {0} بنجاح! 🎉
+553	Sending to {0} failed - {1}	فشل الإرسال إلى {0} - {1}
+554	Network error sending SMS	خطأ في الشبكة أثناء إرسال SMS
+555	SMS not sent (offline)	لم تُرسل SMS (بدون اتصال)
+556	📱 Message sent to {0} ✓	📱 تم إرسال الرسالة إلى {0} ✓
+557	Kitchen screen error	خطأ في شاشة المطبخ
+558	An unexpected error occurred. Please refresh the page.	حدث خطأ غير متوقع. يرجى تحديث الصفحة.
+559	Refresh page	تحديث الصفحة
+560	Refresh orders	تحديث الطلبات
+561	History	السجل
+562	{0} — in progress	{0} — قيد المعالجة
+563	Ready for handoff	جاهز للتسليم
+564	Loading history...	جارٍ تحميل السجل...
+565	Target:	الهدف:
+566	Photo	صورة
+567	Currently in stock:	في المخزون حاليًا:
+568	All done! Great work.	كل شيء جاهز! عمل رائع.
+569	Save error	خطأ في الحفظ
+570	Error updating stock. Please try again.	خطأ في تحديث المخزون. يرجى المحاولة مجددًا.
+571	Daily execution	التنفيذ اليومي
+572	No. #	رقم #
+573	No detailed description for this task.	لا يوجد وصف مفصّل لهذه المهمة.
+574	Quantity to prep	الكمية للتحضير
+575	Units ready	الوحدات الجاهزة
+576	Stock count for supplier items	جرد أصناف المورّد
+577	Updating stock data...	جارٍ تحديث بيانات المخزون...
+578	No items found for this supplier.	لم يتم العثور على أصناف لهذا المورّد.
+579	Switch to units	التبديل إلى الوحدات
+580	Switch to weight	التبديل إلى الوزن
+581	Video	فيديو
+582	Finish count and close task	إنهاء الجرد وإغلاق المهمة
+583	{0} more items left to count	تبقّى {0} أصناف للجرد
+584	I finished the task	أنهيت المهمة
+585	g	غ
+586	Save	حفظ
+587	Category	الفئة
+588	All	الكل
+589	pcs	وحدة
+590	Price	السعر
+591	OK	موافق
+592	Refresh	تحديث
+593	Other	أخرى
+594	Delete	حذف
+595	Done	إنهاء
+596	Select all	تحديد الكل
+597	Tap to upload a photo	اضغط لرفع صورة
+598	Receive goods	استلام البضاعة
+599	ml	مل
+600	Quantity	الكمية
+601	Units	وحدات
+602	Coming soon	قريبًا
+603	Edit	تحرير
+604	Time...	الوقت...
+605	Daily	يومي
+606	No orders	لا توجد طلبات
+607	Required	إلزامي
+608	Error updating stock:	خطأ في تحديث المخزون:
+609	kg	كغ
+610	Select...	اختر...
+611	ml	مل
+612	Reset	إعادة ضبط
+613	Copied!	تم النسخ!
+614	General supplier	مورّد عام
+615	Unnamed item	صنف بدون اسم
+616	New item	صنف جديد
+617	Inventory	المخزون
+618	Ready	جاهز
+619	Team	الفريق
+620	Edit	تحرير
+621	Generating...	جارٍ الإنشاء...
+622	Sale price	سعر العرض
+623	Replace	استبدال
+624	Not connected	غير متصل
+625	Wrong code	رمز خاطئ
+626	Total	الإجمالي
+627	Orders	الطلبات
+628	Manager	مدير
+629	Shift lead	مسؤول الوردية
+630	Driver	سائق
+631	Barista	باريستا
+632	No message sent	لم تُرسل رسالة
+633	Completed	المكتملة
+634	Weekly	أسبوعي
+635	Monthly	شهري
+636	Error creating image	خطأ في إنشاء الصورة
+637	Description	الوصف
+638	Add first item	إضافة أول صنف
+639	No open orders	لا توجد طلبات مفتوحة
+640	Count	الجرد
+641	General / no supplier	عام / بدون مورّد
+642	On invoice	في الفاتورة
+643	Error confirming receipt:	خطأ في تأكيد الاستلام:
+644	Order	طلب
+645	Confirm receipt	تأكيد الاستلام
+646	No items in the order	لا توجد أصناف في الطلب
+647	Search menu...	ابحث في القائمة...
+648	Item	صنف
+649	+ New category	+ فئة جديدة
+650	Ready to serve (Grab & Go)	جاهز للتقديم (Grab & Go)
+651	Conditional (cashier's choice)	مشروط (حسب اختيار الكاشير)
+652	Delete dish	حذف الطبق
+653	Delete group	حذف المجموعة
+654	Day	يوم
+655	The item	الصنف
+656	Basic details	التفاصيل الأساسية
+657	Search...	بحث...
+658	Uploading...	جارٍ الرفع...
+659	Unpaid	غير مدفوع
+660	Delete error	خطأ في الحذف
+661	Manage categories	إدارة الفئات
+662	Got it, close	فهمت، إغلاق
+663	Report sent	تم إرسال البلاغ
+664	Thanks! The report was passed to the technical team.	شكرًا! تم تحويل البلاغ إلى الفريق التقني.
+665	Report a problem	الإبلاغ عن عطل
+666	Server error	خطأ في الخادم
+668	The employee was added, but sending the SMS failed: {0}	تمت إضافة الموظف، لكن حدث خطأ في إرسال SMS: {0}
+669	Error adding employee	خطأ في إضافة الموظف
+670	Are you sure you want to remove {0}?	هل أنت متأكد من حذف الموظف {0}؟
+671	Employee removed	تم حذف الموظف بنجاح
+672	Error removing employee	خطأ في حذف الموظف
+673	Admin	مسؤول النظام
+674	Employees	إدارة الموظفين
+675	Manage your team and system permissions	إدارة فريق العمل وصلاحيات النظام
+676	Search by name, phone...	ابحث بالاسم أو الهاتف...
+677	Add employee	إضافة موظف
+678	Loading employees...	جارٍ تحميل الموظفين...
+679	No employees found	لم يتم العثور على موظفين
+680	No employees match your search, or you haven't added any yet.	لا يوجد موظفون يطابقون البحث، أو لم تُضف موظفين بعد.
+681	Add first employee	إضافة أول موظف
+682	Remove employee	حذف الموظف
+683	No phone	لا يوجد هاتف
+684	Call employee	الاتصال بالموظف
+685	Send WhatsApp	إرسال واتساب
+686	PIN set ✓	تم تعيين الرمز السري ✓
+687	Waiting for details	بانتظار استكمال البيانات
+689	Reminder sent by SMS	تم إرسال تذكير عبر SMS
+690	Resend	إعادة الإرسال
+691	Active and connected	نشط ومتصل
+692	Added on	أُضيف في
+693	Add new employee	إضافة موظف جديد
+694	E.g.: John Smith	مثال: محمد أحمد
+695	Phone number (WhatsApp)	رقم الهاتف (واتساب)
+696	The employee will get an SMS with a link to set up their account	سيتلقى الموظف رسالة SMS برابط لإعداد حسابه
+697	Delivery driver?	سائق توصيل؟
+698	Error uploading photo:	خطأ في رفع الصورة:
+699	Base unit	الوحدة الأساسية
+700	Cost per base unit (₪)	التكلفة لكل وحدة أساسية (₪)
+701	Staff display unit (Dual-View)	وحدة العرض للطاقم (Dual-View)
+702	Display unit name	اسم وحدة العرض
+703	Conversion factor (1 unit = ?)	معامل التحويل (1 وحدة = ؟)
+704	Order step	خطوة الطلب
+705	Logistics info	معلومات لوجستية
+706	Storage / display location	الموقع في المخزن / العرض
+707	Notes	ملاحظات
+708	Error updating the order	خطأ في تحديث الطلب
+709	No supplier linked	لا يوجد مورّد مرتبط
+710	Cancel	إلغاء
+711	Style	النمط
+712	The image will appear here	ستظهر الصورة هنا
+713	Create image	إنشاء صورة
+714	Add-ons - {0}	الإضافات - {0}
+715	Unexpected error	خطأ غير متوقع
+716	Choose image source	اختر مصدر الصورة
+717	Camera	الكاميرا
+718	Gallery	المعرض
+719	In stock	متوفر
+720	Short	ناقص
+721	E.g.: Cappuccino...	مثال: كابتشينو...
+722	Starts in {0} days	يبدأ بعد {0} أيام
+723	Starts in {0} hours	يبدأ بعد {0} ساعات
+724	Starting soon	يبدأ قريبًا
+725	Price & promotions	السعر والعروض
+726	Active promotion: ₪	عرض فعّال: ₪
+727	Set price, discounts and validity	تحديد السعر والخصومات والصلاحية
+728	Price shown to customers	السعر المعروض للزبون
+729	Cancel promotion	إلغاء العرض
+730	Promotion period	فترة العرض
+731	Start	البداية
+732	Save dates	حفظ التواريخ
+733	Add-ons & upgrades	الإضافات والترقيات
+734	Customer options	إدارة خيارات الزبون
+735	Groups	المجموعات
+736	Required choice	اختيار إلزامي
+737	Allow multiple choices	السماح بعدة اختيارات
+738	Choose inventory item...	اختر صنفًا من المخزون...
+739	Price add-on	إضافة على السعر
+740	Cost	التكلفة
+741	Delete add-on	حذف الإضافة
+742	Add add-on	إضافة خيار
+743	Create a new add-on list	إنشاء قائمة إضافات جديدة
+744	Add ingredient to recipe	إضافة مكوّن للوصفة
+745	Add new ingredient	إضافة مكوّن جديد
+746	Hide item	إخفاء الصنف
+747	Show item	إظهار الصنف
+748	This week	الأسبوع الحالي
+749	No data to show	لا توجد بيانات للعرض

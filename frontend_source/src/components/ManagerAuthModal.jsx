@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Lock, Send, Check, Loader2, AlertCircle } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 import { supabase } from '@/lib/supabase';
+import { tr } from '@/lib/i18n/tr';
 
 /**
  * ManagerAuthModal - PIN and Push authentication for manager actions
@@ -14,7 +15,7 @@ import { supabase } from '@/lib/supabase';
 const ManagerAuthModal = ({
     isOpen,
     mode = 'pin',
-    actionDescription = 'אימות מנהל',
+    actionDescription = tr("אימות מנהל"),
     onSuccess,
     onCancel
 }) => {
@@ -57,7 +58,7 @@ const ManagerAuthModal = ({
                         setTimeout(() => onSuccess(manager_id), 500);
                     } else if (status === 'rejected') {
                         setPushStatus('rejected');
-                        setError('המנהל דחה את הבקשה');
+                        setError(tr("המנהל דחה את הבקשה"));
                     }
                 }
             )
@@ -85,7 +86,7 @@ const ManagerAuthModal = ({
     // Handle PIN submit
     const handlePinSubmit = async () => {
         if (pin.length < 4) {
-            setError('יש להזין לפחות 4 ספרות');
+            setError(tr("יש להזין לפחות 4 ספרות"));
             return;
         }
 
@@ -101,7 +102,7 @@ const ManagerAuthModal = ({
             if (data?.valid) {
                 onSuccess(data.manager_id);
             } else {
-                setError('קוד שגוי, נסה שוב');
+                setError(tr("קוד שגוי, נסה שוב"));
                 setPin('');
             }
         } catch (err) {
@@ -139,7 +140,7 @@ const ManagerAuthModal = ({
 
         } catch (err) {
             console.error('Push request error:', err);
-            setError('שגיאה בשליחת הבקשה');
+            setError(tr("שגיאה בשליחת הבקשה"));
             setPushStatus('idle');
         } finally {
             setIsLoading(false);
@@ -177,7 +178,7 @@ const ManagerAuthModal = ({
                     }`}>
                     <div className="flex items-center gap-2">
                         <Lock size={20} className="text-purple-500" />
-                        <h2 className="text-lg font-bold">אימות מנהל</h2>
+                        <h2 className="text-lg font-bold">{tr("אימות מנהל")}</h2>
                     </div>
                     <button
                         onClick={onCancel}
@@ -205,7 +206,7 @@ const ManagerAuthModal = ({
                                 : 'bg-gray-100 text-gray-600'
                             }`}
                     >
-                        🔢 PIN במקום
+                        {tr("🔢 PIN במקום")}
                     </button>
                     <button
                         onClick={() => setActiveTab('push')}
@@ -216,7 +217,7 @@ const ManagerAuthModal = ({
                                 : 'bg-gray-100 text-gray-600'
                             }`}
                     >
-                        📱 שלח למנהל
+                        {tr("📱 שלח למנהל")}
                     </button>
                 </div>
 
@@ -293,7 +294,7 @@ const ManagerAuthModal = ({
                                     ) : (
                                         <>
                                             <Check size={20} />
-                                            אשר
+                                            {tr("אשר")}
                                         </>
                                     )}
                                 </motion.button>
@@ -311,10 +312,10 @@ const ManagerAuthModal = ({
                                         <div className="text-center">
                                             <div className="text-5xl mb-4">📱</div>
                                             <p className={`text-lg ${isDarkMode ? 'text-gray-300' : 'text-gray-600'}`}>
-                                                שלח בקשת אישור למנהל
+                                                {tr("שלח בקשת אישור למנהל")}
                                             </p>
                                             <p className={`text-sm mt-2 ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}>
-                                                המנהל יקבל התראה באפליקציה
+                                                {tr("המנהל יקבל התראה באפליקציה")}
                                             </p>
                                         </div>
 
@@ -336,7 +337,7 @@ const ManagerAuthModal = ({
                                             ) : (
                                                 <>
                                                     <Send size={20} />
-                                                    שלח בקשה
+                                                    {tr("שלח בקשה")}
                                                 </>
                                             )}
                                         </motion.button>
@@ -352,9 +353,9 @@ const ManagerAuthModal = ({
                                         >
                                             ⏳
                                         </motion.div>
-                                        <p className="text-lg font-medium">ממתין לאישור מנהל...</p>
+                                        <p className="text-lg font-medium">{tr("ממתין לאישור מנהל...")}</p>
                                         <p className={`text-sm ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}>
-                                            הבקשה נשלחה, המנהל יקבל התראה
+                                            {tr("הבקשה נשלחה, המנהל יקבל התראה")}
                                         </p>
                                         <div className="flex justify-center">
                                             <Loader2 size={24} className="animate-spin text-blue-500" />
@@ -371,20 +372,20 @@ const ManagerAuthModal = ({
                                         >
                                             ✅
                                         </motion.div>
-                                        <p className="text-lg font-medium text-green-500">אושר!</p>
+                                        <p className="text-lg font-medium text-green-500">{tr("אושר!")}</p>
                                     </div>
                                 )}
 
                                 {pushStatus === 'rejected' && (
                                     <div className="text-center space-y-4">
                                         <div className="text-6xl">❌</div>
-                                        <p className="text-lg font-medium text-red-500">הבקשה נדחתה</p>
+                                        <p className="text-lg font-medium text-red-500">{tr("הבקשה נדחתה")}</p>
                                         <button
                                             onClick={() => setPushStatus('idle')}
                                             className={`px-4 py-2 rounded-xl ${isDarkMode ? 'bg-gray-700' : 'bg-gray-200'
                                                 }`}
                                         >
-                                            נסה שוב
+                                            {tr("נסה שוב")}
                                         </button>
                                     </div>
                                 )}

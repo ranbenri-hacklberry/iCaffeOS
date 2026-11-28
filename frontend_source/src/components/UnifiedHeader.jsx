@@ -8,6 +8,7 @@ import { useMusic } from '../context/MusicContext';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useTranslation } from 'react-i18next';
+import { tr, uiLocale } from '@/lib/i18n/tr';
 
 const UnifiedHeader = ({
     title: propTitle,
@@ -50,14 +51,14 @@ const UnifiedHeader = ({
 
     // Fallback logic for title/subtitle
     const title = propTitle || currentUser?.business_name || currentUser?.businessName || currentUser?.impersonating_business_name || 'icaffeOS';
-    const subtitle = propSubtitle || (currentUser?.is_impersonating ? `מצב התחזות: ${currentUser.name}` : '');
+    const subtitle = propSubtitle || (currentUser?.is_impersonating ? tr("מצב התחזות: {0}", currentUser.name) : '');
 
     const handleHome = () => {
         if (onHome) onHome();
         else navigate('/mode-selection');
     };
 
-    const isLTR = i18n.language !== 'he';
+    const isLTR = !['he', 'ar'].includes(i18n.language);
 
     // Standalone & Music page styling override
     const useDarkMusicTheme = isStandalone || forceMusicDark;
@@ -87,7 +88,7 @@ const UnifiedHeader = ({
                     <button
                         onClick={handleHome}
                         className={`shrink-0 w-9 h-9 md:w-10 md:h-10 flex items-center justify-center border rounded-2xl transition-all active:scale-95 shadow-sm ${buttonBg}`}
-                        title={isLTR ? "Back to Home" : "חזרה למסך ראשי"}
+                        title={isLTR ? "Back to Home" : tr("חזרה למסך ראשי")}
                     >
                         <House size={18} strokeWidth={2.5} />
                     </button>
@@ -135,7 +136,7 @@ const UnifiedHeader = ({
                 {/* CENTER: CLOCK & CONNECTION STATUS — hidden on mobile */}
                 <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 justify-center items-center gap-3">
                     <span className={`text-[22px] font-black tracking-tighter tabular-nums leading-none ${clockColor}`}>
-                        {time.toLocaleTimeString(isLTR ? 'en-US' : 'he-IL', { hour: '2-digit', minute: '2-digit' })}
+                        {time.toLocaleTimeString(isLTR ? 'en-US' : uiLocale(), { hour: '2-digit', minute: '2-digit' })}
                     </span>
                     <div className={`hidden lg:block shrink-0 w-[4px] rounded-full h-8 mx-1 ${useDarkMusicTheme ? 'bg-white/10' : isDarkMode ? 'bg-slate-700' : 'bg-slate-300'}`} />
                     <div className="hidden lg:block shrink-0">

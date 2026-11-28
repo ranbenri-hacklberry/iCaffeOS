@@ -2,6 +2,7 @@ import React from 'react';
 import { Music } from 'lucide-react';
 
 import { getBackendApiUrl, getCoverUrl } from '../../utils/apiUtils';
+import { tr } from '@/lib/i18n/tr';
 
 const MUSIC_API_URL = getBackendApiUrl();
 
@@ -81,7 +82,7 @@ const VinylTurntable = ({ song, isPlaying, albumArt, onTogglePlay, queue = [] })
                         {displaySong.title}
                     </p>
                     <p className="vinyl-artist text-sm text-white/60">
-                        {displaySong.artist?.name || displaySong.artist || displaySong.album?.name || 'אמן לא ידוע'}
+                        {displaySong.artist?.name || displaySong.artist || displaySong.album?.name || tr("אמן לא ידוע")}
                     </p>
                 </div>
             )}

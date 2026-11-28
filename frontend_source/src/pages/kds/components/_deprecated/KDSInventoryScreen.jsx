@@ -10,6 +10,7 @@ import TripleCheckCard from '@/components/manager/TripleCheckCard';
 import { useInvoiceOCR } from '@/hooks/useInvoiceOCR';
 import { logInventoryAction } from '@/lib/inventoryLog';
 import ManagerAuthModal from '@/components/ManagerAuthModal';
+import { tr, uiDir, uiLocale } from '@/lib/i18n/tr';
 
 /**
  * KDS Inventory Screen - Redesigned Layout
@@ -36,11 +37,11 @@ const levenshteinDistance = (str1, str2) => {
 
 // Scanning Animation with Pixar-style warehouse clerk images
 const SCANNING_STEPS = [
-    { title: 'מעלה תמונה...', subtitle: 'מכין את הקובץ לעיבוד', image: '/clerk_1.png' },
-    { title: 'מנתח חשבונית...', subtitle: 'AI סורק את המסמך', image: '/clerk_2.png' },
-    { title: 'מזהה פריטים...', subtitle: 'מחפש שמות מוצרים', image: '/clerk_3.png' },
-    { title: 'בודק כמויות...', subtitle: 'מתאים יחידות מידה', image: '/clerk_4.png' },
-    { title: 'מביא את החשבונית!', subtitle: 'עוד שנייה...', video: '/doginvoice.mp4' },
+    { title: tr("מעלה תמונה..."), subtitle: tr("מכין את הקובץ לעיבוד"), image: '/clerk_1.png' },
+    { title: tr("מנתח חשבונית..."), subtitle: tr("AI סורק את המסמך"), image: '/clerk_2.png' },
+    { title: tr("מזהה פריטים..."), subtitle: tr("מחפש שמות מוצרים"), image: '/clerk_3.png' },
+    { title: tr("בודק כמויות..."), subtitle: tr("מתאים יחידות מידה"), image: '/clerk_4.png' },
+    { title: tr("מביא את החשבונית!"), subtitle: tr("עוד שנייה..."), video: '/doginvoice.mp4' },
 ];
 
 const ScanningAnimation = ({ isDataReady, onComplete }) => {
@@ -167,7 +168,7 @@ const ScanningAnimation = ({ isDataReady, onComplete }) => {
                         className="mb-6"
                     >
                         <h3 className="text-2xl font-black text-slate-800 tracking-tight">{currentStep.title}</h3>
-                        <p className="text-slate-400 font-medium mt-1">אנחנו מעבדים את הנתונים שלך...</p>
+                        <p className="text-slate-400 font-medium mt-1">{tr("אנחנו מעבדים את הנתונים שלך...")}</p>
                     </motion.div>
                 </AnimatePresence>
 
@@ -243,8 +244,8 @@ const KDSInventoryScreen = ({ onExit }) => {
         message: '',
         onConfirm: () => { },
         variant: 'info',
-        confirmText: 'אישור',
-        cancelText: 'ביטול'
+        confirmText: tr("אישור"),
+        cancelText: tr("ביטול")
     });
 
     // 🆕 Scanner Modal State
@@ -432,18 +433,18 @@ const KDSInventoryScreen = ({ onExit }) => {
             fetchIncomingOrders(); // Refresh list
             setSelectedOrderId(null);
             setSuccessMessage({
-                title: 'הקבלה אושרה!',
-                message: 'המלאי עודכן וההזמנה נסגרה בהצלחה.'
+                title: tr("הקבלה אושרה!"),
+                message: tr("המלאי עודכן וההזמנה נסגרה בהצלחה.")
             });
 
         } catch (err) {
             console.error('Receipt processing failed:', err);
             setConfirmModal({
                 isOpen: true,
-                title: 'שגיאה',
-                message: 'אירעה שגיאה בעיבוד הקבלה. אנא נסה שנית.',
+                title: tr("שגיאה"),
+                message: tr("אירעה שגיאה בעיבוד הקבלה. אנא נסה שנית."),
                 variant: 'danger',
-                confirmText: 'סגור',
+                confirmText: tr("סגור"),
                 onConfirm: () => setConfirmModal(prev => ({ ...prev, isOpen: false }))
             });
         } finally {
@@ -471,7 +472,7 @@ const KDSInventoryScreen = ({ onExit }) => {
             if (selectedOrderId === orderId) setSelectedOrderId(null);
         } catch (e) {
             console.error(e);
-            alert("שגיאה במחיקת ההזמנה");
+            alert(tr("שגיאה במחיקת ההזמנה"));
         }
     };
 
@@ -578,7 +579,7 @@ const KDSInventoryScreen = ({ onExit }) => {
             const formatted = (data || []).map(order => ({
                 id: order.id,
                 created_at: order.created_at,
-                supplier_name: order.supplier_name || 'ספק כללי',
+                supplier_name: order.supplier_name || tr("ספק כללי"),
                 items: order.items || []
             }));
             setIncomingOrders(formatted);
@@ -753,7 +754,7 @@ const KDSInventoryScreen = ({ onExit }) => {
         };
 
         const sessionItems = ocrData.items.map(ocrItem => {
-            const name = ocrItem.name || ocrItem.description || 'פריט ללא שם';
+            const name = ocrItem.name || ocrItem.description || tr("פריט ללא שם");
             const invoicedQty = parseFloat(ocrItem.quantity || ocrItem.amount || 0);
             const unitPrice = parseFloat(ocrItem.price || ocrItem.cost_per_unit || 0);
 
@@ -891,7 +892,7 @@ const KDSInventoryScreen = ({ onExit }) => {
             items: finalItems,
             orderId,
             supplierId: finalSupplierId,
-            supplierName: supplier?.name || ocrData.supplier_name || order?.supplier_name || 'ספק לא מזוהה',
+            supplierName: supplier?.name || ocrData.supplier_name || order?.supplier_name || tr("ספק לא מזוהה"),
             supplierPhone: supplier?.phone || null,
             documentType,
             documentNumber: ocrData.invoice_number || ocrData.document_number || null,
@@ -1079,7 +1080,7 @@ const KDSInventoryScreen = ({ onExit }) => {
             }
 
             if (validItems.length === 0) {
-                alert('⚠️ לא נמצאו פריטים מזוהים לעדכון. המערכת לא הצליחה לזהות או ליצור פריטי מלאי.');
+                alert(tr("⚠️ לא נמצאו פריטים מזוהים לעדכון. המערכת לא הצליחה לזהות או ליצור פריטי מלאי."));
                 setIsConfirmingReceipt(false);
                 return;
             }
@@ -1169,15 +1170,15 @@ const KDSInventoryScreen = ({ onExit }) => {
 
                 // Show Success Modal instead of alert
                 setSuccessMessage({
-                    title: 'הקבלה נקלטה בהצלחה!',
-                    message: `${data.items_processed} פריטים עודכנו במלאי.${skippedCount > 0 ? ` (${skippedCount} לא זוהו)` : ''}`
+                    title: tr("הקבלה נקלטה בהצלחה!"),
+                    message: tr("{0} פריטים עודכנו במלאי.{1}", data.items_processed, skippedCount > 0 ? ` (${skippedCount} לא זוהו)` : '')
                 });
             } else {
                 throw new Error(data?.error || 'Unknown error');
             }
         } catch (err) {
             console.error('Error confirming receipt:', err);
-            alert('שגיאה באישור הקבלה: ' + err.message);
+            alert(tr("שגיאה באישור הקבלה: ") + err.message);
         } finally {
             setIsConfirmingReceipt(false);
         }
@@ -1198,7 +1199,7 @@ const KDSInventoryScreen = ({ onExit }) => {
         } catch (err) {
             console.error('Scan failed:', err);
             setScannerStep('choose');
-            alert('שגיאה בסריקה: ' + err.message);
+            alert(tr("שגיאה בסריקה: ") + err.message);
         }
     };
 
@@ -1469,11 +1470,11 @@ const KDSInventoryScreen = ({ onExit }) => {
                 // SECURITY: Verify that this item actually belongs to the current business
                 const itemToVerify = items.find(i => i.id === itemId);
                 if (itemToVerify && itemToVerify.business_id && itemToVerify.business_id !== currentUser.business_id) {
-                    throw new Error("מזהה עסק לא תואם. עדכון נחסם מטעמי אבטחה.");
+                    throw new Error(tr("מזהה עסק לא תואם. עדכון נחסם מטעמי אבטחה."));
                 }
 
                 if (!currentUser?.business_id) {
-                    alert('שגיאה: חסר מזהה עסק. אנא התחבר מחדש.');
+                    alert(tr("שגיאה: חסר מזהה עסק. אנא התחבר מחדש."));
                     return;
                 }
 
@@ -1510,7 +1511,7 @@ const KDSInventoryScreen = ({ onExit }) => {
 
                     if (!updatedRows || updatedRows.length === 0) {
                         console.error('❌ Fallback failed: No rows updated. Likely RLS issue.', { itemId, busId: currentUser.business_id });
-                        throw new Error("עדכון נכשל: לא נמצאה רשומה מתאימה או שאין הרשאה לעדכן (RLS).");
+                        throw new Error(tr("עדכון נכשל: לא נמצאה רשומה מתאימה או שאין הרשאה לעדכן (RLS)."));
                     }
 
                     console.log('✅ Fallback update successful', updatedRows[0]);
@@ -1543,7 +1544,7 @@ const KDSInventoryScreen = ({ onExit }) => {
 
         } catch (err) {
             console.error('Error saving stock:', err);
-            alert('שגיאה בעדכון המלאי: ' + err.message);
+            alert(tr("שגיאה בעדכון המלאי: ") + err.message);
         } finally {
             setSaving(false);
         }
@@ -1586,8 +1587,8 @@ const KDSInventoryScreen = ({ onExit }) => {
                 setStockUpdates(prev => { const next = { ...prev }; delete next[itemToDelete.id]; return next; });
 
                 setSuccessMessage({
-                    title: 'פריט נמחק בהצלחה!',
-                    message: `הפריט "${itemToDelete.name}" הוסר ממלאי המנות המוכנות.`
+                    title: tr("פריט נמחק בהצלחה!"),
+                    message: tr("הפריט \"{0}\" הוסר ממלאי המנות המוכנות.", itemToDelete.name)
                 });
 
             } else {
@@ -1615,13 +1616,13 @@ const KDSInventoryScreen = ({ onExit }) => {
                 setStockUpdates(prev => { const next = { ...prev }; delete next[itemToDelete.id]; return next; });
 
                 setSuccessMessage({
-                    title: 'פריט נמחק בהצלחה!',
-                    message: `הפריט "${itemToDelete.name}" הוסר מהמלאי.`
+                    title: tr("פריט נמחק בהצלחה!"),
+                    message: tr("הפריט \"{0}\" הוסר מהמלאי.", itemToDelete.name)
                 });
             }
         } catch (err) {
             console.error('Error deleting item:', err);
-            alert('שגיאה במחיקת הפריט: ' + err.message);
+            alert(tr("שגיאה במחיקת הפריט: ") + err.message);
         } finally {
             setSaving(false);
             setItemToDelete(null);
@@ -1636,7 +1637,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                 {/* 1. Suppliers Section */}
                 <div className="flex-1 overflow-y-auto p-2 space-y-3 pb-4">
                     <div className="px-2 pb-1">
-                        <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">ספקי חומרי גלם</h3>
+                        <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{tr("ספקי חומרי גלם")}</h3>
                     </div>
                     {supplierGroups.filter(g => !g.isSpecial).map(group => {
                         const isActive = selectedSupplierId === group.id;
@@ -1657,7 +1658,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                                             <h3 className={`font-bold text-base ${isActive ? 'text-white' : 'text-slate-700'}`}>{group.name}</h3>
                                             {group.isToday && (
                                                 <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${isActive ? 'bg-white/20 text-white' : 'bg-green-100 text-green-700'}`}>
-                                                    אספקה היום!
+                                                    {tr("אספקה היום!")}
                                                 </span>
                                             )}
                                         </div>
@@ -1675,7 +1676,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                 {/* 2. Special Tab: Dish Inventory (TAB BELOW SUPPLIERS) */}
                 <div className="p-3 bg-slate-50 border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.03)] shrink-0">
                     <div className="px-1 pb-3">
-                        <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">ניהול מוצרים ומנות</h3>
+                        <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{tr("ניהול מוצרים ומנות")}</h3>
                     </div>
 
                     <motion.div
@@ -1690,9 +1691,9 @@ const KDSInventoryScreen = ({ onExit }) => {
                             <div className="flex items-center gap-3">
                                 <ChefHat size={22} className={selectedSupplierId === 'prepared' ? 'text-indigo-200' : 'text-indigo-500'} />
                                 <div>
-                                    <h3 className={`font-black text-lg ${selectedSupplierId === 'prepared' ? 'text-white' : 'text-slate-800'}`}>מלאי מנות מוכנות</h3>
+                                    <h3 className={`font-black text-lg ${selectedSupplierId === 'prepared' ? 'text-white' : 'text-slate-800'}`}>{tr("מלאי מנות מוכנות")}</h3>
                                     <p className={`text-[10px] font-bold ${selectedSupplierId === 'prepared' ? 'text-indigo-200' : 'text-slate-400'}`}>
-                                        ניהול מלאי זמין להזמנה בטאבלט
+                                        {tr("ניהול מלאי זמין להזמנה בטאבלט")}
                                     </p>
                                 </div>
                             </div>
@@ -1710,7 +1711,7 @@ const KDSInventoryScreen = ({ onExit }) => {
     function renderPreparedItemsColumn() {
         if (preparedItems.length === 0) return (
             <div className="text-center py-10 text-indigo-300">
-                <p className="text-sm font-bold">אין מוצרים מוכנים</p>
+                <p className="text-sm font-bold">{tr("אין מוצרים מוכנים")}</p>
             </div>
         );
 
@@ -1754,7 +1755,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                             <span className={`text-lg font-black ${hasChange ? 'text-indigo-600' : 'text-slate-800'}`}>
                                 {currentVal}
                             </span>
-                            <span className="text-[9px] text-slate-400 font-bold block uppercase mt-[-4px]">מלאי</span>
+                            <span className="text-[9px] text-slate-400 font-bold block uppercase mt-[-4px]">{tr("מלאי")}</span>
                         </div>
 
                         <button
@@ -1779,7 +1780,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div className="flex flex-col min-w-0 pr-1">
                         <h4 className="font-bold text-slate-800 text-xs leading-tight break-words">{item.name}</h4>
-                        <span className="text-[9px] text-slate-400 font-medium uppercase tracking-wider">{item.category || 'כללי'}</span>
+                        <span className="text-[9px] text-slate-400 font-medium uppercase tracking-wider">{item.category || tr("כללי")}</span>
                     </div>
                 </div>
 
@@ -1793,7 +1794,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                         </button>
                         <div className="px-2 text-center min-w-[40px]">
                             <span className={`text-base font-black ${hasChange ? 'text-indigo-600' : 'text-slate-700'}`}>{currentVal}</span>
-                            <span className="text-[9px] text-slate-400 font-bold mr-1">{item.unit === 'units' ? 'יח׳' : (item.unit || 'יח׳')}</span>
+                            <span className="text-[9px] text-slate-400 font-bold mr-1">{item.unit === 'units' ? tr("יח׳") : (item.unit || tr("יח׳"))}</span>
                         </div>
                         <button
                             onClick={() => handleStockChange(item.id, 1)}
@@ -1830,15 +1831,15 @@ const KDSInventoryScreen = ({ onExit }) => {
                         className="flex items-center gap-2 bg-slate-900 text-white px-5 py-3 rounded-full shadow-xl shadow-slate-900/30 hover:bg-slate-800 active:scale-95 transition-all font-bold"
                     >
                         <ClipboardList size={20} />
-                        <span>דוח חוסרים</span>
+                        <span>{tr("דוח חוסרים")}</span>
                     </button>
                 </div>
 
                 {!selectedSupplierId ? (
                     <div className="h-full flex flex-col items-center justify-center text-gray-400 opacity-60">
                         <ArrowRight size={64} className="mb-6 animate-pulse" />
-                        <h3 className="text-2xl font-bold">בחר ספק או "מלאי מנות" מהרשימה</h3>
-                        <p>כדי לצפות ולעדכן פריטי מלאי</p>
+                        <h3 className="text-2xl font-bold">{tr("בחר ספק או \"מלאי מנות\" מהרשימה")}</h3>
+                        <p>{tr("כדי לצפות ולעדכן פריטי מלאי")}</p>
                     </div>
                 ) : selectedSupplierId === 'prepared' ? (
                     /* DEDICATED PREPARED ITEMS GRID VIEW (Integrated into main grid area) */
@@ -1850,7 +1851,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                                 <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-slate-300 mb-4">
                                     <Package size={40} />
                                 </div>
-                                <h3 className="text-xl font-bold text-slate-400">אין מנות למעקב מלאי</h3>
+                                <h3 className="text-xl font-bold text-slate-400">{tr("אין מנות למעקב מלאי")}</h3>
                             </div>
                         ) : (
                             <div className="flex-1 min-h-0 flex flex-col gap-6 overflow-y-auto pb-24">
@@ -1869,13 +1870,13 @@ const KDSInventoryScreen = ({ onExit }) => {
                                                     <div className="flex items-center justify-between mb-4 px-1">
                                                         <h4 className="flex items-center gap-2 font-black text-indigo-900 text-lg">
                                                             <ChefHat size={20} className="text-indigo-600" />
-                                                            הכנות וייצור
+                                                            {tr("הכנות וייצור")}
                                                         </h4>
                                                     </div>
                                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                                                         {prepItems.length === 0 ? (
                                                             <div className="col-span-full flex flex-col items-center justify-center py-10 text-slate-300 opacity-50 italic text-xs">
-                                                                <span>אין פריטים להכנה</span>
+                                                                <span>{tr("אין פריטים להכנה")}</span>
                                                             </div>
                                                         ) : (
                                                             prepItems.map(item => renderPreparedItemCard(item))
@@ -1890,7 +1891,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                                                     <div className="flex items-center justify-between mb-4 px-1">
                                                         <h4 className="flex items-center gap-2 font-black text-blue-900 text-lg">
                                                             <Snowflake size={20} className="text-blue-500" />
-                                                            הפשרה
+                                                            {tr("הפשרה")}
                                                         </h4>
                                                     </div>
                                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1928,9 +1929,9 @@ const KDSInventoryScreen = ({ onExit }) => {
                                 <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-slate-300 mb-4">
                                     <Filter size={40} />
                                 </div>
-                                <h3 className="text-xl font-bold text-slate-400">יש לבחור קטגוריה למעלה</h3>
+                                <h3 className="text-xl font-bold text-slate-400">{tr("יש לבחור קטגוריה למעלה")}</h3>
                                 <p className="text-slate-400 max-w-xs mx-auto mt-2">
-                                    בחר מחלקה כדי לראות ולעדכן את פריטי המלאי שלה.
+                                    {tr("בחר מחלקה כדי לראות ולעדכן את פריטי המלאי שלה.")}
                                 </p>
                             </div>
                         ) : (
@@ -1968,7 +1969,7 @@ const KDSInventoryScreen = ({ onExit }) => {
 
                                         stepToApply = safeStep * effectiveWpu;
                                         displayStock = (currentStock || 0) / effectiveWpu;
-                                        displayUnit = 'יח׳'; // 📦 ALWAYS show Units for these items
+                                        displayUnit = tr("יח׳"); // 📦 ALWAYS show Units for these items
                                     } else {
                                         // Standard Item
                                         stepToApply = dbStep;
@@ -1986,7 +1987,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                                     })();
 
                                     return (
-                                        <div key={item.id} className={`p-2 rounded-xl border transition-all ${isChanged ? 'bg-blue-50 border-blue-300' : isCountedToday ? 'bg-emerald-50/50 border-emerald-200 shadow-sm' : 'bg-white border-slate-100 shadow-sm hover:border-blue-200'}`} dir="rtl">
+                                        <div key={item.id} className={`p-2 rounded-xl border transition-all ${isChanged ? 'bg-blue-50 border-blue-300' : isCountedToday ? 'bg-emerald-50/50 border-emerald-200 shadow-sm' : 'bg-white border-slate-100 shadow-sm hover:border-blue-200'}`} dir={uiDir()}>
                                             <div className="flex items-center gap-2">
                                                 {/* Info Column */}
                                                 <div className="flex-1 min-w-0">
@@ -1997,19 +1998,19 @@ const KDSInventoryScreen = ({ onExit }) => {
                                                     <div className="flex items-center gap-2 mt-0.5">
                                                         {isForcedPackage ? (
                                                             <span className="text-[9px] text-blue-600 font-bold bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">
-                                                                📦 {effectiveWpu > 1000 ? effectiveWpu / 1000 + ' ק"ג' : effectiveWpu + ' גרם'}
+                                                                📦 {effectiveWpu > 1000 ? effectiveWpu / 1000 + tr(" ק\"ג") : effectiveWpu + tr(" גרם")}
                                                             </span>
                                                         ) : (
-                                                            <span className="text-[9px] text-slate-400 font-medium truncate">{item.category || 'כללי'}</span>
+                                                            <span className="text-[9px] text-slate-400 font-medium truncate">{item.category || tr("כללי")}</span>
                                                         )}
-                                                        {isCountedToday && <span className="text-[8px] text-emerald-600 font-bold bg-emerald-50 px-1 rounded">מעודכן</span>}
+                                                        {isCountedToday && <span className="text-[8px] text-emerald-600 font-bold bg-emerald-50 px-1 rounded">{tr("מעודכן")}</span>}
                                                     </div>
                                                 </div>
 
                                                 {/* Stepper Column */}
                                                 <div className="flex items-center gap-1.5">
                                                     <div className="flex flex-col items-center gap-0.5">
-                                                        <span className="text-[8px] font-bold text-slate-400 uppercase">מלאי נוכחי</span>
+                                                        <span className="text-[8px] font-bold text-slate-400 uppercase">{tr("מלאי נוכחי")}</span>
                                                         <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200 shadow-sm">
                                                             <button
                                                                 onClick={() => handleStockChange(item.id, -stepToApply)}
@@ -2052,7 +2053,7 @@ const KDSInventoryScreen = ({ onExit }) => {
 
                                 {filteredItems.length === 0 && (
                                     <div className="col-span-full text-center py-20 text-gray-400">
-                                        <p>לא נמצאו פריטים</p>
+                                        <p>{tr("לא נמצאו פריטים")}</p>
                                     </div>
                                 )}
                             </div>
@@ -2073,7 +2074,7 @@ const KDSInventoryScreen = ({ onExit }) => {
     }
 
     return (
-        <div className="h-full flex flex-col bg-slate-50 font-heebo" dir="rtl">
+        <div className="h-full flex flex-col bg-slate-50 font-heebo" dir={uiDir()}>
             {/* Header & Tabs - UnifiedHeader */}
             <UnifiedHeader
                 onHome={onExit}
@@ -2084,23 +2085,23 @@ const KDSInventoryScreen = ({ onExit }) => {
                         onClick={() => { setActiveTab('counts'); setSelectedSupplierId(null); }}
                         className={`px-3 md:px-4 py-2 rounded-lg text-xs md:text-sm font-bold transition flex items-center gap-1.5 md:gap-2 whitespace-nowrap ${activeTab === 'counts' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
                     >
-                        <Package size={16} /> ספירה ודיווח
+                        <Package size={16} />{" "}{tr("ספירה ודיווח")}
                     </button>
                     <button
                         onClick={() => { setActiveTab('incoming'); setSelectedOrderId(null); }}
                         className={`px-3 md:px-4 py-2 rounded-lg text-xs md:text-sm font-bold transition flex items-center gap-1.5 md:gap-2 whitespace-nowrap ${activeTab === 'incoming' ? 'bg-white text-green-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
                     >
-                        <Truck size={16} /> משלוחים בדרך
+                        <Truck size={16} />{" "}{tr("משלוחים בדרך")}
                         {incomingOrders.length > 0 && <span className="bg-green-100 text-green-700 px-1.5 py-0.5 rounded text-[10px]">{incomingOrders.length}</span>}
                     </button>
                     <div className="w-px h-6 bg-gray-200 mx-1" />
                     <button
                         onClick={() => fetchData()}
                         className="p-2.5 bg-white border border-slate-200 rounded-xl text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-all shadow-sm flex items-center gap-2"
-                        title="רענן נתונים"
+                        title={tr("רענן נתונים")}
                     >
                         <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
-                        <span className="text-xs font-bold hidden md:inline">רענן</span>
+                        <span className="text-xs font-bold hidden md:inline">{tr("רענן")}</span>
                     </button>
                 </div>
             </UnifiedHeader>
@@ -2130,7 +2131,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                                         className="mb-3 flex items-center gap-2 text-blue-600 font-bold bg-white p-3 rounded-xl shadow-sm border border-blue-100 active:scale-95 transition-all"
                                     >
                                         <ChevronRight size={20} />
-                                        <span>חזרה לרשימת ספקים</span>
+                                        <span>{tr("חזרה לרשימת ספקים")}</span>
                                     </button>
                                 )}
                                 <div className="flex-1 min-h-0">
@@ -2155,7 +2156,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                                     <div className="h-full flex flex-col">
                                         <div className="p-3 bg-purple-50/50 border-b border-purple-100">
                                             <h3 className="text-xs font-bold text-purple-700 uppercase tracking-wider flex items-center gap-2">
-                                                <Package size={14} /> פרטי מסמך
+                                                <Package size={14} />{" "}{tr("פרטי מסמך")}
                                             </h3>
                                         </div>
                                         {/* Compact supplier info - scrollable */}
@@ -2163,20 +2164,20 @@ const KDSInventoryScreen = ({ onExit }) => {
                                             {/* Row 1: Supplier + Document Type */}
                                             <div className="flex gap-2">
                                                 <div className="flex-1 bg-white rounded-lg border border-gray-100 p-2 shadow-sm">
-                                                    <div className="text-[9px] font-bold text-slate-400 uppercase">ספק</div>
+                                                    <div className="text-[9px] font-bold text-slate-400 uppercase">{tr("ספק")}</div>
                                                     <div className="font-bold text-sm text-slate-800 truncate">{receivingSession.supplierName}</div>
                                                 </div>
                                                 <div className="bg-white rounded-lg border border-gray-100 p-2 shadow-sm">
-                                                    <div className="text-[9px] font-bold text-slate-400 uppercase">סוג</div>
+                                                    <div className="text-[9px] font-bold text-slate-400 uppercase">{tr("סוג")}</div>
                                                     <span className={`px-2 py-0.5 rounded text-xs font-bold ${receivingSession.documentType === 'invoice'
                                                         ? 'bg-blue-100 text-blue-700'
                                                         : receivingSession.documentType === 'delivery_note'
                                                             ? 'bg-amber-100 text-amber-700'
                                                             : 'bg-green-100 text-green-700'
                                                         }`}>
-                                                        {receivingSession.documentType === 'invoice' ? 'חשבונית'
-                                                            : receivingSession.documentType === 'delivery_note' ? 'ת.משלוח'
-                                                                : 'הזמנה'}
+                                                        {receivingSession.documentType === 'invoice' ? tr("חשבונית")
+                                                            : receivingSession.documentType === 'delivery_note' ? tr("ת.משלוח")
+                                                                : tr("הזמנה")}
                                                     </span>
                                                 </div>
                                             </div>
@@ -2185,28 +2186,28 @@ const KDSInventoryScreen = ({ onExit }) => {
                                             <div className="flex gap-2">
                                                 {receivingSession.documentNumber && (
                                                     <div className="bg-white rounded-lg border border-gray-100 p-2 shadow-sm">
-                                                        <div className="text-[9px] font-bold text-slate-400 uppercase">מס׳</div>
+                                                        <div className="text-[9px] font-bold text-slate-400 uppercase">{tr("מס׳")}</div>
                                                         <div className="font-mono font-bold text-xs text-slate-800">{receivingSession.documentNumber}</div>
                                                     </div>
                                                 )}
                                                 <div className="bg-white rounded-lg border border-gray-100 p-2 shadow-sm">
-                                                    <div className="text-[9px] font-bold text-slate-400 uppercase">תאריך</div>
+                                                    <div className="text-[9px] font-bold text-slate-400 uppercase">{tr("תאריך")}</div>
                                                     <div className="font-bold text-xs text-slate-800">
-                                                        {new Date(receivingSession.documentDate).toLocaleDateString('he-IL')}
+                                                        {new Date(receivingSession.documentDate).toLocaleDateString(uiLocale())}
                                                     </div>
                                                 </div>
                                                 <div className="flex-1 bg-white rounded-lg border border-gray-100 p-2 shadow-sm">
-                                                    <div className="text-[9px] font-bold text-slate-400 uppercase">סה״כ</div>
+                                                    <div className="text-[9px] font-bold text-slate-400 uppercase">{tr("סה״כ")}</div>
                                                     <div className="font-black text-sm text-slate-900">₪{(receivingSession.totalInvoiced || 0).toFixed(2)}</div>
                                                 </div>
                                             </div>
 
                                             {/* Row 3: Items count */}
                                             <div className="flex gap-2 text-xs">
-                                                <span className="text-slate-500">{receivingSession.items.length} פריטים</span>
+                                                <span className="text-slate-500">{receivingSession.items.length}{" "}{tr("פריטים")}</span>
                                                 {receivingSession.items.filter(i => i.isNew).length > 0 && (
                                                     <span className="text-purple-600 font-bold">
-                                                        ({receivingSession.items.filter(i => i.isNew).length} חדשים)
+                                                        ({receivingSession.items.filter(i => i.isNew).length}{" "}{tr("חדשים)")}
                                                     </span>
                                                 )}
                                             </div>
@@ -2216,12 +2217,12 @@ const KDSInventoryScreen = ({ onExit }) => {
                                         {receivingSession.invoiceImage && (
                                             <div className="flex-1 p-3 border-t border-gray-100 min-h-0 flex flex-col">
                                                 <div className="flex items-center justify-between mb-2">
-                                                    <div className="text-[10px] font-bold text-slate-400 uppercase">תצוגת חשבונית</div>
+                                                    <div className="text-[10px] font-bold text-slate-400 uppercase">{tr("תצוגת חשבונית")}</div>
                                                     <button
                                                         onClick={() => setShowFullscreenInvoice(true)}
                                                         className="text-[10px] text-purple-600 font-bold hover:underline"
                                                     >
-                                                        הגדל
+                                                        {tr("הגדל")}
                                                     </button>
                                                 </div>
                                                 <div
@@ -2230,7 +2231,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                                                 >
                                                     <img
                                                         src={receivingSession.invoiceImage}
-                                                        alt="חשבונית"
+                                                        alt={tr("חשבונית")}
                                                         className="w-full h-full object-contain"
                                                     />
                                                 </div>
@@ -2242,7 +2243,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                                     <>
                                         <div className="p-4 bg-green-50/50 border-b border-green-100 flex items-center justify-between">
                                             <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider flex items-center gap-2">
-                                                <Truck size={14} /> משלוחים בדרך ({incomingOrders.length})
+                                                <Truck size={14} />{" "}{tr("משלוחים בדרך (")}{incomingOrders.length})
                                             </h3>
                                             <label className="p-2 -ml-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors flex items-center gap-1 text-xs font-bold cursor-pointer">
                                                 <input
@@ -2252,12 +2253,12 @@ const KDSInventoryScreen = ({ onExit }) => {
                                                     className="hidden"
                                                 />
                                                 <ScanLine size={16} />
-                                                <span>סרוק</span>
+                                                <span>{tr("סרוק")}</span>
                                             </label>
                                         </div>
                                         <div className="h-full overflow-y-auto p-2 space-y-2">
                                             {incomingOrders.length === 0 ? (
-                                                <div className="text-center py-10 opacity-50"><p>אין משלוחים</p></div>
+                                                <div className="text-center py-10 opacity-50"><p>{tr("אין משלוחים")}</p></div>
                                             ) : incomingOrders.map(order => (
                                                 <div
                                                     key={order.id}
@@ -2269,7 +2270,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                                                             <h4 className="font-bold text-lg">{order.supplier_name}</h4>
                                                             <div className={`text-xs mt-1 flex items-center gap-1 ${selectedOrderId === order.id ? 'text-green-100' : 'text-gray-400'}`}>
                                                                 <Clock size={10} />
-                                                                {new Date(order.created_at).toLocaleDateString('he-IL')}
+                                                                {new Date(order.created_at).toLocaleDateString(uiLocale())}
                                                             </div>
                                                         </div>
                                                         <span className={`px-2 py-0.5 rounded text-xs font-mono font-bold ${selectedOrderId === order.id ? 'bg-white/20' : 'bg-gray-100 text-gray-500'}`}>
@@ -2278,7 +2279,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                                                     </div>
                                                     <div className="mt-3 flex items-center gap-2">
                                                         <span className={`text-xs px-2 py-1 rounded-md font-bold ${selectedOrderId === order.id ? 'bg-green-700 text-white' : 'bg-green-50 text-green-700'}`}>
-                                                            {order.items.length} פריטים
+                                                            {order.items.length}{" "}{tr("פריטים")}
                                                         </span>
                                                     </div>
                                                 </div>
@@ -2297,10 +2298,10 @@ const KDSInventoryScreen = ({ onExit }) => {
                                             if (receivingSession) {
                                                 setConfirmModal({
                                                     isOpen: true,
-                                                    title: 'ביטול קבלה',
-                                                    message: 'האם אתה בטוח שברצונך לצאת? הנתונים שנקלטו יישמרו כטיוטה.',
+                                                    title: tr("ביטול קבלה"),
+                                                    message: tr("האם אתה בטוח שברצונך לצאת? הנתונים שנקלטו יישמרו כטיוטה."),
                                                     variant: 'warning',
-                                                    confirmText: 'צא',
+                                                    confirmText: tr("צא"),
                                                     onConfirm: () => {
                                                         setReceivingSession(null);
                                                         setSelectedOrderId(null);
@@ -2314,7 +2315,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                                         className="mb-3 flex items-center gap-2 text-blue-600 font-bold bg-white p-3 rounded-xl shadow-sm border border-blue-100 active:scale-95 transition-all shrink-0"
                                     >
                                         <ChevronRight size={20} />
-                                        <span>חזרה לרשימת משלוחים</span>
+                                        <span>{tr("חזרה לרשימת משלוחים")}</span>
                                     </button>
                                 )}
                                 {/* Scanning State */}
@@ -2340,15 +2341,15 @@ const KDSInventoryScreen = ({ onExit }) => {
                                                 <div>
                                                     <h2 className="text-xl font-black text-slate-800 flex items-center gap-2">
                                                         <Package className="text-purple-600" size={24} />
-                                                        Triple-Check - קבלת סחורה
+                                                        {tr("Triple-Check - קבלת סחורה")}
                                                     </h2>
-                                                    <p className="text-sm text-gray-500 mt-1">{receivingSession.items.length} פריטים מהחשבונית</p>
+                                                    <p className="text-sm text-gray-500 mt-1">{receivingSession.items.length}{" "}{tr("פריטים מהחשבונית")}</p>
                                                 </div>
                                                 <div className="flex items-center gap-2">
                                                     {receivingSession.items.some(i => i.isNew) && (
                                                         <span className="flex items-center gap-1 px-3 py-1.5 bg-purple-100 text-purple-700 text-xs rounded-full font-bold">
                                                             <AlertTriangle size={14} />
-                                                            {receivingSession.items.filter(i => i.isNew).length} חדשים
+                                                            {receivingSession.items.filter(i => i.isNew).length}{" "}{tr("חדשים")}
                                                         </span>
                                                     )}
                                                 </div>
@@ -2386,20 +2387,20 @@ const KDSInventoryScreen = ({ onExit }) => {
                                                 {/* Col 1: Counts */}
                                                 <div className="text-right">
                                                     <span className="font-black text-sm text-slate-700 block">
-                                                        {receivingSession.items.length} שורות
+                                                        {receivingSession.items.length}{" "}{tr("שורות")}
                                                     </span>
                                                     <span className="text-[10px] font-bold text-slate-400 uppercase">
                                                         {(() => {
                                                             const totalUnits = receivingSession.items.reduce((sum, i) => sum + (Math.round((i.actualQty || 0) / (i.countStep || 1) * 100) / 100), 0);
                                                             return totalUnits % 1 === 0 ? totalUnits : totalUnits.toFixed(1);
-                                                        })()} יחידות
+                                                        })()}{" "}{tr("יחידות")}
                                                     </span>
                                                 </div>
 
                                                 {/* Col 2: Ordered Total */}
                                                 {receivingSession.orderId && (
                                                     <div className="text-center">
-                                                        <span className="text-[10px] font-bold text-slate-400 uppercase block">הוזמן</span>
+                                                        <span className="text-[10px] font-bold text-slate-400 uppercase block">{tr("הוזמן")}</span>
                                                         <span className="font-black text-sm text-slate-600">
                                                             {(() => {
                                                                 const total = receivingSession.items.reduce((sum, i) => sum + (i.orderedQty || 0), 0);
@@ -2411,7 +2412,7 @@ const KDSInventoryScreen = ({ onExit }) => {
 
                                                 {/* Col 3: Invoice Total Qty */}
                                                 <div className="text-center">
-                                                    <span className="text-[10px] font-bold text-blue-400 uppercase block">חשבונית</span>
+                                                    <span className="text-[10px] font-bold text-blue-400 uppercase block">{tr("חשבונית")}</span>
                                                     <span className="font-black text-sm text-blue-700">
                                                         {(() => {
                                                             const total = receivingSession.items.reduce((sum, i) => sum + (i.invoicedQty || 0), 0);
@@ -2422,7 +2423,7 @@ const KDSInventoryScreen = ({ onExit }) => {
 
                                                 {/* Col 4: Actual Total Qty */}
                                                 <div className="text-center">
-                                                    <span className="text-[10px] font-bold text-green-500 uppercase block">בפועל</span>
+                                                    <span className="text-[10px] font-bold text-green-500 uppercase block">{tr("בפועל")}</span>
                                                     <span className="font-black text-sm text-green-700">
                                                         {(() => {
                                                             const total = receivingSession.items.reduce((sum, i) => sum + (i.actualQty || 0), 0);
@@ -2433,7 +2434,7 @@ const KDSInventoryScreen = ({ onExit }) => {
 
                                                 {/* Col 5: Financial Total */}
                                                 <div className="text-left">
-                                                    <span className="text-[10px] font-bold text-slate-400 uppercase block">לתשלום</span>
+                                                    <span className="text-[10px] font-bold text-slate-400 uppercase block">{tr("לתשלום")}</span>
                                                     <div className="flex flex-col items-end">
                                                         <span className="font-black text-sm text-slate-900 leading-none">
                                                             ₪{(() => {
@@ -2454,7 +2455,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                                                     }}
                                                     className="hidden md:block px-6 py-4 bg-white border-2 border-gray-200 text-gray-700 rounded-xl font-bold hover:bg-gray-50 transition-colors"
                                                 >
-                                                    ביטול
+                                                    {tr("ביטול")}
                                                 </button>
                                                 <button
                                                     onClick={confirmReceipt}
@@ -2464,12 +2465,12 @@ const KDSInventoryScreen = ({ onExit }) => {
                                                     {isConfirmingReceipt ? (
                                                         <>
                                                             <RefreshCw size={22} className="animate-spin" />
-                                                            מעדכן מלאי...
+                                                            {tr("מעדכן מלאי...")}
                                                         </>
                                                     ) : (
                                                         <>
                                                             <Check size={22} strokeWidth={3} />
-                                                            אשר ועדכן מלאי
+                                                            {tr("אשר ועדכן מלאי")}
                                                         </>
                                                     )}
                                                 </button>
@@ -2489,22 +2490,22 @@ const KDSInventoryScreen = ({ onExit }) => {
                                                 <div className="w-20 h-20 bg-red-100 rounded-2xl flex items-center justify-center mx-auto mb-6 text-red-600">
                                                     <AlertTriangle size={40} strokeWidth={2.5} />
                                                 </div>
-                                                <h4 className="font-black text-slate-900 mb-3 text-2xl tracking-tight">אופס! משהו השתבש</h4>
+                                                <h4 className="font-black text-slate-900 mb-3 text-2xl tracking-tight">{tr("אופס! משהו השתבש")}</h4>
                                                 <p className="text-slate-500 font-medium leading-relaxed mb-8">
-                                                    {scanError.includes('לא נמצא') ? 'המערכת לא זיהתה את מודל הבינה המלאכותית. פנה לתמיכה.' : scanError}
+                                                    {scanError.includes('לא נמצא') ? tr("המערכת לא זיהתה את מודל הבינה המלאכותית. פנה לתמיכה.") : scanError}
                                                 </p>
 
                                                 <div className="flex flex-col gap-3">
                                                     <label className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black shadow-lg hover:bg-slate-800 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2">
                                                         <input type="file" accept="image/*,application/pdf" onChange={handleImageUpload} className="hidden" />
                                                         <RefreshCw size={20} />
-                                                        נסיון נוסף
+                                                        {tr("נסיון נוסף")}
                                                     </label>
                                                     <button
                                                         onClick={() => setScannerStep('choose')}
                                                         className="w-full py-3 text-slate-400 font-bold hover:text-slate-600 transition-colors"
                                                     >
-                                                        חזרה להתחלה
+                                                        {tr("חזרה להתחלה")}
                                                     </button>
                                                 </div>
                                             </div>
@@ -2518,8 +2519,8 @@ const KDSInventoryScreen = ({ onExit }) => {
                                     !selectedOrderId ? (
                                         <div className="h-full flex flex-col items-center justify-center text-gray-400 opacity-60">
                                             <Truck size={64} className="mb-6 animate-pulse" />
-                                            <h3 className="text-2xl font-bold">בחר משלוח לטיפול</h3>
-                                            <p className="mt-2">או לחץ "סרוק" להתחיל קבלה חדשה</p>
+                                            <h3 className="text-2xl font-bold">{tr("בחר משלוח לטיפול")}</h3>
+                                            <p className="mt-2">{tr("או לחץ \"סרוק\" להתחיל קבלה חדשה")}</p>
                                         </div>
                                     ) : (
                                         (() => {
@@ -2545,29 +2546,29 @@ const KDSInventoryScreen = ({ onExit }) => {
                                                                 <h2 className="text-base font-black text-slate-800 leading-tight">
                                                                     {order.supplier_name}
                                                                 </h2>
-                                                                <p className="text-[10px] text-slate-400 font-bold uppercase">הזמנה #{order.id.toString().slice(-4)}</p>
+                                                                <p className="text-[10px] text-slate-400 font-bold uppercase">{tr("הזמנה #")}{order.id.toString().slice(-4)}</p>
                                                             </div>
                                                         </div>
                                                         <div className="flex items-center gap-2">
                                                             <button
                                                                 onClick={() => promptDeleteOrder(order.id)}
                                                                 className="p-2 text-slate-300 hover:text-rose-500 rounded-lg transition-colors"
-                                                                title="מחק הזמנה"
+                                                                title={tr("מחק הזמנה")}
                                                             >
                                                                 <Trash2 size={18} />
                                                             </button>
                                                             {hasMissing ? (
                                                                 <div className="flex gap-2">
                                                                     <button onClick={() => promptProcessReceipt(order.id, 'complete')} className="px-3 py-1.5 bg-slate-100 text-slate-600 font-bold rounded-xl hover:bg-slate-200 text-[11px]">
-                                                                        סגור
+                                                                        {tr("סגור")}
                                                                     </button>
                                                                     <button onClick={() => promptProcessReceipt(order.id, 'split')} className="px-3 py-1.5 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 shadow-lg shadow-green-100 text-[11px] flex items-center gap-1.5">
-                                                                        <RefreshCw size={14} /> אשר והשלמה
+                                                                        <RefreshCw size={14} />{" "}{tr("אשר והשלמה")}
                                                                     </button>
                                                                 </div>
                                                             ) : (
                                                                 <button onClick={() => promptProcessReceipt(order.id, 'complete')} className="px-4 py-2 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 shadow-lg shadow-green-100 flex items-center gap-2 text-sm">
-                                                                    <Check size={18} strokeWidth={3} /> אשר קבלה
+                                                                    <Check size={18} strokeWidth={3} />{" "}{tr("אשר קבלה")}
                                                                 </button>
                                                             )}
                                                         </div>
@@ -2594,7 +2595,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                                                             );
                                                         })}
                                                         {order.items.length === 0 && (
-                                                            <div className="text-center py-20 text-slate-400 italic text-sm">אין פריטים בהזמנה</div>
+                                                            <div className="text-center py-20 text-slate-400 italic text-sm">{tr("אין פריטים בהזמנה")}</div>
                                                         )}
                                                     </div>
                                                 </>
@@ -2639,7 +2640,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                         >
                             <img
                                 src={receivingSession.invoiceImage}
-                                alt="חשבונית מוגדלת"
+                                alt={tr("חשבונית מוגדלת")}
                                 className="max-w-[90vw] max-h-[90vh] object-contain"
                                 style={{ touchAction: 'pinch-zoom' }}
                             />
@@ -2679,7 +2680,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                                 onClick={() => setSuccessMessage(null)}
                                 className="w-full py-3.5 bg-slate-800 text-white font-bold rounded-xl hover:bg-slate-700 transition-all shadow-lg shadow-slate-200 active:scale-95"
                             >
-                                מעולה, תודה!
+                                {tr("מעולה, תודה!")}
                             </button>
                         </motion.div>
                     </motion.div>
@@ -2693,7 +2694,7 @@ const KDSInventoryScreen = ({ onExit }) => {
                     setItemToDelete(null);
                 }}
                 onSuccess={confirmDeleteItem}
-                actionDescription={itemToDelete ? `מחיקת פריט מהמלאי: ${itemToDelete.name}` : 'אימות מחיקה'}
+                actionDescription={itemToDelete ? tr("מחיקת פריט מהמלאי: {0}", itemToDelete.name) : tr("אימות מחיקה")}
                 mode="pin"
             />
         </div>

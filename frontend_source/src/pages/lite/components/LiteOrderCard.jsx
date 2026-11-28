@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useMemo, memo } from 'react';
 import { Clock, RotateCcw, Edit2 } from 'lucide-react';
 import { getShortName, getModColorClass } from '@/config/modifierShortNames';
+import { tr } from '@/lib/i18n/tr';
 
 const LiteOrderCard = memo(({
     order,
@@ -76,7 +77,7 @@ const LiteOrderCard = memo(({
                     <div className="flex-1 min-w-0">
                         <div className="font-bold text-gray-900 text-base leading-snug truncate">
                             {item.name}
-                            {isServed && <span className="mr-2 text-xs text-green-600 font-bold">(הוגש)</span>}
+                            {isServed && <span className="mr-2 text-xs text-green-600 font-bold">{tr("(הוגש)")}</span>}
                         </div>
                         <div className="flex flex-wrap gap-1">
                             {modifiers.map((mod, i) => {
@@ -177,7 +178,7 @@ const LiteOrderCard = memo(({
                         className={`flex-1 rounded-xl font-black text-xl shadow-md active:scale-[0.98] transition-all flex items-center justify-center 
                     ${isReady ? 'bg-slate-900 text-white hover:bg-slate-800' : 'bg-yellow-500 text-white hover:bg-yellow-600'}`}
                     >
-                        {isUpdating ? '...' : (isReady ? 'מסירה' : 'מוכן')}
+                        {isUpdating ? '...' : (isReady ? tr("מסירה") : tr("מוכן"))}
                     </button>
                 </div>
             )}

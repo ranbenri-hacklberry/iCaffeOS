@@ -14,6 +14,7 @@ import { useMayaAuth, isFullyAuthorized, canViewFinancialData } from '../../cont
 import FaceScanner from './FaceScanner';
 import MayaOverlay from './MayaOverlay';
 import { Loader2, CheckCircle, ShieldAlert, Clock, UserCheck } from 'lucide-react';
+import { tr } from '@/lib/i18n/tr';
 
 export const MayaGateway: React.FC = () => {
   const mayaAuth = useMayaAuth();
@@ -212,11 +213,11 @@ export const MayaGateway: React.FC = () => {
                   <div>
                     <h3 className="text-lg font-bold text-white">Maya Gateway</h3>
                     <p className="text-xs text-white/60">
-                      {mayaAuth.authState === 'SCANNING' && 'מזהה פנים...'}
-                      {mayaAuth.authState === 'MATCHING' && 'בודק במערכת...'}
-                      {mayaAuth.authState === 'IDENTIFIED' && 'זוהה!'}
-                      {mayaAuth.authState === 'CLOCK_IN_REQUIRED' && 'נא לבחור תפקיד'}
-                      {mayaAuth.authState === 'ERROR' && 'שגיאה'}
+                      {mayaAuth.authState === 'SCANNING' && tr("מזהה פנים...")}
+                      {mayaAuth.authState === 'MATCHING' && tr("בודק במערכת...")}
+                      {mayaAuth.authState === 'IDENTIFIED' && tr("זוהה!")}
+                      {mayaAuth.authState === 'CLOCK_IN_REQUIRED' && tr("נא לבחור תפקיד")}
+                      {mayaAuth.authState === 'ERROR' && tr("שגיאה")}
                     </p>
                   </div>
                 </div>
@@ -265,7 +266,7 @@ export const MayaGateway: React.FC = () => {
                       className="text-center"
                     >
                       <Loader2 className="w-16 h-16 text-cyan-400 mx-auto mb-4 animate-spin" />
-                      <h3 className="text-xl font-bold text-white mb-2">בודק במערכת...</h3>
+                      <h3 className="text-xl font-bold text-white mb-2">{tr("בודק במערכת...")}</h3>
                       <p className="text-white/60 text-sm">
                         Verifying identity
                       </p>
@@ -289,7 +290,7 @@ export const MayaGateway: React.FC = () => {
                         <UserCheck className="w-20 h-20 text-green-400 mx-auto mb-4" />
                       </motion.div>
                       <h3 className="text-2xl font-bold text-white mb-2">
-                        היי {mayaAuth.employee?.name}! 👋
+                        {tr("היי")}{" "}{mayaAuth.employee?.name}! 👋
                       </h3>
                       <p className="text-white/60 text-sm mb-2">
                         {mayaAuth.employee?.isSuperAdmin ? 'Super Admin' : mayaAuth.employee?.accessLevel}
@@ -312,10 +313,10 @@ export const MayaGateway: React.FC = () => {
                     >
                       <Clock className="w-16 h-16 text-yellow-400 mx-auto mb-4" />
                       <h3 className="text-xl font-bold text-white mb-2">
-                        צריך להיכנס למשמרת
+                        {tr("צריך להיכנס למשמרת")}
                       </h3>
                       <p className="text-white/60 text-sm mb-6">
-                        {mayaAuth.employee?.name}, בחר את התפקיד שלך היום
+                        {mayaAuth.employee?.name}{tr(", בחר את התפקיד שלך היום")}
                       </p>
 
                       {/* Placeholder for ClockInModal */}
@@ -347,7 +348,7 @@ export const MayaGateway: React.FC = () => {
                       className="text-center"
                     >
                       <ShieldAlert className="w-16 h-16 text-red-400 mx-auto mb-4" />
-                      <h3 className="text-xl font-bold text-white mb-2">שגיאה</h3>
+                      <h3 className="text-xl font-bold text-white mb-2">{tr("שגיאה")}</h3>
                       <p className="text-red-400 text-sm mb-6">{mayaAuth.error}</p>
 
                       {mayaAuth.errorRetryable && (
@@ -355,7 +356,7 @@ export const MayaGateway: React.FC = () => {
                           onClick={handleRetry}
                           className="px-6 py-3 bg-purple-500 hover:bg-purple-600 rounded-xl text-white font-medium transition"
                         >
-                          נסה שוב
+                          {tr("נסה שוב")}
                         </button>
                       )}
                     </motion.div>

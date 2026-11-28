@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { OnboardingItem } from '@/pages/onboarding/types/onboardingTypes';
 import { supabase } from '@/lib/supabase';
 import { useOnboardingStore } from '@/pages/onboarding/store/useOnboardingStore';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 interface InventoryItem {
     id: number | string;
@@ -150,19 +151,19 @@ const TabRecipe = ({ localItem, setLocalItem }: TabRecipeProps) => {
             performAddIngredient(newLocalItem);
         } catch (e) {
             console.error('Failed to insert catalog item to local inventory:', e);
-            alert('שגיאה בהוספת המוצר למלאי המקומי');
+            alert(tr("שגיאה בהוספת המוצר למלאי המקומי"));
         } finally {
             setIsCheckingOut(false);
         }
     };
 
     return (
-        <div className="space-y-4 h-full flex flex-col" dir="rtl">
+        <div className="space-y-4 h-full flex flex-col" dir={uiDir()}>
             {/* 1. Food Cost & Profitability (Compact) */}
             <div className="bg-emerald-50/30 p-4 rounded-2xl border border-emerald-100 flex-none">
                 <div className="flex items-center gap-4 bg-white rounded-xl border border-emerald-100 p-3 shadow-sm">
                     <div className="flex-1">
-                        <p className="text-[10px] font-black text-emerald-600 uppercase mb-0.5">עלות מנה (Food Cost)</p>
+                        <p className="text-[10px] font-black text-emerald-600 uppercase mb-0.5">{tr("עלות מנה (Food Cost)")}</p>
                         <div className="flex items-center gap-1" dir="ltr">
                             <span className="text-emerald-400 font-bold text-sm">₪</span>
                             <input
@@ -175,7 +176,7 @@ const TabRecipe = ({ localItem, setLocalItem }: TabRecipeProps) => {
                     </div>
                     <div className="h-8 w-px bg-emerald-100" />
                     <div className="flex-1 text-right">
-                        <p className="text-[10px] font-black text-emerald-600 uppercase mb-0.5">רווח גולמי</p>
+                        <p className="text-[10px] font-black text-emerald-600 uppercase mb-0.5">{tr("רווח גולמי")}</p>
                         <p className="font-black text-lg text-emerald-700">₪{Math.max(0, (localItem.price || 0) - (localItem.cost || 0)).toFixed(1)}</p>
                     </div>
                 </div>
@@ -185,10 +186,10 @@ const TabRecipe = ({ localItem, setLocalItem }: TabRecipeProps) => {
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm flex flex-col flex-1 overflow-hidden min-h-0">
                 <div className="p-3 border-b border-slate-50 bg-slate-50/30 flex items-center justify-between flex-none">
                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-                        <Package size={12} /> מתכון ורכיבים
+                        <Package size={12} />{" "}{tr("מתכון ורכיבים")}
                     </label>
                     <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold text-slate-400">סה"כ רכיבים:</span>
+                        <span className="text-[10px] font-bold text-slate-400">{tr("סה\"כ רכיבים:")}</span>
                         <span className="text-sm font-black text-slate-700 bg-white px-2 py-0.5 rounded-lg border border-slate-100 shadow-sm">
                             ₪{(localItem.recipe || []).reduce((sum, item) => sum + (item.cost || 0) * (parseFloat(item.quantity) || 0), 0).toFixed(2)}
                         </span>
@@ -212,9 +213,9 @@ const TabRecipe = ({ localItem, setLocalItem }: TabRecipeProps) => {
                             </button>
 
                             <div className="flex-1 min-w-0">
-                                <div className="text-xs font-bold text-slate-700 leading-tight truncate">{step.ingredient}</div>
+                                <div className="text-xs font-bold text-slate-700 leading-tight truncate">{tr(step.ingredient)}</div>
                                 <div className="text-[10px] text-slate-400 flex items-center gap-1 mt-0.5">
-                                    <span className="bg-slate-50 px-1.5 py-px rounded">₪{step.cost?.toFixed(2)} / {step.unit}</span>
+                                    <span className="bg-slate-50 px-1.5 py-px rounded">₪{step.cost?.toFixed(2)} / {tr(step.unit)}</span>
                                 </div>
                             </div>
 
@@ -269,7 +270,7 @@ const TabRecipe = ({ localItem, setLocalItem }: TabRecipeProps) => {
                     {(!localItem.recipe || localItem.recipe.length === 0) && !isAddingIngredient && (
                         <div className="flex flex-col items-center justify-center py-8 text-slate-300 border-2 border-dashed border-slate-50 rounded-xl m-2">
                             <Package size={32} className="mb-2 opacity-20" />
-                            <p className="text-[10px]">הרשימה ריקה</p>
+                            <p className="text-[10px]">{tr("הרשימה ריקה")}</p>
                         </div>
                     )}
                 </div>
@@ -284,7 +285,7 @@ const TabRecipe = ({ localItem, setLocalItem }: TabRecipeProps) => {
                                     autoFocus
                                     value={searchQuery}
                                     onChange={e => setSearchQuery(e.target.value)}
-                                    placeholder="חפש מוצר ממלאי..."
+                                    placeholder={tr("חפש מוצר ממלאי...")}
                                     className="w-full h-10 pr-10 pl-10 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold outline-none"
                                 />
                                 <button onClick={() => setIsAddingIngredient(false)} className="absolute left-3 p-1 rounded-full text-slate-400">
@@ -293,7 +294,7 @@ const TabRecipe = ({ localItem, setLocalItem }: TabRecipeProps) => {
                             </div>
                             <div className="absolute inset-x-3 bottom-full mb-2 max-h-48 overflow-y-auto custom-scrollbar rounded-xl border border-slate-100 shadow-lg bg-white z-50">
                                 {isLoadingInventory ? (
-                                    <div className="p-4 text-center text-xs text-slate-400">טוען...</div>
+                                    <div className="p-4 text-center text-xs text-slate-400">{tr("טוען...")}</div>
                                 ) : filteredInventory.length > 0 ? (
                                     filteredInventory.slice(0, 50).map(item => (
                                         <button
@@ -306,11 +307,11 @@ const TabRecipe = ({ localItem, setLocalItem }: TabRecipeProps) => {
                                                     <span className="text-xs font-bold text-slate-700">{item.name}</span>
                                                     {item.isCatalogOnly ? (
                                                         <span className="flex items-center gap-1 text-[9px] font-bold text-blue-500 bg-blue-50 px-1.5 py-0.5 rounded-full border border-blue-100">
-                                                            <Package size={10} /> קטלוג גלובלי
+                                                            <Package size={10} />{" "}{tr("קטלוג גלובלי")}
                                                         </span>
                                                     ) : (
                                                         <span className="flex items-center gap-1 text-[9px] font-bold text-emerald-500 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-100">
-                                                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> המלאי שלי
+                                                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />{" "}{tr("המלאי שלי")}
                                                         </span>
                                                     )}
                                                 </div>
@@ -321,7 +322,7 @@ const TabRecipe = ({ localItem, setLocalItem }: TabRecipeProps) => {
                                         </button>
                                     ))
                                 ) : (
-                                    <div className="p-4 text-center text-xs text-slate-400">לא נמצא</div>
+                                    <div className="p-4 text-center text-xs text-slate-400">{tr("לא נמצא")}</div>
                                 )}
                             </div>
                         </div>
@@ -330,7 +331,7 @@ const TabRecipe = ({ localItem, setLocalItem }: TabRecipeProps) => {
                             onClick={() => setIsAddingIngredient(true)}
                             className="w-full py-3 bg-slate-900 text-white rounded-xl shadow-md hover:bg-slate-800 transition-all flex items-center justify-center gap-2 text-xs font-bold"
                         >
-                            <PlusCircle size={16} /> הוסף מרכיב
+                            <PlusCircle size={16} />{" "}{tr("הוסף מרכיב")}
                         </button>
                     )}
                 </div>
@@ -357,12 +358,10 @@ const TabRecipe = ({ localItem, setLocalItem }: TabRecipeProps) => {
                                 <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-6">
                                     <Package size={32} className="text-blue-500" />
                                 </div>
-                                <h3 className="text-xl font-black text-slate-900 mb-2">מוצר מהקטלוג הגלובלי</h3>
-                                <p className="text-sm text-slate-500 font-medium leading-relaxed">
-                                    האם להוסיף את <span className="font-black text-slate-900">"{confirmItem.name}"</span> גם לרשימת המלאי של הסניף?
-                                </p>
+                                <h3 className="text-xl font-black text-slate-900 mb-2">{tr("מוצר מהקטלוג הגלובלי")}</h3>
+                                <p className="text-sm text-slate-500 font-medium leading-relaxed">{trJsx("האם להוסיף את {0} גם לרשימת המלאי של הסניף?", <span className="font-black text-slate-900">"{confirmItem.name}"</span>)}</p>
                                 <p className="text-[10px] text-slate-400 mt-2 italic font-medium">
-                                    זה יאפשר לך לנהל ספקים ולעקוב אחר עלויות הקנייה של המוצר בסניף זה.
+                                    {tr("זה יאפשר לך לנהל ספקים ולעקוב אחר עלויות הקנייה של המוצר בסניף זה.")}
                                 </p>
                             </div>
 
@@ -372,21 +371,21 @@ const TabRecipe = ({ localItem, setLocalItem }: TabRecipeProps) => {
                                     disabled={isCheckingOut}
                                     className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-black text-[13px] uppercase tracking-wide shadow-lg shadow-indigo-200 hover:bg-indigo-700 active:scale-95 transition-all flex items-center justify-center gap-2"
                                 >
-                                    {isCheckingOut ? <RefreshCw size={18} className="animate-spin" /> : <><Check size={18} /> הוסף למלאי ולמתכון</>}
+                                    {isCheckingOut ? <RefreshCw size={18} className="animate-spin" /> : <><Check size={18} />{" "}{tr("הוסף למלאי ולמתכון")}</>}
                                 </button>
                                 <button
                                     onClick={() => performAddIngredient(confirmItem)}
                                     disabled={isCheckingOut}
                                     className="w-full py-4 bg-white text-slate-500 rounded-2xl font-black text-[13px] uppercase tracking-wide border border-slate-200 hover:bg-slate-50 active:scale-95 transition-all flex items-center justify-center gap-2"
                                 >
-                                    <PlusCircle size={18} /> הוסף למתכון בלבד
+                                    <PlusCircle size={18} />{" "}{tr("הוסף למתכון בלבד")}
                                 </button>
                                 <button
                                     onClick={() => setConfirmItem(null)}
                                     disabled={isCheckingOut}
                                     className="w-full py-2 text-slate-400 font-bold text-[11px] uppercase tracking-widest hover:text-slate-600"
                                 >
-                                    ביטול
+                                    {tr("ביטול")}
                                 </button>
                             </div>
                         </motion.div>

@@ -1,0 +1,150 @@
+B140	  ⚠️ {0}: error - {1}	  ⚠️ {0}: خطأ - {1}
+B141	✅ Fixed {0} differences (Last-Write-Wins)	✅ تم إصلاح {0} اختلافات (Last-Write-Wins)
+B142	📋 {0} tables are fine - no fix needed	📋 {0} جداول سليمة - لا حاجة للإصلاح
+B143	✅ Sync complete - no data to compare	✅ اكتملت المزامنة - لا توجد بيانات للمقارنة
+B144	✅ Sync completed successfully!	✅ اكتملت المزامنة بنجاح!
+B145	✅ Sync completed successfully!	✅ اكتملت المزامنة بنجاح!
+B146	Sync failed: {0}	فشلت المزامنة: {0}
+B147	❌ Error: no business selected to sync	❌ خطأ: لم يتم اختيار منشأة للمزامنة
+B148	Are you sure you want to clear data from the browser? \n\n1. Orders older than 3 days will be deleted.\n2. Link tables (menuitemoptions/optionvalues) will be fully cleared to force a re-sync.\n\nThe data stays safe in the cloud and in Docker.	هل أنت متأكد أنك تريد مسح البيانات من المتصفح؟ \n\n1. سيتم حذف الطلبات الأقدم من 3 أيام.\n2. سيتم مسح جداول الربط (menuitemoptions/optionvalues) بالكامل لفرض مزامنة جديدة.\n\nستبقى البيانات آمنة في السحابة وفي Docker.
+B149	There were no old orders.	لم تكن هناك طلبات قديمة.
+B150	{0} orders removed.	تمت إزالة {0} طلبات.
+B151	✅ Dexie cleanup done!\n\n- {0}\n- All modifier and inventory tables were cleared.\n\nNow press 'Full vertical sync' to pull clean data from Docker.	✅ تم تنظيف Dexie!\n\n- {0}\n- تم مسح جميع جداول الإضافات والمخزون.\n\nاضغط الآن على 'مزامنة عمودية كاملة' لسحب بيانات نظيفة من Docker.
+B152	Cleanup failed: {0}	فشل التنظيف: {0}
+B153	Database comparison	مقارنة قواعد البيانات
+B154	Clears old data from the browser only	يمسح البيانات القديمة من المتصفح فقط
+B155	Dexie cleanup	تنظيف Dexie
+B156	⚠️ Nuclear sync!\n\nThis will delete all data in the browser\nand load it **directly from Docker** (not from the cloud).\n\nThis guarantees a perfect match with Docker.\n\nContinue?	⚠️ مزامنة نووية!\n\nسيؤدي هذا إلى حذف كل البيانات في المتصفح\nوتحميلها **مباشرة من Docker** (وليس من السحابة).\n\nهذا يضمن تطابقًا تامًا مع Docker.\n\nهل تريد المتابعة؟
+B157	Deleting old data...	جارٍ حذف البيانات القديمة...
+B158	{0} ({1} days)	{0} ({1} أيام)
+B159	✅ Sync from Docker complete!	✅ اكتملت المزامنة من Docker!
+B160	Sync from Docker (Nuclear)	مزامنة من Docker (Nuclear)
+B161	Choose business...	اختر منشأة...
+B162	Search table...	البحث عن جدول...
+B163	Syncing all layers...	جارٍ مزامنة جميع الطبقات...
+B164	Full vertical sync	مزامنة عمودية كاملة
+B165	Resolve conflicts (	حل التعارضات (
+B166	Central database	قاعدة البيانات المركزية
+B167	OK	سليم
+B168	Local cache	الذاكرة المؤقتة المحلية
+B169	Table name	اسم الجدول
+B170	Cloud	Cloud (السحابة)
+B171	Docker (local)	Docker (محلي)
+B172	Dexie (browser)	Dexie (المتصفح)
+B173	Sync status	حالة المزامنة
+B174	3 days	3 أيام
+B175	Update from cloud	تحديث من السحابة
+B176	⚠️ Run a clean sync for table {0}? \n\nThis will delete the table in the browser and reload it from Docker.	⚠️ هل تريد إجراء مزامنة نظيفة للجدول {0}؟ \n\nسيتم حذف الجدول في المتصفح وإعادة تحميله من Docker.
+B177	Clearing {0}...	جارٍ تنظيف {0}...
+B178	Clean sync (Docker)	مزامنة نظيفة (Docker)
+B179	Show raw data	عرض البيانات الخام
+B180	Synced (3 days)	تمت المزامنة (3 أيام)
+B181	Synced	متزامن
+B182	Waiting for update	بانتظار التحديث
+B183	Loading data from the layer...	جارٍ تحميل البيانات من الطبقة...
+B184	No data in this layer	لا توجد بيانات في هذه الطبقة
+B185	Number of columns in the table:	عدد الأعمدة في الجدول:
+B186	Active business ID:	معرّف المنشأة النشطة:
+B187	Business dashboard	لوحة المنشآت
+B188	Manage and add nodes	إدارة وإضافة العُقد
+B189	Cortex users	مستخدمو Cortex
+B190	Agent and identity monitoring	مراقبة الوكلاء والهويات
+B191	Developer tools explorer	مستكشف أدوات التطوير
+B192	DB, SMS & Logs	DB وSMS والسجلات
+B193	Cortex system management |	إدارة نظام Cortex |
+B194	Node infrastructure	بنية العُقد
+B195	User monitoring	مراقبة المستخدمين
+B196	Active nodes and business management (	العُقد النشطة وإدارة المنشآت (
+B197	Employee saved successfully	تم حفظ الموظف بنجاح
+B198	Error saving employee: 	خطأ في حفظ الموظف: 
+B199	Are you sure you want to delete this employee?	هل أنت متأكد أنك تريد حذف هذا الموظف؟
+B200	Edit employee	تعديل موظف
+B201	John Smith	محمد أحمد
+B202	Mobile	الجوال
+B203	Strong password	كلمة مرور قوية
+B204	Leave empty to keep unchanged	اتركه فارغًا لعدم التغيير
+B205	Employee (staff)	موظف (staff)
+B206	Manager	مدير (Manager)
+B207	Owner	مالك (owner)
+B208	Full admin permissions	صلاحيات إدارة كاملة
+B209	Employee list	قائمة الموظفين
+B210	No registered employees	لا يوجد موظفون مسجلون
+B211	Checking backup...	جارٍ فحص النسخة الاحتياطية...
+B212	Never backed up	لم يتم النسخ الاحتياطي أبدًا
+B213	Backed up today	تم النسخ الاحتياطي اليوم
+B214	Backed up yesterday	تم النسخ الاحتياطي أمس
+B215	Error connecting to the business: 	خطأ في الاتصال بالمنشأة: 
+B216	Business created successfully!	تم إنشاء المنشأة بنجاح!
+B217	Error creating the business: 	خطأ في إنشاء المنشأة: 
+B218	Settings saved successfully	تم حفظ الإعدادات بنجاح
+B219	Back to portal	العودة إلى البوابة
+B220	Business management	إدارة المنشآت
+B221	Database explorer	مستكشف قاعدة البيانات
+B222	Active businesses	المنشآت النشطة
+B223	Search business...	البحث عن منشأة...
+B224	All businesses	كل المنشآت
+B225	results	نتائج
+B226	No businesses found	لم يتم العثور على منشآت
+B227	There seem to be no businesses registered yet. Tap the plus button below to add the first one.	يبدو أنه لا توجد منشآت مسجلة حاليًا. اضغط على زر الإضافة بالأسفل لإضافة المنشأة الأولى.
+B228	Try refreshing again	حاول التحديث مجددًا
+B229	Online	متصل
+B230	Offline	غير متصل
+B231	Active orders	الطلبات النشطة
+B232	In the last hour	في الساعة الأخيرة
+B233	Connected devices (	الأجهزة المتصلة (
+B234	IP unavailable	IP غير متاح
+B235	🕐 Connected since 	🕐 متصل منذ 
+B236	Open management	دخول الإدارة
+B237	Diagnostics & simulation	التشخيص والمحاكاة
+B238	Download local backup (monthly)	تنزيل نسخة احتياطية محلية (شهرية)
+B239	Add new business	إضافة منشأة جديدة
+B240	E.g.: Skyline Café	مثال: مقهى سكايلاين
+B241	Manager email (optional)	بريد المدير (اختياري)
+B242	* The business will be created with a main manager (PIN 1234) automatically.	* سيتم إنشاء المنشأة مع مدير رئيسي (PIN 1234) تلقائيًا.
+B243	Create business	إنشاء منشأة
+B244	User management	إدارة المستخدمين
+B245	Business name, phone number and activity status	اسم المنشأة، رقم الهاتف وحالة النشاط
+B246	Manage the manager access code and login details	إدارة رمز دخول المدير وبيانات تسجيل الدخول
+B247	Payment processing (Meshulam) and invoices	ربط الدفع (Meshulam) والفواتير
+B248	Points, rewards and club settings	جمع النقاط والمزايا وإعدادات النادي
+B249	Team and permissions management (add/edit)	إدارة الطاقم والصلاحيات (إضافة/تعديل)
+B250	Allow online orders	السماح بالطلبات عبر الإنترنت
+B251	Show in main menu	عرض في القائمة الرئيسية
+B252	Green Invoice	Green Invoice (חשבונית ירוקה)
+B253	Meshulam	Meshulam (משולם)
+B254	Enable customer club	تفعيل نادي الزبائن
+B255	Allow earning points and redeeming rewards at this business	السماح بجمع النقاط واستبدال المزايا في هذه المنشأة
+B256	Earn rate (points per ₪)	معدل الجمع (نقاط لكل ₪)
+B257	Sign-up bonus points	نقاط هدية عند الانضمام
+B258	Manager access	إدارة وصول المدير
+B259	Here you can view and edit the main manager's access code (PIN). Changing the code signs the manager out of all devices.	يمكنك هنا عرض وتعديل رمز الدخول (PIN) للمدير الرئيسي للمنشأة. تغيير الرمز سيُخرج المدير من جميع الأجهزة.
+B260	Manager access code (PIN)	رمز دخول المدير (PIN)
+B261	Out of stock	ناقص في المخزون
+B262	Business management	إدارة المنشأة
+B263	Live view of the kitchen screen	عرض مباشر لشاشة المطبخ
+B264	Connecting to the kitchen screen...	جارٍ الاتصال بشاشة المطبخ...
+B265	No screenshot found	لم يتم العثور على لقطة شاشة
+B266	We're checking for a recent screenshot on the server. This may take a few seconds.	نتحقق من وجود لقطة شاشة حديثة على الخادم. قد يستغرق ذلك بضع ثوانٍ.
+B267	The monitoring script on the server may be off, or there's a connection problem.	قد يكون سكربت المراقبة على الخادم متوقفًا أو هناك مشكلة اتصال.
+B268	Try connecting again	حاول الاتصال مجددًا
+B269	Monitoring data	بيانات المراقبة
+B270	Connection status	حالة الاتصال
+B271	Last update	آخر تحديث
+B272	Target IP address	عنوان IP المستهدف
+B273	Auto refresh (30s)	تحديث تلقائي (30 ث)
+B274	Request screenshot now	طلب لقطة شاشة الآن
+B275	KDS-UI system health	سلامة نظام KDS-UI
+B276	Dexie/Supabase sync is running normally. No blocks (UI_HALT) detected in the last 12 hours.	مزامنة Dexie/Supabase تعمل بشكل طبيعي. لم يتم رصد أي توقف (UI_HALT) خلال الـ12 ساعة الأخيرة.
+B277	System map (System Directory)	خريطة النظام (System Directory)
+B278	Links between pages, files and data sources	الروابط بين الصفحات والملفات ومصادر البيانات
+B279	Page / module	صفحة / وحدة
+B280	File path	مسار الملف
+B281	Data (Tables/RPC)	البيانات (Tables/RPC)
+B282	Press "Copy context" to give the AI agent all the technical info it needs to work, within 5 seconds	اضغط "نسخ السياق" لتزويد وكيل الذكاء الاصطناعي بكل المعلومات التقنية اللازمة للعمل خلال 5 ثوانٍ
+B283	Can't access the camera. Please make sure you allowed camera permissions.	تعذّر الوصول إلى الكاميرا. يرجى التأكد من منح أذونات الكاميرا.
+B284	Invalid QR code, or it doesn't belong to the Stampa system	رمز QR غير صالح أو لا ينتمي إلى نظام Stampa
+B285	The business wasn't found in the system 🔍	لم يتم العثور على المنشأة في النظام 🔍
+B286	🎉 You joined the {0} customer club!	🎉 انضممت بنجاح إلى نادي زبائن {0}!
+B287	Error joining the customer club. Please try again.	خطأ في الانضمام إلى نادي الزبائن. يرجى المحاولة مجددًا.
+B288	The QR code you scanned doesn't belong to the selected business!	رمز QR الذي مسحته لا ينتمي إلى المنشأة المختارة!
+B289	Error loading the business details.	خطأ في تحميل بيانات المنشأة.

@@ -1,0 +1,1470 @@
+src/pages/NotFound.jsx:10 [strarray] השרת שלנו ניסה להכין הפוך חזק מדי, והקצף כיסה את כל בסיס הנת
+src/pages/NotFound.jsx:11 [strarray] עכשיו הוא עסוק בניגוב שאילתות מהרצפה ובניסיון להחזיר את ה-Wi
+src/pages/NotFound.jsx:12 [strarray] בינתיים, אולי כדאי שתיקחו שלוק מהקפה שלכם ותחזרו למקום בטוח 
+src/pages/NotFound.jsx:16 [strarray] 404: אפילו מכונת הקפה לא מוצאת את הדרך לפה. 🤖
+src/pages/NotFound.jsx:17 [strarray] מישהו שפך את הבריסטה על השרת? 🤦‍♂️☕️
+src/pages/NotFound.jsx:18 [strarray] ההפוך שלך הפך להיות... לא נמצא. 🙃
+src/pages/NotFound.jsx:19 [strarray] הדף הזה יצא להפסקה קצרה בקוסטה ריקה. 🏖️
+src/pages/ipad-menu-editor/PreviewPanel.jsx:13 [prop:name] הפוךגדול
+src/pages/ipad-menu-editor/PreviewPanel.jsx:13 [prop:category] שתיה חמה
+src/pages/ipad-menu-editor/PreviewPanel.jsx:14 [prop:name] אספרסו
+src/pages/ipad-menu-editor/PreviewPanel.jsx:14 [prop:category] שתיה חמה
+src/pages/ipad-menu-editor/PreviewPanel.jsx:15 [prop:name] סלטיווני
+src/pages/ipad-menu-editor/PreviewPanel.jsx:15 [prop:category] סלטים
+src/pages/ipad-menu-editor/PreviewPanel.jsx:16 [prop:name] כריךסלק
+src/pages/ipad-menu-editor/PreviewPanel.jsx:16 [prop:category] טוסטים וכריכים
+src/pages/ipad-menu-editor/PreviewPanel.jsx:19 [strarray] שתיה חמה
+src/pages/ipad-menu-editor/PreviewPanel.jsx:19 [strarray] שתיה קרה
+src/pages/ipad-menu-editor/PreviewPanel.jsx:19 [strarray] מאפים
+src/pages/ipad-menu-editor/PreviewPanel.jsx:19 [strarray] סלטים
+src/pages/ipad-menu-editor/PreviewPanel.jsx:19 [strarray] טוסטים וכריכים
+src/pages/ipad-menu-editor/PreviewPanel.jsx:53 [prop:name] מנה חדשה
+src/pages/ipad-menu-editor/index.jsx:224 [member] שם
+src/pages/ipad-menu-editor/index.jsx:225 [member] קטגוריה
+src/pages/ipad-menu-editor/index.jsx:225 [prop:category] כללי
+src/pages/ipad-menu-editor/index.jsx:226 [member] מחיר
+src/pages/ipad-menu-editor/index.jsx:227 [member] תיאור
+src/pages/ipad_inventory/IPadInventory.tsx:215 [compare] ק"ג
+src/pages/ipad_inventory/IPadInventory.tsx:215 [prop:unit] יח׳
+src/pages/ipad_inventory/IPadInventory.tsx:215 [prop:unit] יח׳
+src/pages/ipad_inventory/IPadInventory.tsx:220 [compare] ק"ג
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:60 [strarray] יח׳
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:61 [strarray] שקית
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:62 [strarray] מארז
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:63 [strarray] חבילה
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:64 [strarray] קופסה
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:65 [strarray] בקבוק
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:66 [strarray] פחית
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:67 [strarray] קרטון
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:68 [strarray] דלי
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:69 [strarray] צנצנת
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:70 [strarray] ק"ג
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:71 [strarray] גרם
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:72 [strarray] ליטר
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:73 [strarray] מ"ל
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:76 [strarray] קרטון
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:76 [strarray] שרוול
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:76 [strarray] שקית
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:76 [strarray] קופסה
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:76 [strarray] חבילה
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:76 [strarray] מארז
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:76 [strarray] מגש
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:76 [strarray] דלי
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:76 [strarray] צנצנת
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:76 [strarray] פאלט
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:77 [strarray] ירקות
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:77 [strarray] פירות
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:77 [strarray] פירות קפואים
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:77 [strarray] חלבים
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:77 [strarray] מוצרי חלב
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:77 [strarray] יבשים
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:77 [strarray] תבלינים
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:77 [strarray] שימורים
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:77 [strarray] חד פעמי
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:77 [strarray] ממרחים
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:77 [strarray] מרכיבי פיצה
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:77 [strarray] מאפים
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:77 [strarray] שוקולד
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:77 [strarray] שונות
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:77 [strarray] כללי
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:81 [strarray] גרם
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:81 [strarray] ק"ג
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:81 [strarray] מ"ל
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:81 [strarray] ליטר
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:82 [strarray] מ"ל
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:82 [strarray] ליטר
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:85 [compare] גרם
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:93 [compare] ק"ג
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:93 [compare] ליטר
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:264 [prop:name] מארז
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:288 [compare] גרם
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:289 [compare] מ"ל
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:298 [compare] גרם
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:300 [compare] מ"ל
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:308 [compare] ק"ג
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:309 [compare] גרם
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:310 [compare] ליטר
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:311 [compare] מ"ל
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:332 [compare] גרם
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:332 [compare] מ"ל
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:337 [compare] ק"ג
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:337 [compare] ליטר
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:479 [prop:category] כללי
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:601 [prop:name] יח׳
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:602 [prop:name] יח׳
+src/pages/ipad_inventory/components/InventoryItemModal.tsx:886 [compare] שקית
+src/pages/ipad_inventory/components/InventoryItemsGrid.tsx:48 [compare] חלב
+src/pages/ipad_inventory/components/InventoryItemsGrid.tsx:48 [compare] מוצרי חלב
+src/pages/ipad_inventory/components/InventoryItemsGrid.tsx:50 [compare] שימורים
+src/pages/ipad_inventory/components/InventoryItemsGrid.tsx:50 [compare] רטבים
+src/pages/ipad_inventory/components/InventoryItemsGrid.tsx:50 [compare] יבשים
+src/pages/ipad_inventory/components/InventoryItemsGrid.tsx:62 [compare] הכל
+src/pages/ipad_inventory/components/InventoryItemsGrid.tsx:66 [compare] חלב
+src/pages/ipad_inventory/components/InventoryItemsGrid.tsx:66 [compare] מוצרי חלב
+src/pages/ipad_inventory/components/InventoryItemsGrid.tsx:67 [compare] שימורים
+src/pages/ipad_inventory/components/InventoryItemsGrid.tsx:67 [compare] רטבים
+src/pages/ipad_inventory/components/InventoryItemsGrid.tsx:67 [compare] יבשים
+src/pages/ipad_inventory/components/LowStockReportModal.tsx:113 [call:includes] גרם
+src/pages/ipad_inventory/components/LowStockReportModal.tsx:113 [call:includes] מ"ל
+src/pages/ipad_inventory/components/LowStockReportModal.tsx:119 [call:includes] גרם
+src/pages/ipad_inventory/components/LowStockReportModal.tsx:119 [call:includes] מ"ל
+src/pages/ipad_inventory/components/LowStockReportModal.tsx:127 [compare] גרם
+src/pages/ipad_inventory/components/LowStockReportModal.tsx:129 [compare] מ"ל
+src/pages/ipad_inventory/components/LowStockReportModal.tsx:241 [call:includes] גרם
+src/pages/ipad_inventory/components/LowStockReportModal.tsx:241 [call:includes] מ"ל
+src/pages/ipad_inventory/components/LowStockReportModal.tsx:247 [call:includes] גרם
+src/pages/ipad_inventory/components/LowStockReportModal.tsx:247 [call:includes] מ"ל
+src/pages/ipad_inventory/components/PreparedItemsView.tsx:22 [call:includes] הפשרה
+src/pages/ipad_inventory/components/PreparedItemsView.tsx:22 [call:includes] קפוא
+src/pages/ipad_inventory/components/SupplierOrderModal.tsx:83 [prop:name] יח׳
+src/pages/ipad_inventory/components/SupplierOrderModal.tsx:126 [strarray] ראשון
+src/pages/ipad_inventory/components/SupplierOrderModal.tsx:126 [strarray] שני
+src/pages/ipad_inventory/components/SupplierOrderModal.tsx:126 [strarray] שלישי
+src/pages/ipad_inventory/components/SupplierOrderModal.tsx:126 [strarray] רביעי
+src/pages/ipad_inventory/components/SupplierOrderModal.tsx:126 [strarray] חמישי
+src/pages/ipad_inventory/components/SupplierOrderModal.tsx:126 [strarray] שישי
+src/pages/ipad_inventory/components/SupplierOrderModal.tsx:126 [strarray] שבת
+src/pages/ipad_inventory/components/SupplierOrderModal.tsx:186 [prop:name] יח׳
+src/pages/ipad_inventory/components/SupplierOrderModal.tsx:380 [var:handleSaveOrderToSystem] ההזמנה נשמרה בהצלחה במערכת וממתינה לקליטה!
+src/pages/ipad_inventory/components/SuppliersList.tsx:25 [strarray] ראשון
+src/pages/ipad_inventory/components/SuppliersList.tsx:25 [strarray] שני
+src/pages/ipad_inventory/components/SuppliersList.tsx:25 [strarray] שלישי
+src/pages/ipad_inventory/components/SuppliersList.tsx:25 [strarray] רביעי
+src/pages/ipad_inventory/components/SuppliersList.tsx:25 [strarray] חמישי
+src/pages/ipad_inventory/components/SuppliersList.tsx:25 [strarray] שישי
+src/pages/ipad_inventory/components/SuppliersList.tsx:25 [strarray] שבת
+src/pages/ipad_inventory/components/SuppliersList.tsx:89 [prop:name] כללי / ללא ספק
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:7 [compare] יח׳
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:7 [compare] יחידה
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:7 [compare] יח
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:48 [prop:unit] יח׳
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:79 [prop:unit] יח׳
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:118 [prop:name] פריט ללא שם
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:119 [prop:unit] יח׳
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:209 [compare] גרם
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:223 [call:includes] קג
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:223 [call:includes] ק"ג
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:224 [call:includes] יח
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:224 [call:includes] יחיד
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:224 [call:includes] מארז
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:224 [call:includes] קופס
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:226 [compare] גרם
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:236 [compare] יח׳
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:236 [compare] יחידה
+src/pages/ipad_inventory/hooks/useTripleCheckSession.ts:236 [compare] יח
+src/pages/ipad_inventory/utils/packagingUtils.ts:44 [call:includes] כוס
+src/pages/ipad_inventory/utils/packagingUtils.ts:44 [call:includes] כוסות
+src/pages/ipad_inventory/utils/packagingUtils.ts:45 [call:includes] מכסה
+src/pages/ipad_inventory/utils/packagingUtils.ts:45 [call:includes] מכסים
+src/pages/ipad_inventory/utils/packagingUtils.ts:61 [prop:name] יח׳
+src/pages/ipad_inventory/utils/packagingUtils.ts:62 [prop:name] שרוול
+src/pages/ipad_inventory/utils/packagingUtils.ts:63 [prop:name] קרטון
+src/pages/ipad_inventory/utils/packagingUtils.ts:70 [call:includes] קפה
+src/pages/ipad_inventory/utils/packagingUtils.ts:70 [call:includes] אספרסו
+src/pages/ipad_inventory/utils/packagingUtils.ts:70 [call:includes] פולי
+src/pages/ipad_inventory/utils/packagingUtils.ts:71 [call:includes] גרם
+src/pages/ipad_inventory/utils/packagingUtils.ts:71 [call:includes] ק"ג
+src/pages/ipad_inventory/utils/packagingUtils.ts:74 [prop:name] גרם
+src/pages/ipad_inventory/utils/packagingUtils.ts:75 [prop:name] ק"ג
+src/pages/ipad_inventory/utils/packagingUtils.ts:76 [prop:name] שקית (1 ק"ג)
+src/pages/ipad_inventory/utils/packagingUtils.ts:82 [strarray] גרם
+src/pages/ipad_inventory/utils/packagingUtils.ts:82 [strarray] מ"ל
+src/pages/ipad_inventory/utils/packagingUtils.ts:87 [prop:name] קרטון
+src/pages/ipad_inventory/utils/packagingUtils.ts:93 [call:includes] גרם
+src/pages/ipad_inventory/utils/packagingUtils.ts:101 [prop:name] מארז
+src/pages/kds/components/KDSPaymentModal.jsx:115 [var:PAYMENT_INSTRUCTIONS] אישור תשלום באשראי
+src/pages/kds/components/KDSPaymentModal.jsx:116 [var:PAYMENT_INSTRUCTIONS] הזן במכשיר סליקה
+src/pages/kds/components/KDSPaymentModal.jsx:122 [strarray] הקש את הסכום במכשיר הסליקה
+src/pages/kds/components/KDSPaymentModal.jsx:122 [strarray] העבר את כרטיס הלקוח
+src/pages/kds/components/KDSPaymentModal.jsx:122 [strarray] קבל אישור מהמכשיר
+src/pages/kds/components/KDSPaymentModal.jsx:123 [var:PAYMENT_INSTRUCTIONS] התשלום התקבל
+src/pages/kds/components/KDSPaymentModal.jsx:126 [var:PAYMENT_INSTRUCTIONS] תשלום במזומן
+src/pages/kds/components/KDSPaymentModal.jsx:127 [var:PAYMENT_INSTRUCTIONS] רישום בקופה
+src/pages/kds/components/KDSPaymentModal.jsx:133 [strarray] פתח עסקה בקופה הרושמת
+src/pages/kds/components/KDSPaymentModal.jsx:133 [strarray] בחר אמצעי תשלום: מזומן
+src/pages/kds/components/KDSPaymentModal.jsx:133 [strarray] סגור את העסקה בקופה
+src/pages/kds/components/KDSPaymentModal.jsx:134 [var:PAYMENT_INSTRUCTIONS] העסקה נרשמה
+src/pages/kds/components/KDSPaymentModal.jsx:137 [var:PAYMENT_INSTRUCTIONS] תשלום בשובר/גיפט קארד
+src/pages/kds/components/KDSPaymentModal.jsx:138 [var:PAYMENT_INSTRUCTIONS] רישום על השובר
+src/pages/kds/components/KDSPaymentModal.jsx:144 [strarray] רשום על השובר את סכום הקנייה
+src/pages/kds/components/KDSPaymentModal.jsx:144 [strarray] הפנה את הלקוח למשתלה
+src/pages/kds/components/KDSPaymentModal.jsx:144 [strarray] במשתלה ישלימו את ההפרש
+src/pages/kds/components/KDSPaymentModal.jsx:145 [var:PAYMENT_INSTRUCTIONS] השובר עודכן
+src/pages/kds/components/KDSPaymentModal.jsx:148 [var:PAYMENT_INSTRUCTIONS] על חשבון הבית
+src/pages/kds/components/KDSPaymentModal.jsx:149 [var:PAYMENT_INSTRUCTIONS] אישור הנהלה
+src/pages/kds/components/KDSPaymentModal.jsx:155 [strarray] ההזמנה תירשם כ"על חשבון הבית"
+src/pages/kds/components/KDSPaymentModal.jsx:156 [var:PAYMENT_INSTRUCTIONS] אישור
+src/pages/kds/components/KDSPaymentModal.jsx:160 [var:PAYMENT_INSTRUCTIONS] העברה באפליקציה
+src/pages/kds/components/KDSPaymentModal.jsx:166 [strarray] בקש להשאיר שדה סיבה ריק
+src/pages/kds/components/KDSPaymentModal.jsx:166 [strarray] ודא מספר: 055-6822072
+src/pages/kds/components/KDSPaymentModal.jsx:166 [strarray] המתן לקבלת אישור
+src/pages/kds/components/KDSPaymentModal.jsx:167 [var:PAYMENT_INSTRUCTIONS] קיבלתי אישור
+src/pages/kds/components/KDSPaymentModal.jsx:171 [var:PAYMENT_INSTRUCTIONS] העברה באפליקציה
+src/pages/kds/components/KDSPaymentModal.jsx:177 [strarray] ודא מספר: 055-6822072
+src/pages/kds/components/KDSPaymentModal.jsx:177 [strarray] המתן לקבלת אישור
+src/pages/kds/components/KDSPaymentModal.jsx:178 [var:PAYMENT_INSTRUCTIONS] קיבלתי אישור
+src/pages/kds/components/LowStockReportModal.jsx:103 [compare] גרם
+src/pages/kds/components/LowStockReportModal.jsx:208 [compare] יח׳
+src/pages/kds/components/LowStockReportModal.jsx:241 [compare] גרם
+src/pages/kds/components/LowStockReportModal.jsx:244 [compare] גרם
+src/pages/kds/components/OrderCard.jsx:189 [call:includes] משקאות
+src/pages/kds/components/OrderCard.jsx:190 [call:includes] משקאות
+src/pages/kds/components/OrderCard.jsx:363 [strarray] אורח
+src/pages/kds/components/OrderCard.jsx:363 [strarray] אורח אנונימי
+src/pages/kds/components/OrderEditModal.jsx:36 [strarray] אורח
+src/pages/kds/components/OrderEditModal.jsx:36 [strarray] אורח אנונימי
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:283 [call:replace] חבילה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:352 [var:promptProcessReceipt] אישור קבלה חלקית
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:352 [var:promptProcessReceipt] אישור קבלת סחורה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:354 [var:promptProcessReceipt] האם אתה בטוח שברצונך לאשר את הפריטים שהתקבלו וליצור הזמנה חד
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:355 [var:promptProcessReceipt] האם אתה בטוח שברצונך לאשר את קבלת הסחורה ולסגור את ההזמנה?
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:357 [var:promptProcessReceipt] אשר וצור הזמנה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:357 [var:promptProcessReceipt] אשר קבלה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:381 [strarray] גרם
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:381 [strarray] מ״ל
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:381 [strarray] מ"ל
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:457 [var:promptDeleteOrder] מחיקת הזמנה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:458 [var:promptDeleteOrder] האם אתה בטוח שברצונך למחוק את ההזמנה לצמיתות? פעולה זו אינה 
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:460 [var:promptDeleteOrder] מחק הזמנה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:644 [strarray] קילו
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:644 [strarray] ק"ג
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:646 [strarray] גרם
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:648 [strarray] ליטר
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:650 [strarray] מל
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] קילו
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] ק"ג
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] גרם
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] ליטר
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] מל
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] יח
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] יחידות
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] חבילה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] ארגז
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] גדולות
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] קטנות
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] מוסדי
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] קרטון
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] מקפיא
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] מחסן
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] מדף
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] קפוא
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] קפואה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] טרי
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] טריה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] סוג
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] א
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] ב
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:662 [strarray] ג
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:750 [call:replace] חבילה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:751 [compare] חבילה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:791 [prop:unit] יח׳
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1230 [prop:name] מוכן במקום
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1231 [prop:name] מוכן במקום
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1250 [prop:name] כללי / ללא ספק
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1250 [prop:name] כללי / ללא ספק
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1276 [objkey] ירקות
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1276 [call:includes] ירק
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1276 [call:includes] פיר
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1276 [call:includes] עגבנ
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1276 [call:includes] מלפפ
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1276 [call:includes] חסה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1276 [call:includes] גזר
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1276 [call:includes] בצל
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1276 [call:includes] בטטה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1276 [call:includes] פטרוזי
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1276 [call:includes] נענע
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1277 [objkey] חלב
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1277 [call:includes] חלב
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1277 [call:includes] גבינ
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1277 [call:includes] חלב
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1277 [call:includes] יוגורט
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1278 [objkey] מאפים
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1278 [call:includes] מאפ
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1278 [call:includes] לחם
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1278 [call:includes] לחמנ
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1278 [call:includes] פיתה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1279 [objkey] יבש
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1279 [call:includes] יבש
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1279 [call:includes] גלם
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1279 [call:includes] מזווה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1279 [call:includes] סוכר
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1279 [call:includes] מלח
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1279 [call:includes] קמח
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1280 [objkey] מקפיא
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1280 [call:includes] קפוא
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1280 [call:includes] מקפיא
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1280 [call:includes] קפוא
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1280 [call:includes] צ'יפס
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1280 [call:includes] נקניק
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1292 [strarray] ירקות
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1292 [strarray] חלב
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1292 [strarray] מאפים
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1292 [strarray] יבש
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1292 [strarray] מקפיא
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1346 [call:includes] ירק
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1346 [call:includes] פיר
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1347 [call:includes] עגבנ
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1347 [call:includes] מלפפ
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1347 [call:includes] חסה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1347 [call:includes] גזר
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1348 [call:includes] בצל
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1348 [call:includes] בטטה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1348 [call:includes] פטרוזי
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1348 [call:includes] נענע
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1349 [call:includes] כוסבר
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1349 [call:includes] שום
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1349 [call:includes] פטרי
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1349 [call:includes] תפוח
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1349 [call:includes] פלפל
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1349 [call:includes] קולורבי
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1352 [call:includes] חלב
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1352 [call:includes] גבינ
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1352 [call:includes] חלב
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1352 [call:includes] גבינ
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1352 [call:includes] צפתית
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1352 [call:includes] קוטג
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1355 [call:includes] מאפ
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1355 [call:includes] לחם
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1355 [call:includes] פיתה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1356 [call:includes] לחם
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1356 [call:includes] לחמנ
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1356 [call:includes] בורקס
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1356 [call:includes] עוגה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1356 [call:includes] קרואס
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1359 [call:includes] בשר
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1359 [call:includes] דג
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1359 [call:includes] עוף
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1359 [call:includes] המבורגר
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1359 [call:includes] נקניק
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1359 [call:includes] שניצל
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1359 [call:includes] קבב
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1362 [call:includes] יבש
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1362 [call:includes] גלם
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1362 [call:includes] מזווה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1362 [call:includes] סוכר
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1362 [call:includes] מלח
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1362 [call:includes] קמח
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1362 [call:includes] אבקת
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1365 [call:includes] קפוא
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1365 [call:includes] גלידה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1365 [call:includes] צ'יפס
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1368 [call:includes] נקה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1368 [call:includes] סבון
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1368 [call:includes] כלים
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1368 [call:includes] ספוג
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1371 [call:includes] חד פעמי
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1371 [call:includes] נייר
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1371 [call:includes] מפית
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1920 [compare] מקפיא
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1948 [strarray] קפוא
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1948 [strarray] לימונדה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1948 [strarray] מארז
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1948 [strarray] שקית
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1948 [strarray] חסה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1948 [strarray] מנגו
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1948 [strarray] בננה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1948 [strarray] תות
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1948 [strarray] אננס
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1955 [call:includes] לימונדה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:1956 [call:includes] חסה
+src/pages/kds/components/_deprecated/KDSInventoryScreen.jsx:2494 [call:includes] לא נמצא
+src/pages/kds/hooks/kdsProcessingHelpers.js:155 [call:includes] סויה
+src/pages/kds/hooks/kdsProcessingHelpers.js:156 [call:includes] שיבולת
+src/pages/kds/hooks/kdsProcessingHelpers.js:157 [call:includes] שקדים
+src/pages/kds/hooks/kdsProcessingHelpers.js:158 [call:includes] נטול
+src/pages/kds/hooks/kdsProcessingHelpers.js:159 [call:includes] רותח
+src/pages/kds/hooks/kdsProcessingHelpers.js:160 [call:includes] קצף
+src/pages/kds/hooks/kdsProcessingHelpers.js:160 [call:includes] בלי
+src/pages/kds/hooks/kdsProcessingHelpers.js:161 [call:includes] בלי קצף
+src/pages/kds/hooks/kdsProcessingHelpers.js:275 [prop:name] פריט מהתפריט
+src/pages/kds/hooks/useKDSDataLocal.js:590 [compare] רגיל
+src/pages/kds/hooks/useKDSDataLocal.js:611 [call:includes] סויה
+src/pages/kds/hooks/useKDSDataLocal.js:612 [call:includes] שיבולת
+src/pages/kds/hooks/useKDSDataLocal.js:613 [call:includes] שקדים
+src/pages/kds/hooks/useKDSDataLocal.js:614 [call:includes] נטול
+src/pages/kds/hooks/useKDSDataLocal.js:615 [call:includes] רותח
+src/pages/kds/hooks/useKDSDataLocal.js:616 [call:includes] קצף
+src/pages/kds/hooks/useKDSDataLocal.js:616 [call:includes] בלי
+src/pages/kds/hooks/useKDSDataLocal.js:617 [call:includes] בלי קצף
+src/pages/kds/hooks/useKDSDataLocal.js:1391 [compare] צ׳קר
+src/pages/kds/index.jsx:66 [tpl long]  @import url('https://fonts.googleapis.com/css2?family=Heebo
+src/pages/lite/components/LiteMenuGrid.jsx:11 [call:Set] כללי
+src/pages/lite/components/LiteMenuGrid.jsx:26 [compare] הכל
+src/pages/lite/components/LiteMenuGrid.jsx:27 [compare] כללי
+src/pages/lite/components/LiteOrderCard.jsx:107 [compare] אורח אנונימי
+src/pages/login/HierarchicalDashboard.jsx:120 [strarray] מסוף
+src/pages/login/HierarchicalDashboard.jsx:121 [call:startsWith] מסוף 
+src/pages/login/ModeSelectionScreen.jsx:49 [prop:name] עמדת שירות
+src/pages/maya/index.jsx:486 [tpl long] היי, אני מאיה! 🌸 ({0}) אני מחוברת למערכת.  יש לי את הנתונים
+src/pages/maya/index.jsx:506 [strarray] קוד
+src/pages/maya/index.jsx:506 [strarray] פונקציה
+src/pages/maya/index.jsx:506 [strarray] קומפוננטה
+src/pages/maya/index.jsx:506 [strarray] איך עובד
+src/pages/maya/index.jsx:506 [strarray] הסבר
+src/pages/maya/index.jsx:506 [strarray] סקירה
+src/pages/maya/index.jsx:506 [strarray] תיקון
+src/pages/maya/index.jsx:506 [strarray] באג
+src/pages/maya/index.jsx:506 [strarray] שגיאה
+src/pages/maya/index.jsx:535 [tpl long] {0}                  (Internal Context - Real-time Database 
+src/pages/maya/index.jsx:558 [tpl long] 🌸 אני מאיה - המנהלת הדיגיטלית של iCaffe!  👩 האישיות שלי: -
+src/pages/maya/index.jsx:587 [tpl long] את מאיה, המנהלת הדיגיטלית של העסק. 🌸 חשוב מאוד: יש לך גישה 
+src/pages/menu-ordering-interface/components/EditRecipePanel.jsx:265 [compare] יח׳
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:30 [call:includes] חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:31 [call:includes] סויה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:32 [call:includes] שיבולת
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:33 [call:includes] שקדים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:38 [call:includes] קצף
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:39 [call:includes] הרבה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:40 [call:includes] מעט
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:41 [call:includes] בלי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:46 [call:includes] טמפרטורה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:47 [call:includes] רותח
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:48 [call:includes] פושר
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:53 [call:includes] בסיס
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:54 [call:includes] מים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:55 [call:includes] חצי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:60 [call:includes] חוזק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:61 [call:includes] חזק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:62 [call:includes] חלש
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:68 [call:includes] תוספות
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:69 [call:includes] עגבניות
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:70 [call:includes] זיתים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:71 [call:includes] בצל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:76 [call:includes] צ'יפס
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:77 [call:includes] טבעות בצל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:78 [call:includes] אדממה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:81 [call:includes] עראק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:82 [call:includes] רום
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:85 [call:includes] נטול
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:86 [call:includes] מפורק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:217 [prop:name] סוג חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:218 [prop:name] סוג קפה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:219 [prop:name] חוזק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:220 [prop:name] טמפרטורה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:221 [prop:name] קצף
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:222 [prop:name] הגשה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:223 [prop:name] בסיס
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:224 [prop:name] תוספות
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:225 [prop:name] מותאם אישית
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:232 [strarray] חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:232 [strarray] רגיל חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:233 [strarray] בולגרית
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:233 [strarray] קוטג
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:233 [strarray] לבנה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:233 [strarray] פטה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:233 [strarray] טבעוני גבינה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:234 [strarray] גבינה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:234 [strarray] מוצרלה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:234 [strarray] פרמזן
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:234 [strarray] צהובה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:234 [strarray] גאודה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:234 [strarray] עיזים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:234 [strarray] שמנת
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:235 [strarray] סויה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:235 [strarray] אדממה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:236 [strarray] שיבולת
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:236 [strarray] שיבולת שועל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:237 [strarray] קוקוס
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:238 [strarray] שקדים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:238 [strarray] אגוז לוז
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:238 [strarray] פקאן
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:238 [strarray] קשיו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:239 [strarray] חמאה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:239 [strarray] מרגרינה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:240 [strarray] גלידה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:240 [strarray] סורבה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:240 [strarray] פרוזן
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:243 [strarray] קפה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:243 [strarray] אספרסו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:243 [strarray] הפוך
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:243 [strarray] קפוצ
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:243 [strarray] לאטה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:243 [strarray] מקיאטו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:243 [strarray] אמריקנו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:243 [strarray] נס
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:243 [strarray] נטול
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:243 [strarray] קפאין
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:243 [strarray] טורקי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:244 [strarray] תה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:244 [strarray] חליטה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:244 [strarray] צמחים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:245 [strarray] מאצ'ה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:246 [strarray] אייס
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:246 [strarray] קולד ברו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:246 [strarray] פרפה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:249 [strarray] שייק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:249 [strarray] סמוזי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:249 [strarray] מילקשייק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:250 [strarray] מיץ
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:250 [strarray] תפוזים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:250 [strarray] לימונדה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:250 [strarray] לימונענע
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:251 [strarray] מים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:251 [strarray] סודה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:251 [strarray] טוניק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:252 [strarray] בירה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:252 [strarray] לאגר
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:252 [strarray] אייל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:253 [strarray] יין
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:253 [strarray] אדום
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:253 [strarray] לבן
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:253 [strarray] רוזה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:254 [strarray] שמפניה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:254 [strarray] פרוסקו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:254 [strarray] משקה חגיגי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:255 [strarray] קוקטייל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:255 [strarray] מוחיטו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:255 [strarray] סנגריה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:256 [strarray] וויסקי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:256 [strarray] ויסקי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:256 [strarray] ברנדי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:259 [strarray] לחם
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:259 [strarray] טוסט
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:259 [strarray] פרוסה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:260 [strarray] קרואסון
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:261 [strarray] בייגל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:261 [strarray] בייגלה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:262 [strarray] פיתה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:262 [strarray] לאפה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:262 [strarray] טורטייה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:262 [strarray] לחמנייה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:262 [strarray] ראפ
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:263 [strarray] באגט
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:263 [strarray] צרפתי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:264 [strarray] וופל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:265 [strarray] פנקייק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:265 [strarray] קרפ
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:265 [strarray] בלינצ
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:266 [strarray] פרצל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:269 [strarray] פיצה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:270 [strarray] המבורגר
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:270 [strarray] המבורג
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:271 [strarray] נקניקיה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:271 [strarray] הוט דוג
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:271 [strarray] נקניק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:272 [strarray] טאקו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:273 [strarray] בוריטו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:274 [strarray] סנדוויץ
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:274 [strarray] כריך
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:274 [strarray] פנינו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:275 [strarray] שווארמה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:275 [strarray] פלאפל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:275 [strarray] קבב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:276 [strarray] פלאפל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:276 [strarray] כדור
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:277 [strarray] עוף
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:277 [strarray] שניצל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:277 [strarray] כנפיים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:278 [strarray] סטייק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:278 [strarray] בשר
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:278 [strarray] בקר
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:278 [strarray] אנטריקוט
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:279 [strarray] דג
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:279 [strarray] סלמון
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:279 [strarray] טונה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:279 [strarray] סשימי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:280 [strarray] סושי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:280 [strarray] מאקי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:280 [strarray] ניגירי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:281 [strarray] פסטה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:281 [strarray] ספגטי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:281 [strarray] פנה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:281 [strarray] רביולי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:281 [strarray] ניוקי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:282 [strarray] מרק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:282 [strarray] תבשיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:282 [strarray] נזיד
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:283 [strarray] ביצה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:283 [strarray] חביתה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:283 [strarray] עין
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:283 [strarray] שקשוקה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:284 [strarray] טאג'ין
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:284 [strarray] קדירה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:287 [strarray] עגבניה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:287 [strarray] עגבני
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:288 [strarray] מלפפון
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:288 [strarray] חמוץ
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:289 [strarray] זית
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:289 [strarray] זיתים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:290 [strarray] בצל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:291 [strarray] שום
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:292 [strarray] חריף
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:292 [strarray] צ'ילי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:292 [strarray] פפרוני
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:292 [strarray] חלפיניו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:292 [strarray] שאטה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:293 [strarray] פלפל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:293 [strarray] פפריקה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:294 [strarray] גזר
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:295 [strarray] תירס
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:296 [strarray] ברוקולי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:297 [strarray] חסה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:297 [strarray] סלט
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:297 [strarray] עלים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:297 [strarray] ירוקים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:298 [strarray] אבוקדו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:298 [strarray] גואקמולי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:299 [strarray] פטריות
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:299 [strarray] פטרי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:299 [strarray] שמפיניון
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:300 [strarray] תפוח אדמה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:300 [strarray] צ'יפס
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:300 [strarray] פרנצ'
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:301 [strarray] חציל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:302 [strarray] שעועית
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:302 [strarray] קטניות
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:305 [strarray] לימון
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:305 [strarray] ליים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:306 [strarray] תפוז
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:306 [strarray] קלמנטינה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:306 [strarray] הדרים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:307 [strarray] תפוח
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:308 [strarray] בננה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:309 [strarray] תות
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:310 [strarray] אוכמניות
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:310 [strarray] פירות יער
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:311 [strarray] אפרסק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:312 [strarray] מנגו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:313 [strarray] אננס
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:314 [strarray] קיווי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:315 [strarray] אבטיח
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:316 [strarray] קוקוס
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:317 [strarray] ענבים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:317 [strarray] ענב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:318 [strarray] ריבה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:318 [strarray] ממרח
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:321 [strarray] בוטנים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:321 [strarray] אגוזים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:321 [strarray] אגוז
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:322 [strarray] שקדים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:322 [strarray] אגוז לוז
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:322 [strarray] פקאן
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:322 [strarray] קשיו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:325 [strarray] שוקולד
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:325 [strarray] שוקו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:325 [strarray] קקאו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:325 [strarray] נוטלה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:326 [strarray] עוגה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:326 [strarray] עוגת
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:327 [strarray] מאפין
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:327 [strarray] קאפקייק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:328 [strarray] דונאט
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:328 [strarray] סופגניה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:329 [strarray] עוגיה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:329 [strarray] ביסקוויט
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:330 [strarray] סוכריה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:330 [strarray] ממתק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:331 [strarray] דבש
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:332 [strarray] וופל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:335 [strarray] רוטב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:335 [strarray] סלסה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:336 [strarray] קטשופ
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:336 [strarray] רוטב עגבניות
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:336 [strarray] טומטו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:337 [strarray] פונדו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:337 [strarray] טבילה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:338 [strarray] מלח
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:338 [strarray] תיבול
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:338 [strarray] תבלין
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:341 [strarray] אורז
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:341 [strarray] דגנים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:341 [strarray] גרנולה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:342 [strarray] קינואה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:342 [strarray] בורגול
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:342 [strarray] קוסקוס
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:345 [strarray] גריל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:345 [strarray] על האש
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:345 [strarray] צלוי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:345 [strarray] מעושן
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:346 [strarray] מבושל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:346 [strarray] תבשיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:347 [strarray] הגשה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:347 [strarray] סוג צלחת
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:348 [strarray] טייק אוויי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:348 [strarray] לקחת
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:348 [strarray] אריזה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:349 [strarray] סושי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:349 [strarray] אסיאתי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:352 [strarray] חוזק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:352 [strarray] חזק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:352 [strarray] עדין
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:353 [strarray] טמפרטורה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:353 [strarray] חום
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:353 [strarray] קר
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:353 [strarray] חם
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:353 [strarray] רותח
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:353 [strarray] פושר
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:353 [strarray] קרח
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:354 [strarray] קצף
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:354 [strarray] מוקצף
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:355 [strarray] בסיס
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:355 [strarray] קרח
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:356 [strarray] גודל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:356 [strarray] כמות
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:356 [strarray] מידה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:357 [strarray] תוספ
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:357 [strarray] נוסף
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:358 [strarray] מותאם
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:358 [strarray] הערה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:358 [strarray] הגדרה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:359 [strarray] ללא
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:359 [strarray] בלי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:360 [strarray] טבעוני
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:360 [strarray] צמחוני
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:361 [strarray] טבעי
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:361 [strarray] אורגני
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:361 [strarray] ירוק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:615 [call:includes] חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:642 [strarray] חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:642 [strarray] תחליף
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:645 [call:includes] סויה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:645 [call:includes] שיבולת
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:645 [call:includes] שקדים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:646 [call:includes] חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:661 [call:includes] סויה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:662 [call:includes] שיבולת
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:663 [call:includes] שקדים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:664 [call:includes] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:710 [strarray] חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:710 [strarray] תחליף
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:713 [call:includes] סויה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:713 [call:includes] שיבולת
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:713 [call:includes] שקדים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:714 [call:includes] חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:737 [call:includes] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:772 [call:includes] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:777 [call:includes] קצף
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:777 [call:includes] טמפרטו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:834 [strarray] חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:834 [strarray] תחליף
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:837 [call:includes] סויה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:837 [call:includes] שיבולת
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:837 [call:includes] שקדים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:838 [call:includes] חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:853 [call:includes] קצר
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:853 [call:includes] ארוך
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:853 [call:includes] כפול
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:880 [strarray] קצף
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:887 [strarray] טמפרטורה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:887 [strarray] חום
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:895 [strarray] בסיס
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:909 [call:includes] מים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:909 [call:includes] חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:909 [call:includes] סודה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:921 [strarray] חוזק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:972 [strarray] חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:972 [strarray] תחליף
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:973 [call:includes] סויה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:973 [call:includes] שיבולת
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:998 [call:includes] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:1110 [call:includes] תוספ
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:1119 [prop:name] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:1131 [call:includes] חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:1146 [call:includes] מטבח
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:1147 [call:includes] בר
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:1325 [call:includes] תוספ
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:1332 [prop:name] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:1344 [call:includes] חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:1359 [call:includes] מטבח
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:1360 [call:includes] בר
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:1438 [prop:name] רכיב לא ידוע
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:1591 [compare] רכיב לא ידוע
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2221 [call:includes] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2226 [call:includes] תפוזים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2226 [call:includes] לימונענע
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2226 [call:includes] גזר
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2226 [call:includes] תפוח
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2227 [call:includes] שוקו
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2229 [call:includes] נטול קפאין
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2229 [call:includes] מפורק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2230 [call:includes] ללא
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2233 [call:includes] סויה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2234 [call:includes] שיבולת
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2235 [call:includes] שקדים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2236 [call:includes] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2251 [call:includes] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2252 [call:includes] שיבולת
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2253 [call:includes] סויה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2254 [call:includes] שקדים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2257 [call:includes] קצר
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2258 [call:includes] ארוך
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2258 [call:includes] כפול
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2259 [call:includes] כפול
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2275 [call:includes] סויה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2276 [call:includes] שיבולת
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2277 [call:includes] שקדים
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2278 [call:includes] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2283 [strarray] חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2283 [strarray] תחליף
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2284 [call:includes] סויה
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2284 [call:includes] שיבולת
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2381 [compare] מותאם אישית
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2388 [call:includes] חלב
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2392 [prop:name] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2403 [compare] מותאם אישית
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2469 [prop:name] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2507 [prop:name] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2877 [call:includes] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2909 [call:includes] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2941 [call:includes] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:2973 [call:includes] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:3011 [compare] תוספות
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:3022 [call:includes] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:3024 [call:includes] מפורק
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:3025 [call:includes] נטול
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:3035 [call:includes] רגיל
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:3040 [compare] מותאם אישית
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:3170 [call:includes] נטול
+src/pages/menu-ordering-interface/components/ModifierModal.jsx:3715 [compare] יח׳
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:197 [var:PAYMENT_INSTRUCTIONS] אישור תשלום באשראי
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:198 [var:PAYMENT_INSTRUCTIONS] הזן במכשיר סליקה
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:205 [strarray] הקש את הסכום במכשיר הסליקה
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:206 [strarray] העבר את כרטיס הלקוח
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:207 [strarray] קבל אישור מהמכשיר
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:209 [var:PAYMENT_INSTRUCTIONS] התשלום התקבל
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:212 [var:PAYMENT_INSTRUCTIONS] תשלום במזומן
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:213 [var:PAYMENT_INSTRUCTIONS] רישום בקופה
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:220 [strarray] פתח עסקה בקופה הרושמת
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:221 [strarray] בחר אמצעי תשלום: מזומן
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:222 [strarray] סגור את העסקה בקופה
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:224 [var:PAYMENT_INSTRUCTIONS] העסקה נרשמה
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:227 [var:PAYMENT_INSTRUCTIONS] תשלום בשובר/גיפט קארד
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:228 [var:PAYMENT_INSTRUCTIONS] רישום על השובר
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:235 [strarray] רשום על השובר את סכום הקנייה הנוכחית
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:236 [strarray] הפנה את הלקוח למשתלה
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:237 [strarray] במשתלה ישלימו את ההפרש ליתרת השובר
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:239 [var:PAYMENT_INSTRUCTIONS] השובר עודכן
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:242 [var:PAYMENT_INSTRUCTIONS] על חשבון הבית
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:243 [var:PAYMENT_INSTRUCTIONS] אישור הנהלה
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:250 [strarray] ההזמנה תירשם כ"על חשבון הבית"
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:252 [var:PAYMENT_INSTRUCTIONS] אישור
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:255 [var:PAYMENT_INSTRUCTIONS] Bit - להעברה ל 055-6822072
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:256 [var:PAYMENT_INSTRUCTIONS] העברה באפליקציה
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:263 [strarray] ⚠️ חשוב! בקש מהלקוח להשאיר את שדה הסיבה ריק
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:264 [strarray] ודא שהלקוח שולח למספר: 055-6822072
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:265 [strarray] המתן לקבלת אישור העברה על המסך
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:266 [strarray] אשר רק לאחר שראית את האישור
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:268 [var:PAYMENT_INSTRUCTIONS] קיבלתי אישור
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:271 [var:PAYMENT_INSTRUCTIONS] Paybox - להעברה ל 055-6822072
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:272 [var:PAYMENT_INSTRUCTIONS] העברה באפליקציה
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:279 [strarray] ודא שהלקוח שולח למספר: 055-6822072
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:280 [strarray] המתן לקבלת אישור העברה
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:281 [strarray] אשר רק לאחר שראית את האישור
+src/pages/menu-ordering-interface/components/PaymentSelectionModal.jsx:283 [var:PAYMENT_INSTRUCTIONS] קיבלתי אישור
+src/pages/menu-ordering-interface/components/ProductDetailModal.jsx:30 [prop:value] שמש חלקית
+src/pages/menu-ordering-interface/components/ProductDetailModal.jsx:31 [prop:value] פעם בשבוע
+src/pages/menu-ordering-interface/components/ProductDetailModal.jsx:32 [prop:value] קל לגידול
+src/pages/menu-ordering-interface/components/ProductDetailModal.jsx:33 [prop:value] גבוהה
+src/pages/menu-ordering-interface/components/ProductDetailModal.jsx:128 [long] הזמיקוקולוס הוא מלך צמחי הבית. עם עלים בשרניים, מבריקים בצבע
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:9 [tpl long]     @import url('https://fonts.googleapis.com/css2?family=He
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:235 [call:includes] רגיל
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:239 [call:includes] סויה
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:241 [call:includes] שיבולת
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:243 [call:includes] שקדים
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:245 [call:includes] נטול
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:247 [call:includes] רותח
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:249 [call:includes] מים
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:251 [call:includes] הרבה קצף
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:253 [call:includes] מעט קצף
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:255 [call:includes] בלי קצף
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:257 [call:includes] מפורק
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:261 [call:includes] חלב 
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:261 [call:replace] חלב 
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:271 [call:includes] נטול
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:271 [call:includes] סויה
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:271 [call:includes] שיבולת
+src/pages/menu-ordering-interface/components/ShoppingCart.jsx:271 [call:includes] שקדים
+src/pages/menu-ordering-interface/components/SmartCart.jsx:69 [call:includes] רגיל
+src/pages/menu-ordering-interface/components/SmartCart.jsx:357 [compare] הזמנה מהירה
+src/pages/menu-ordering-interface/components/SmartCart.jsx:358 [compare] אורח
+src/pages/menu-ordering-interface/components/SmartCart.jsx:358 [call:includes] אורח אנונימי
+src/pages/menu-ordering-interface/components/SmartCart.jsx:358 [compare] אורח/ת
+src/pages/menu-ordering-interface/components/SmartCart.jsx:379 [call:includes] אורח אנונימי
+src/pages/menu-ordering-interface/components/SmartCart.jsx:379 [compare] אורח
+src/pages/menu-ordering-interface/hooks/useCart.js:24 [prop:name] דמי משלוח (משתלה)
+src/pages/menu-ordering-interface/hooks/useMenuItems.js:52 [call:includes] כריך
+src/pages/menu-ordering-interface/hooks/useMenuItems.js:52 [call:includes] טוסט
+src/pages/menu-ordering-interface/hooks/useMenuItems.js:52 [call:includes] פיצה
+src/pages/menu-ordering-interface/hooks/useMenuItems.js:52 [call:includes] סלט
+src/pages/menu-ordering-interface/hooks/useMenuItems.js:53 [call:includes] כריך
+src/pages/menu-ordering-interface/hooks/useMenuItems.js:53 [call:includes] טוסט
+src/pages/menu-ordering-interface/hooks/useMenuItems.js:53 [call:includes] פיצה
+src/pages/menu-ordering-interface/index.jsx:938 [strarray] הזמנה מהירה
+src/pages/menu-ordering-interface/index.jsx:938 [strarray] אורח
+src/pages/menu-ordering-interface/index.jsx:938 [strarray] אורח/ת
+src/pages/menu-ordering-interface/index.jsx:938 [strarray] אורח כללי
+src/pages/menu-ordering-interface/index.jsx:938 [strarray] אורח אנונימי
+src/pages/menu-ordering-interface/index.jsx:1628 [call:includes] אורח אנונימי
+src/pages/menu-ordering-interface/index.jsx:1629 [compare] אורח
+src/pages/menu-ordering-interface/index.jsx:1630 [compare] אורח/ת
+src/pages/menu-ordering-interface/index.jsx:1631 [compare] הזמנה מהירה
+src/pages/menu-ordering-interface/index.jsx:1810 [call:ilike] %חייל%
+src/pages/menu-ordering-interface/index.jsx:1947 [prop:name] 🚚 דמי משלוח
+src/pages/menu-ordering-interface/index.jsx:2605 [call:log] אורח
+src/pages/music/index.jsx:585 [prop:name] פלייליסט חכם
+src/pages/onboarding/components/MenuDataImporter.tsx:61 [tpl var:AI_PROMPT] # עוזר הכנת תפריט ל-icaffeOS אתה עוזר לבעלי עסקים להכין את ק
+src/pages/onboarding/components/MenuDataImporter.tsx:72 [var:copyPrompt] הפרומפט הועתק! הדבק אותו ב-ChatGPT או Claude לקבלת עזרה בסיד
+src/pages/onboarding/components/MenuReviewDashboard.tsx:375 [attr:value] Plant Nursery (משתלה)
+src/pages/onboarding/components/menu-editor/editor/tabs/TabPrep.tsx:19 [strarray] שתיה
+src/pages/onboarding/components/menu-editor/editor/tabs/TabPrep.tsx:19 [strarray] אלכוהול
+src/pages/onboarding/components/menu-editor/editor/tabs/TabPrep.tsx:19 [strarray] בירה
+src/pages/onboarding/components/menu-editor/editor/tabs/TabPrep.tsx:19 [strarray] יין
+src/pages/onboarding/components/menu-editor/editor/tabs/TabPrep.tsx:19 [strarray] בר
+src/pages/onboarding/components/menu-editor/editor/tabs/TabPrep.tsx:19 [strarray] קלה
+src/pages/onboarding/components/menu-editor/editor/tabs/TabPrep.tsx:19 [strarray] חמה
+src/pages/onboarding/components/menu-editor/editor/tabs/TabPrep.tsx:20 [strarray] אוכל
+src/pages/onboarding/components/menu-editor/editor/tabs/TabPrep.tsx:20 [strarray] מטבח
+src/pages/onboarding/components/menu-editor/editor/tabs/TabPrep.tsx:20 [strarray] ראשונות
+src/pages/onboarding/components/menu-editor/editor/tabs/TabPrep.tsx:20 [strarray] עיקריות
+src/pages/onboarding/components/menu-editor/editor/tabs/TabPrep.tsx:20 [strarray] קינוחים
+src/pages/onboarding/components/menu-editor/editor/tabs/TabPrep.tsx:20 [strarray] סלטים
+src/pages/onboarding/components/menu-editor/editor/tabs/TabPrep.tsx:20 [strarray] מאפים
+src/pages/onboarding/components/menu-editor/editor/tabs/TabPrep.tsx:20 [strarray] כריכים
+src/pages/onboarding/components/menu-editor/editor/tabs/TabRecipe.tsx:130 [prop:category] כללי
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:16 [strarray] מנתח את מבנה המשקה...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:16 [strarray] בוחר זווית צילום...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:16 [strarray] מחשב מרקם קצף...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:16 [strarray] מגדיר תאורה רכה...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:17 [strarray] מכין את הרקע...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:17 [strarray] בוחר ספל הגשה...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:17 [strarray] מצייר לאטה ארט...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:17 [strarray] מאזן ארומה...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:18 [strarray] מחדד השתקפויות...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:18 [strarray] בודק טריות פולים...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:18 [strarray] מוסיף עומק שדה...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:18 [strarray] מלטש גימור...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:22 [strarray] מנתח מבנה צמח...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:22 [strarray] בוחר זווית צילום...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:22 [strarray] בודק פריחה...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:22 [strarray] מחשב לחות עלים...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:23 [strarray] בוחר עציץ מתאים...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:23 [strarray] מסדר תאורת בוקר...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:23 [strarray] מכין רקע טבעי...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:23 [strarray] בוחן טקסטורת אדמה...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:24 [strarray] מחדד פרטים בפרח...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:24 [strarray] בודק רעננות עלים...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:24 [strarray] מוסיף עומק שדה...
+src/pages/onboarding/components/menu-editor/shared/HumorousLoader.tsx:24 [strarray] מלטש פוקוס...
+src/pages/onboarding/logic/onboardingLogic.ts:14 [call:includes] שת
+src/pages/onboarding/logic/onboardingLogic.ts:14 [call:includes] חמה
+src/pages/onboarding/logic/onboardingLogic.ts:15 [call:includes] שת
+src/pages/onboarding/logic/onboardingLogic.ts:15 [call:includes] קרה
+src/pages/onboarding/logic/onboardingLogic.ts:16 [call:replace] שתייה
+src/pages/onboarding/logic/onboardingLogic.ts:16 [call:replace] שתיה
+src/pages/onboarding/logic/onboardingLogic.ts:87 [member] שם מוצר
+src/pages/onboarding/logic/onboardingLogic.ts:88 [member] קטגוריה
+src/pages/onboarding/logic/onboardingLogic.ts:452 [member] שם מוצר
+src/pages/onboarding/logic/onboardingLogic.ts:453 [member] תיאור
+src/pages/onboarding/logic/onboardingLogic.ts:454 [member] מחיר
+src/pages/onboarding/logic/onboardingLogic.ts:455 [member] קטגוריה
+src/pages/onboarding/logic/onboardingLogic.ts:458 [member] מרכיבים
+src/pages/onboarding/logic/onboardingLogic.ts:458 [member] מרכיבים
+src/pages/onboarding/logic/onboardingLogic.ts:459 [member] תוספות
+src/pages/prep/index.jsx:221 [call:includes] פתיחה
+src/pages/prep/index.jsx:221 [call:includes] בקר
+src/pages/prep/index.jsx:221 [call:includes] בוקר
+src/pages/prep/index.jsx:222 [call:includes] סגירה
+src/pages/prep/index.jsx:222 [call:includes] ערב
+src/pages/prep/index.jsx:222 [call:includes] סיום
+src/pages/prep/index.jsx:341 [call:includes] ירק
+src/pages/prep/index.jsx:341 [call:includes] פיר
+src/pages/prep/index.jsx:342 [call:includes] עגבנ
+src/pages/prep/index.jsx:342 [call:includes] מלפפ
+src/pages/prep/index.jsx:342 [call:includes] חסה
+src/pages/prep/index.jsx:342 [call:includes] גזר
+src/pages/prep/index.jsx:343 [call:includes] בצל
+src/pages/prep/index.jsx:343 [call:includes] בטטה
+src/pages/prep/index.jsx:343 [call:includes] פטרוזי
+src/pages/prep/index.jsx:343 [call:includes] נענע
+src/pages/prep/index.jsx:344 [call:includes] כוסבר
+src/pages/prep/index.jsx:344 [call:includes] שום
+src/pages/prep/index.jsx:344 [call:includes] פטרי
+src/pages/prep/index.jsx:344 [call:includes] תפוח
+src/pages/prep/index.jsx:344 [call:includes] פלפל
+src/pages/prep/index.jsx:344 [call:includes] קולורבי
+src/pages/prep/index.jsx:347 [call:includes] חלב
+src/pages/prep/index.jsx:347 [call:includes] גבינ
+src/pages/prep/index.jsx:347 [call:includes] חלב
+src/pages/prep/index.jsx:347 [call:includes] גבינ
+src/pages/prep/index.jsx:347 [call:includes] צפתית
+src/pages/prep/index.jsx:347 [call:includes] קוטג
+src/pages/prep/index.jsx:350 [call:includes] מאפ
+src/pages/prep/index.jsx:350 [call:includes] לחם
+src/pages/prep/index.jsx:350 [call:includes] פיתה
+src/pages/prep/index.jsx:351 [call:includes] לחם
+src/pages/prep/index.jsx:351 [call:includes] לחמנ
+src/pages/prep/index.jsx:351 [call:includes] בורקס
+src/pages/prep/index.jsx:351 [call:includes] עוגה
+src/pages/prep/index.jsx:351 [call:includes] קרואס
+src/pages/prep/index.jsx:354 [call:includes] בשר
+src/pages/prep/index.jsx:354 [call:includes] דג
+src/pages/prep/index.jsx:354 [call:includes] עוף
+src/pages/prep/index.jsx:354 [call:includes] המבורגר
+src/pages/prep/index.jsx:354 [call:includes] נקניק
+src/pages/prep/index.jsx:354 [call:includes] שניצל
+src/pages/prep/index.jsx:354 [call:includes] קבב
+src/pages/prep/index.jsx:357 [call:includes] יבש
+src/pages/prep/index.jsx:357 [call:includes] גלם
+src/pages/prep/index.jsx:357 [call:includes] מזווה
+src/pages/prep/index.jsx:357 [call:includes] סוכר
+src/pages/prep/index.jsx:357 [call:includes] מלח
+src/pages/prep/index.jsx:357 [call:includes] קמח
+src/pages/prep/index.jsx:357 [call:includes] אבקת
+src/pages/prep/index.jsx:360 [call:includes] קפוא
+src/pages/prep/index.jsx:360 [call:includes] גלידה
+src/pages/prep/index.jsx:360 [call:includes] צ'יפס
+src/pages/prep/index.jsx:363 [call:includes] נקה
+src/pages/prep/index.jsx:363 [call:includes] סבון
+src/pages/prep/index.jsx:363 [call:includes] כלים
+src/pages/prep/index.jsx:363 [call:includes] ספוג
+src/pages/prep/index.jsx:366 [call:includes] חד פעמי
+src/pages/prep/index.jsx:366 [call:includes] נייר
+src/pages/prep/index.jsx:366 [call:includes] מפית
+src/pages/prep/index.jsx:586 [tpl prop:name] ספירת מלאי: {0}
+src/pages/prep/index.jsx:603 [prop:unit] יח׳
+src/pages/prep/index.jsx:638 [call:includes] פתיחה
+src/pages/prep/index.jsx:638 [call:includes] בקר
+src/pages/prep/index.jsx:638 [call:includes] בוקר
+src/pages/prep/index.jsx:639 [call:includes] סגירה
+src/pages/prep/index.jsx:639 [call:includes] ערב
+src/pages/prep/index.jsx:639 [call:includes] סיום
+src/pages/prep/index.jsx:785 [prop:unit] יח׳
+src/pages/profile-settings/AppVisibilitySettings.tsx:15 [prop:name] תקוקפיט (Dashboard)
+src/pages/profile-settings/AppVisibilitySettings.tsx:23 [prop:name] עמדת קופה
+src/pages/profile-settings/AppVisibilitySettings.tsx:31 [prop:name] סרטונים (KDS)
+src/pages/profile-settings/AppVisibilitySettings.tsx:39 [prop:name] הכנות ומשימות
+src/pages/profile-settings/AppVisibilitySettings.tsx:47 [prop:name] ניהול מלאי
+src/pages/profile-settings/AppVisibilitySettings.tsx:55 [prop:name] עריכת תפריט
+src/pages/profile-settings/AppVisibilitySettings.tsx:63 [prop:name] תכנות וייצור
+src/pages/profile-settings/AppVisibilitySettings.tsx:71 [prop:name] קנבן הזמנות
+src/pages/profile-settings/AppVisibilitySettings.tsx:79 [prop:name] סרטונים
+src/pages/profile-settings/AppVisibilitySettings.tsx:87 [prop:name] הגדרות
+src/components/CustomerInfoModal.jsx:47 [strarray] אורח
+src/components/CustomerInfoModal.jsx:47 [strarray] אורח אנונימי
+src/components/CustomerInfoModal.jsx:47 [strarray] הזמנה מהירה
+src/components/CustomerInfoModal.jsx:47 [strarray] אורח/ת
+src/components/CustomerInfoModal.jsx:223 [prop:name] אורח
+src/components/CustomerInfoModal.jsx:242 [prop:name] אורח
+src/components/CustomerInfoModal.jsx:630 [strarray] אורח
+src/components/CustomerInfoModal.jsx:630 [strarray] אורח אנונימי
+src/components/CustomerInfoModal.jsx:630 [strarray] הזמנה מהירה
+src/components/LoadingFallback.jsx:5 [strarray] מכין את הקפה...
+src/components/LoadingFallback.jsx:6 [strarray] טוען מודולים...
+src/components/LoadingFallback.jsx:7 [strarray] בודק חיבור לשרת...
+src/components/LoadingFallback.jsx:8 [strarray] מסנכרן נתונים...
+src/components/LoadingFallback.jsx:9 [strarray] מחמם מנועים...
+src/components/LoadingFallback.jsx:10 [strarray] כמעט שם...
+src/components/ScanModeOverlay.jsx:150 [prop:name] מוצר לא ידוע
+src/components/SeedContainerPicker.jsx:30 [prop:name] כוס לבנה
+src/components/SeedContainerPicker.jsx:31 [prop:name] קפוצ׳ינו
+src/components/SeedContainerPicker.jsx:32 [prop:name] אספרסו
+src/components/SeedContainerPicker.jsx:33 [prop:name] קערת סלט
+src/components/SeedContainerPicker.jsx:34 [prop:name] כריך
+src/components/SeedContainerPicker.jsx:37 [prop:name] מדבר
+src/components/SeedContainerPicker.jsx:38 [prop:name] בית קפה
+src/components/SeedContainerPicker.jsx:39 [prop:name] גינה
+src/components/SeedContainerPicker.jsx:40 [prop:name] מינימלי
+src/components/SeedContainerPicker.jsx:90 [prop:name] העלאה
+src/components/abrakadabra/shared/AbraInspector.tsx:72 [call:includes] הלו וורלד
+src/components/kanban/KanbanOrderCard.jsx:121 [strarray] אורח
+src/components/kanban/KanbanOrderCard.jsx:121 [strarray] אורח אנונימי
+src/components/kanban/KanbanOrderCard.jsx:132 [attr:className] איסוף עצמי
+src/components/kanban/SMSModal.jsx:17 [strarray] ההזמנה שלך בדרך! 🛵
+src/components/kanban/SMSModal.jsx:18 [strarray] ההזמנה שלך מוכנה! מוזמנ/ת לאסוף 🥯
+src/components/kanban/SMSModal.jsx:19 [strarray] היי, יש לנו שאלה לגבי ההזמנה שלך, אפשר לחזור אלינו?
+src/components/kanban/SMSModal.jsx:20 [strarray] השליח מתחת לבית שלך! 🛵
+src/components/kds/TaskManagementView.jsx:74 [call:includes] בקר
+src/components/kds/TaskManagementView.jsx:75 [call:includes] פתיחה
+src/components/kds/TaskManagementView.jsx:128 [call:includes] ירק
+src/components/kds/TaskManagementView.jsx:128 [call:includes] פיר
+src/components/kds/TaskManagementView.jsx:129 [call:includes] לחם
+src/components/kds/TaskManagementView.jsx:129 [call:includes] לחמני
+src/components/kds/TaskManagementView.jsx:130 [call:includes] מאפ
+src/components/kds/TaskManagementView.jsx:130 [call:includes] בורקס
+src/components/kds/TaskManagementView.jsx:130 [call:includes] עוג
+src/components/kds/TaskManagementView.jsx:131 [call:includes] חלב
+src/components/kds/TaskManagementView.jsx:131 [call:includes] גבינ
+src/components/kds/TaskManagementView.jsx:131 [call:includes] מעדן
+src/components/kds/TaskManagementView.jsx:132 [call:includes] יבש
+src/components/kds/TaskManagementView.jsx:132 [call:includes] שימור
+src/components/kds/TaskManagementView.jsx:132 [call:includes] חד פעמי
+src/components/kds/TaskManagementView.jsx:133 [call:includes] נקי
+src/components/kds/TaskManagementView.jsx:133 [call:includes] ניקיון
+src/components/manager/InventoryItemCard.jsx:566 [attr:value] יח׳
+src/components/manager/InventoryItemCard.jsx:567 [attr:value] גרם
+src/components/manager/InventoryItemCard.jsx:568 [attr:value] ק״ג
+src/components/manager/InventoryItemCard.jsx:569 [attr:value] ליטר
+src/components/manager/InventoryItemCard.jsx:570 [attr:value] מ״ל
+src/components/manager/InventoryScreen.jsx:57 [prop:category] כללי
+src/components/manager/InventoryScreen.jsx:267 [prop:name] כללי / ללא ספק
+src/components/manager/InventoryScreen.jsx:409 [compare] גרם
+src/components/manager/InventoryScreen.jsx:409 [compare] מ״ל
+src/components/manager/InventoryScreen.jsx:618 [prop:unit] יח׳
+src/components/manager/InventoryScreen.jsx:760 [prop:name] פריט ללא שם
+src/components/manager/InventoryScreen.jsx:761 [prop:unit] יח׳
+src/components/manager/InventoryScreen.jsx:818 [compare] ירקות
+src/components/manager/InventoryScreen.jsx:819 [call:includes] ירק
+src/components/manager/InventoryScreen.jsx:819 [call:includes] פיר
+src/components/manager/InventoryScreen.jsx:819 [call:includes] עגבנ
+src/components/manager/InventoryScreen.jsx:819 [call:includes] מלפפ
+src/components/manager/InventoryScreen.jsx:819 [call:includes] חסה
+src/components/manager/InventoryScreen.jsx:820 [compare] חלב
+src/components/manager/InventoryScreen.jsx:821 [call:includes] חלב
+src/components/manager/InventoryScreen.jsx:821 [call:includes] גבינ
+src/components/manager/InventoryScreen.jsx:821 [call:includes] חלב
+src/components/manager/InventoryScreen.jsx:821 [call:includes] יוגורט
+src/components/manager/InventoryScreen.jsx:822 [compare] מאפים
+src/components/manager/InventoryScreen.jsx:823 [call:includes] מאפ
+src/components/manager/InventoryScreen.jsx:823 [call:includes] לחם
+src/components/manager/InventoryScreen.jsx:823 [call:includes] לחמנ
+src/components/manager/InventoryScreen.jsx:823 [call:includes] פיתה
+src/components/manager/InventoryScreen.jsx:824 [compare] יבש
+src/components/manager/InventoryScreen.jsx:825 [call:includes] יבש
+src/components/manager/InventoryScreen.jsx:825 [call:includes] גלם
+src/components/manager/InventoryScreen.jsx:825 [call:includes] מזווה
+src/components/manager/InventoryScreen.jsx:825 [call:includes] סוכר
+src/components/manager/InventoryScreen.jsx:825 [call:includes] מלח
+src/components/manager/InventoryScreen.jsx:826 [compare] מקפיא
+src/components/manager/InventoryScreen.jsx:827 [call:includes] קפוא
+src/components/manager/InventoryScreen.jsx:827 [call:includes] גלידה
+src/components/manager/InventoryScreen.jsx:827 [call:includes] צ'יפס
+src/components/manager/InventoryScreen.jsx:924 [strarray] א
+src/components/manager/InventoryScreen.jsx:924 [strarray] ב
+src/components/manager/InventoryScreen.jsx:924 [strarray] ג
+src/components/manager/InventoryScreen.jsx:924 [strarray] ד
+src/components/manager/InventoryScreen.jsx:924 [strarray] ה
+src/components/manager/InventoryScreen.jsx:924 [strarray] ו
+src/components/manager/InventoryScreen.jsx:1066 [strarray] הכל
+src/components/manager/InventoryScreen.jsx:1066 [strarray] ירקות
+src/components/manager/InventoryScreen.jsx:1066 [strarray] חלב
+src/components/manager/InventoryScreen.jsx:1066 [strarray] מאפים
+src/components/manager/InventoryScreen.jsx:1066 [strarray] יבש
+src/components/manager/InventoryScreen.jsx:1066 [strarray] מקפיא
+src/components/manager/InventoryScreen.jsx:1069 [compare] הכל
+src/components/manager/InventoryScreen.jsx:1071 [compare] הכל
+src/components/manager/InventoryScreen.jsx:1144 [compare] גרם
+src/components/manager/InventoryScreen.jsx:1386 [attr:value] גרם
+src/components/manager/InventoryScreen.jsx:1387 [attr:value] מ״ל
+src/components/manager/InventoryScreen.jsx:1388 [attr:value] יח׳
+src/components/manager/InventoryScreen.jsx:1389 [attr:value] ק״ג
+src/components/manager/InventoryScreen.jsx:1390 [attr:value] ליטר
+src/components/manager/InventoryScreen.jsx:1596 [compare] גרם
+src/components/manager/InventoryScreen.jsx:1597 [compare] גרם
+src/components/manager/InventoryScreen.jsx:1608 [compare] גרם
+src/components/manager/InventoryScreen.jsx:1609 [compare] גרם
+src/components/manager/MagicImageModal.jsx:67 [objkey] אייס
+src/components/manager/MagicImageModal.jsx:67 [objkey] קפה
+src/components/manager/MagicImageModal.jsx:67 [objkey] הפוך
+src/components/manager/MagicImageModal.jsx:67 [objkey] אספרסו
+src/components/manager/MagicImageModal.jsx:68 [objkey] אמריקנו
+src/components/manager/MagicImageModal.jsx:68 [objkey] תה
+src/components/manager/MagicImageModal.jsx:68 [objkey] שוקו
+src/components/manager/MagicImageModal.jsx:68 [objkey] סחלב
+src/components/manager/MagicImageModal.jsx:69 [objkey] פיצה
+src/components/manager/MagicImageModal.jsx:69 [objkey] המבורגר
+src/components/manager/MagicImageModal.jsx:69 [objkey] סלט
+src/components/manager/MagicImageModal.jsx:69 [objkey] כריך
+src/components/manager/MagicImageModal.jsx:70 [objkey] טוסט
+src/components/manager/MagicImageModal.jsx:70 [objkey] גבינה
+src/components/manager/MagicImageModal.jsx:70 [objkey] עוגה
+src/components/manager/MagicImageModal.jsx:70 [objkey] עוגת
+src/components/manager/MagicImageModal.jsx:70 [objkey] עוגיות
+src/components/manager/MagicImageModal.jsx:70 [objkey] עוגייה
+src/components/manager/MagicImageModal.jsx:70 [objkey] עוגיית
+src/components/manager/MagicImageModal.jsx:71 [objkey] שוקולד
+src/components/manager/MagicImageModal.jsx:71 [objkey] גלידה
+src/components/manager/MagicImageModal.jsx:71 [objkey] לחם
+src/components/manager/MagicImageModal.jsx:71 [objkey] פסטה
+src/components/manager/MagicImageModal.jsx:71 [objkey] רביולי
+src/components/manager/MagicImageModal.jsx:72 [objkey] מרק
+src/components/manager/MagicImageModal.jsx:72 [objkey] קינוח
+src/components/manager/MagicImageModal.jsx:72 [objkey] שתיה
+src/components/manager/MagicImageModal.jsx:72 [objkey] קולה
+src/components/manager/MagicImageModal.jsx:73 [objkey] מים
+src/components/manager/MagicImageModal.jsx:73 [objkey] מיץ
+src/components/manager/MagicImageModal.jsx:73 [objkey] תפוזים
+src/components/manager/MagicImageModal.jsx:73 [objkey] לימונדה
+src/components/manager/MagicImageModal.jsx:74 [objkey] ביצה
+src/components/manager/MagicImageModal.jsx:74 [objkey] חביתה
+src/components/manager/MagicImageModal.jsx:74 [objkey] בוקר
+src/components/manager/MagicImageModal.jsx:74 [objkey] קוראסון
+src/components/manager/MagicImageModal.jsx:75 [objkey] רוגלך
+src/components/manager/MagicImageModal.jsx:75 [objkey] בורקס
+src/components/manager/MagicImageModal.jsx:75 [objkey] מאפה
+src/components/manager/MagicImageModal.jsx:76 [objkey] בראוניז
+src/components/manager/MagicImageModal.jsx:76 [objkey] מוס
+src/components/manager/MagicImageModal.jsx:76 [objkey] קראנץ
+src/components/manager/MagicImageModal.jsx:76 [objkey] שמרים
+src/components/manager/MagicImageModal.jsx:77 [objkey] וניל
+src/components/manager/MagicImageModal.jsx:77 [objkey] תות
+src/components/manager/MagicImageModal.jsx:77 [objkey] בננה
+src/components/manager/MagicImageModal.jsx:77 [objkey] פירות
+src/components/manager/ManagerKDS.jsx:12 [call:includes] שתיה
+src/components/manager/ManagerKDS.jsx:12 [call:includes] קפה
+src/components/manager/ManagerKDS.jsx:21 [call:includes] חמה
+src/components/manager/ManagerKDS.jsx:67 [call:includes] בלי קצף
+src/components/manager/ManagerKDS.jsx:67 [call:includes] ללא קצף
+src/components/manager/ManagerKDS.jsx:68 [call:includes] פחות קצף
+src/components/manager/ManagerKDS.jsx:68 [call:includes] מעט קצף
+src/components/manager/ManagerKDS.jsx:69 [call:includes] הרבה קצף
+src/components/manager/ManagerKDS.jsx:69 [call:includes] אקסטרה קצף
+src/components/manager/ManagerKDS.jsx:71 [call:includes] בלי
+src/components/manager/ManagerKDS.jsx:71 [call:includes] ללא
+src/components/manager/ManagerKDS.jsx:71 [call:includes] הורד
+src/components/manager/ManagerKDS.jsx:74 [call:includes] תוספת
+src/components/manager/ManagerKDS.jsx:74 [call:includes] אקסטרה
+src/components/manager/ManagerKDS.jsx:74 [call:includes] בצד
+src/components/manager/ManagerKDS.jsx:74 [call:includes] קצף
+src/components/manager/ManagerKDS.jsx:77 [call:includes] סויה
+src/components/manager/ManagerKDS.jsx:77 [call:includes] שיבולת שועל
+src/components/manager/ManagerKDS.jsx:77 [call:includes] שיבולת
+src/components/manager/ManagerKDS.jsx:79 [call:includes] שקדים
+src/components/manager/ManagerKDS.jsx:81 [call:includes] נטול
+src/components/manager/ManagerKDS.jsx:81 [call:includes] דקף
+src/components/manager/ManagerKDS.jsx:81 [call:includes] ללא לקטוז
+src/components/manager/ManagerKDS.jsx:84 [call:includes] רותח
+src/components/manager/ManagerKDS.jsx:84 [call:includes] חם מאוד
+src/components/manager/ManagerKDS.jsx:85 [call:includes] חזק
+src/components/manager/ManagerKDS.jsx:85 [call:includes] כפול
+src/components/manager/ManagerKDS.jsx:86 [call:includes] חלש
+src/components/manager/ManagerKDS.jsx:86 [call:includes] קל
+src/components/manager/MenuDisplay.jsx:17 [objkey] שתיה חמה
+src/components/manager/MenuDisplay.jsx:18 [objkey] שתיה קרה
+src/components/manager/MenuDisplay.jsx:19 [objkey] מאפים
+src/components/manager/MenuDisplay.jsx:20 [objkey] סלטים
+src/components/manager/MenuDisplay.jsx:21 [objkey] כריכים וטוסטים
+src/components/manager/MenuDisplay.jsx:22 [objkey] קינוחים
+src/components/manager/MenuDisplay.jsx:23 [objkey] תוספות
+src/components/manager/MenuDisplay.jsx:23 [objkey] מרקים
+src/components/manager/MenuDisplay.jsx:24 [objkey] פיצות
+src/components/manager/MenuDisplay.jsx:25 [objkey] יין
+src/components/manager/MenuDisplay.jsx:25 [objkey] בירה
+src/components/manager/MenuDisplay.jsx:26 [objkey] מנות עיקריות
+src/components/manager/MenuDisplay.jsx:27 [objkey] ארוחות בוקר
+src/components/manager/MenuDisplay.jsx:28 [objkey] קפה ומאפה
+src/components/manager/MenuDisplay.jsx:29 [objkey] אחר
+src/components/manager/MenuDisplay.jsx:35 [call:includes] קפה
+src/components/manager/MenuDisplay.jsx:35 [call:includes] חם
+src/components/manager/MenuDisplay.jsx:36 [call:includes] קר
+src/components/manager/MenuDisplay.jsx:36 [call:includes] שתי
+src/components/manager/MenuDisplay.jsx:37 [call:includes] מאפ
+src/components/manager/MenuDisplay.jsx:37 [call:includes] לחם
+src/components/manager/MenuDisplay.jsx:38 [call:includes] סלט
+src/components/manager/MenuDisplay.jsx:39 [call:includes] כריך
+src/components/manager/MenuDisplay.jsx:39 [call:includes] טוסט
+src/components/manager/MenuDisplay.jsx:40 [call:includes] קינוח
+src/components/manager/MenuDisplay.jsx:40 [call:includes] עוג
+src/components/manager/MenuDisplay.jsx:285 [compare] קפה ומאפה
+src/components/manager/MenuEditModal.jsx:453 [prop:name] תוספות
+src/components/manager/MenuEditModal.jsx:584 [prop:name] רכיב לא ידוע
+src/components/manager/MenuEditModal.jsx:858 [prop:name] משימה אוטומטית
+src/components/manager/MenuEditModal.jsx:1055 [strarray] יח
+src/components/manager/MenuEditModal.jsx:1055 [strarray] יח'
+src/components/manager/MenuEditModal.jsx:1055 [strarray] יחידה
+src/components/manager/MenuEditModal.jsx:1055 [strarray] יחידות
+src/components/manager/MenuEditModal.jsx:1060 [strarray] ליטר
+src/components/manager/MenuEditModal.jsx:1072 [prop:unit] יח׳
+src/components/manager/MenuEditModal.jsx:1080 [strarray] יח
+src/components/manager/MenuEditModal.jsx:1080 [strarray] יח'
+src/components/manager/MenuEditModal.jsx:1080 [strarray] יחידה
+src/components/manager/MenuEditModal.jsx:1080 [strarray] יחידות
+src/components/manager/MenuEditModal.jsx:1092 [strarray] ק"ג
+src/components/manager/MenuEditModal.jsx:1115 [strarray] יח
+src/components/manager/MenuEditModal.jsx:1115 [strarray] יח'
+src/components/manager/MenuEditModal.jsx:1115 [strarray] יחידה
+src/components/manager/MenuEditModal.jsx:1115 [strarray] יחידות
+src/components/manager/MenuEditModal.jsx:1195 [strarray] יח
+src/components/manager/MenuEditModal.jsx:1195 [strarray] יח'
+src/components/manager/MenuEditModal.jsx:1195 [strarray] יחידה
+src/components/manager/MenuEditModal.jsx:1195 [strarray] יחידות
+src/components/manager/MenuEditModal.jsx:1215 [prop:name] פריט חדש
+src/components/manager/MenuEditModal.jsx:1602 [call:includes] בלי
+src/components/manager/MenuEditModal.jsx:1602 [call:includes] ללא
+src/components/manager/MenuEditModal.jsx:1602 [call:includes] תוספת
+src/components/manager/MenuEditModal.jsx:2432 [strarray] ק"ג
+src/components/manager/MenuEditModal.jsx:2432 [strarray] ליטר
+src/components/manager/MenuEditModal.jsx:2610 [strarray] יח
+src/components/manager/MenuEditModal.jsx:2610 [strarray] יח'
+src/components/manager/MenuEditModal.jsx:2610 [strarray] יחידה
+src/components/manager/MenuEditModal.jsx:2610 [strarray] יחידות
+src/components/manager/MenuEditModal.jsx:2701 [strarray] יח
+src/components/manager/MenuEditModal.jsx:2701 [strarray] יח'
+src/components/manager/MenuEditModal.jsx:2701 [strarray] יחידה
+src/components/manager/MenuEditModal.jsx:2701 [strarray] יחידות
+src/components/manager/MenuEditModal.jsx:2713 [strarray] יח
+src/components/manager/MenuEditModal.jsx:2713 [strarray] יח'
+src/components/manager/MenuEditModal.jsx:2713 [strarray] יחידה
+src/components/manager/MenuEditModal.jsx:2713 [strarray] יחידות
+src/components/manager/MenuEditModal.jsx:2762 [strarray] ק"ג
+src/components/manager/MenuEditModal.jsx:2768 [strarray] ק"ג
+src/components/manager/MenuEditModal.jsx:2794 [strarray] ק"ג
+src/components/manager/MenuManagerCard.jsx:21 [prop:name] ללא שם
+src/components/manager/MenuManagerCard.jsx:23 [prop:category] ללא קטגוריה
+src/components/manager/ModifierGroup.jsx:9 [call:includes] בלי קצף
+src/components/manager/ModifierGroup.jsx:9 [call:includes] ללא קצף
+src/components/manager/ModifierGroup.jsx:10 [call:includes] פחות קצף
+src/components/manager/ModifierGroup.jsx:10 [call:includes] מעט קצף
+src/components/manager/ModifierGroup.jsx:11 [call:includes] הרבה קצף
+src/components/manager/ModifierGroup.jsx:11 [call:includes] אקסטרה קצף
+src/components/manager/ModifierGroup.jsx:13 [call:includes] בלי
+src/components/manager/ModifierGroup.jsx:13 [call:includes] ללא
+src/components/manager/ModifierGroup.jsx:13 [call:includes] הורד
+src/components/manager/ModifierGroup.jsx:15 [call:includes] תוספת
+src/components/manager/ModifierGroup.jsx:15 [call:includes] אקסטרה
+src/components/manager/ModifierGroup.jsx:15 [call:includes] בצד
+src/components/manager/ModifierGroup.jsx:15 [call:includes] קצף
+src/components/manager/ModifierGroup.jsx:17 [call:includes] סויה
+src/components/manager/ModifierGroup.jsx:17 [call:includes] שיבולת שועל
+src/components/manager/ModifierGroup.jsx:17 [call:includes] שיבולת
+src/components/manager/ModifierGroup.jsx:18 [call:includes] שקדים
+src/components/manager/ModifierGroup.jsx:19 [call:includes] נטול
+src/components/manager/ModifierGroup.jsx:19 [call:includes] דקף
+src/components/manager/ModifierGroup.jsx:19 [call:includes] ללא לקטוז
+src/components/manager/ModifierGroup.jsx:21 [call:includes] רותח
+src/components/manager/ModifierGroup.jsx:21 [call:includes] חם מאוד
+src/components/manager/ModifierGroup.jsx:22 [call:includes] חזק
+src/components/manager/ModifierGroup.jsx:22 [call:includes] כפול
+src/components/manager/ModifierGroup.jsx:23 [call:includes] חלש
+src/components/manager/ModifierGroup.jsx:23 [call:includes] קל
+src/components/manager/ModifierGroup.jsx:24 [call:includes] דל
+src/components/manager/ProductDetailMobile.jsx:5 [prop:name] שם פריט
+src/components/manager/ProductDetailMobile.jsx:8 [prop:category] קטגוריה
+src/components/manager/ProductDetailMobile.jsx:9 [prop:status] סטטוס
+src/components/manager/ProductDetailMobile.jsx:10 [prop:sku] מק״ט
+src/components/manager/SalesDashboard.jsx:347 [prop:category] אחר
+src/components/manager/SalesDashboard.jsx:348 [prop:name] לא ידוע
+src/components/manager/SalesDashboard.jsx:380 [prop:category] אחר
+src/components/manager/SalesDashboard.jsx:381 [prop:name] לא ידוע
+src/components/manager/SalesDashboard.jsx:525 [prop:category] אחר
+src/components/manager/SalesDashboard.jsx:526 [prop:name] לא ידוע
+src/components/manager/SalesDashboard.jsx:547 [prop:category] אחר
+src/components/manager/SalesDashboard.jsx:548 [prop:name] לא ידוע
+src/components/manager/SalesDashboard.jsx:948 [strarray] ראשון
+src/components/manager/SalesDashboard.jsx:948 [strarray] שני
+src/components/manager/SalesDashboard.jsx:948 [strarray] שלישי
+src/components/manager/SalesDashboard.jsx:948 [strarray] רביעי
+src/components/manager/SalesDashboard.jsx:948 [strarray] חמישי
+src/components/manager/SalesDashboard.jsx:948 [strarray] שישי
+src/components/manager/SalesDashboard.jsx:948 [strarray] שבת
+src/components/manager/SalesDashboard.jsx:957 [strarray] ראשון
+src/components/manager/SalesDashboard.jsx:957 [strarray] שני
+src/components/manager/SalesDashboard.jsx:957 [strarray] שלישי
+src/components/manager/SalesDashboard.jsx:957 [strarray] רביעי
+src/components/manager/SalesDashboard.jsx:957 [strarray] חמישי
+src/components/manager/SalesDashboard.jsx:957 [strarray] שישי
+src/components/manager/SalesDashboard.jsx:957 [strarray] שבת
+src/components/manager/SystemDiagnostics.jsx:175 [var:SystemDiagnostics] ⏳ מסמלץ...
+src/components/manager/SystemDiagnostics.jsx:175 [var:SystemDiagnostics] 🎰 הרץ סימולציה
+src/components/manager/SystemDiagnostics.jsx:194 [var:SystemDiagnostics] כבר רץ
+src/components/manager/SystemDiagnostics.jsx:196 [tpl var:SystemDiagnostics] ❌ שגיאת הפעלה: {0}
+src/components/manager/SystemDiagnostics.jsx:281 [var:SystemDiagnostics] הועתק!
+src/components/manager/SystemDiagnostics.jsx:281 [var:SystemDiagnostics] 📋 העתק
+src/components/manager/TasksManager.jsx:405 [strarray] א
+src/components/manager/TasksManager.jsx:405 [strarray] ב
+src/components/manager/TasksManager.jsx:405 [strarray] ג
+src/components/manager/TasksManager.jsx:405 [strarray] ד
+src/components/manager/TasksManager.jsx:405 [strarray] ה
+src/components/manager/TasksManager.jsx:405 [strarray] ו
+src/components/manager/TasksManager.jsx:405 [strarray] ש
+src/components/manager/TasksManager.jsx:406 [strarray] ראשון
+src/components/manager/TasksManager.jsx:406 [strarray] שני
+src/components/manager/TasksManager.jsx:406 [strarray] שלישי
+src/components/manager/TasksManager.jsx:406 [strarray] רביעי
+src/components/manager/TasksManager.jsx:406 [strarray] חמישי
+src/components/manager/TasksManager.jsx:406 [strarray] שישי
+src/components/manager/TasksManager.jsx:406 [strarray] שבת
+src/components/manager/TasksManager.jsx:511 [strarray] א
+src/components/manager/TasksManager.jsx:511 [strarray] ב
+src/components/manager/TasksManager.jsx:511 [strarray] ג
+src/components/manager/TasksManager.jsx:511 [strarray] ד
+src/components/manager/TasksManager.jsx:511 [strarray] ה
+src/components/manager/TasksManager.jsx:511 [strarray] ו
+src/components/manager/TasksManager.jsx:511 [strarray] ש
+src/components/manager/WeeklyReport.jsx:35 [strarray] ינואר
+src/components/manager/WeeklyReport.jsx:35 [strarray] פברואר
+src/components/manager/WeeklyReport.jsx:35 [strarray] מרץ
+src/components/manager/WeeklyReport.jsx:35 [strarray] אפריל
+src/components/manager/WeeklyReport.jsx:35 [strarray] מאי
+src/components/manager/WeeklyReport.jsx:35 [strarray] יוני
+src/components/manager/WeeklyReport.jsx:36 [strarray] יולי
+src/components/manager/WeeklyReport.jsx:36 [strarray] אוגוסט
+src/components/manager/WeeklyReport.jsx:36 [strarray] ספטמבר
+src/components/manager/WeeklyReport.jsx:36 [strarray] אוקטובר
+src/components/manager/WeeklyReport.jsx:36 [strarray] נובמבר
+src/components/manager/WeeklyReport.jsx:36 [strarray] דצמבר
+src/components/manager/WeeklyReport.jsx:38 [strarray] ראשון
+src/components/manager/WeeklyReport.jsx:38 [strarray] שני
+src/components/manager/WeeklyReport.jsx:38 [strarray] שלישי
+src/components/manager/WeeklyReport.jsx:38 [strarray] רביעי
+src/components/manager/WeeklyReport.jsx:38 [strarray] חמישי
+src/components/manager/WeeklyReport.jsx:38 [strarray] שישי
+src/components/manager/WeeklyReport.jsx:38 [strarray] שבת
+src/components/manager/menu-editor/hooks/useModifiers.js:73 [prop:name] תוספות
+src/components/manager/menu-editor/hooks/useModifiers.js:263 [prop:name] תוספות חדשות
+src/components/manager/menu-editor/hooks/useRecipe.js:76 [prop:name] פריט לא ידוע
+src/components/manager/reports/reportAggregation.js:201 [objkey] מזומן
+src/components/manager/reports/reportAggregation.js:202 [objkey] אשראי
+src/components/manager/reports/reportAggregation.js:203 [objkey] שובר
+src/components/manager/reports/reportAggregation.js:203 [objkey] שוברים
+src/components/manager/reports/reportAggregation.js:204 [objkey] ביט
+src/components/manager/reports/reportAggregation.js:205 [objkey] פייבוקס
+src/components/marketing/AdGenerator.jsx:631 [prop:prompt] מבצע היום - 
+src/components/marketing/AdGenerator.jsx:632 [prop:prompt] חדש בתפריט! 
+src/components/marketing/AdGenerator.jsx:634 [prop:prompt] הזמנה לאירוע - 
+src/components/marketing/PostCreator.jsx:90 [prop:name] גרדיאנט סגול
+src/components/marketing/PostCreator.jsx:91 [prop:name] גרדיאנט כתום
+src/components/marketing/PostCreator.jsx:92 [prop:name] לבן נקי
+src/components/marketing/PostCreator.jsx:93 [prop:name] בית קפה
+src/components/marketing/PostCreator.jsx:94 [prop:name] עץ טבעי
+src/components/marketing/PostCreator.jsx:139 [tpl prop:prompt] צור כותרת שיווקית קצרה ומושכת (עד 5 מילים) ותיאור קצר (משפט 
+src/components/maya/ClockInModal.tsx:104 [strarray] כסף זה לא הכל בחיים, אבל זה התחלה טובה 🤑
+src/components/maya/ClockInModal.tsx:105 [strarray] תחייך, זה בחינם (בינתיים) 😉
+src/components/maya/ClockInModal.tsx:106 [strarray] אל תשכח לשמור על הקופה! 🛡️
+src/components/maya/ClockInModal.tsx:107 [strarray] היום אנחנו עושים מיליונים! 🚀
+src/components/maya/ClockInModal.tsx:108 [strarray] מי אם לא אתה? המאסטר של הקופה! 💳
+src/components/maya/ClockInModal.tsx:111 [strarray] אם אתה לא יכול לסבול את החום... תדליק מזגן 🔥
+src/components/maya/ClockInModal.tsx:112 [strarray] הלקוח תמיד צודק (גם אם הטעם שלו מוזר) 🥘
+src/components/maya/ClockInModal.tsx:113 [strarray] בתיאבון! אל תאכל את כל הסחורה 😋
+src/components/maya/ClockInModal.tsx:114 [strarray] ידיים של זהב, לב של שף 👨‍🍳
+src/components/maya/ClockInModal.tsx:115 [strarray] היום מוציאים מנות אש! 🍽️
+src/components/maya/ClockInModal.tsx:118 [strarray] החיים מתחילים אחרי קפה ☕
+src/components/maya/ClockInModal.tsx:119 [strarray] אספרסו קצר, יום ארוך, חיוך ענק 😄
+src/components/maya/ClockInModal.tsx:120 [strarray] בלי קצף, בלי דאגות 🥛
+src/components/maya/ClockInModal.tsx:121 [strarray] תן להם בוסט של אנרגיה! ⚡
+src/components/maya/ClockInModal.tsx:122 [strarray] אומנות הלאטה זה בדם שלך 🎨
+src/components/maya/ClockInModal.tsx:125 [strarray] בודק, בודק, אחת שתיים... 👀
+src/components/maya/ClockInModal.tsx:126 [strarray] הסדר הוא האויב של הכאוס 🌪️
+src/components/maya/ClockInModal.tsx:127 [strarray] עין הנץ בפעולה! 🦅
+src/components/maya/ClockInModal.tsx:128 [strarray] שום דבר לא עובר אותך! 🚫
+src/components/maya/ClockInModal.tsx:129 [strarray] היום הכל מתקתק כמו שעון ⏰
+src/components/maya/ClockInModal.tsx:218 [strarray] שיהיה אחלה סרוויס! 🚀
+src/components/maya/MayaOverlay.tsx:515 [tpl var:createSystemMessage] 🎯 זיהיתי שנתי הזמין! הזרקתי את הקבוע שלו.
+src/components/maya/MayaOverlay.tsx:519 [var:createSystemMessage] 📸 פרסם סטורי לדנה
+src/components/maya/MayaOverlay.tsx:524 [var:createSystemMessage] 📱 שלח מסרון לנתי
+src/components/maya/MayaOverlay.tsx:531 [tpl var:createSystemMessage] ✅ הסטורי נשלח לדנה (Instagram Webhook)!
+src/components/maya/MayaOverlay.tsx:535 [tpl var:createSystemMessage] ✅ מסרון נשלח בהצלחה ל-{0}
+src/components/maya/MayaOverlay.tsx:539 [tpl var:createSystemMessage] 🤖 אוטומציה: {0}
+src/components/maya/MayaOverlay.tsx:568 [call:includes] עיצוב
+src/components/maya/MayaOverlay.tsx:568 [call:includes] וורלד
+src/components/maya/MayaOverlay.tsx:568 [call:includes] שינוי
+src/components/maya/MayaOverlay.tsx:568 [call:includes] צבע
+src/components/maya/MayaOverlay.tsx:670 [tpl prop:context] {0} הזמין את הקבוע שלו (הפוך חזק שיבולת)
+src/components/maya/MayaOverlay.tsx:671 [call:fetch] עוקצני
+src/components/maya/MayaOverlay.tsx:697 [call:fetch] הקפה שלך מוכן נתי! בוא לפני שיתקרר 😉
+src/components/maya/PINPad.tsx:104 [prop:name] רני (Rescue Mode)
+src/components/settings/WhatsAppConnect.jsx:498 [strarray] קבלת הזמנות ישירות לוואטסאפ
+src/components/settings/WhatsAppConnect.jsx:499 [strarray] עדכוני סטטוס אוטומטיים ללקוחות
+src/components/settings/WhatsAppConnect.jsx:500 [strarray] תזכורות והתראות
+src/components/settings/WhatsAppConnect.jsx:501 [strarray] תקשורת דו-כיוונית עם לקוחות
+src/components/ui/CategoryNavigationBar.jsx:9 [prop:name] הכל
+src/components/ui/CategoryNavigationBar.jsx:10 [prop:name] המבורגרים
+src/components/ui/CategoryNavigationBar.jsx:11 [prop:name] פיצה
+src/components/ui/CategoryNavigationBar.jsx:12 [prop:name] סלטים
+src/components/ui/CategoryNavigationBar.jsx:13 [prop:name] משקאות
+src/components/ui/CategoryNavigationBar.jsx:14 [prop:name] קינוחים
+src/components/ui/MenuItemGrid.jsx:10 [prop:name] המבורגר קלאסי
+src/components/ui/MenuItemGrid.jsx:19 [prop:name] פיצה מרגריטה
+src/components/ui/MenuItemGrid.jsx:28 [prop:name] סלט קיסר
+src/components/ui/MenuItemGrid.jsx:37 [prop:name] קוקה קולה
+src/components/ui/MenuItemGrid.jsx:46 [prop:name] עוגת שוקולד
+src/components/ui/MenuItemGrid.jsx:55 [prop:name] המבורגר צ'יזבורגר

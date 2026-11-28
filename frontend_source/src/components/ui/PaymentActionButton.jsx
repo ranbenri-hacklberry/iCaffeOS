@@ -1,6 +1,7 @@
 import React from 'react';
 import Button from '@/components/ui/Button';
 import Icon from '@/components/AppIcon';
+import { tr, uiLocale, uiDir } from '@/lib/i18n/tr';
 
 const PaymentActionButton = ({ 
   cartTotal = 0, 
@@ -10,7 +11,7 @@ const PaymentActionButton = ({
   className = ""
 }) => {
   const formatPrice = (price) => {
-    return new Intl.NumberFormat('he-IL', {
+    return new Intl.NumberFormat(uiLocale(), {
       style: 'currency',
       currency: 'ILS',
       minimumFractionDigits: 0
@@ -33,13 +34,13 @@ const PaymentActionButton = ({
   const itemCount = cartItems?.reduce((count, item) => count + item?.quantity, 0);
 
   return (
-    <div className={`space-y-3 ${className}`} dir="rtl">
+    <div className={`space-y-3 ${className}`} dir={uiDir()}>
       {/* Order Summary */}
       {cartItems?.length > 0 && (
         <div className="bg-muted/30 rounded-kiosk p-3">
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground">
-              {itemCount} פריטים בהזמנה
+              {itemCount}{" "}{tr("פריטים בהזמנה")}
             </span>
             <span className="font-medium text-card-foreground">
               {formatPrice(cartTotal)}
@@ -66,10 +67,10 @@ const PaymentActionButton = ({
         onClick={handlePaymentClick}
       >
         {isDisabled ? (
-          <span>הוסף פריטים להזמנה</span>
+          <span>{tr("הוסף פריטים להזמנה")}</span>
         ) : (
           <div className="flex items-center justify-between w-full">
-            <span>המשך לתשלום</span>
+            <span>{tr("המשך לתשלום")}</span>
             <span className="font-mono text-xl">
               {formatPrice(cartTotal)}
             </span>
@@ -81,15 +82,15 @@ const PaymentActionButton = ({
         <div className="flex items-center justify-center space-x-4 text-xs text-muted-foreground">
           <div className="flex items-center space-x-1">
             <Icon name="CreditCard" size={14} />
-            <span>כרטיס אשראי</span>
+            <span>{tr("כרטיס אשראי")}</span>
           </div>
           <div className="flex items-center space-x-1">
             <Icon name="Smartphone" size={14} />
-            <span>תשלום נייד</span>
+            <span>{tr("תשלום נייד")}</span>
           </div>
           <div className="flex items-center space-x-1">
             <Icon name="Banknote" size={14} />
-            <span>מזומן</span>
+            <span>{tr("מזומן")}</span>
           </div>
         </div>
       )}

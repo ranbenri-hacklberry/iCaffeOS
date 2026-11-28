@@ -9,6 +9,7 @@ import Button from '../../../components/ui/Button';
 import Icon from '../../../components/AppIcon';
 import { useTheme } from '../../../context/ThemeContext';
 import { getShortName, getModColorClass } from '../../../config/modifierShortNames';
+import { tr, uiLocale, trJsx } from '@/lib/i18n/tr';
 
 /**
  * ⚠️⚠️⚠️ WARNING - DO NOT EDIT ⚠️⚠️⚠️
@@ -17,12 +18,12 @@ import { getShortName, getModColorClass } from '../../../config/modifierShortNam
  * 📆 Last approved edit: 2025-12-30
  */
 const PAYMENT_LABELS = {
-    cash: 'מזומן',
-    credit_card: 'אשראי',
-    bit: 'ביט',
-    paybox: 'פייבוקס',
-    gift_card: 'שובר',
-    oth: 'ע״ח הבית',
+    cash: tr("מזומן"),
+    credit_card: tr("אשראי"),
+    bit: tr("ביט"),
+    paybox: tr("פייבוקס"),
+    gift_card: tr("שובר"),
+    oth: tr("ע״ח הבית"),
 };
 
 const formatPrice = (price = 0) => {
@@ -31,7 +32,7 @@ const formatPrice = (price = 0) => {
     if (isNaN(num)) return '0';
     // If it has decimals, show 2 decimal places. Otherwise show as integer.
     const hasDecimals = num % 1 !== 0;
-    return new Intl.NumberFormat('he-IL', {
+    return new Intl.NumberFormat(uiLocale(), {
         minimumFractionDigits: hasDecimals ? 2 : 0,
         maximumFractionDigits: 2
     }).format(num);
@@ -144,7 +145,7 @@ const CartItem = React.memo(({ item, onRemove, onEdit, onToggleDelay, isRestrict
                                 ? 'text-slate-400 bg-slate-800 border-slate-700 hover:text-amber-400 hover:bg-slate-700'
                                 : 'text-gray-400 bg-white border-gray-200 hover:text-amber-500 hover:bg-amber-50 hover:border-amber-200')
                             }`}
-                        title={item.isDelayed ? "הכן עכשיו" : "הגש אחר כך (מנה שניה)"}
+                        title={item.isDelayed ? tr("הכן עכשיו") : tr("הגש אחר כך (מנה שניה)")}
                     >
                         <Clock size={24} strokeWidth={2.5} className={item.isDelayed ? "fill-white/20" : ""} />
                     </button>
@@ -268,8 +269,8 @@ const SmartCart = ({
     const statusConfig = useMemo(() => {
         // עגלה ריקה באמת (לא בעריכה של הזמנה קיימת)
         if (cartItems.length === 0 && !isEditMode) return {
-            text: 'העגלה ריקה',
-            subtext: 'הוסף פריטים כדי להמשיך',
+            text: tr("העגלה ריקה"),
+            subtext: tr("הוסף פריטים כדי להמשיך"),
             color: isDarkMode ? 'bg-slate-800/50 text-slate-500' : 'bg-gray-100 text-gray-400',
             buttonColor: isDarkMode
                 ? 'bg-slate-800 text-slate-600 cursor-not-allowed border border-slate-700'
@@ -279,8 +280,8 @@ const SmartCart = ({
         };
 
         if (isCancelOrder) return {
-            text: 'בטל הזמנה',
-            subtext: 'העגלה ריקה - ביטול ימחק את ההזמנה',
+            text: tr("בטל הזמנה"),
+            subtext: tr("העגלה ריקה - ביטול ימחק את ההזמנה"),
             color: 'bg-red-50 border-red-100',
             buttonColor: 'bg-red-500 hover:bg-red-600 text-white shadow-red-200',
             amount: null,
@@ -288,8 +289,8 @@ const SmartCart = ({
         };
 
         if (isRefund) return {
-            text: 'החזר ללקוח',
-            subtext: `החזר כספי על סך ${formatPrice(Math.abs(priceDifference))}`,
+            text: tr("החזר ללקוח"),
+            subtext: tr("החזר כספי על סך {0}", formatPrice(Math.abs(priceDifference))),
             color: 'bg-red-50 border-red-100',
             buttonColor: 'bg-red-500 hover:bg-red-600 text-white shadow-red-200',
             amount: Math.abs(priceDifference),
@@ -297,8 +298,8 @@ const SmartCart = ({
         };
 
         if (isAdditionalCharge) return {
-            text: 'חיוב נוסף',
-            subtext: `תוספת לתשלום: ${formatPrice(priceDifference)}`,
+            text: tr("חיוב נוסף"),
+            subtext: tr("תוספת לתשלום: {0}", formatPrice(priceDifference)),
             color: 'bg-blue-50 border-blue-100',
             buttonColor: 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-200',
             amount: priceDifference,
@@ -307,8 +308,8 @@ const SmartCart = ({
 
         // New: Unpaid Order Edit - ALWAYS allow payment
         if (isEditMode && !originalIsPaid) return {
-            text: 'לתשלום',
-            subtext: 'השלמת הזמנה',
+            text: tr("לתשלום"),
+            subtext: tr("השלמת הזמנה"),
             color: 'bg-white',
             buttonColor: 'bg-orange-500 hover:bg-orange-600 text-white shadow-orange-200',
             amount: effectiveTotal,
@@ -316,9 +317,9 @@ const SmartCart = ({
         };
 
         if (isNoPriceChange && isEditMode) return {
-            text: originalIsPaid ? 'שולם' : 'עדכון הזמנה',
+            text: originalIsPaid ? tr("שולם") : tr("עדכון הזמנה"),
             paymentLabel: originalIsPaid ? (PAYMENT_LABELS[editingOrderData?.paymentMethod] || editingOrderData?.paymentMethod) : null,
-            subtext: hasChanges ? 'לחץ לשמירת שינויים' : 'ללא שינוי במחיר',
+            subtext: hasChanges ? tr("לחץ לשמירת שינויים") : tr("ללא שינוי במחיר"),
             color: 'bg-white',
             buttonColor: hasChanges
                 ? 'bg-orange-500 hover:bg-orange-600 text-white shadow-orange-200'
@@ -328,8 +329,8 @@ const SmartCart = ({
         };
 
         return {
-            text: 'לתשלום',
-            subtext: `${itemCount} פריטים`,
+            text: tr("לתשלום"),
+            subtext: tr("{0} פריטים", itemCount),
             color: 'bg-white',
             buttonColor: 'bg-orange-500 hover:bg-orange-600 text-white shadow-orange-200',
             amount: effectiveTotal,
@@ -399,7 +400,7 @@ const SmartCart = ({
                                                 className="px-3 py-2 rounded-lg bg-orange-500 text-white shadow-sm hover:bg-orange-600 transition-all font-bold text-sm flex items-center gap-1.5 flex-grow justify-center sm:flex-grow-0"
                                             >
                                                 <Phone size={16} />
-                                                <span>טלפון</span>
+                                                <span>{tr("טלפון")}</span>
                                             </button>
                                         )}
 
@@ -413,7 +414,7 @@ const SmartCart = ({
                                                     }`}
                                             >
                                                 <User size={16} />
-                                                <span>שם</span>
+                                                <span>{tr("שם")}</span>
                                             </button>
                                         )}
 
@@ -469,7 +470,7 @@ const SmartCart = ({
                                                 }`}
                                         >
                                             <span>🎖️</span>
-                                            <span>{soldierDiscountEnabled ? 'חייל✓' : 'חייל'}</span>
+                                            <span>{soldierDiscountEnabled ? tr("חייל✓") : tr("חייל")}</span>
                                         </button>
                                     )}
                                 </div>
@@ -506,7 +507,7 @@ const SmartCart = ({
                         displayContent = (
                             <>
                                 <span>🎉</span>
-                                <span>10/10 מגיע לך קפה חינם!</span>
+                                <span>{tr("10/10 מגיע לך קפה חינם!")}</span>
                             </>
                         );
                         badgeStyle = 'bg-green-50 text-green-700 border-green-100 animate-pulse';
@@ -514,7 +515,7 @@ const SmartCart = ({
                         displayContent = (
                             <>
                                 <span>☕</span>
-                                <span>9/10 הקפה הבא חינם!</span>
+                                <span>{tr("9/10 הקפה הבא חינם!")}</span>
                             </>
                         );
                         badgeStyle = 'bg-orange-50 text-orange-700 border-orange-100';
@@ -522,7 +523,7 @@ const SmartCart = ({
                         displayContent = (
                             <>
                                 <span>☕</span>
-                                <span>{totalPoints}/10 לקפה חינם</span>
+                                <span>{totalPoints}{tr("/10 לקפה חינם")}</span>
                             </>
                         );
                         badgeStyle = 'bg-orange-50 text-orange-700 border-orange-100';
@@ -544,8 +545,8 @@ const SmartCart = ({
                 {cartItems.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-center opacity-60">
                         <ShoppingBag size={48} className={isDarkMode ? 'text-slate-700 mb-4' : 'text-gray-300 mb-4'} />
-                        <p className={isDarkMode ? 'text-slate-400 font-medium' : 'text-gray-500 font-medium'}>העגלה ריקה</p>
-                        <p className={isDarkMode ? 'text-slate-500 text-sm' : 'text-gray-400 text-sm'}>התחל להוסיף פריטים מהתפריט</p>
+                        <p className={isDarkMode ? 'text-slate-400 font-medium' : 'text-gray-500 font-medium'}>{tr("העגלה ריקה")}</p>
+                        <p className={isDarkMode ? 'text-slate-500 text-sm' : 'text-gray-400 text-sm'}>{tr("התחל להוסיף פריטים מהתפריט")}</p>
                     </div>
                 ) : (
                     <div className="space-y-1">
@@ -573,7 +574,7 @@ const SmartCart = ({
                                     ? 'bg-slate-900 text-amber-500 border-amber-800'
                                     : 'bg-gray-50 text-amber-600 border-amber-200'}`}>
                                     <Clock size={12} />
-                                    להמשך הארוחה
+                                    {tr("להמשך הארוחה")}
                                 </span>
                             </div>
                         )}
@@ -602,9 +603,7 @@ const SmartCart = ({
                 {/* Refund Note - only show if there are items */}
                 {isRefund && cartItems.length > 0 && (
                     <div className="flex justify-between items-center mb-3 px-1 bg-red-50 p-2 rounded-lg border border-red-100">
-                        <span className="text-red-700 font-bold flex items-center gap-2 text-sm">
-                            <span>↩️</span> החזר ללקוח
-                        </span>
+                        <span className="text-red-700 font-bold flex items-center gap-2 text-sm">{trJsx("{0} החזר ללקוח", <span>↩️</span>)}</span>
                         <span className="text-red-700 font-bold dir-ltr">
                             {formatPrice(Math.abs(priceDifference))}
                         </span>
@@ -614,9 +613,7 @@ const SmartCart = ({
                 {/* Loyalty Discount Row - Only show if real customer AND has discount */}
                 {loyaltyDiscount > 0 && hasRealCustomer && !(isEditMode && originalIsPaid && editingOrderData?.originalRedeemedCount > 0) && (
                     <div className="flex justify-between items-center mb-3 px-1 bg-green-50 p-2 rounded-lg border border-green-100">
-                        <span className="text-green-700 font-bold flex items-center gap-2 text-sm">
-                            <span>🎁</span> הנחת נאמנות (קפה חינם)
-                        </span>
+                        <span className="text-green-700 font-bold flex items-center gap-2 text-sm">{trJsx("{0} הנחת נאמנות (קפה חינם)", <span>🎁</span>)}</span>
                         <span className="text-green-700 font-bold dir-ltr">
                             -{formatPrice(loyaltyDiscount)}
                         </span>
@@ -626,9 +623,7 @@ const SmartCart = ({
                 {/* Soldier Discount Display - only show amount if enabled */}
                 {soldierDiscountEnabled && soldierDiscountAmount > 0 && (
                     <div className="flex justify-between items-center mb-3 px-1 bg-blue-50 p-2 rounded-lg border border-blue-100">
-                        <span className="text-blue-700 font-bold flex items-center gap-2 text-sm">
-                            <span>🎖️</span> הנחת חייל (10%)
-                        </span>
+                        <span className="text-blue-700 font-bold flex items-center gap-2 text-sm">{trJsx("{0} הנחת חייל (10%)", <span>🎖️</span>)}</span>
                         <span className="text-blue-700 font-bold dir-ltr">
                             -{formatPrice(soldierDiscountAmount)}
                         </span>

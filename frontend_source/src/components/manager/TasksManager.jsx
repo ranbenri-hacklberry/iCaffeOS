@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { PlusCircle, X, Check, ClipboardList, ChevronLeft, Trash2, Coffee, ExternalLink } from 'lucide-react';
 import ConfirmationModal from '@/components/ui/ConfirmationModal';
 import { TASK_CATEGORIES, isCategoryMatch, getCategoryAliases } from '@/config/taskCategories';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 // Variants for smooth animation
 const taskVariants = {
@@ -232,11 +233,11 @@ const TasksManager = () => {
     try {
       // Map tab to correct category
       const categoryByTab = {
-        'opening': 'פתיחה',
-        'pre_closing': 'הכנות',
-        'closing': 'סגירה'
+        'opening': tr("פתיחה"),
+        'pre_closing': tr("הכנות"),
+        'closing': tr("סגירה")
       };
-      const category = categoryByTab[activeTab] || 'פתיחה';
+      const category = categoryByTab[activeTab] || tr("פתיחה");
 
       const selectedDays = taskForm.selectedDays || [0, 1, 2, 3, 4, 5, 6];
       const weeklySchedule = {};
@@ -283,17 +284,17 @@ const TasksManager = () => {
       fetchTasks();
     } catch (err) {
       console.error('Error saving task:', err);
-      alert('שגיאה בשמירת המשימה');
+      alert(tr("שגיאה בשמירת המשימה"));
     }
   };
 
   const handleDeleteTask = (task) => {
     setConfirmModal({
       isOpen: true,
-      title: 'מחיקת משימה',
-      message: `האם אתה בטוח שברצונך למחוק את המשימה "${task.name}"?`,
+      title: tr("מחיקת משימה"),
+      message: tr("האם אתה בטוח שברצונך למחוק את המשימה \"{0}\"?", task.name),
       variant: 'danger',
-      confirmText: 'מחק',
+      confirmText: tr("מחק"),
       onConfirm: () => executeDeleteTask(task.id)
     });
   };
@@ -350,7 +351,7 @@ const TasksManager = () => {
       fetchTasks();
     } catch (err) {
       console.error('Error saving prep schedule:', err);
-      alert('שגיאה בשמירת הכמויות');
+      alert(tr("שגיאה בשמירת הכמויות"));
     }
   };
 
@@ -398,7 +399,7 @@ const TasksManager = () => {
       }
     } catch (err) {
       console.error('Error toggling task completion:', err);
-      alert('שגיאה בעדכון סטוס המשימה');
+      alert(tr("שגיאה בעדכון סטוס המשימה"));
     }
   };
 
@@ -406,13 +407,13 @@ const TasksManager = () => {
   const DAYS_FULL = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 
   const tabLabels = {
-    'opening': 'פתיחה',
-    'pre_closing': 'הכנות',
-    'closing': 'סגירה'
+    'opening': tr("פתיחה"),
+    'pre_closing': tr("הכנות"),
+    'closing': tr("סגירה")
   };
 
   return (
-    <div className="h-full flex flex-col bg-gray-50 font-heebo pt-4" dir="rtl">
+    <div className="h-full flex flex-col bg-gray-50 font-heebo pt-4" dir={uiDir()}>
 
       {/* Header */}
       <div className="bg-white shrink-0 z-20 shadow-sm border-b border-gray-100 pb-2">
@@ -430,7 +431,7 @@ const TasksManager = () => {
                   : 'text-gray-500 hover:text-gray-700'
                   }`}
               >
-                {tabLabels[tab]}
+                {tr(tabLabels[tab])}
               </button>
             ))}
           </div>
@@ -445,7 +446,7 @@ const TasksManager = () => {
             className="bg-blue-600 text-white rounded-xl px-4 py-2 font-bold shadow-md shadow-blue-200 hover:bg-blue-700 transition-colors flex items-center gap-2"
           >
             <PlusCircle size={20} />
-            <span>משימה חדשה</span>
+            <span>{tr("משימה חדשה")}</span>
           </button>
         </div>
       </div>
@@ -464,12 +465,12 @@ const TasksManager = () => {
             {filteredTasks.length === 0 ? (
               <div className="text-center py-20 text-gray-400 flex flex-col items-center gap-4">
                 <ClipboardList size={48} className="text-gray-200" />
-                <p className="text-lg font-bold text-gray-500">אין משימות {tabLabels[activeTab]}</p>
+                <p className="text-lg font-bold text-gray-500">{tr("אין משימות")}{" "}{tr(tabLabels[activeTab])}</p>
                 <button
                   onClick={handleAddNew}
                   className="text-blue-600 font-bold hover:underline"
                 >
-                  הוסף משימה ראשונה
+                  {tr("הוסף משימה ראשונה")}
                 </button>
               </div>
             ) : (
@@ -486,7 +487,7 @@ const TasksManager = () => {
                 }).length > 0 && (
                     <div className="mb-2">
                       <h3 className="text-xs font-black text-orange-600 uppercase tracking-wider mb-2 px-2">
-                        ⏳ ממתינות לביצוע היום
+                        {tr("⏳ ממתינות לביצוע היום")}
                       </h3>
                     </div>
                   )}
@@ -561,7 +562,7 @@ const TasksManager = () => {
                                 <div className="flex flex-col items-center">
                                   <Check size={18} className="mb-px opacity-30" />
                                   <span className="text-xl font-black leading-none">{todayQty}</span>
-                                  <span className="text-[10px] font-bold opacity-70">יח׳</span>
+                                  <span className="text-[10px] font-bold opacity-70">{tr("יח׳")}</span>
                                 </div>
                               ) : task.menu_item_id ? (
                                 <Coffee size={24} />
@@ -578,7 +579,7 @@ const TasksManager = () => {
                               <div className="flex items-center gap-2 flex-wrap">
                                 {task.menu_item_id && (
                                   <span className="text-xs font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-100">
-                                    מתפריט
+                                    {tr("מתפריט")}
                                   </span>
                                 )}
                                 {isPrepTask && daysWithTasks.length > 0 && (
@@ -588,7 +589,7 @@ const TasksManager = () => {
                                 )}
                                 {!isPrepTask && task.description && (
                                   <span className="text-xs text-gray-400 truncate max-w-[150px]">
-                                    {task.description}
+                                    {tr(task.description)}
                                   </span>
                                 )}
                               </div>
@@ -648,30 +649,30 @@ const TasksManager = () => {
                 </button>
                 <div className="w-12 h-1 bg-gray-200 rounded-full mx-auto mb-4" />
                 <h3 className="text-2xl font-black text-slate-800 text-center">
-                  {editingTask ? 'עריכת משימה' : 'משימה חדשה'}
+                  {editingTask ? tr("עריכת משימה") : tr("משימה חדשה")}
                 </h3>
               </div>
 
               {/* Form */}
               <div className="flex-1 overflow-y-auto p-6 space-y-6">
                 <div>
-                  <label className="text-sm font-bold text-slate-500 mb-1 block">שם המשימה</label>
+                  <label className="text-sm font-bold text-slate-500 mb-1 block">{tr("שם המשימה")}</label>
                   <input
                     type="text"
                     value={taskForm.name}
                     onChange={e => setTaskForm({ ...taskForm, name: e.target.value })}
                     className="w-full p-4 bg-gray-50 rounded-2xl border border-gray-100 focus:border-blue-500 outline-none font-bold text-xl"
-                    placeholder="שם המשימה..."
+                    placeholder={tr("שם המשימה...")}
                   />
                 </div>
 
                 <div>
-                  <label className="text-sm font-bold text-slate-500 mb-1 block">תיאור / הוראות (אופציונלי)</label>
+                  <label className="text-sm font-bold text-slate-500 mb-1 block">{tr("תיאור / הוראות (אופציונלי)")}</label>
                   <textarea
                     value={taskForm.description}
                     onChange={e => setTaskForm({ ...taskForm, description: e.target.value })}
                     className="w-full p-4 bg-gray-50 rounded-2xl border border-gray-100 focus:border-blue-500 outline-none font-medium text-base min-h-[120px] resize-none"
-                    placeholder="הוראות ביצוע, הערות..."
+                    placeholder={tr("הוראות ביצוע, הערות...")}
                   />
                 </div>
 
@@ -680,8 +681,8 @@ const TasksManager = () => {
                   <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100">
                     <label className="flex items-center justify-between cursor-pointer">
                       <div>
-                        <span className="font-bold text-slate-700">אפשר לבצע לפני סגירה</span>
-                        <p className="text-xs text-gray-400 mt-0.5">משימה שניתן להתחיל בזמן שהמקום עוד פתוח</p>
+                        <span className="font-bold text-slate-700">{tr("אפשר לבצע לפני סגירה")}</span>
+                        <p className="text-xs text-gray-400 mt-0.5">{tr("משימה שניתן להתחיל בזמן שהמקום עוד פתוח")}</p>
                       </div>
                       <div
                         onClick={() => setTaskForm({ ...taskForm, is_pre_closing: !taskForm.is_pre_closing })}
@@ -716,14 +717,14 @@ const TasksManager = () => {
                           : 'text-gray-500 hover:text-gray-700'
                           }`}
                       >
-                        {freq === 'Daily' ? 'יומי' : (freq === 'Weekly' ? 'שבועי' : 'חודשי')}
+                        {freq === 'Daily' ? tr("יומי") : (freq === 'Weekly' ? tr("שבועי") : tr("חודשי"))}
                       </button>
                     ))}
                   </div>
 
                   <div className="space-y-2">
                     <label className="text-sm font-bold text-slate-500 block">
-                      {(taskForm.frequency || 'Daily') === 'Daily' ? 'ימי ביצוע' : 'יום לביצוע'}
+                      {(taskForm.frequency || 'Daily') === 'Daily' ? tr("ימי ביצוע") : tr("יום לביצוע")}
                     </label>
                     <div className="flex gap-2 justify-center flex-wrap">
                       {DAYS_FULL.map((dayName, idx) => {
@@ -751,7 +752,7 @@ const TasksManager = () => {
                               : 'bg-white text-gray-400 border border-gray-200'
                               }`}
                           >
-                            {dayName}
+                            {tr(dayName)}
                           </button>
                         );
                       })}
@@ -760,9 +761,9 @@ const TasksManager = () => {
 
                   {/* Explanation Text */}
                   <div className="text-xs text-gray-400 text-center bg-white p-2 rounded-lg border border-gray-100/50">
-                    {(taskForm.frequency || 'Daily') === 'Daily' && 'המשימה תופיע בכל הימים שנבחרו.'}
-                    {(taskForm.frequency || 'Daily') === 'Weekly' && `המשימה תופיע בכל יום ${DAYS_FULL[taskForm.selectedDays?.[0] || 0]} בשבוע.`}
-                    {(taskForm.frequency || 'Daily') === 'Monthly' && `המשימה תופיע ביום ראשון הראשון של כל חודש (אם נבחר יום ראשון).`}
+                    {(taskForm.frequency || 'Daily') === 'Daily' && tr("המשימה תופיע בכל הימים שנבחרו.")}
+                    {(taskForm.frequency || 'Daily') === 'Weekly' && tr("המשימה תופיע בכל יום {0} בשבוע.", DAYS_FULL[taskForm.selectedDays?.[0] || 0])}
+                    {(taskForm.frequency || 'Daily') === 'Monthly' && tr("המשימה תופיע ביום ראשון הראשון של כל חודש (אם נבחר יום ראשון).")}
                   </div>
 
                   {(taskForm.frequency || 'Daily') === 'Daily' && (
@@ -771,7 +772,7 @@ const TasksManager = () => {
                       onClick={() => setTaskForm({ ...taskForm, selectedDays: [0, 1, 2, 3, 4, 5, 6] })}
                       className="mt-1 w-full py-2 text-xs font-bold text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                     >
-                      בחר הכל
+                      {tr("בחר הכל")}
                     </button>
                   )}
                 </div>
@@ -783,7 +784,7 @@ const TasksManager = () => {
                   onClick={handleSaveTask}
                   className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black text-xl shadow-xl shadow-slate-200 active:scale-[0.98] transition-all"
                 >
-                  {editingTask ? 'שמור שינויים' : 'צור משימה'}
+                  {editingTask ? tr("שמור שינויים") : tr("צור משימה")}
                 </button>
               </div>
             </motion.div>
@@ -814,18 +815,14 @@ const TasksManager = () => {
                   <div className="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4">
                     <Coffee size={32} />
                   </div>
-                  <h3 className="text-xl font-black text-slate-800">משימת הכנת מנה</h3>
+                  <h3 className="text-xl font-black text-slate-800">{tr("משימת הכנת מנה")}</h3>
                   <p className="text-base font-bold text-amber-700 mt-2">{selectedMenuTask.name}</p>
                 </div>
 
                 {/* Content */}
                 <div className="p-6">
                   <div className="bg-blue-50 border border-blue-100 rounded-2xl p-4 text-center">
-                    <p className="text-sm text-blue-800 font-medium leading-relaxed">
-                      משימה זו נוצרה אוטומטית מהגדרות הפריט בתפריט.
-                      <br />
-                      כדי לערוך אותה, יש לגשת לפריט עצמו בניהול התפריט.
-                    </p>
+                    <p className="text-sm text-blue-800 font-medium leading-relaxed">{trJsx("משימה זו נוצרה אוטומטית מהגדרות הפריט בתפריט.{0}כדי לערוך אותה, יש לגשת לפריט עצמו בניהול התפריט.", <br />)}</p>
                   </div>
                 </div>
 
@@ -835,14 +832,14 @@ const TasksManager = () => {
                     onClick={() => setShowMenuItemModal(false)}
                     className="flex-1 py-3 bg-gray-100 text-gray-600 rounded-xl font-bold hover:bg-gray-200 transition-colors"
                   >
-                    ביטול
+                    {tr("ביטול")}
                   </button>
                   <button
                     onClick={goToMenuItem}
                     className="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
                   >
                     <ExternalLink size={18} />
-                    עבור לפריט
+                    {tr("עבור לפריט")}
                   </button>
                 </div>
               </div>
@@ -882,13 +879,13 @@ const TasksManager = () => {
                   {prepEditTask.name}
                 </h3>
                 {prepEditTask.menu_item_id && (
-                  <p className="text-sm text-amber-600 text-center mt-1 font-bold">מקושר לפריט בתפריט</p>
+                  <p className="text-sm text-amber-600 text-center mt-1 font-bold">{tr("מקושר לפריט בתפריט")}</p>
                 )}
               </div>
 
               {/* Schedule Grid */}
               <div className="flex-1 overflow-y-auto p-6">
-                <p className="text-sm text-gray-500 text-center mb-4">הגדר כמה יחידות להכין בכל יום</p>
+                <p className="text-sm text-gray-500 text-center mb-4">{tr("הגדר כמה יחידות להכין בכל יום")}</p>
                 <div className="grid grid-cols-7 gap-1 max-w-md mx-auto">
                   {DAYS_HEB.map((dayLabel, idx) => {
                     const dayQty = prepSchedule[idx]?.qty || 0;
@@ -896,7 +893,7 @@ const TasksManager = () => {
                     return (
                       <div key={idx} className="flex flex-col items-center">
                         <span className={`text-xs font-bold mb-1 ${isActive ? 'text-blue-600' : 'text-gray-400'}`}>
-                          {dayLabel}
+                          {tr(dayLabel)}
                         </span>
                         {/* Up Arrow */}
                         <button
@@ -928,12 +925,12 @@ const TasksManager = () => {
 
                 {/* Description / Notes Edit */}
                 <div className="mt-6 px-4 max-w-md mx-auto">
-                  <label className="text-xs font-bold text-gray-400 mb-1 block mr-1">הערות / הוראות הכנה</label>
+                  <label className="text-xs font-bold text-gray-400 mb-1 block mr-1">{tr("הערות / הוראות הכנה")}</label>
                   <textarea
                     value={prepDescription}
                     onChange={(e) => setPrepDescription(e.target.value)}
                     className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm min-h-[80px] focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none transition-all"
-                    placeholder="הוסף הערות לצוות (לדוגמה: להפשיר בבוקר...)"
+                    placeholder={tr("הוסף הערות לצוות (לדוגמה: להפשיר בבוקר...)")}
                   />
                 </div>
 
@@ -947,7 +944,7 @@ const TasksManager = () => {
                     }}
                     className="px-3 py-1.5 text-xs font-bold bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200"
                   >
-                    א-ה: 5
+                    {tr("א-ה: 5")}
                   </button>
                   <button
                     onClick={() => {
@@ -957,13 +954,13 @@ const TasksManager = () => {
                     }}
                     className="px-3 py-1.5 text-xs font-bold bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200"
                   >
-                    כל יום: 10
+                    {tr("כל יום: 10")}
                   </button>
                   <button
                     onClick={() => setPrepSchedule({})}
                     className="px-3 py-1.5 text-xs font-bold bg-red-50 text-red-600 rounded-lg hover:bg-red-100"
                   >
-                    איפוס
+                    {tr("איפוס")}
                   </button>
                 </div>
 
@@ -980,7 +977,7 @@ const TasksManager = () => {
                       className="text-blue-600 font-bold text-sm hover:underline flex items-center justify-center gap-1"
                     >
                       <ExternalLink size={14} />
-                      עבור לפריט בתפריט
+                      {tr("עבור לפריט בתפריט")}
                     </button>
                   </div>
                 )}
@@ -997,7 +994,7 @@ const TasksManager = () => {
                     }`}
                 >
                   <Check size={24} />
-                  {completedToday.has(prepEditTask.id) ? 'הושלם היום (לחץ לביטול)' : 'סמן כהושלם'}
+                  {completedToday.has(prepEditTask.id) ? tr("הושלם היום (לחץ לביטול)") : tr("סמן כהושלם")}
                 </button>
 
                 {/* Save Schedule Button */}
@@ -1005,7 +1002,7 @@ const TasksManager = () => {
                   onClick={savePrepSchedule}
                   className="w-full py-3 bg-slate-200 text-slate-700 rounded-2xl font-bold text-base active:scale-[0.98] transition-all"
                 >
-                  שמור שינויי לו״ז
+                  {tr("שמור שינויי לו״ז")}
                 </button>
               </div>
             </motion.div>

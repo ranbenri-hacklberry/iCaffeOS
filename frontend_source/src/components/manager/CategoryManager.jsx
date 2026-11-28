@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import TranslationFields from '@/components/menu/TranslationFields';
 import { categoryTranslationPayload } from '@/lib/menuTranslations';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 // Common emojis for categories
 const EMOJI_OPTIONS = ['☕', '🥤', '🥐', '🥗', '🥪', '🍰', '🍕', '🍔', '🌮', '🍜', '🍱', '🍣', '🥘', '🧁', '🍦', '🧃', '🍵', '🫖'];
@@ -52,7 +53,7 @@ const SortableCategory = ({ category, index, onToggleVisibility, onToggleOnline,
                             type="text"
                             value={editData.name_he}
                             onChange={e => setEditData({ ...editData, name_he: e.target.value })}
-                            placeholder="שם בעברית"
+                            placeholder={tr("שם בעברית")}
                             className="flex-1 px-3 py-2 border-2 border-blue-400 rounded-lg font-bold outline-none"
                         />
                         <input
@@ -72,7 +73,7 @@ const SortableCategory = ({ category, index, onToggleVisibility, onToggleOnline,
                       onArabic={(v) => setEditData({ ...editData, name_ar: v })}
                     />
                     <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-gray-500">אמוג'י:</span>
+                        <span className="text-sm font-bold text-gray-500">{tr("אמוג'י:")}</span>
                         <div className="flex flex-wrap gap-1">
                             {EMOJI_OPTIONS.map(emoji => (
                                 <button
@@ -90,14 +91,14 @@ const SortableCategory = ({ category, index, onToggleVisibility, onToggleOnline,
                             onClick={() => onEdit(null)}
                             className="px-4 py-2 bg-gray-100 text-gray-600 font-bold rounded-lg hover:bg-gray-200"
                         >
-                            ביטול
+                            {tr("ביטול")}
                         </button>
                         <button
                             onClick={() => onSaveEdit(category.id, editData)}
                             className="px-4 py-2 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 flex items-center gap-2"
                         >
                             <Save size={16} />
-                            שמור
+                            {tr("שמור")}
                         </button>
                     </div>
                 </div>
@@ -140,7 +141,7 @@ const SortableCategory = ({ category, index, onToggleVisibility, onToggleOnline,
                             ? 'bg-gray-100 text-gray-400 hover:bg-gray-200'
                             : 'bg-green-100 text-green-600 hover:bg-green-200'
                             }`}
-                        title={isHidden ? 'מוסתר - לחץ להצגה' : 'מוצג - לחץ להסתרה'}
+                        title={isHidden ? tr("מוסתר - לחץ להצגה") : tr("מוצג - לחץ להסתרה")}
                     >
                         {isHidden ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
@@ -152,7 +153,7 @@ const SortableCategory = ({ category, index, onToggleVisibility, onToggleOnline,
                             ? 'bg-blue-100 text-blue-600 hover:bg-blue-200'
                             : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
                             }`}
-                        title={category.is_visible_online ? 'מוצג באתר - לחץ להסתרה' : 'מוסתר באתר - לחץ להצגה'}
+                        title={category.is_visible_online ? tr("מוצג באתר - לחץ להסתרה") : tr("מוסתר באתר - לחץ להצגה")}
                     >
                         <Globe size={18} />
                     </button>
@@ -165,7 +166,7 @@ const SortableCategory = ({ category, index, onToggleVisibility, onToggleOnline,
                                 ? 'bg-orange-100 text-orange-600 border-2 border-orange-300'
                                 : 'bg-gray-100 text-gray-400 border-2 border-transparent hover:border-gray-300'
                                 }`}
-                            title="מטבח"
+                            title={tr("מטבח")}
                         >
                             <ChefHat size={16} />
                         </button>
@@ -175,7 +176,7 @@ const SortableCategory = ({ category, index, onToggleVisibility, onToggleOnline,
                                 ? 'bg-purple-100 text-purple-600 border-2 border-purple-300'
                                 : 'bg-gray-100 text-gray-400 border-2 border-transparent hover:border-gray-300'
                                 }`}
-                            title="בר"
+                            title={tr("בר")}
                         >
                             <Coffee size={16} />
                         </button>
@@ -185,7 +186,7 @@ const SortableCategory = ({ category, index, onToggleVisibility, onToggleOnline,
                     <button
                         onClick={() => onEdit(category.id)}
                         className="w-9 h-9 rounded-lg bg-blue-50 text-blue-500 hover:bg-blue-100 hover:text-blue-600 flex items-center justify-center transition-all"
-                        title="ערוך"
+                        title={tr("ערוך")}
                     >
                         <Edit3 size={16} />
                     </button>
@@ -194,7 +195,7 @@ const SortableCategory = ({ category, index, onToggleVisibility, onToggleOnline,
                     <button
                         onClick={() => onDelete(category.id)}
                         className="w-9 h-9 rounded-lg bg-red-50 text-red-400 hover:bg-red-100 hover:text-red-600 flex items-center justify-center transition-all"
-                        title="מחק"
+                        title={tr("מחק")}
                     >
                         <Trash2 size={16} />
                     </button>
@@ -277,12 +278,12 @@ const CategoryManager = ({ isOpen, onClose, onCategoryCreated }) => {
             console.log('✅ Created category:', data);
             setCategories(prev => [...prev, data]);
             setNewCategoryName('');
-            setSuccessMessage(`הקטגוריה "${data.name_he || data.name}" נוצרה בהצלחה!`);
+            setSuccessMessage(tr("הקטגוריה \"{0}\" נוצרה בהצלחה!", data.name_he || data.name));
             setTimeout(() => setSuccessMessage(''), 3000);
             onCategoryCreated?.(data);
         } catch (e) {
             console.error('Failed to create category:', e);
-            setGeneralError({ title: 'שגיאה ביצירת קטגוריה', message: e.message, canReport: true });
+            setGeneralError({ title: tr("שגיאה ביצירת קטגוריה"), message: e.message, canReport: true });
         } finally {
             setSaving(false);
         }
@@ -324,12 +325,12 @@ const CategoryManager = ({ isOpen, onClose, onCategoryCreated }) => {
             }
 
             console.log('✅ Saved category order');
-            setSuccessMessage('סדר הקטגוריות נשמר בהצלחה!');
+            setSuccessMessage(tr("סדר הקטגוריות נשמר בהצלחה!"));
             setTimeout(() => setSuccessMessage(''), 3000);
             setOrderChanged(false);
         } catch (e) {
             console.error('Failed to save order:', e);
-            setGeneralError({ title: 'שגיאה בשמירת סדר', message: e.message });
+            setGeneralError({ title: tr("שגיאה בשמירת סדר"), message: e.message });
         } finally {
             setSaving(false);
         }
@@ -446,17 +447,17 @@ const CategoryManager = ({ isOpen, onClose, onCategoryCreated }) => {
                 c.id === categoryId ? { ...c, ...data } : c
             ));
             setEditingId(null);
-            setSuccessMessage('הקטגוריה עודכנה');
+            setSuccessMessage(tr("הקטגוריה עודכנה"));
             setTimeout(() => setSuccessMessage(''), 2000);
         } catch (e) {
             console.error('Failed to update category:', e);
-            setGeneralError({ title: 'שגיאה בעדכון', message: e.message });
+            setGeneralError({ title: tr("שגיאה בעדכון"), message: e.message });
         }
     };
 
     const handleDeleteCategory = async (categoryId) => {
         const category = categories.find(c => c.id === categoryId);
-        if (!confirm(`האם למחוק את הקטגוריה "${category?.name_he || category?.name}"?`)) return;
+        if (!confirm(tr("האם למחוק את הקטגוריה \"{0}\"?", category?.name_he || category?.name))) return;
 
         try {
             // Soft Delete using is_deleted
@@ -468,13 +469,13 @@ const CategoryManager = ({ isOpen, onClose, onCategoryCreated }) => {
             if (error) throw error;
 
             setCategories(prev => prev.filter(c => c.id !== categoryId));
-            setSuccessMessage('הקטגוריה נמחקה');
+            setSuccessMessage(tr("הקטגוריה נמחקה"));
             setTimeout(() => setSuccessMessage(''), 2000);
         } catch (e) {
             console.error('Failed to delete category:', e);
             setGeneralError({
-                title: 'שגיאה במחיקה',
-                message: `לא ניתן למחוק את הקטגוריה: ${e.message}`,
+                title: tr("שגיאה במחיקה"),
+                message: tr("לא ניתן למחוק את הקטגוריה: {0}", e.message),
                 canReport: true
             });
         }
@@ -483,7 +484,7 @@ const CategoryManager = ({ isOpen, onClose, onCategoryCreated }) => {
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" dir="rtl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" dir={uiDir()}>
             <motion.div
                 initial={{ scale: 0.9, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
@@ -493,8 +494,8 @@ const CategoryManager = ({ isOpen, onClose, onCategoryCreated }) => {
                 {/* Header */}
                 <div className="bg-gradient-to-l from-blue-600 to-indigo-600 text-white p-5 flex items-center justify-between shrink-0">
                     <div>
-                        <h2 className="text-xl font-black">ניהול קטגוריות</h2>
-                        <p className="text-blue-100 text-sm">גרור לסידור מחדש • לחץ לעריכה</p>
+                        <h2 className="text-xl font-black">{tr("ניהול קטגוריות")}</h2>
+                        <p className="text-blue-100 text-sm">{tr("גרור לסידור מחדש • לחץ לעריכה")}</p>
                     </div>
                     <button
                         onClick={onClose}
@@ -528,14 +529,14 @@ const CategoryManager = ({ isOpen, onClose, onCategoryCreated }) => {
                             exit={{ height: 0, opacity: 0 }}
                             className="bg-amber-500 text-white text-center py-3 font-bold flex items-center justify-center gap-3"
                         >
-                            שינית את הסדר -
+                            {tr("שינית את הסדר -")}
                             <button
                                 onClick={handleSaveOrder}
                                 disabled={saving}
                                 className="px-4 py-1.5 bg-white text-amber-600 font-black rounded-lg hover:bg-amber-50 transition-all flex items-center gap-2"
                             >
                                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-                                שמור סדר
+                                {tr("שמור סדר")}
                             </button>
                         </motion.div>
                     )}
@@ -549,7 +550,7 @@ const CategoryManager = ({ isOpen, onClose, onCategoryCreated }) => {
                             value={newCategoryName}
                             onChange={e => setNewCategoryName(e.target.value)}
                             onKeyDown={e => e.key === 'Enter' && handleCreateCategory()}
-                            placeholder="שם קטגוריה חדשה..."
+                            placeholder={tr("שם קטגוריה חדשה...")}
                             className="flex-1 px-4 py-3 bg-white border-2 border-gray-200 rounded-xl font-bold outline-none focus:border-blue-500 transition-all"
                         />
                         <button
@@ -558,7 +559,7 @@ const CategoryManager = ({ isOpen, onClose, onCategoryCreated }) => {
                             className="px-5 py-3 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                         >
                             {saving ? <Loader2 size={18} className="animate-spin" /> : <Plus size={18} />}
-                            הוסף
+                            {tr("הוסף")}
                         </button>
                     </div>
                 </div>
@@ -571,8 +572,8 @@ const CategoryManager = ({ isOpen, onClose, onCategoryCreated }) => {
                         </div>
                     ) : categories.length === 0 ? (
                         <div className="text-center py-12 text-gray-400">
-                            <p className="text-lg font-bold">אין קטגוריות</p>
-                            <p className="text-sm">הוסף קטגוריה ראשונה למעלה</p>
+                            <p className="text-lg font-bold">{tr("אין קטגוריות")}</p>
+                            <p className="text-sm">{tr("הוסף קטגוריה ראשונה למעלה")}</p>
                         </div>
                     ) : (
                         <DndContext
@@ -628,19 +629,19 @@ const CategoryManager = ({ isOpen, onClose, onCategoryCreated }) => {
                         onClick={onClose}
                         className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 active:scale-[0.98] transition-all shadow-lg shadow-blue-200"
                     >
-                        סיום
+                        {tr("סיום")}
                     </button>
                 </div>
 
                 {/* General Error / Message Modal */}
                 {generalError && (
-                    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200" dir="rtl">
+                    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200" dir={uiDir()}>
                         <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden flex flex-col">
                             <div className="bg-red-50 p-6 flex flex-col items-center gap-3 border-b border-red-100">
                                 <div className="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center text-red-500 mb-1">
                                     <AlertTriangle size={32} strokeWidth={2.5} />
                                 </div>
-                                <h3 className="text-xl font-black text-red-900 text-center">{generalError.title || 'שגיאה'}</h3>
+                                <h3 className="text-xl font-black text-red-900 text-center">{generalError.title || tr("שגיאה")}</h3>
                             </div>
                             <div className="p-6 text-center">
                                 <p className="text-gray-600 font-medium leading-relaxed mb-6">
@@ -652,22 +653,22 @@ const CategoryManager = ({ isOpen, onClose, onCategoryCreated }) => {
                                         onClick={() => setGeneralError(null)}
                                         className="w-full py-3.5 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800 transition shadow-lg shadow-gray-200"
                                     >
-                                        הבנתי, סגור
+                                        {tr("הבנתי, סגור")}
                                     </button>
 
                                     {generalError.canReport && (
                                         <button
                                             onClick={() => {
                                                 setGeneralError({
-                                                    title: 'הדיווח נשלח',
-                                                    message: 'תודה! הדיווח הועבר לצוות הטכני לבדיקה.',
+                                                    title: tr("הדיווח נשלח"),
+                                                    message: tr("תודה! הדיווח הועבר לצוות הטכני לבדיקה."),
                                                     canReport: false
                                                 });
                                                 setTimeout(() => setGeneralError(null), 2500);
                                             }}
                                             className="w-full py-3 bg-red-50 text-red-600 font-bold rounded-xl hover:bg-red-100 transition flex items-center justify-center gap-2"
                                         >
-                                            <Bug size={18} /> דווח על תקלה
+                                            <Bug size={18} />{" "}{tr("דווח על תקלה")}
                                         </button>
                                     )}
                                 </div>

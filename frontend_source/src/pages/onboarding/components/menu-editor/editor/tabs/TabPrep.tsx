@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Settings, ClipboardCheck, ChefHat, Wine, Sunrise, Utensils, Sunset, Plus, Minus } from 'lucide-react';
 import { OnboardingItem } from '@/pages/onboarding/types/onboardingTypes';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 interface TabPrepProps {
     localItem: OnboardingItem;
@@ -43,25 +44,25 @@ const TabPrep = ({ localItem, setLocalItem }: TabPrepProps) => {
     }, [localItem.category]);
 
     return (
-        <div className="space-y-4 h-full flex flex-col overflow-y-auto custom-scrollbar p-1" dir="rtl">
+        <div className="space-y-4 h-full flex flex-col overflow-y-auto custom-scrollbar p-1" dir={uiDir()}>
 
             {/* 1. Production Settings (KDS & Mode) */}
             <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-4 flex-none">
                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-                    <Settings size={12} /> הגדרות ייצור
+                    <Settings size={12} />{" "}{tr("הגדרות ייצור")}
                 </label>
 
                 <div className="space-y-4">
                     {/* KDS Selection */}
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                            <label className="text-[10px] font-bold text-slate-400">אזור הכנה (KDS)</label>
+                            <label className="text-[10px] font-bold text-slate-400">{tr("אזור הכנה (KDS)")}</label>
                         </div>
                         <div className="grid grid-cols-3 gap-2">
                             {[
-                                { id: 'Checker', label: 'צ\'קר', icon: <ClipboardCheck size={14} /> },
-                                { id: 'Kitchen', label: 'מטבח', icon: <ChefHat size={14} /> },
-                                { id: 'Bar', label: 'בר', icon: <Wine size={14} /> }
+                                { id: 'Checker', label: tr("צ'קר"), icon: <ClipboardCheck size={14} /> },
+                                { id: 'Kitchen', label: tr("מטבח"), icon: <ChefHat size={14} /> },
+                                { id: 'Bar', label: tr("בר"), icon: <Wine size={14} /> }
                             ].map(area => {
                                 // Fallback parsing if backend returned csv string but local hasn't parsed it yet
                                 const storedKds = Array.isArray(localItem.displayKDS) 
@@ -98,7 +99,7 @@ const TabPrep = ({ localItem, setLocalItem }: TabPrepProps) => {
                                             }`}
                                     >
                                         {area.icon}
-                                        <span className="text-[10px] font-black">{area.label}</span>
+                                        <span className="text-[10px] font-black">{tr(area.label)}</span>
                                     </button>
                                 );
                             })}
@@ -108,23 +109,23 @@ const TabPrep = ({ localItem, setLocalItem }: TabPrepProps) => {
                     {/* Prep Mode & Auto-mask Toggle */}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-slate-400 mr-1">מצב הכנה</label>
+                            <label className="text-[10px] font-bold text-slate-400 mr-1">{tr("מצב הכנה")}</label>
                             <select
                                 value={localItem.preparationMode || 'ready'}
                                 onChange={e => setLocalItem({ ...localItem, preparationMode: e.target.value as any })}
                                 className="w-full p-2.5 bg-slate-50 border border-slate-100 rounded-xl text-xs font-black text-indigo-600 outline-none"
                             >
-                                <option value="ready">מוכן להגשה (Ready)</option>
-                                <option value="requires_prep">דורש הכנה (Requires Prep)</option>
-                                <option value="cashier_choice">בחירת קופאי</option>
+                                <option value="ready">{tr("מוכן להגשה (Ready)")}</option>
+                                <option value="requires_prep">{tr("דורש הכנה (Requires Prep)")}</option>
+                                <option value="cashier_choice">{tr("בחירת קופאי")}</option>
                             </select>
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-slate-400 mr-1 whitespace-nowrap">מלאי 0 = הסתרה מהקופה</label>
+                            <label className="text-[10px] font-bold text-slate-400 mr-1 whitespace-nowrap">{tr("מלאי 0 = הסתרה מהקופה")}</label>
                             <div className="flex items-center justify-between p-2 h-10 bg-slate-50 border border-slate-100 rounded-xl px-3">
                                 <span className={`text-[10px] font-black ${(localItem.inventorySettings?.hideOnZeroStock ?? true) ? 'text-indigo-600' : 'text-slate-400'}`}>
-                                    {(localItem.inventorySettings?.hideOnZeroStock ?? true) ? 'פעיל' : 'כבוי'}
+                                    {(localItem.inventorySettings?.hideOnZeroStock ?? true) ? tr("פעיל") : tr("כבוי")}
                                 </span>
                                 <label className="relative inline-flex items-center cursor-pointer scale-90 origin-right">
                                     <input
@@ -157,13 +158,13 @@ const TabPrep = ({ localItem, setLocalItem }: TabPrepProps) => {
             <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden flex-none">
                 <div className="p-5 bg-slate-50/50 border-b border-slate-100 flex items-center justify-between">
                     <div className="space-y-0.5">
-                        <h3 className="font-black text-slate-800 text-sm">הכנות ומלאי</h3>
-                        <p className="text-[10px] text-slate-400 font-bold">הגדרת מוצרים להכנה מראש (Grab & Go)</p>
+                        <h3 className="font-black text-slate-800 text-sm">{tr("הכנות ומלאי")}</h3>
+                        <p className="text-[10px] text-slate-400 font-bold">{tr("הגדרת מוצרים להכנה מראש (Grab & Go)")}</p>
                     </div>
 
                     <div className="bg-white border border-slate-200 p-2 rounded-2xl shadow-sm flex items-center gap-3 pr-4">
                         <span className={`text-[10px] font-black ${(localItem.inventorySettings?.isPreparedItem) ? 'text-indigo-600' : 'text-slate-400'}`}>
-                            {localItem.inventorySettings?.isPreparedItem ? 'פעיל' : 'כבוי'}
+                            {localItem.inventorySettings?.isPreparedItem ? tr("פעיל") : tr("כבוי")}
                         </span>
                         <label className="relative inline-flex items-center cursor-pointer">
                             <input
@@ -203,7 +204,7 @@ const TabPrep = ({ localItem, setLocalItem }: TabPrepProps) => {
                                         onClick={() => setLocalItem(prev => ({ ...prev, inventorySettings: { ...prev.inventorySettings!, prepType: type } }))}
                                         className={`py-2 text-xs font-black rounded-2xl transition-all ${localItem.inventorySettings?.prepType === type ? 'bg-white text-indigo-600 shadow-md scale-[1.02]' : 'text-slate-400 hover:text-slate-600'}`}
                                     >
-                                        {type === 'production' ? 'ייצור' : type === 'completion' ? 'השלמה' : 'הפשרה'}
+                                        {type === 'production' ? tr("ייצור") : type === 'completion' ? tr("השלמה") : tr("הפשרה")}
                                     </button>
                                 ))}
                             </div>
@@ -211,16 +212,16 @@ const TabPrep = ({ localItem, setLocalItem }: TabPrepProps) => {
                             <div className="space-y-3">
                                 {/* Shift Header */}
                                 <div className="flex justify-between items-center text-[10px] text-slate-400 font-black uppercase tracking-widest px-2 pb-1">
-                                    <span className="w-8">יום</span>
-                                    <span className="flex-1 text-center mr-8">משמרת משימה</span>
-                                    <span className="w-24 text-left pr-4">יעד מלאי</span>
+                                    <span className="w-8">{tr("יום")}</span>
+                                    <span className="flex-1 text-center mr-8">{tr("משמרת משימה")}</span>
+                                    <span className="w-24 text-left pr-4">{tr("יעד מלאי")}</span>
                                 </div>
 
                                 {/* Daily Rows */}
                                 <div className="space-y-2.5">
                                     {[
-                                        { key: 'sunday', label: 'א' }, { key: 'monday', label: 'ב' }, { key: 'tuesday', label: 'ג' },
-                                        { key: 'wednesday', label: 'ד' }, { key: 'thursday', label: 'ה' }, { key: 'friday', label: 'ו' }, { key: 'saturday', label: 'ש' }
+                                        { key: 'sunday', label: tr("א") }, { key: 'monday', label: tr("ב") }, { key: 'tuesday', label: tr("ג") },
+                                        { key: 'wednesday', label: tr("ד") }, { key: 'thursday', label: tr("ה") }, { key: 'friday', label: tr("ו") }, { key: 'saturday', label: tr("ש") }
                                     ].map(day => {
                                         const dayKey = day.key as 'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday';
                                         const currentShift = localItem.inventorySettings?.parShifts?.[dayKey] || 'prep';
@@ -228,14 +229,14 @@ const TabPrep = ({ localItem, setLocalItem }: TabPrepProps) => {
 
                                         return (
                                             <div key={day.key} className="flex items-center gap-4 bg-white border border-slate-100 p-2 rounded-2xl shadow-sm hover:border-indigo-100 transition-colors">
-                                                <div className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-50 font-black text-slate-500 text-sm shadow-inner uppercase">{day.label}</div>
+                                                <div className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-50 font-black text-slate-500 text-sm shadow-inner uppercase">{tr(day.label)}</div>
 
                                                 {/* Shift Toggles */}
                                                 <div className="flex flex-1 bg-slate-50 rounded-[1.15rem] p-1 gap-1 justify-center max-w-[220px]">
                                                     {[
-                                                        { id: 'opening', icon: <Sunrise size={14} />, label: 'פתיחה' },
-                                                        { id: 'prep', icon: <Utensils size={14} />, label: 'הכנות' },
-                                                        { id: 'closing', icon: <Sunset size={14} />, label: 'סגירה' }
+                                                        { id: 'opening', icon: <Sunrise size={14} />, label: tr("פתיחה") },
+                                                        { id: 'prep', icon: <Utensils size={14} />, label: tr("הכנות") },
+                                                        { id: 'closing', icon: <Sunset size={14} />, label: tr("סגירה") }
                                                     ].map(s => (
                                                         <button
                                                             key={s.id}
@@ -253,7 +254,7 @@ const TabPrep = ({ localItem, setLocalItem }: TabPrepProps) => {
                                                             title={s.label}
                                                         >
                                                             {s.icon}
-                                                            <span className="text-[10px] font-black">{s.label}</span>
+                                                            <span className="text-[10px] font-black">{tr(s.label)}</span>
                                                         </button>
                                                     ))}
                                                 </div>
@@ -274,7 +275,7 @@ const TabPrep = ({ localItem, setLocalItem }: TabPrepProps) => {
                                                         <Plus size={14} />
                                                     </button>
 
-                                                    <div className="w-8 text-center font-black text-slate-800 text-sm">{val}</div>
+                                                    <div className="w-8 text-center font-black text-slate-800 text-sm">{tr(val)}</div>
 
                                                     <button onClick={() => setLocalItem(prev => {
                                                         const pars = prev.inventorySettings?.dailyPars || { sunday: 0, monday: 0, tuesday: 0, wednesday: 0, thursday: 0, friday: 0, saturday: 0 } as any;
@@ -299,7 +300,7 @@ const TabPrep = ({ localItem, setLocalItem }: TabPrepProps) => {
                     ) : (
                         <div className="flex flex-col items-center justify-center py-10 opacity-40">
                             <Settings size={32} className="text-slate-300 mb-2" />
-                            <p className="text-xs font-bold text-slate-400">הפעל הכנות ומלאי כדי להגדיר יעדים יומיים</p>
+                            <p className="text-xs font-bold text-slate-400">{tr("הפעל הכנות ומלאי כדי להגדיר יעדים יומיים")}</p>
                         </div>
                     )}
                 </div>

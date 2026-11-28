@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { X, ScanLine, Camera, Check, AlertTriangle, Loader2, Crosshair } from 'lucide-react';
+import { tr } from '@/lib/i18n/tr';
 
 const EDGE_NODE = '/edge-node';
 
@@ -288,7 +289,7 @@ export default function ScanModeOverlay({
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <ScanLine size={18} color="#818cf8" />
-          <span style={{ color: 'white', fontWeight: 700, fontSize: 14 }}>סורק שולחן</span>
+          <span style={{ color: 'white', fontWeight: 700, fontSize: 14 }}>{tr("סורק שולחן")}</span>
           {isCalibrated && (
             <span style={{
               background: 'rgba(34,197,94,0.2)',
@@ -310,7 +311,7 @@ export default function ScanModeOverlay({
               fontSize: 10,
               fontWeight: 600,
             }}>
-              {cartCount} בעגלה
+              {cartCount}{" "}{tr("בעגלה")}
             </span>
           )}
         </div>
@@ -329,7 +330,7 @@ export default function ScanModeOverlay({
                 fontWeight: 600,
               }}
             >
-              🔄 כייל
+              {tr("🔄 כייל")}
             </button>
           )}
           <button
@@ -349,7 +350,7 @@ export default function ScanModeOverlay({
             }}
           >
             <X size={14} />
-            סגור
+            {tr("סגור")}
           </button>
         </div>
       </div>
@@ -453,9 +454,9 @@ export default function ScanModeOverlay({
               backdropFilter: 'blur(4px)',
             }}>
               <Crosshair size={40} color="#818cf8" style={{ animation: 'pulse 2s infinite' }} />
-              <div style={{ color: 'white', fontSize: 16, fontWeight: 700 }}>כייל שולחן ריק</div>
+              <div style={{ color: 'white', fontSize: 16, fontWeight: 700 }}>{tr("כייל שולחן ריק")}</div>
               <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12, textAlign: 'center', maxWidth: 250 }}>
-                ודא שהשולחן ריק ולחץ למטה
+                {tr("ודא שהשולחן ריק ולחץ למטה")}
               </div>
               <button
                 onClick={handleCalibrate}
@@ -476,14 +477,14 @@ export default function ScanModeOverlay({
                 }}
               >
                 {isCalibrating ? (
-                  <><Loader2 size={16} className="animate-spin" /> מכייל...</>
+                  <><Loader2 size={16} className="animate-spin" />{" "}{tr("מכייל...")}</>
                 ) : (
-                  <><Camera size={16} /> כייל</>
+                  <><Camera size={16} />{" "}{tr("כייל")}</>
                 )}
               </button>
               {error && (
                 <div style={{ color: '#fca5a5', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <AlertTriangle size={12} /> {error}
+                  <AlertTriangle size={12} /> {tr(error)}
                 </div>
               )}
             </div>
@@ -511,7 +512,7 @@ export default function ScanModeOverlay({
                 animation: 'pulse 1.5s infinite',
               }} />
               <span style={{ color: 'rgba(255,255,255,0.7)', fontSize: 10, fontWeight: 600 }}>
-                סורק פעיל
+                {tr("סורק פעיל")}
               </span>
             </div>
           )}

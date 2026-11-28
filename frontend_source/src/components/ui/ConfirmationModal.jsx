@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, AlertTriangle, CheckCircle, HelpCircle } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const ConfirmationModal = ({
     isOpen,
@@ -8,8 +9,8 @@ const ConfirmationModal = ({
     onConfirm,
     title,
     message,
-    confirmText = 'אישור',
-    cancelText = 'ביטול',
+    confirmText = tr("אישור"),
+    cancelText = tr("ביטול"),
     variant = 'info', // 'info', 'danger', 'success', 'warning'
     icon
 }) => {
@@ -53,7 +54,7 @@ const ConfirmationModal = ({
     return (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 font-sans" dir="rtl">
+                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 font-sans" dir={uiDir()}>
                     {/* Backdrop */}
                     <motion.div
                         initial={{ opacity: 0 }}

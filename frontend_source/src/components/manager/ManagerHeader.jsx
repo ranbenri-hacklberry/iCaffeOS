@@ -13,6 +13,7 @@ import {
 import { initialLoad } from '@/services/syncService';
 import { useAuth } from '@/context/AuthContext';
 import UnifiedHeader from '@/components/UnifiedHeader';
+import { tr } from '@/lib/i18n/tr';
 
 const ManagerHeader = ({ activeTab, onTabChange, currentUser, isImpersonating, onLogout }) => {
     const navigate = useNavigate();
@@ -36,9 +37,9 @@ const ManagerHeader = ({ activeTab, onTabChange, currentUser, isImpersonating, o
     };
 
     const navItems = [
-        { id: 'orders', label: 'הזמנות', icon: <ShoppingCart size={16} />, path: '/data-manager-interface' },
-        { id: 'reports', label: 'דוחות', icon: <FileText size={16} />, path: '/data-manager-interface' },
-        { id: 'settings', label: 'הגדרות', icon: <Settings size={16} />, path: '/data-manager-interface' }
+        { id: 'orders', label: tr("הזמנות"), icon: <ShoppingCart size={16} />, path: '/data-manager-interface' },
+        { id: 'reports', label: tr("דוחות"), icon: <FileText size={16} />, path: '/data-manager-interface' },
+        { id: 'settings', label: tr("הגדרות"), icon: <Settings size={16} />, path: '/data-manager-interface' }
     ];
 
     const handleNavClick = (item) => {
@@ -64,8 +65,8 @@ const ManagerHeader = ({ activeTab, onTabChange, currentUser, isImpersonating, o
 
     return (
         <UnifiedHeader
-            title="קוקפיט מנהלים"
-            subtitle={isImpersonating ? "מצב התחזות מנהל" : "ניהול העסק"}
+            title={tr("קוקפיט מנהלים")}
+            subtitle={isImpersonating ? tr("מצב התחזות מנהל") : tr("ניהול העסק")}
             headerTabs={headerTabs}
         >
             <div className="flex items-center gap-2">
@@ -77,18 +78,18 @@ const ManagerHeader = ({ activeTab, onTabChange, currentUser, isImpersonating, o
                             ? 'bg-orange-500/10 border-orange-500/50 text-orange-600'
                             : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700'
                     }`}
-                    title="סנכרן נתונים מהענן"
+                    title={tr("סנכרן נתונים מהענן")}
                 >
                     <RefreshCcw size={14} className={isSyncing ? 'animate-spin' : 'group-hover:rotate-180 transition-transform duration-500'} />
                     <span className="mr-1.5 hidden sm:inline">
-                        {isSyncing ? `${syncProgress}%` : 'סנכרן מהענן'}
+                        {isSyncing ? `${syncProgress}%` : tr("סנכרן מהענן")}
                     </span>
                 </button>
 
                 <button
                     onClick={onLogout}
                     className="group flex items-center justify-center w-9 h-9 rounded-xl transition-all bg-white border border-slate-200 text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 shadow-sm"
-                    title={isImpersonating ? 'חזור לסופר אדמין' : 'התנתק'}
+                    title={isImpersonating ? tr("חזור לסופר אדמין") : tr("התנתק")}
                 >
                     {isImpersonating ? <Reply size={16} /> : <LogOut size={14} />}
                 </button>

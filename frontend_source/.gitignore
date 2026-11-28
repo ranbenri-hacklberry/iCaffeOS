@@ -42,3 +42,7 @@ encrypted_music_output/
 *.mjs
 desert_language.env
 scripts/grok_*.py
+
+# any local env files (keep examples tracked)
+.env*
+!.env.example

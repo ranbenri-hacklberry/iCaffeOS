@@ -1,0 +1,200 @@
+2199	Songs	الأغاني
+2200	Unknown artist	فنان غير معروف
+2201	PNG, JPG up to 10MB	PNG، JPG حتى 10MB
+2202	Invoice	فاتورة
+2203	Order #	طلب #
+2204	Download	تنزيل
+2205	Playlists	قوائم التشغيل
+2206	Pause	إيقاف مؤقت
+2207	Play	تشغيل
+2208	Next song	الأغنية التالية
+2209	Now playing	قيد التشغيل الآن
+2210	Error creating the image	خطأ في إنشاء الصورة
+2211	Error creating the video	خطأ في إنشاء الفيديو
+2212	Error confirming payment	خطأ في تأكيد الدفع
+2213	Item deleted!	تم حذف الصنف بنجاح!
+2214	Refresh data	تحديث البيانات
+2215	Found	تم العثور على
+2216	Wrong code or no manager permission	رمز خاطئ أو لا توجد صلاحية مدير
+2217	Download complete!	اكتمل التنزيل!
+2218	Search error	خطأ في البحث
+2219	Playlist •	قائمة تشغيل •
+2220	• Playlist	• قائمة تشغيل
+2221	Show songs	عرض الأغاني
+2222	Error updating the song: {0}	خطأ في تحديث الأغنية: {0}
+2223	Song name	اسم الأغنية
+2224	Artist name	اسم الفنان
+2225	Manager code	رمز المدير
+2226	New chat	محادثة جديدة
+2227	Self pickup	استلام ذاتي
+2228	Continue to choose courier	المتابعة لاختيار المندوب
+2229	Creating...	جارٍ الإنشاء...
+2230	Please choose an image file only	يرجى اختيار ملف صورة فقط
+2231	Image must be smaller than 10MB	يجب أن يكون حجم الصورة أقل من 10MB
+2232	Please enter a video description	يرجى إدخال وصف للفيديو
+2233	Video failed	فشل الفيديو
+2234	units left today	وحدات متبقية اليوم
+2235	Video description	وصف الفيديو
+2236	Describe the video you want to create... (e.g.: 'a funny cat playing with a ball of yarn')	صف الفيديو الذي تريد إنشاءه... (مثال: 'قطة مضحكة تلعب بكرة صوف')
+2237	/500 characters	/500 حرف
+2238	Opening image (optional)	صورة البداية (اختياري)
+2239	Closing image (optional)	صورة النهاية (اختياري)
+2240	Creating video...	جارٍ إنشاء الفيديو...
+2241	Create video ✨	إنشاء فيديو ✨
+2242	The video is ready! 🎉	الفيديو جاهز! 🎉
+2243	Your video was created successfully	تم إنشاء الفيديو بنجاح
+2244	Download video	تنزيل الفيديو
+2245	Create another video	إنشاء فيديو آخر
+2246	left	متبقية
+2247	units today	وحدات اليوم
+2248	⚡ Fast	⚡ سريع
+2249	Create a video within minutes	إنشاء فيديو خلال دقائق
+2250	🎨 High quality	🎨 جودة عالية
+2251	High resolution, professional quality	دقة عالية وجودة احترافية
+2252	✨ Simple	✨ بسيط
+2253	Just describe what you want and we'll handle the rest	فقط صف ما تريد ونحن نتولى الباقي
+2254	No access	لا توجد صلاحية
+2255	You don't have delivery driver permissions.	ليست لديك صلاحيات سائق توصيل.
+2256	Pickup from picker	الاستلام من المجهّز
+2257	On the way to destination	في الطريق إلى الوجهة
+2258	For pickup	للاستلام
+2259	On the way	في الطريق
+2260	Payment updated!	تم تحديث الدفع بنجاح!
+2261	Error canceling the approval	خطأ في إلغاء الموافقة
+2262	Payment confirmation approved!	تمت الموافقة على تأكيد الدفع!
+2263	Payment confirmation rejected	تم رفض تأكيد الدفع
+2264	Smart workflow management	إدارة ذكية لسير العمل
+2265	New online	جديد أونلاين
+2266	Turn off notifications	إيقاف الإشعارات
+2267	Turn on notifications	تفعيل الإشعارات
+2268	The order was archived	تم نقل الطلب إلى الأرشيف
+2269	Uploading image...	جارٍ رفع الصورة...
+2270	Preparing the file for processing	جارٍ تجهيز الملف للمعالجة
+2271	Analyzing invoice...	جارٍ تحليل الفاتورة...
+2272	AI is scanning the document	الذكاء الاصطناعي يمسح المستند
+2273	Identifying items...	جارٍ التعرّف على الأصناف...
+2274	Looking for product names	جارٍ البحث عن أسماء المنتجات
+2275	Checking quantities...	جارٍ فحص الكميات...
+2276	Matching units of measure	جارٍ مطابقة وحدات القياس
+2277	Fetching the invoice!	جارٍ جلب الفاتورة!
+2278	One more second...	ثانية واحدة...
+2279	We're processing your data...	جارٍ معالجة بياناتك...
+2280	Receipt approved!	تمت الموافقة على الاستلام!
+2281	Stock updated and the order was closed.	تم تحديث المخزون وإغلاق الطلب بنجاح.
+2282	An error occurred processing the receipt. Please try again.	حدث خطأ أثناء معالجة الاستلام. يرجى المحاولة مجددًا.
+2283	Error deleting the order	خطأ في حذف الطلب
+2284	Unidentified supplier	مورّد غير معروف
+2285	⚠️ No recognized items to update. The system couldn't identify or create inventory items.	⚠️ لم يتم العثور على أصناف معروفة للتحديث. لم يتمكن النظام من التعرّف على أصناف المخزون أو إنشائها.
+2286	Receipt recorded!	تم تسجيل الاستلام بنجاح!
+2287	{0} items updated in inventory.{1}	تم تحديث {0} أصناف في المخزون.{1}
+2288	Scan error:	خطأ في المسح:
+2289	Business ID mismatch. Update blocked for security reasons.	معرّف المصلحة غير مطابق. تم حظر التحديث لأسباب أمنية.
+2290	Error: business ID missing. Please sign in again.	خطأ: معرّف المصلحة مفقود. يرجى تسجيل الدخول مجددًا.
+2291	Update failed: no matching record found or no permission to update (RLS).	فشل التحديث: لم يتم العثور على سجل مطابق أو لا توجد صلاحية للتحديث (RLS).
+2292	"{0}" was removed from prepared-dish stock.	تمت إزالة "{0}" من مخزون الأطباق الجاهزة.
+2293	"{0}" was removed from inventory.	تمت إزالة "{0}" من المخزون.
+2294	Error deleting the item:	خطأ في حذف الصنف:
+2295	Raw material suppliers	مورّدو المواد الخام
+2296	Delivery today!	توريد اليوم!
+2297	Products & dishes	إدارة المنتجات والأطباق
+2298	Prepared dishes stock	مخزون الأطباق الجاهزة
+2299	Manage stock available for tablet orders	إدارة المخزون المتاح للطلب عبر الجهاز اللوحي
+2300	No prepared products	لا توجد منتجات جاهزة
+2301	Shortage report	تقرير النواقص
+2302	Choose a supplier or "Dish stock" from the list	اختر مورّدًا أو "مخزون الأطباق" من القائمة
+2303	to view and update inventory items	لعرض أصناف المخزون وتحديثها
+2304	No dishes for stock tracking	لا توجد أطباق لمتابعة المخزون
+2305	No items to prep	لا توجد أصناف للتحضير
+2306	Choose a category above	يجب اختيار فئة في الأعلى
+2307	Choose a department to view and update its inventory items.	اختر قسمًا لعرض أصناف مخزونه وتحديثها.
+2308	kg	كغ
+2309	g	غ
+2310	Up to date	محدّث
+2311	Current stock	المخزون الحالي
+2312	Count & report	الجرد والإبلاغ
+2313	Document details	تفاصيل المستند
+2314	Type	النوع
+2315	Delivery note	إشعار تسليم
+2316	No.	رقم
+2317	Date	التاريخ
+2318	new)	جديدة)
+2319	Invoice view	عرض الفاتورة
+2320	Enlarge	تكبير
+2321	Deliveries on the way (	شحنات في الطريق (
+2322	Scan	مسح
+2323	No deliveries	لا توجد شحنات
+2324	Cancel receipt	إلغاء الاستلام
+2325	Are you sure you want to leave? The captured data will be saved as a draft.	هل أنت متأكد من الخروج؟ ستُحفظ البيانات المُدخلة كمسودة.
+2326	Leave	خروج
+2327	Back to deliveries	العودة لقائمة الشحنات
+2328	Triple-Check - goods receipt	Triple-Check - استلام البضاعة
+2329	Items from the invoice	أصناف من الفاتورة
+2330	New	جديدة
+2331	Lines	أسطر
+2332	Ordered	المطلوب
+2333	Actual	الفعلي
+2334	Updating stock...	جارٍ تحديث المخزون...
+2335	Confirm & update stock	تأكيد وتحديث المخزون
+2336	Oops! Something went wrong	عذرًا! حدث خطأ ما
+2337	The system didn't recognize the AI model. Contact support.	لم يتعرّف النظام على نموذج الذكاء الاصطناعي. تواصل مع الدعم.
+2338	Try again	محاولة أخرى
+2339	Back to start	العودة للبداية
+2340	Choose a delivery to handle	اختر شحنة للمعالجة
+2341	or tap "Scan" to start a new receipt	أو اضغط "مسح" لبدء استلام جديد
+2342	Delete order	حذف الطلب
+2343	Confirm & complete	تأكيد وإتمام
+2344	Enlarged invoice	فاتورة مكبّرة
+2345	Delete inventory item: {0}	حذف صنف من المخزون: {0}
+2346	Confirm deletion	تأكيد الحذف
+2347	Orders in progress (	طلبات قيد التحضير (
+2348	No orders in progress...	لا توجد طلبات قيد التحضير...
+2349	Ready for pickup (	جاهزة للاستلام (
+2350	Kitchen screen	شاشة المطبخ
+2351	Order placed! {0}	تم تنفيذ الطلب بنجاح! {0}
+2352	Error creating order:	خطأ في إنشاء الطلب:
+2353	Please sign in...	يرجى تسجيل الدخول...
+2354	Main register	الصندوق الرئيسي
+2355	Loading menu...	جارٍ تحميل القائمة...
+2356	No options for this item	لا توجد خيارات لهذا الصنف
+2357	(served)	(قُدّم)
+2358	Handoff	التسليم
+2359	Partial serve - order #	تقديم جزئي - طلب #
+2360	Amount due	المبلغ للدفع
+2361	Customer name (optional)	اسم الزبون (اختياري)
+2362	Phone number (for SMS)	رقم الهاتف (لـ SMS)
+2363	Your order	طلبك
+2364	Add items from the menu on the left	أضف أصنافًا من القائمة على اليسار
+2365	Rest of the meal	تكملة الوجبة
+2366	{0} hours {1} minutes	{0} ساعات {1} دقائق
+2367	{0} minutes	{0} دقائق
+2368	Album	ألبوم
+2369	Add album to queue	إضافة الألبوم إلى قائمة الانتظار
+2370	No songs on this album	لا توجد أغانٍ في هذا الألبوم
+2371	Waiting for a disc...	بانتظار القرص...
+2372	Insert a physical disc into the drive connected to the unit. The system will read the TOC and attach metadata automatically.	أدخل قرصًا فعليًا في المشغّل المتصل بالوحدة. سيتعرّف النظام على الـTOC ويربط البيانات الوصفية تلقائيًا.
+2373	Scan drive now	مسح المشغّل الآن
+2374	Continue to proof of ownership	المتابعة إلى إثبات الملكية
+2375	Photograph the physical disc	صوّر القرص الفعلي
+2376	For legal compliance, you need to document that you own the physical disc. The photo is kept in the system's internal archive.	للامتثال القانوني، يجب توثيق أن القرص الفعلي بملكيتك. ستُحفظ الصورة في الأرشيف الداخلي للنظام.
+2377	Retake	إعادة التصوير
+2378	Confirm and continue to legal declaration	تأكيد والمتابعة إلى الإقرار القانوني
+2379	Lawful use declaration	إقرار الاستخدام القانوني
+2380	1. I hereby declare that the physical disc shown in the photo is my lawful property.	1. أقرّ بأن القرص الفعلي الظاهر في الصورة ملكي القانوني.
+2381	2. Ripping is done for personal backup (Fair Use) within the licensed business only.	2. يتم النسخ (Ripping) لأغراض النسخ الاحتياطي الشخصي (Fair Use) للاستخدام داخل المصلحة المرخّصة فقط.
+2382	3. I understand that distributing the digital copies outside the rantunes system infringes copyright.	3. أعلم أن توزيع النسخ الرقمية خارج نظام rantunes يُعد انتهاكًا لحقوق النشر.
+2383	4. If ownership of the physical disc is transferred, I undertake to remove the digital copy from the system.	4. في حال نقل ملكية القرص الفعلي لشخص آخر، أتعهد بإزالة النسخة الرقمية من النظام.
+2384	5. The system stores a unique "Album Token" identifying the specific disc to prevent duplicate copies.	5. يحتفظ النظام بـ"Album Token" فريد يعرّف القرص المحدد لمنع النسخ المكرر.
+2385	I accept the terms and undertake to act according to the law	أوافق على الشروط وأتعهد بالعمل وفق القانون
+2386	Running Hi-Res import...	جارٍ تنفيذ Import Hi-Res...
+2387	Start ripping now	بدء النسخ الآن
+2388	RANTUNES disc	قرص RANTUNES
+2389	External SSD	SSD خارجي
+2390	Other disks	أقراص أخرى
+2391	Shared music	موسيقى مشتركة
+2392	Local music	موسيقى محلية
+2393	Starting...	جارٍ البدء...
+2394	Scan music library	مسح مكتبة الموسيقى
+2395	How do I find the path?	كيف أجد المسار؟
+2396	Open Finder	افتح Finder
+2397	Go to the music folder on the external disk	انتقل إلى مجلد الموسيقى في القرص الخارجي
+2398	Click	اضغط

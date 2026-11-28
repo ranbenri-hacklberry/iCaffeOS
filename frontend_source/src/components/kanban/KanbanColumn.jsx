@@ -9,6 +9,7 @@ import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import DraggableOrderCard from '@/components/kanban/DraggableOrderCard';
 import { motion } from 'framer-motion';
 import { RefreshCw } from 'lucide-react';
+import { tr } from '@/lib/i18n/tr';
 
 // Column styling by status
 const COLUMN_STYLES = {
@@ -16,37 +17,37 @@ const COLUMN_STYLES = {
         bg: 'bg-gradient-to-b from-emerald-50 to-white',
         border: 'border-emerald-100',
         badge: 'bg-emerald-500 text-white shadow-sm shadow-emerald-200',
-        title: 'חדש'
+        title: tr("חדש")
     },
     pending: {
         bg: 'bg-gradient-to-b from-blue-50 to-white',
         border: 'border-blue-100',
         badge: 'bg-blue-500 text-white shadow-sm shadow-blue-200',
-        title: 'בטיפול'
+        title: tr("בטיפול")
     },
     in_prep: {
         bg: 'bg-gradient-to-b from-amber-50 to-white',
         border: 'border-amber-100',
         badge: 'bg-amber-500 text-white shadow-sm shadow-amber-200',
-        title: 'בהכנה'
+        title: tr("בהכנה")
     },
     ready: {
         bg: 'bg-gradient-to-b from-orange-50 to-white',
         border: 'border-orange-100',
         badge: 'bg-orange-500 text-white shadow-sm shadow-orange-200',
-        title: 'מוכן'
+        title: tr("מוכן")
     },
     shipped: {
         bg: 'bg-gradient-to-b from-purple-50 to-white',
         border: 'border-purple-100',
         badge: 'bg-purple-500 text-white shadow-sm shadow-purple-200',
-        title: 'נשלח'
+        title: tr("נשלח")
     },
     delivered: {
         bg: 'bg-gradient-to-b from-slate-50 to-white',
         border: 'border-slate-200',
         badge: 'bg-slate-600 text-white shadow-sm shadow-slate-200',
-        title: 'נמסר'
+        title: tr("נמסר")
     }
 };
 
@@ -106,7 +107,7 @@ export function KanbanColumn({
                     <SortableContext items={orderIds} strategy={verticalListSortingStrategy}>
                         {orders.length === 0 ? (
                             <div className="flex items-center justify-center h-32 text-gray-400 text-sm italic w-full">
-                                אין הזמנות
+                                {tr("אין הזמנות")}
                             </div>
                         ) : (
                             orders.map(order => (

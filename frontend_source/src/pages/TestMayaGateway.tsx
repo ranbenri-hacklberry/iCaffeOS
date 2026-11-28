@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { MayaAuthProvider, useMayaAuth } from '../context/MayaAuthContext';
 import MayaGateway from '../components/maya/MayaGatewayComplete';
+import { uiLocale } from '@/lib/i18n/tr';
 
 // Component פנימי שיש לו גישה ל-MayaAuth
 const TestPageContent: React.FC = () => {
@@ -47,7 +48,7 @@ const TestPageContent: React.FC = () => {
   }, [mayaAuth.isClockedIn, mayaAuth.currentRole]);
 
   const addLog = (message: string) => {
-    const timestamp = new Date().toLocaleTimeString('he-IL');
+    const timestamp = new Date().toLocaleTimeString(uiLocale());
     setLogs(prev => [`[${timestamp}] ${message}`, ...prev].slice(0, 50));
   };
 

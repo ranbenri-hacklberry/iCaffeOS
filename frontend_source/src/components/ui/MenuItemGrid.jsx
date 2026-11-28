@@ -2,13 +2,14 @@ import React from 'react';
 import Button from '@/components/ui/Button';
 import Image from '@/components/AppImage';
 import Icon from '@/components/AppIcon';
+import { tr, uiLocale, uiDir } from '@/lib/i18n/tr';
 
 const MenuItemGrid = ({ filteredItems = [], onAddToCart }) => {
   const defaultMenuItems = [
     {
       id: 1,
       name: 'המבורגר קלאסי',
-      description: 'המבורגר בקר עסיסי עם ירקות טריים',
+      description: tr("המבורגר בקר עסיסי עם ירקות טריים"),
       price: 45,
       category: 'burgers',
       image: '/assets/images/burger-classic.jpg',
@@ -17,7 +18,7 @@ const MenuItemGrid = ({ filteredItems = [], onAddToCart }) => {
     {
       id: 2,
       name: 'פיצה מרגריטה',
-      description: 'פיצה איטלקית עם עגבניות ובזיליקום',
+      description: tr("פיצה איטלקית עם עגבניות ובזיליקום"),
       price: 38,
       category: 'pizza',
       image: '/assets/images/pizza-margherita.jpg',
@@ -26,7 +27,7 @@ const MenuItemGrid = ({ filteredItems = [], onAddToCart }) => {
     {
       id: 3,
       name: 'סלט קיסר',
-      description: 'סלט עלים ירוקים עם רוטב קיסר',
+      description: tr("סלט עלים ירוקים עם רוטב קיסר"),
       price: 32,
       category: 'salads',
       image: '/assets/images/caesar-salad.jpg',
@@ -35,7 +36,7 @@ const MenuItemGrid = ({ filteredItems = [], onAddToCart }) => {
     {
       id: 4,
       name: 'קוקה קולה',
-      description: 'משקה קל קר ומרענן',
+      description: tr("משקה קל קר ומרענן"),
       price: 12,
       category: 'drinks',
       image: '/assets/images/coca-cola.jpg',
@@ -44,7 +45,7 @@ const MenuItemGrid = ({ filteredItems = [], onAddToCart }) => {
     {
       id: 5,
       name: 'עוגת שוקולד',
-      description: 'עוגת שוקולד עשירה וטעימה',
+      description: tr("עוגת שוקולד עשירה וטעימה"),
       price: 28,
       category: 'desserts',
       image: '/assets/images/chocolate-cake.jpg',
@@ -53,7 +54,7 @@ const MenuItemGrid = ({ filteredItems = [], onAddToCart }) => {
     {
       id: 6,
       name: 'המבורגר צ\'יזבורגר',
-      description: 'המבורגר עם גבינה צהובה מותכת',
+      description: tr("המבורגר עם גבינה צהובה מותכת"),
       price: 48,
       category: 'burgers',
       image: '/assets/images/cheeseburger.jpg',
@@ -70,7 +71,7 @@ const MenuItemGrid = ({ filteredItems = [], onAddToCart }) => {
   };
 
   const formatPrice = (price) => {
-    return new Intl.NumberFormat('he-IL', {
+    return new Intl.NumberFormat(uiLocale(), {
       style: 'currency',
       currency: 'ILS',
       minimumFractionDigits: 0
@@ -99,20 +100,20 @@ const MenuItemGrid = ({ filteredItems = [], onAddToCart }) => {
               {!item?.available && (
                 <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                   <span className="text-white font-semibold bg-error px-3 py-1 rounded-kiosk-sm">
-                    לא זמין
+                    {tr("לא זמין")}
                   </span>
                 </div>
               )}
             </div>
 
             {/* Item Details */}
-            <div className="p-4" dir="rtl">
+            <div className="p-4" dir={uiDir()}>
               <div className="mb-3">
                 <h3 className="font-semibold text-lg text-card-foreground mb-1">
                   {item?.name}
                 </h3>
                 <p className="text-sm text-muted-foreground line-clamp-2">
-                  {item?.description}
+                  {tr(item?.description)}
                 </p>
               </div>
 
@@ -134,7 +135,7 @@ const MenuItemGrid = ({ filteredItems = [], onAddToCart }) => {
                   iconSize={16}
                   onClick={() => handleAddToCart(item)}
                 >
-                  הוסף
+                  {tr("הוסף")}
                 </Button>
               </div>
             </div>
@@ -145,10 +146,10 @@ const MenuItemGrid = ({ filteredItems = [], onAddToCart }) => {
         <div className="text-center py-12">
           <Icon name="Search" size={48} color="var(--color-muted-foreground)" className="mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-muted-foreground mb-2">
-            לא נמצאו פריטים
+            {tr("לא נמצאו פריטים")}
           </h3>
           <p className="text-muted-foreground">
-            נסה לבחור קטגוריה אחרת
+            {tr("נסה לבחור קטגוריה אחרת")}
           </p>
         </div>
       )}

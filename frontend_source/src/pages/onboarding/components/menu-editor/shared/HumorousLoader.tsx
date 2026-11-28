@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useOnboardingStore } from '@/pages/onboarding/store/useOnboardingStore';
+import { tr } from '@/lib/i18n/tr';
 
 interface HumorousLoaderProps {
     variant?: 'full' | 'mini';
@@ -10,7 +11,7 @@ const HumorousLoader = ({ variant = 'full' }: HumorousLoaderProps) => {
     const [msgIndex, setMsgIndex] = useState(0);
     const [percent, setPercent] = useState(0);
 
-    const isNursery = businessContext?.toLowerCase().includes('nursery') || businessContext?.toLowerCase().includes('משתלה');
+    const isNursery = businessContext?.toLowerCase().includes('nursery') || businessContext?.toLowerCase().includes(tr("משתלה"));
 
     const COFFEE_MESSAGES = [
         "מנתח את מבנה המשקה...", "בוחר זווית צילום...", "מחשב מרקם קצף...", "מגדיר תאורה רכה...",
@@ -64,7 +65,7 @@ const HumorousLoader = ({ variant = 'full' }: HumorousLoaderProps) => {
                 </div>
 
                 <p className="mt-4 text-xs font-bold text-slate-700 dir-rtl leading-relaxed px-2 min-h-[2.5rem] flex items-center justify-center">
-                    {activeMessages[msgIndex]}
+                    {tr(activeMessages[msgIndex])}
                 </p>
             </div>
         );
@@ -78,7 +79,7 @@ const HumorousLoader = ({ variant = 'full' }: HumorousLoaderProps) => {
                 <div className="space-y-2">
                     <span className="text-xs font-black text-indigo-500 uppercase tracking-[0.3em] animate-pulse block">Gemini 3 Pro Processing</span>
                     <h4 className="text-lg font-black text-slate-900 bg-white/80 p-4 rounded-xl border border-indigo-50 shadow-sm min-h-[4.5rem] flex items-center justify-center leading-tight">
-                        {activeMessages[msgIndex]}
+                        {tr(activeMessages[msgIndex])}
                     </h4>
                 </div>
 

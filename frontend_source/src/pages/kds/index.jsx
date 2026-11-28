@@ -43,13 +43,13 @@ class KDSErrorBoundary extends React.Component {
         <div className="h-screen w-screen bg-gray-900 flex items-center justify-center p-4 font-heebo">
           <div className="bg-slate-50 w-full max-w-md rounded-[24px] overflow-hidden shadow-2xl flex flex-col items-center justify-center p-8 text-center">
             <AlertTriangle size={48} className="text-red-500 mb-4" />
-            <h2 className="text-2xl font-black text-slate-800 mb-2">שגיאה במסך מטבח</h2>
-            <p className="text-slate-600 mb-6">אירעה שגיאה בלתי צפויה. אנא רענן את הדף.</p>
+            <h2 className="text-2xl font-black text-slate-800 mb-2">{tr("שגיאה במסך מטבח")}</h2>
+            <p className="text-slate-600 mb-6">{tr("אירעה שגיאה בלתי צפויה. אנא רענן את הדף.")}</p>
             <button
               onClick={() => window.location.reload()}
               className="px-6 py-3 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition"
             >
-              רענן דף
+              {tr("רענן דף")}
             </button>
           </div>
         </div>
@@ -387,6 +387,7 @@ const KDSScrollContainer = ({
 
 import UnifiedHeader from '@/components/UnifiedHeader';
 import MiniMusicPlayer from '@/components/music/MiniMusicPlayer';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const Header = ({
   onRefresh, isLoading, lastUpdated, onUndoLastAction, canUndo,
@@ -416,7 +417,7 @@ const Header = ({
             onClick={onRefresh}
             disabled={isLoading}
             className={`w-10 h-10 rounded-2xl flex items-center justify-center transition-all bg-white border border-slate-200 active:scale-95 shadow-sm bg-white ${isLoading ? 'text-blue-400 bg-blue-50' : 'text-slate-400 hover:text-blue-600 hover:bg-slate-50'}`}
-            title="רענן הזמנות"
+            title={tr("רענן הזמנות")}
           >
             <RefreshCw size={18} className={isLoading ? 'animate-spin' : ''} />
           </button>
@@ -425,7 +426,7 @@ const Header = ({
       headerTabs={[
         {
           id: 'active',
-          label: 'פעיל',
+          label: tr("פעיל"),
           icon: <LayoutGrid size={16} />,
           isActive: viewMode === 'active',
           onClick: () => setViewMode('active'),
@@ -433,7 +434,7 @@ const Header = ({
         },
         {
           id: 'history',
-          label: 'היסטוריה',
+          label: tr("היסטוריה"),
           icon: <History size={16} />,
           isActive: viewMode === 'history',
           onClick: () => setViewMode('history'),
@@ -445,14 +446,14 @@ const Header = ({
           <div className="relative group shrink-0 h-9 md:h-10">
             <button className="flex items-center gap-2 px-3 md:px-4 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-700 hover:text-slate-900 font-bold transition-all h-full text-xs md:text-sm shadow-sm justify-between">
               <span>
-                {stationView === 'Checker' ? 'צ׳קר' :
-                 stationView === 'Kitchen' ? 'מטבח' :
-                 stationView === 'Bar' ? 'בר' : stationView}
+                {stationView === 'Checker' ? tr("צ׳קר") :
+                 stationView === 'Kitchen' ? tr("מטבח") :
+                 stationView === 'Bar' ? tr("בר") : stationView}
               </span>
               <ChevronDown size={14} className="text-slate-400 group-hover:text-slate-600 transition-colors" />
             </button>
             <div className="absolute top-full left-0 mt-1.5 w-36 bg-white border border-slate-200 rounded-2xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 overflow-hidden transform origin-top-left scale-95 group-hover:scale-100">
-              <div className="p-1 flex flex-col gap-0.5" dir="rtl">
+              <div className="p-1 flex flex-col gap-0.5" dir={uiDir()}>
                 {availableStations.map(station => (
                   <button key={station}
                     onClick={() => {
@@ -466,9 +467,9 @@ const Header = ({
                     }`}
                   >
                     <span>
-                      {station === 'Checker' ? 'צ׳קר' :
-                       station === 'Kitchen' ? 'מטבח' :
-                       station === 'Bar' ? 'בר' : station}
+                      {station === 'Checker' ? tr("צ׳קר") :
+                       station === 'Kitchen' ? tr("מטבח") :
+                       station === 'Bar' ? tr("בר") : station}
                     </span>
                     {stationView === station && <Check size={14} className="text-blue-600" />}
                   </button>
@@ -696,7 +697,7 @@ const KdsScreen = () => {
       const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(realOrderId);
       if (!isUUID) {
         console.error('❌ Invalid order ID for edit (not a UUID):', realOrderId, 'Full order:', order);
-        alert(`שגיאה: מזהה הזמנה לא תקין (${realOrderId}). נסה לרענן את הדף.`);
+        alert(tr("שגיאה: מזהה הזמנה לא תקין ({0}). נסה לרענן את הדף.", realOrderId));
         return;
       }
       localStorage.removeItem('currentCustomer');
@@ -716,7 +717,7 @@ const KdsScreen = () => {
   };
 
   return (
-    <div className="h-screen w-screen bg-slate-50 flex flex-col font-heebo overflow-hidden" dir="rtl">
+    <div className="h-screen w-screen bg-slate-50 flex flex-col font-heebo overflow-hidden" dir={uiDir()}>
       <style>{kdsStyles}</style>
 
 
@@ -797,7 +798,7 @@ const KdsScreen = () => {
                 <div className="h-[calc(100vh-50px)] md:h-[calc(100vh-65px)] flex flex-col w-full overflow-hidden bg-[#F8FAFC]">
                   <div className={stationView === 'Checker' ? 'h-1/2 w-full min-h-0' : 'h-full w-full min-h-0'}>
                     <KDSScrollContainer
-                      title={stationView === 'Checker' ? "בטיפול" : `${stationView} — בטיפול`}
+                      title={stationView === 'Checker' ? tr("בטיפול") : tr("{0} — בטיפול", stationView)}
                       orders={stationView === 'Checker' ? stationOrders : stationActiveOrders}
                       colorClass="border-b-4 border-slate-200 bg-[#F8FAFC]"
                       badgeClass="bg-white/90 border border-gray-200 text-slate-600"
@@ -839,7 +840,7 @@ const KdsScreen = () => {
                     {stationView === 'Checker' && (
                       <div className="h-1/2 w-full min-h-0 bg-white">
                         <KDSScrollContainer
-                          title="מוכן למסירה"
+                          title={tr("מוכן למסירה")}
                           orders={completedOrders}
                           colorClass="bg-white"
                           badgeClass="bg-green-100 border border-green-200 text-green-700"
@@ -940,7 +941,7 @@ const KdsScreen = () => {
                 {isHistoryLoading && (
                   <div className="flex items-center gap-2 text-orange-600 font-bold text-sm animate-pulse">
                     <RefreshCw size={14} className="animate-spin" />
-                    טוען היסטוריה...
+                    {tr("טוען היסטוריה...")}
                   </div>
                 )}
               </div>
@@ -974,7 +975,7 @@ const KdsScreen = () => {
                 {errorModal.details || 'Unknown Error'}
               </div>
               <div className="flex gap-3 mt-4">
-                <button onClick={() => setErrorModal(null)} className="flex-1 py-4 bg-gray-200 text-gray-800 rounded-xl font-bold text-xl hover:bg-gray-300 transition">ביטול</button>
+                <button onClick={() => setErrorModal(null)} className="flex-1 py-4 bg-gray-200 text-gray-800 rounded-xl font-bold text-xl hover:bg-gray-300 transition">{tr("ביטול")}</button>
                 <button onClick={errorModal.onRetry} disabled={isSendingSms} className="flex-1 py-4 bg-slate-900 text-white rounded-xl font-bold text-xl hover:bg-slate-800 transition flex items-center justify-center gap-2">
                   {isSendingSms ? <RefreshCw className="animate-spin" /> : <><RefreshCw />{errorModal.retryLabel}</>}
                 </button>

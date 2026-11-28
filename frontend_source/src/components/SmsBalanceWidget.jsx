@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { MessageSquare, ExternalLink } from 'lucide-react';
 import { getSmsBalance } from '@/services/smsService';
+import { tr, trJsx } from '@/lib/i18n/tr';
 
 const SmsBalanceWidget = ({ variant = 'dark', label = 'יתרת הודעות', compact = false }) => {
     const [balance, setBalance] = useState(null);
@@ -34,9 +35,7 @@ const SmsBalanceWidget = ({ variant = 'dark', label = 'יתרת הודעות', c
             }`}
         >
             <MessageSquare size={14} className={balance < 50 ? "text-red-400" : (light ? "text-emerald-600" : "text-emerald-400")} />
-            <span className="font-medium">
-                {label}: <span className={balance < 50 ? "text-red-500 font-bold" : (light ? "text-emerald-700 font-bold" : "text-emerald-400 font-bold")}>{balance !== null ? balance : '---'}</span>
-            </span>
+            <span className="font-medium">{trJsx("יתרת הודעות: {0}", <span className={balance < 50 ? "text-red-500 font-bold" : (light ? "text-emerald-700 font-bold" : "text-emerald-400 font-bold")}>{balance !== null ? balance : '---'}</span>)}</span>
             <ExternalLink size={12} className="opacity-50 group-hover:opacity-100 transition-opacity" />
         </a>
     );

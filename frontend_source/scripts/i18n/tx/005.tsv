@@ -1,0 +1,250 @@
+1000	Quantity (	الكمية (
+1001	g/ml	غ/مل
+1002	This add-on is selected automatically	تُختار هذه الإضافة تلقائيًا
+1003	Customer chooses manually	يختار الزبون يدويًا
+1004	Replaces a recipe item?	يستبدل مكوّنًا في الوصفة؟
+1005	Deducts the add-on's stock instead of the main ingredient	يُخصم من مخزون الإضافة بدلًا من المكوّن الرئيسي
+1006	Deducted in addition to the regular ingredients	يُخصم بالإضافة إلى المكونات العادية
+1007	No options in this group	لا توجد خيارات في هذه المجموعة
+1008	Inventory & recipe	إدارة المخزون والوصفة
+1009	Dish ingredients and costs	مكونات الطبق والتكاليف
+1010	Ingredients	المكونات
+1011	No ingredients set	لم تُحدد مكونات
+1012	Total weight/quantity	إجمالي الوزن/الكمية
+1013	Total cost	إجمالي التكلفة
+1014	Choose an inventory ingredient...	اختر مكوّنًا من المخزون...
+1015	(grams)	(غرام)
+1016	Add to recipe	إضافة إلى الوصفة
+1017	Inventory & prep	إدارة المخزون والتحضيرات
+1018	Set stock levels (Pars) and daily production	تحديد مستويات المخزون (Pars) والإنتاج اليومي
+1019	Prepared item	صنف محضّر مسبقًا (Prepared Item)
+1020	This product is made in advance (Grab & Go). Turn on to track stock and block sales when it runs out.	هذا المنتج يُحضَّر مسبقًا (Grab & Go). فعّل الخيار لتتبع المخزون ومنع البيع عند نفاده.
+1021	Prep type	نوع التحضير
+1022	Fixed production	إنتاج ثابت (Production)
+1023	Top up to Par	الإكمال حتى Par (Completion)
+1024	The kitchen team will be asked to make a fixed quantity every day (e.g. make 20 fresh bottles).	سيُطلب من فريق المطبخ إنتاج كمية ثابتة كل يوم (مثال: حضّر 20 زجاجة طازجة).
+1025	The kitchen team will be asked to top up the shelf to the par level.	سيُطلب من فريق المطبخ إكمال الرف حتى مستوى المخزون (Par Level).
+1026	Daily target quantities (Pars)	الكميات المستهدفة اليومية (Pars)
+1027	Target quantity	الكمية المستهدفة
+1028	Sunday	الأحد
+1029	Monday	الاثنين
+1030	Tuesday	الثلاثاء
+1031	Wednesday	الأربعاء
+1032	Thursday	الخميس
+1033	Friday	الجمعة
+1034	Saturday	السبت
+1035	Food	طعام
+1036	Drinks	مشروبات
+1037	Private group for this dish	مجموعة خاصة لهذا الطبق
+1038	-- Link to inventory --	-- ربط بالمخزون --
+1039	Add new add-on	إضافة خيار جديد
+1040	Add-on name...	اسم الإضافة...
+1041	Add +	إضافة +
+1042	Create new add-on group	إنشاء مجموعة إضافات جديدة
+1043	Create a new group for this dish	إنشاء مجموعة جديدة لهذا الطبق
+1044	Group name (e.g.: pizza toppings)	اسم المجموعة (مثال: إضافات البيتزا)
+1045	No add-ons for this dish	لا توجد إضافات لهذا الطبق
+1046	Tap the button below to create the first group	اضغط على الزر بالأسفل لإنشاء أول مجموعة
+1047	Create a new add-on list	إنشاء قائمة إضافات جديدة
+1048	Add add-ons to the group	إضافة خيارات إلى المجموعة
+1049	Group name (required)...	اسم المجموعة (إلزامي)...
+1050	Search add-on...	ابحث عن إضافة...
+1051	No add-ons found.	لم يتم العثور على إضافات.
+1052	Changes saved!	تم حفظ التغييرات بنجاح!
+1053	Missing item	صنف ناقص
+1054	{0} days and {1} hours	{0} أيام و{1} ساعات
+1055	{0} hours	{0} ساعات
+1056	Manage item: {0}	إدارة الصنف: {0}
+1057	In	بعد
+1058	Swap milk type	تغيير نوع الحليب
+1059	Change size/shot	تغيير الحجم/الشوت
+1060	Milk on the side	الحليب جانبًا
+1061	Deconstructed (coffee + milk)	مفكك (قهوة + حليب)
+1062	Foam control	التحكم بالرغوة
+1063	Water/milk ratio	نسبة الماء/الحليب
+1064	Extra hot	سخونة إضافية
+1065	Available options	الخيارات المتاحة
+1066	No special options set.	لم تُحدد خيارات خاصة.
+1067	Plant milk surcharge:	رسوم إضافية لحليب نباتي:
+1068	Custom options	خيارات مخصصة
+1069	Tap to turn on/off	اضغط للتشغيل/الإيقاف
+1070	Plant milk surcharge (₪)	رسوم إضافية لحليب نباتي (₪)
+1071	Add option to	إضافة خيار إلى
+1072	Search or type a new name...	ابحث أو اكتب اسمًا جديدًا...
+1073	+ Create new: "	+ إنشاء جديد: "
+1074	Availability	التوفر
+1075	Yes	نعم
+1076	No	لا
+1077	ID #	المعرّف #
+1078	← Back	← رجوع
+1079	Quick edit	تحرير سريع
+1080	Item name	اسم الصنف
+1081	Status/availability	الحالة/التوفر
+1082	Available add-ons	الإضافات المتاحة
+1083	💳 Credit	💳 بطاقة ائتمان
+1084	📱 Bit	📱 Bit
+1085	📦 PayBox	📦 PayBox
+1086	🏦 Transfer	🏦 تحويل
+1087	🥗 Cibus	🥗 Cibus
+1088	Error loading sales and orders data	خطأ في تحميل بيانات المبيعات والطلبات
+1089	vs. last {0}	مقارنة بيوم {0} الماضي
+1090	vs. previous period	مقارنة بالفترة السابقة
+1091	Up to today at {0}	حتى اليوم الساعة {0}
+1092	Up to {0} {1}	حتى يوم {0} {1}
+1093	Up to the {0} at {1}	حتى {0} الساعة {1}
+1094	Up to day {0} of the month	حتى يوم {0} من الشهر
+1095	Last week ({0} - {1})	الأسبوع الماضي ({0} - {1})
+1096	Last month ({0})	الشهر الماضي ({0})
+1097	Loading status...	جارٍ تحميل الحالة...
+1098	Sent successfully{0}	تم الإرسال بنجاح{0}
+1099	Offline - message queued on the local network	بدون اتصال - الرسالة بالانتظار في الشبكة المحلية
+1100	Failed: {0}	فشل: {0}
+1101	Waiting for the order to finish	بانتظار إنهاء الطلب
+1102	Walk-in customer	زبون عابر
+1103	👤 No phone	👤 بدون هاتف
+1104	min prep	دقيقة تحضير
+1105	Unknown item	صنف غير معروف
+1106	📝 Note:	📝 ملاحظة:
+1107	Customer SMS status:	حالة رسالة الزبون:
+1108	Loading SMS status...	جارٍ تحميل حالة الرسالة...
+1109	Updating from server...	جارٍ التحديث من الخادم...
+1110	Anonymous guest (kiosk/tablet order)	ضيف مجهول (طلب من الكشك/الجهاز اللوحي)
+1111	The customer didn't enter a phone number, so no SMS was sent.	لم يُدخل الزبون رقم هاتف، لذلك لم تُرسل رسالة.
+1112	SMS sent successfully!	تم إرسال الرسالة بنجاح!
+1113	Sent successfully at	أُرسلت بنجاح الساعة
+1114	to	إلى الرقم
+1115	Offline mode (local node without internet)	وضع عدم الاتصال (عقدة محلية بدون إنترنت)
+1116	No external network at the branch. The message is queued and will be sent automatically when the internet is back.	لا يوجد اتصال خارجي في الفرع. الرسالة بالانتظار وستُرسل تلقائيًا عند عودة الإنترنت.
+1117	Error sending SMS	خطأ في إرسال الرسالة
+1118	Sending failed. Reason:	فشل الإرسال. السبب:
+1119	Provider error	خطأ من المزوّد
+1120	The order is still being prepared	الطلب ما زال قيد التحضير
+1121	A ready SMS will be sent automatically once the order is marked complete in the kitchen.	ستُرسل رسالة الجاهزية تلقائيًا عند وضع علامة الاكتمال على الطلب في المطبخ.
+1122	No SMS logs found for number	لم يتم العثور على سجلات رسائل للرقم
+1123	for this order.	لهذا الطلب.
+1124	Call customer (	الاتصال بالزبون (
+1125	Today's sales	مبيعات اليوم
+1126	Previous day	اليوم السابق
+1127	Next day	اليوم التالي
+1128	Compared with the same day last week:	مقارنة بنفس اليوم في الأسبوع الماضي:
+1129	Orders & SMS data	بيانات الطلبات والرسائل
+1130	On the line	على الخط
+1131	SMS sent	رسائل SMS مرسلة
+1132	As of	حتى تاريخ
+1133	Sales by hour	المبيعات حسب الساعة
+1134	Average prep times by hour	متوسط أوقات التحضير حسب الساعة
+1135	{0} min	{0} د
+1136	completed	المكتملة
+1137	Now	الآن
+1138	Search by name or category	ابحث بالاسم أو الفئة
+1139	Clear search	مسح البحث
+1140	📸 KDS view	📸 عرض KDS
+1141	🛠️ Advanced diagnostics	🛠️ أدوات تشخيص متقدمة
+1142	Deep checks, simulations and loyalty system tests	فحوصات معمّقة ومحاكاة واختبار نظام الولاء
+1143	Simulate 10 orders	محاكاة 10 طلبات
+1144	Creates orders with loyalty points	ينشئ طلبات مع نقاط ولاء
+1145	Live E2E test	اختبار E2E مباشر
+1146	🚀 Run test	🚀 تشغيل الاختبار
+1147	System uptime	جاهزية النظام (Uptime)
+1148	* During business hours only	* خلال ساعات عمل المصلحة فقط
+1149	No connection history yet	لا يوجد سجل اتصال بعد
+1150	Refresh data 🔄	تحديث البيانات 🔄
+1151	Error saving task	خطأ في حفظ المهمة
+1152	Delete task	حذف المهمة
+1153	Are you sure you want to delete the task "{0}"?	هل أنت متأكد من حذف المهمة "{0}"؟
+1154	Error saving quantities	خطأ في حفظ الكميات
+1155	Error updating task status	خطأ في تحديث حالة المهمة
+1156	No tasks	لا توجد مهام
+1157	Add first task	إضافة أول مهمة
+1158	⏳ Pending today	⏳ بانتظار التنفيذ اليوم
+1159	From menu	من القائمة
+1160	Edit task	تحرير المهمة
+1161	Task name	اسم المهمة
+1162	Task name...	اسم المهمة...
+1163	Description / instructions (optional)	الوصف / التعليمات (اختياري)
+1164	Instructions, notes...	تعليمات التنفيذ، ملاحظات...
+1165	Can be done before closing	يمكن تنفيذها قبل الإغلاق
+1166	A task that can start while still open	مهمة يمكن بدؤها والمكان ما زال مفتوحًا
+1167	Days	أيام التنفيذ
+1168	Day	يوم التنفيذ
+1169	The task will appear on all selected days.	ستظهر المهمة في جميع الأيام المختارة.
+1170	The task will appear every {0}.	ستظهر المهمة كل يوم {0} من الأسبوع.
+1171	The task will appear on the first Sunday of each month (if Sunday is selected).	ستظهر المهمة في أول يوم أحد من كل شهر (إذا تم اختيار الأحد).
+1172	Create task	إنشاء مهمة
+1173	Dish prep task	مهمة تحضير طبق
+1174	This task was created automatically from the menu item settings.	أُنشئت هذه المهمة تلقائيًا من إعدادات الصنف في القائمة.
+1175	To edit it, open the item itself in menu management.	لتحريرها، افتح الصنف نفسه في إدارة القائمة.
+1176	Go to item	الانتقال إلى الصنف
+1177	Linked to a menu item	مرتبط بصنف في القائمة
+1178	Set how many units to prep each day	حدد عدد الوحدات للتحضير كل يوم
+1179	Notes / prep instructions	ملاحظات / تعليمات التحضير
+1180	Add notes for the team (e.g.: thaw in the morning...)	أضف ملاحظات للفريق (مثال: إذابة في الصباح...)
+1181	Sun–Thu: 5	أحد–خميس: 5
+1182	Every day: 10	كل يوم: 10
+1183	Go to menu item	الانتقال إلى الصنف في القائمة
+1184	Done today (tap to undo)	اكتملت اليوم (اضغط للإلغاء)
+1185	Mark as done	وضع علامة اكتمال
+1186	Save schedule changes	حفظ تغييرات الجدول
+1187	Pending	بالانتظار
+1188	Completed	مكتمل
+1189	Canceled	ملغى
+1190	Error loading orders	خطأ في تحميل الطلبات
+1191	Order status updated (Cloud Run)	تم تحديث حالة الطلب بنجاح (Cloud Run)
+1192	Fill in customer name and item summary	املأ اسم الزبون وملخص الأصناف
+1193	A manual order was created and sent to Cloud Run	تم إنشاء طلب يدوي وإرساله إلى Cloud Run
+1194	Error creating the order	خطأ في إنشاء الطلب
+1195	Orders / KDS	الطلبات / KDS
+1196	Order updates via the Cloud Run service	تحديثات الطلبات عبر خدمة Cloud Run
+1197	Activity	النشاط
+1198	Loading orders...	جارٍ تحميل الطلبات...
+1199	No orders match the current filter.	لا توجد طلبات للعرض في الفلتر الحالي.
+1200	Anonymous customer	زبون مجهول
+1201	Create manual order	إنشاء طلب يدوي
+1202	Customer name	اسم الزبون
+1203	Total (₪)	الإجمالي (₪)
+1204	Order details	تفاصيل الطلب
+1205	Create order in cloud	إنشاء الطلب في السحابة
+1206	Ordered:	المطلوب:
+1207	Actually received	المستلم فعليًا
+1208	Yesterday	أمس
+1209	{0} days ago	قبل {0} أيام
+1210	{0} · {1} {2}/{3}	{0} · يوم {1} {2}/{3}
+1211	Last week	الأسبوع الماضي
+1212	{0} weeks ago	قبل {0} أسابيع
+1213	Error loading sales data. Check your network connection.	خطأ في تحميل بيانات المبيعات. تأكد من اتصال الشبكة.
+1214	📊 Sales report {0} ({1})\nTotal revenue: ₪{2}\nTotal orders: {3}\nAverage per order: ₪{4}\n\n💳 Payments breakdown:\n{5}\nOpen/unpaid: ₪{6}\n\nView the full report:\nhttp://{7}/data-manager-interface?tab=reports&week={8}	📊 تقرير المبيعات {0} ({1})\nإجمالي الإيرادات: ₪{2}\nإجمالي الطلبات: {3}\nمتوسط الطلب: ₪{4}\n\n💳 تفاصيل المقبوضات:\n{5}\nمفتوح/غير مدفوع: ₪{6}\n\nرابط التقرير الكامل:\nhttp://{7}/data-manager-interface?tab=reports&week={8}
+1215	Loading sales and preparing the report...	جارٍ تحميل المبيعات وتجهيز التقرير...
+1216	Error loading the report	خطأ في تحميل التقرير
+1217	Daily report	تقرير يومي
+1218	Weekly report	تقرير أسبوعي
+1219	Monthly report	تقرير شهري
+1220	Sales report -	تقرير المبيعات -
+1221	The coffee cart	عربة القهوة
+1222	Date range:	نطاق التاريخ:
+1223	Total monthly revenue	إجمالي الإيرادات الشهرية
+1224	Total daily revenue	إجمالي الإيرادات اليومية
+1225	Total weekly revenue	إجمالي الإيرادات الأسبوعية
+1226	Previous period	الفترة السابقة
+1227	Next period	الفترة التالية
+1228	Weekdays summary across the month	ملخص أيام الأسبوع على مدار الشهر
+1229	Day boundaries in Israel time (00:00–23:59)	حدود اليوم حسب توقيت إسرائيل (00:00–23:59)
+1230	Sales Sunday through Friday	المبيعات من الأحد إلى الجمعة
+1231	Total orders	إجمالي الطلبات
+1232	Transactions at registers and kiosk	المعاملات في الصناديق والكشك
+1233	Average order value (AOV)	متوسط قيمة الطلب (AOV)
+1234	Average basket per customer this day	متوسط السلة للزبون في هذا اليوم
+1235	Average basket per customer this month	متوسط السلة للزبون في هذا الشهر
+1236	Average basket per customer this week	متوسط السلة للزبون في هذا الأسبوع
+1237	Active dishes	أطباق نشطة
+1238	Total: ₪	الإجمالي: ₪
+1239	Total quantity	إجمالي الكمية
+1240	Total revenue	إجمالي الإيرادات
+1241	pcs | ₪	وحدة | ₪
+1242	Are you sure you want to delete this group?	هل أنت متأكد من حذف هذه المجموعة؟
+1243	Error loading recipe	خطأ في تحميل الوصفة
+1244	Category name...	اسم الفئة...
+1245	Ingredients & cost	المكونات والتكلفة
+1246	Ingredients • cost: ₪	المكونات • التكلفة: ₪
+1247	No ingredients	لا توجد مكونات
+1248	per unit	للوحدة
+1249	Unit (kg/liter)	وحدة (كغ/لتر)

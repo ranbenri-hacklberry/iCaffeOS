@@ -1,0 +1,200 @@
+2399	to copy the path	لنسخ المسار
+2400	Paste here	الصق هنا
+2401	Disks available on this computer	الأقراص المتاحة في الحاسوب
+2402	Music library path	مسار مكتبة الموسيقى
+2403	Quick paths	مسارات سريعة
+2404	Recommended folder structure:	بنية المجلدات المقترحة:
+2405	Scan complete!	اكتمل المسح!
+2406	Scan error	خطأ في المسح
+2407	artists,	فنانين،
+2408	albums,	ألبومات،
+2409	Scanning...	جارٍ المسح...
+2410	Start scan	بدء المسح
+2411	🗑️ Clean scan (deletes everything and starts over)	🗑️ مسح نظيف (يحذف كل شيء ويبدأ من جديد)
+2412	New playlist	قائمة تشغيل جديدة
+2413	Playlist builder	منشئ قوائم التشغيل
+2414	Playlist name	اسم قائمة التشغيل
+2415	E.g.: morning mix	مثال: مزيج الصباح
+2416	Maximum number of songs:	الحد الأقصى لعدد الأغاني:
+2417	Choose artists (optional - leave empty for all artists)	اختر فنانين (اختياري - اتركه فارغًا لكل الفنانين)
+2418	No artists to show	لا يوجد فنانون للعرض
+2419	Create playlist	إنشاء قائمة تشغيل
+2420	Library sync	مزامنة المكتبة
+2421	Move songs from local storage to the external disk	نقل الأغاني من التخزين المحلي إلى القرص الخارجي
+2422	Checking library gaps...	جارٍ فحص الفجوات في المكتبة...
+2423	Songs waiting to sync to the RANTUNES disk	أغانٍ بانتظار المزامنة مع قرص RANTUNES
+2424	Source: local storage (Staging)	المصدر: التخزين المحلي (Staging)
+2425	Target: RANTUNES / Music	الوجهة: RANTUNES / Music
+2426	Ready to transfer	جاهز للنقل
+2427	Files will be moved to the matching artist and album folders	ستُنقل الملفات إلى مجلدات الفنان والألبوم المناسبة
+2428	Syncing now...	جارٍ المزامنة الآن...
+2429	Moving files and updating data (atomic operation)	جارٍ نقل الملفات وتحديث البيانات (عملية ذرية)
+2430	Sync completed!	اكتملت المزامنة بنجاح!
+2431	All files were moved to the external disk and the library is up to date.	تم نقل جميع الملفات إلى القرص الخارجي والمكتبة محدّثة.
+2432	Library is in sync	المكتبة متزامنة
+2433	No files waiting to sync.	لا توجد ملفات بانتظار المزامنة.
+2434	Sync error	خطأ في المزامنة
+2435	* This physically moves the files from the internal disk to the external SSD. The database is updated only after the transfer succeeds.	* هذه العملية تنقل الملفات فعليًا من القرص الداخلي إلى SSD الخارجي. تُحدَّث قاعدة البيانات فقط بعد نجاح النقل.
+2436	Sync all now	مزامنة الكل الآن
+2437	The daily YouTube quota is used up. Try again tomorrow.	انتهت الحصة اليومية لـ YouTube. حاول مجددًا غدًا.
+2438	Error verifying the code	خطأ في التحقق من الرمز
+2439	Import from YouTube	استيراد من YouTube
+2440	Download songs straight to the SSD	تنزيل الأغاني مباشرة إلى SSD
+2441	Search	بحث
+2442	URL	رابط URL
+2443	Video or playlist URL	رابط فيديو أو قائمة تشغيل
+2444	Analyze URL	تحليل الرابط
+2445	Analyzing the link...	جارٍ تحليل الرابط...
+2446	Fetching metadata from YouTube	جارٍ جلب البيانات الوصفية من YouTube
+2447	Batch import (	استيراد جماعي (
+2448	songs)	أغانٍ)
+2449	Change selection	تغيير الاختيار
+2450	Download now	تنزيل الآن
+2451	Download {0} songs	تنزيل {0} أغانٍ
+2452	Downloading album...	جارٍ تنزيل الألبوم...
+2453	Downloading song...	جارٍ تنزيل الأغنية...
+2454	Enter a manager code to approve the download	أدخل رمز المدير للموافقة على التنزيل
+2455	Enter a 4-digit code	أدخل رمزًا من 4 أرقام
+2456	Verify and continue	تحقق وتابع
+2457	The song was added to your library	تمت إضافة الأغنية إلى مكتبتك بنجاح
+2458	Failed to load playlist	فشل تحميل قائمة التشغيل
+2459	Local search only...	بحث محلي فقط...
+2460	Search song, artist or playlist...	ابحث عن أغنية أو فنان أو قائمة تشغيل...
+2461	Loading results...	جارٍ تحميل النتائج...
+2462	Albums	الألبومات
+2463	Are you sure you want to delete {0} items?	هل أنت متأكد من حذف {0} عناصر؟
+2464	Music	الموسيقى
+2465	Music library and playlists	إدارة مكتبة الموسيقى وقوائم التشغيل
+2466	Physical disc detected	تم اكتشاف قرص فعلي
+2467	Scan library	مسح المكتبة
+2468	Library gap detected:	تم اكتشاف فجوة في المكتبة:
+2469	songs waiting to sync to the RANTUNES disk	أغانٍ بانتظار المزامنة مع قرص RANTUNES
+2470	Sync now	مزامنة الآن
+2471	Previous song	الأغنية السابقة
+2472	Music server not configured	خادم الموسيقى غير مُعدّ
+2473	Missing server environment variables:	متغيرات بيئة مفقودة في الخادم:
+2474	and	و
+2475	. Without these the music library can't be saved or read.	. بدونها لا يمكن حفظ مكتبة الموسيقى أو قراءتها.
+2476	Play all	تشغيل الكل
+2477	{0} songs	{0} أغانٍ
+2478	{0} • {1} songs	{0} • {1} أغانٍ
+2479	Tempo filter:	فلتر الإيقاع:
+2480	Calm	هادئة
+2481	Upbeat	إيقاعية
+2482	Up next (	التالي في القائمة (
+2483	Search results:	نتائج البحث:
+2484	No songs match your search	لا توجد أغانٍ مطابقة للبحث
+2485	All songs (	كل الأغاني (
+2486	No songs in the library yet	لا توجد أغانٍ في المكتبة بعد
+2487	Songs in library (	الأغاني في المكتبة (
+2488	No albums in the library yet	لا توجد ألبومات في المكتبة بعد
+2489	♫ Now playing	♫ قيد التشغيل
+2490	Playlist	قائمة تشغيل
+2491	Drive not connected	المشغّل غير متصل
+2492	We couldn't detect the music drive.	لم نتمكن من التعرّف على قرص الموسيقى.
+2493	Make sure the drive is connected properly and try again.	تأكد من توصيل القرص بشكل صحيح وحاول مجددًا.
+2494	Edit song details	تعديل تفاصيل الأغنية
+2495	Change the name, artist or playlist	غيّر الاسم أو الفنان أو قائمة التشغيل
+2496	Song tempo / style	إيقاع / نمط الأغنية
+2497	Calm / relaxed (Chill - up to 100 BPM)	هادئة / مريحة (Chill - حتى 100 BPM)
+2498	Upbeat / fast (Upbeat - over 100 BPM)	إيقاعية / سريعة (Upbeat - أكثر من 100 BPM)
+2499	Add to a playlist	إضافة إلى قائمة تشغيل
+2500	No playlist (songs only)	بدون قائمة تشغيل (أغانٍ فقط)
+2501	Delete song permanently	حذف الأغنية نهائيًا
+2502	Confirm deletion	تأكيد الحذف
+2503	Are you sure you want to delete	هل أنت متأكد من حذف
+2504	the album	الألبوم
+2505	the playlist	قائمة التشغيل
+2506	the song	الأغنية
+2507	Also delete physical files from the disk	احذف أيضًا الملفات الفعلية من القرص
+2508	Warning: this can't be undone	تحذير: لا يمكن التراجع عن هذا الإجراء
+2509	Move to SSD archive	نقل إلى أرشيف SSD
+2510	Delete permanently	حذف نهائي
+2511	Need help organizing the data?	تحتاج مساعدة في تنظيم البيانات؟
+2512	Copy the prompt for the AI assistant to organize the menu automatically	انسخ الوصف لمساعد الذكاء الاصطناعي لتنظيم القائمة تلقائيًا
+2513	Copy prompt	نسخ الوصف
+2514	Existing menu found	تم العثور على قائمة موجودة
+2515	We found the menu you uploaded earlier (	وجدنا القائمة التي رفعتها سابقًا (
+2516	items).	أصناف).
+2517	Upload a new file instead	رفع ملف جديد بدلًا منها
+2518	Continue to item review	المتابعة لمراجعة الأصناف
+2519	Are you sure you want to delete {0}?	هل أنت متأكد من حذف {0}؟
+2520	Loading the menu...	جارٍ تحميل القائمة...
+2521	AI settings	إعدادات الذكاء الاصطناعي
+2522	Refresh all data from the cloud? (This clears local duplicates)	تحديث كل البيانات من السحابة؟ (سيؤدي ذلك إلى إزالة التكرارات المحلية)
+2523	Add product	إضافة منتج
+2524	New category name:	اسم الفئة الجديدة:
+2525	Category design settings	إعدادات تصميم الفئة
+2526	Awaiting approval	بانتظار الموافقة
+2527	Your menu is empty	قائمتك فارغة حاليًا
+2528	Start adding products	ابدأ بإضافة المنتجات
+2529	Quick approve	موافقة سريعة
+2530	Security: your key was blocked!	تنبيه أمني: تم حظر مفتاحك!
+2531	Error: the key is invalid	خطأ: المفتاح غير صالح
+2532	AI settings	إعدادات الذكاء الاصطناعي
+2533	Google detected that your key was exposed online and blocked it for security reasons.	اكتشفت Google أن مفتاحك مكشوف على الإنترنت وحظرته لأسباب أمنية.
+2534	What should I do?	ما الذي يجب فعله؟
+2535	Click the link below to open Google AI Studio.	اضغط على الرابط بالأسفل للدخول إلى Google AI Studio.
+2536	Create a new key (Create API Key).	أنشئ مفتاحًا جديدًا (Create API Key).
+2537	Paste the new key in the text box below.	الصق المفتاح الجديد في مربع النص بالأسفل.
+2538	To generate images and descriptions for your dishes, we need a Gemini API key.	لإنشاء صور وأوصاف لأطباقك، نحتاج إلى مفتاح وصول (API Key) من Gemini.
+2539	Gemini API key	مفتاح Gemini API
+2540	Business style	نمط المصلحة
+2541	Restaurant / café	مطعم / مقهى
+2542	Plant nursery / florist	مشتل / محل زهور
+2543	Bar / nightlife	بار / حياة ليلية
+2544	Bakery / patisserie	مخبز / حلويات
+2545	Don't have a key?	ليس لديك مفتاح؟
+2546	Get a free key (Google)	احصل على مفتاح مجاني (Google)
+2547	Update and save settings	تحديث وحفظ الإعدادات
+2548	The digital kitchen is at work...	المطبخ الرقمي يعمل...
+2549	The menu is ready!	القائمة جاهزة!
+2550	The process stopped	توقفت العملية
+2551	We're creating realistic images that match the ambience you chose.	نُنشئ صورًا واقعية تناسب الأجواء التي اخترتها.
+2552	Working on: {0}	العمل على: {0}
+2553	Waiting in queue...	بالانتظار في الطابور...
+2554	Stop production	إيقاف الإنتاج
+2555	Resume production	استئناف الإنتاج
+2556	Latest results	آخر النتائج
+2557	Continue to summary & launch	المتابعة إلى الملخص والتشغيل
+2558	Welcome to icaffeOS! 🚀	مرحبًا بك في icaffeOS! 🚀
+2559	Your menu is ready and waiting in the dashboard.	قائمتك جاهزة وبانتظارك في لوحة التحكم.
+2560	Back to settings	العودة إلى الإعدادات
+2561	You've reached the finish line	وصلت إلى خط النهاية
+2562	Your menu is ready to go	قائمتك جاهزة للتشغيل
+2563	All dishes are processed, images created and everything synced. Now just publish it.	تمت معالجة جميع الأطباق وإنشاء الصور ومزامنة كل شيء. لم يتبقَّ سوى النشر.
+2564	Total dishes	إجمالي الأطباق
+2565	Categories	الفئات
+2566	Dishes with image	أطباق مع صورة
+2567	Breakdown by category	التفاصيل حسب الفئة
+2568	Uploading data...	جارٍ رفع البيانات...
+2569	Sync and go to menu	مزامنة والانتقال إلى القائمة
+2570	When you tap the button, all dishes are saved to the database and shown on the tablets.	عند الضغط على الزر، ستُحفظ جميع الأطباق في قاعدة البيانات وتظهر على الأجهزة اللوحية.
+2571	Oops! Something broke 🍌	عذرًا! حدث عطل 🍌
+2572	Looks like the system slipped on a banana (or just a bug)...	يبدو أن النظام انزلق على قشرة موز (أو مجرد خطأ برمجي)...
+2573	Close and ignore (as if nothing happened)	إغلاق وتجاهل (وكأن شيئًا لم يحدث)
+2574	Hot drinks	مشروبات ساخنة
+2575	Cold drinks	مشروبات باردة
+2576	Error loading data from the server. Try refreshing.	خطأ في تحميل البيانات من الخادم. حاول التحديث.
+2577	Error saving item "{0}": {1}	خطأ في حفظ الصنف "{0}": {1}
+2578	Error saving new item "{0}": server connection failed.	خطأ في حفظ الصنف الجديد "{0}": فشل الاتصال بالخادم.
+2579	Received	تم الاستلام
+2580	Confirmed	مؤكد
+2581	Ready	جاهز
+2582	On its way to you	في الطريق إليك
+2583	Delivered	تم التسليم
+2584	Order ID missing	معرّف الطلب مفقود
+2585	Order not found	لم يتم العثور على الطلب
+2586	Loading order...	جارٍ تحميل الطلب...
+2587	Check the link or contact the business	تحقق من الرابط أو تواصل مع المصلحة
+2588	Order tracking	تتبع الطلب
+2589	In progress	قيد التنفيذ
+2590	Delivery address	عنوان التوصيل
+2591	✓ Paid	✓ مدفوع
+2592	Failed to load the playlist	فشل تحميل قائمة التشغيل
+2593	Verification error	خطأ في التحقق
+2594	Downloads	التنزيلات
+2595	Search YouTube for a song, artist or playlist...	ابحث في YouTube عن أغنية أو فنان أو قائمة تشغيل...
+2596	Search music on YouTube	ابحث عن موسيقى في YouTube
+2597	Songs, albums, playlists	أغانٍ، ألبومات، قوائم تشغيل
+2598	of	من

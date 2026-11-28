@@ -8,6 +8,7 @@ import SystemDiagnostics from '@/components/manager/SystemDiagnostics';
 import SystemMap from '@/components/super-admin/SystemMap';
 import BusinessNodeCard from '@/components/super-admin/BusinessNodeCard';
 import CortexUserCard from '@/components/super-admin/CortexUserCard';
+import { tr } from '@/lib/i18n/tr';
 
 const SuperAdminPortal = () => {
     const navigate = useNavigate();
@@ -112,8 +113,8 @@ const SuperAdminPortal = () => {
 
     const mainOptions = [
         {
-            title: 'דשבורד עסקים',
-            subtitle: 'ניהול והוספת צמתים',
+            title: tr("דשבורד עסקים"),
+            subtitle: tr("ניהול והוספת צמתים"),
             icon: <Building2 size={32} className={view === 'businesses' ? "text-blue-400" : "text-slate-500"} />,
             onClick: () => setView('businesses'),
             active: view === 'businesses',
@@ -121,8 +122,8 @@ const SuperAdminPortal = () => {
             borderColor: view === 'businesses' ? 'border-blue-500/50' : 'border-slate-800'
         },
         {
-            title: 'משתמשי Cortex',
-            subtitle: 'ניטור סוכנים וזהויות',
+            title: tr("משתמשי Cortex"),
+            subtitle: tr("ניטור סוכנים וזהויות"),
             icon: <Monitor size={32} className={view === 'users' ? "text-indigo-400" : "text-slate-500"} />,
             onClick: () => setView('users'),
             active: view === 'users',
@@ -130,8 +131,8 @@ const SuperAdminPortal = () => {
             borderColor: view === 'users' ? 'border-indigo-500/50' : 'border-slate-800'
         },
         {
-            title: 'סייר כלי פיתוח',
-            subtitle: 'DB, SMS ו-Logs',
+            title: tr("סייר כלי פיתוח"),
+            subtitle: tr("DB, SMS ו-Logs"),
             icon: <Terminal size={32} className="text-emerald-400" />,
             onClick: () => navigate('/super-admin/db'),
             color: 'from-emerald-600/20 to-emerald-900/40',
@@ -174,7 +175,7 @@ const SuperAdminPortal = () => {
                             Super <span className="text-blue-500">Admin</span> Portal
                         </h1>
                     </div>
-                    <p className="text-slate-400 text-sm font-medium pr-1">ניהול מערכת Cortex | {view === 'businesses' ? 'תשתית צמתים' : 'ניטור משתמשים'}</p>
+                    <p className="text-slate-400 text-sm font-medium pr-1">{tr("ניהול מערכת Cortex |")}{" "}{view === 'businesses' ? tr("תשתית צמתים") : tr("ניטור משתמשים")}</p>
                 </div>
 
                 <button
@@ -182,7 +183,7 @@ const SuperAdminPortal = () => {
                     className="flex items-center gap-2 px-5 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-all font-bold active:scale-95 text-sm"
                 >
                     <LogOut size={16} />
-                    <span>יציאה</span>
+                    <span>{tr("יציאה")}</span>
                 </button>
             </motion.div>
 
@@ -225,7 +226,7 @@ const SuperAdminPortal = () => {
                     <>
                         <div className="flex items-center gap-3 mb-6">
                             <Activity className="text-blue-400" size={20} />
-                            <h2 className="text-xl font-bold text-slate-200">צמתים פעילים וניהול עסקים ({businesses.length})</h2>
+                            <h2 className="text-xl font-bold text-slate-200">{tr("צמתים פעילים וניהול עסקים (")}{businesses.length})</h2>
                             <div className="h-px bg-slate-800 flex-1 ml-4"></div>
                         </div>
 

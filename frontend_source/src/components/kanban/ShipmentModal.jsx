@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Truck, Package, Phone, Check, Loader2, User } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const ShipmentModal = ({
     isOpen,
@@ -90,7 +91,7 @@ const ShipmentModal = ({
 
     const handleUnlock = async () => {
         if (pin.length < 4) {
-            setPinError('אנא הזן קוד בן 4 ספרות');
+            setPinError(tr("אנא הזן קוד בן 4 ספרות"));
             return;
         }
 
@@ -113,11 +114,11 @@ const ShipmentModal = ({
                 setIsLocked(false);
                 setShowPinInput(false);
             } else {
-                setPinError('קוד שגוי או אין הרשאות מנהל');
+                setPinError(tr("קוד שגוי או אין הרשאות מנהל"));
             }
         } catch (err) {
             console.error('Error verifying PIN:', err);
-            setPinError('שגיאה באימות קוד');
+            setPinError(tr("שגיאה באימות קוד"));
         } finally {
             setIsSubmitting(false);
         }
@@ -183,7 +184,7 @@ const ShipmentModal = ({
                 driver_id: selectedDriver?.id || null, // Ensure ID is saved
                 driver_name: driverName,
                 driver_phone: driverPhone,
-                courier_name: 'שליח פנימי', // Internal courier
+                courier_name: tr("שליח פנימי"), // Internal courier
                 // Only set status if shipping
                 ...(shouldShip ? { order_status: 'shipped' } : {})
             };
@@ -213,7 +214,7 @@ const ShipmentModal = ({
             }
         } catch (err) {
             console.error('Error saving driver:', err);
-            alert('שגיאה בשמירת פרטי שליח');
+            alert(tr("שגיאה בשמירת פרטי שליח"));
         } finally {
             setIsSubmitting(false);
         }
@@ -227,7 +228,7 @@ const ShipmentModal = ({
     return (
         <div
             className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm font-heebo"
-            dir="rtl"
+            dir={uiDir()}
             onClick={onClose}
         >
             <div
@@ -243,9 +244,9 @@ const ShipmentModal = ({
                             </div>
                             <div>
                                 <h2 className="text-xl font-bold text-gray-900 leading-tight">
-                                    ניהול אריזה ושילוח
+                                    {tr("ניהול אריזה ושילוח")}
                                 </h2>
-                                <p className="text-sm text-gray-400 font-medium">הזמנה #{order.orderNumber}</p>
+                                <p className="text-sm text-gray-400 font-medium">{tr("הזמנה #")}{order.orderNumber}</p>
                             </div>
                         </div>
                         <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-full transition-colors text-gray-400 hover:text-gray-600">
@@ -259,14 +260,14 @@ const ShipmentModal = ({
                             onClick={() => setStep('packing')}
                             className={`pb-3 text-sm font-bold transition-colors relative ${step === 'packing' ? 'text-orange-600' : 'text-gray-400 hover:text-gray-600'}`}
                         >
-                            אריזת פריטים
+                            {tr("אריזת פריטים")}
                             {step === 'packing' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-600 rounded-t-full" />}
                         </button>
                         <button
                             onClick={() => setStep('driver')}
                             className={`pb-3 text-sm font-bold transition-colors relative ${step === 'driver' ? 'text-blue-600' : 'text-gray-400 hover:text-gray-600'}`}
                         >
-                            פרטי שליח
+                            {tr("פרטי שליח")}
                             {step === 'driver' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-t-full" />}
                         </button>
                     </div>
@@ -278,7 +279,7 @@ const ShipmentModal = ({
                         <div className="space-y-6 animate-in slide-in-from-right-4 duration-200">
                             <div className="flex flex-col gap-2">
                                 <div className="flex items-center justify-between">
-                                    <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wide">רשימת פריטים</h3>
+                                    <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wide">{tr("רשימת פריטים")}</h3>
                                     <span className="text-xs font-bold bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">
                                         {packedItems.size} / {order.items?.length}
                                     </span>
@@ -324,18 +325,15 @@ const ShipmentModal = ({
                                     <div className="bg-blue-50 p-4 rounded-full text-blue-500 mb-2">
                                         <Truck size={32} />
                                     </div>
-                                    <h3 className="font-bold text-lg text-gray-800">הזמנה זו כבר משויכת לשליח</h3>
-                                    <p className="text-gray-500 text-sm max-w-[250px]">
-                                        השליח <strong>{order.driver_name}</strong> כבר קיבל את הפרטים.
-                                        שינוי שליח דורש אישור מנהל.
-                                    </p>
+                                    <h3 className="font-bold text-lg text-gray-800">{tr("הזמנה זו כבר משויכת לשליח")}</h3>
+                                    <p className="text-gray-500 text-sm max-w-[250px]">{trJsx("השליח {0} כבר קיבל את הפרטים. שינוי שליח דורש אישור מנהל.", <strong>{order.driver_name}</strong>)}</p>
 
                                     {!showPinInput ? (
                                         <button
                                             onClick={() => setShowPinInput(true)}
                                             className="mt-4 px-6 py-2.5 bg-slate-900 text-white rounded-xl font-bold shadow-lg hover:bg-slate-800 active:scale-95 transition-all"
                                         >
-                                            שנה שליח (מנהל בלבד)
+                                            {tr("שנה שליח (מנהל בלבד)")}
                                         </button>
                                     ) : (
                                         <div className="flex flex-col items-center gap-3 w-full max-w-[200px] mt-4">
@@ -344,7 +342,7 @@ const ShipmentModal = ({
                                                 value={pin}
                                                 onChange={e => { setPin(e.target.value); setPinError(''); }}
                                                 className="w-full text-center text-xl tracking-widest px-4 py-3 border rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none font-mono"
-                                                placeholder="קוד מנהל"
+                                                placeholder={tr("קוד מנהל")}
                                                 maxLength={6}
                                                 autoFocus
                                             />
@@ -354,14 +352,14 @@ const ShipmentModal = ({
                                                     onClick={() => setShowPinInput(false)}
                                                     className="flex-1 py-2 bg-gray-100 text-gray-600 rounded-lg font-bold text-sm"
                                                 >
-                                                    ביטול
+                                                    {tr("ביטול")}
                                                 </button>
                                                 <button
                                                     onClick={handleUnlock}
                                                     disabled={isSubmitting}
                                                     className="flex-1 py-2 bg-blue-600 text-white rounded-lg font-bold text-sm"
                                                 >
-                                                    {isSubmitting ? <Loader2 size={16} className="animate-spin mx-auto" /> : 'אשר'}
+                                                    {isSubmitting ? <Loader2 size={16} className="animate-spin mx-auto" /> : tr("אשר")}
                                                 </button>
                                             </div>
                                         </div>
@@ -372,15 +370,15 @@ const ShipmentModal = ({
                                     {/* Drivers List */}
                                     <div className="space-y-3">
                                         <div className="flex justify-between items-center">
-                                            <label className="text-sm font-bold text-gray-400 uppercase tracking-wide">בחר שליח</label>
-                                            <span className="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-lg">צוות פנימי</span>
+                                            <label className="text-sm font-bold text-gray-400 uppercase tracking-wide">{tr("בחר שליח")}</label>
+                                            <span className="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-lg">{tr("צוות פנימי")}</span>
                                         </div>
 
                                         {isLoadingDrivers ? (
                                             <div className="flex justify-center p-8"><Loader2 className="animate-spin text-gray-300" /></div>
                                         ) : drivers.length === 0 ? (
                                             <div className="text-center p-8 bg-gray-50 rounded-2xl border border-dashed border-gray-200 text-gray-400 text-sm">
-                                                לא נמצאו שליחים במערכת
+                                                {tr("לא נמצאו שליחים במערכת")}
                                             </div>
                                         ) : (
                                             <div className="grid grid-cols-2 gap-3">
@@ -407,17 +405,17 @@ const ShipmentModal = ({
                                     {/* Manual Override - Clean Inputs */}
                                     <div className="pt-6 border-t border-gray-50 space-y-4">
                                         <div className="space-y-1.5">
-                                            <label className="text-xs font-bold text-gray-400">שם השליח (עריכה ידנית)</label>
+                                            <label className="text-xs font-bold text-gray-400">{tr("שם השליח (עריכה ידנית)")}</label>
                                             <input
                                                 type="text"
                                                 value={driverName}
                                                 onChange={e => setDriverName(e.target.value)}
                                                 className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 font-medium text-gray-800 focus:bg-white focus:border-blue-400 focus:ring-2 focus:ring-blue-50 outline-none transition-all"
-                                                placeholder="שם השליח"
+                                                placeholder={tr("שם השליח")}
                                             />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <label className="text-xs font-bold text-gray-400">טלפון ליצירת קשר</label>
+                                            <label className="text-xs font-bold text-gray-400">{tr("טלפון ליצירת קשר")}</label>
                                             <input
                                                 type="tel"
                                                 value={driverPhone}
@@ -447,7 +445,7 @@ const ShipmentModal = ({
                                         className="flex-1 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-base hover:bg-slate-50 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         {isSubmitting ? <Loader2 className="animate-spin" size={20} /> : <Check size={20} />}
-                                        <span>שמור (ללא שליחה)</span>
+                                        <span>{tr("שמור (ללא שליחה)")}</span>
                                     </button>
 
                                     <button
@@ -456,7 +454,7 @@ const ShipmentModal = ({
                                         className="flex-[1.5] py-3 bg-blue-600 text-white rounded-xl font-bold text-base shadow-lg shadow-blue-100 hover:bg-blue-700 hover:shadow-blue-200 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         <Truck size={20} />
-                                        <span>שמור והוצא למשלוח</span>
+                                        <span>{tr("שמור והוצא למשלוח")}</span>
                                     </button>
                                 </div>
                             )}
@@ -468,7 +466,7 @@ const ShipmentModal = ({
                                     onClick={() => onPaymentClick(order)}
                                     className="flex-1 py-4 bg-amber-500 text-white rounded-xl font-bold text-base shadow-lg shadow-amber-100 hover:bg-amber-600 active:scale-95 transition-all flex items-center justify-center gap-2"
                                 >
-                                    <span>₪{(order.totalAmount || order.total_amount || 0).toFixed(0)} לתשלום</span>
+                                    <span>₪{(order.totalAmount || order.total_amount || 0).toFixed(0)}{" "}{tr("לתשלום")}</span>
                                 </button>
                             )}
                             <button
@@ -479,7 +477,7 @@ const ShipmentModal = ({
                                     : 'bg-slate-900 text-white shadow-lg shadow-slate-200 hover:bg-slate-800'
                                     }`}
                             >
-                                <span>המשך לבחירת שליח</span>
+                                <span>{tr("המשך לבחירת שליח")}</span>
                                 <Truck size={20} />
                             </button>
                         </>

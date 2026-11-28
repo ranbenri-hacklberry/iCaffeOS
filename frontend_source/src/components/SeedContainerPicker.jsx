@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Check, X, Coffee, Salad, Sandwich, Mountain, Sparkles, Upload, Loader2 } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 import { supabase } from '@/lib/supabase';
+import { tr } from '@/lib/i18n/tr';
 
 /**
  * SeedContainerPicker - Two sections: Containers & Backgrounds
@@ -28,15 +29,15 @@ const SeedContainerPicker = ({
     const defaultSeeds = {
         containers: [
             { id: 'seed_cup_white_plain', name: 'כוס לבנה', category: 'container', image_url: null, prompt_hint: 'PREMIUM PLAIN WHITE disposable paper coffee cup, no logos, minimalist' },
-            { id: 'seed_cup_white', name: 'קפוצ׳ינו', category: 'container', image_url: '/cafe-images/item_84_קפוצ׳ינו.png', prompt_hint: 'white paper coffee cup with latte art' },
-            { id: 'seed_cup_espresso', name: 'אספרסו', category: 'container', image_url: '/cafe-images/item_74_אספרסו_כפול.png', prompt_hint: 'small espresso cup, ceramic' },
-            { id: 'seed_bowl_salad', name: 'קערת סלט', category: 'container', image_url: '/cafe-images/item_3_סלט_חסלק.png', prompt_hint: 'brown kraft paper salad bowl' },
-            { id: 'seed_sandwich', name: 'כריך', category: 'container', image_url: '/cafe-images/item_5_כריך_סלק.png', prompt_hint: 'sandwich on greaseproof paper' }
+            { id: 'seed_cup_white', name: 'קפוצ׳ינו', category: 'container', image_url: tr("/cafe-images/item_84_קפוצ׳ינו.png"), prompt_hint: 'white paper coffee cup with latte art' },
+            { id: 'seed_cup_espresso', name: 'אספרסו', category: 'container', image_url: tr("/cafe-images/item_74_אספרסו_כפול.png"), prompt_hint: 'small espresso cup, ceramic' },
+            { id: 'seed_bowl_salad', name: 'קערת סלט', category: 'container', image_url: tr("/cafe-images/item_3_סלט_חסלק.png"), prompt_hint: 'brown kraft paper salad bowl' },
+            { id: 'seed_sandwich', name: 'כריך', category: 'container', image_url: tr("/cafe-images/item_5_כריך_סלק.png"), prompt_hint: 'sandwich on greaseproof paper' }
         ],
         backgrounds: [
-            { id: 'bg_desert', name: 'מדבר', category: 'background', image_url: '/cafe-images/item_82_קפה_שחור.png', prompt_hint: 'desert landscape with sand dunes and clear blue sky, bokeh background', icon: Mountain },
-            { id: 'bg_cafe', name: 'בית קפה', category: 'background', image_url: '/cafe-images/item_77_מוקה.png', prompt_hint: 'cozy cafe interior with wooden tables, warm lighting', icon: Coffee },
-            { id: 'bg_garden', name: 'גינה', category: 'background', image_url: '/cafe-images/item_224_סלט_ירקות_קצוץ_טרי.png', prompt_hint: 'fresh garden with green plants and natural light', icon: Salad },
+            { id: 'bg_desert', name: 'מדבר', category: 'background', image_url: tr("/cafe-images/item_82_קפה_שחור.png"), prompt_hint: 'desert landscape with sand dunes and clear blue sky, bokeh background', icon: Mountain },
+            { id: 'bg_cafe', name: 'בית קפה', category: 'background', image_url: tr("/cafe-images/item_77_מוקה.png"), prompt_hint: 'cozy cafe interior with wooden tables, warm lighting', icon: Coffee },
+            { id: 'bg_garden', name: 'גינה', category: 'background', image_url: tr("/cafe-images/item_224_סלט_ירקות_קצוץ_טרי.png"), prompt_hint: 'fresh garden with green plants and natural light', icon: Salad },
             { id: 'bg_minimal', name: 'מינימלי', category: 'background', image_url: null, prompt_hint: 'clean white background, minimal, studio lighting', icon: Sparkles }
         ]
     };
@@ -97,7 +98,7 @@ const SeedContainerPicker = ({
             onAddSeed(newSeed);
         } catch (error) {
             console.error('Error uploading seed:', error);
-            alert('שגיאה בהעלאת הסיד');
+            alert(tr("שגיאה בהעלאת הסיד"));
         } finally {
             setIsUploading(false);
             if (fileInputRef.current) fileInputRef.current.value = '';
@@ -109,7 +110,7 @@ const SeedContainerPicker = ({
             {/* Header & Badges */}
             <div className="flex items-center justify-between">
                 <span className={`text-xs font-bold ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                    {activeTab === 'containers' ? '🍽️ סגנון כלי' : '🏜️ רקע'}
+                    {activeTab === 'containers' ? tr("🍽️ סגנון כלי") : tr("🏜️ רקע")}
                 </span>
 
                 <div className="flex gap-1">
@@ -134,13 +135,13 @@ const SeedContainerPicker = ({
                     onClick={() => setActiveTab('containers')}
                     className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all ${activeTab === 'containers' ? 'bg-orange-500 text-white' : 'bg-slate-700/50 text-slate-400'}`}
                 >
-                    כלי הגשה
+                    {tr("כלי הגשה")}
                 </button>
                 <button
                     onClick={() => setActiveTab('backgrounds')}
                     className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all ${activeTab === 'backgrounds' ? 'bg-purple-500 text-white' : 'bg-slate-700/50 text-slate-400'}`}
                 >
-                    רקעים
+                    {tr("רקעים")}
                 </button>
             </div>
 
@@ -202,7 +203,7 @@ const SeedContainerPicker = ({
                         >
                             {isUploading ? <Loader2 className="animate-spin" size={16} /> : <Plus size={16} className={isDarkMode ? 'text-slate-500' : 'text-slate-400'} />}
                             <span className={`text-[10px] font-bold ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>
-                                {isUploading ? 'מעלה...' : 'הוסף'}
+                                {isUploading ? tr("מעלה...") : tr("הוסף")}
                             </span>
                         </motion.div>
                     </>

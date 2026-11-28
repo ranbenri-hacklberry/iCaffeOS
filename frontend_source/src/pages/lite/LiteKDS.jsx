@@ -4,6 +4,7 @@ import { useStore } from '@/core/store';
 import LiteOrderCard from '@/pages/lite/components/LiteOrderCard';
 import LiteHeader from '@/pages/lite/components/LiteHeader';
 import LiteOrderEditModal from '@/pages/lite/components/LiteOrderEditModal';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const LiteKDS = () => {
     const {
@@ -86,7 +87,7 @@ const LiteKDS = () => {
 
     // Safe render for orders
     return (
-        <div className="flex flex-col h-screen bg-slate-900 overflow-hidden font-sans" dir="rtl">
+        <div className="flex flex-col h-screen bg-slate-900 overflow-hidden font-sans" dir={uiDir()}>
             <LiteHeader title="KDS Kitchen - ⌨️ Use Arrows & Enter" />
 
             <div className="flex-1 flex flex-col min-h-0">
@@ -95,7 +96,7 @@ const LiteKDS = () => {
                     <div className="bg-slate-800/50 px-4 py-2 flex justify-between items-center shadow-sm">
                         <div className="flex items-center gap-2">
                             <div className="w-3 h-3 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.6)] animate-pulse"></div>
-                            <h2 className="text-amber-100 font-black text-lg tracking-wide">זמנות בהכנה ({inProgress.length})</h2>
+                            <h2 className="text-amber-100 font-black text-lg tracking-wide">{tr("זמנות בהכנה (")}{inProgress.length})</h2>
                         </div>
                     </div>
 
@@ -103,7 +104,7 @@ const LiteKDS = () => {
                         <div className="flex h-full gap-4">
                             {inProgress.length === 0 ? (
                                 <div className="w-full flex items-center justify-center text-slate-700 font-bold text-2xl animate-pulse">
-                                    אין הזמנות בהכנה...
+                                    {tr("אין הזמנות בהכנה...")}
                                 </div>
                             ) : (
                                 inProgress.map((order, idx) => {
@@ -131,7 +132,7 @@ const LiteKDS = () => {
                     <div className="bg-slate-800/80 px-4 py-1.5 flex justify-between items-center border-t border-slate-700 shadow-inner">
                         <div className="flex items-center gap-2">
                             <div className="w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
-                            <h2 className="text-green-100 font-bold text-base tracking-wide">מוכנים לאיסוף ({ready.length})</h2>
+                            <h2 className="text-green-100 font-bold text-base tracking-wide">{tr("מוכנים לאיסוף (")}{ready.length})</h2>
                         </div>
                     </div>
 

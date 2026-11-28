@@ -1,4 +1,5 @@
 import { PackagingLevel } from "@/pages/ipad_inventory/types";
+import { tr } from '@/lib/i18n/tr';
 
 /**
  * Convert a quantity at a given packaging level to base units.
@@ -81,7 +82,7 @@ export const getPackagingLevels = (item: any): { levels: PackagingLevel[]; count
     // 4. Standard Discrete/Packaged Items (שקית, יח׳, מארז, קופסה, בקבוק, פחית, חבילה, קרטון, דלי...)
     const isDiscreteUnit = !["גרם", "g", "grams", "מ\"ל", "ml"].includes(rawUnit);
     if (isDiscreteUnit) {
-        const unitName = itemUnit || item?.display_unit || item?.base_unit || "יח׳";
+        const unitName = itemUnit || item?.display_unit || item?.base_unit || tr("יח׳");
         const levels: PackagingLevel[] = [{ name: unitName, qty: 1, count_step: countStep }];
         if (caseQty > 1) {
             levels.push({ name: "קרטון", qty: caseQty, count_step: 1 });
@@ -91,8 +92,8 @@ export const getPackagingLevels = (item: any): { levels: PackagingLevel[]; count
 
     // 5. Weight & Liquid Items (גרמים / מ\"ל)
     const isGramBased = rawUnit.includes("גרם") || rawUnit === "g" || rawUnit === "grams";
-    const smallUnit = isGramBased ? "גרם" : "מ\"ל";
-    const largeUnit = isGramBased ? "ק\"ג" : "ליטר";
+    const smallUnit = isGramBased ? tr("גרם") : tr("מ\"ל");
+    const largeUnit = isGramBased ? tr("ק\"ג") : tr("ליטר");
     const levels: PackagingLevel[] = [
         { name: smallUnit, qty: 1, count_step: 100 },
         { name: largeUnit, qty: 1000, count_step: 0.1 }

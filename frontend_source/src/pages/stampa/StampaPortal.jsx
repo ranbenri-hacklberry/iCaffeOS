@@ -6,6 +6,7 @@ import PushNotificationManager from '../../components/PushNotificationManager';
 import jsQR from 'jsqr';
 import { useTranslation } from 'react-i18next';
 import StampaLogo from '../../components/StampaLogo';
+import { tr } from '@/lib/i18n/tr';
 
 const getSupabaseUrl = () => {
     const defaultUrl = import.meta.env.VITE_LOCAL_SUPABASE_URL || 'http://100.82.152.52:54321';
@@ -151,7 +152,7 @@ export default function LoyaltyPortal() {
     
     // User Data
     const [userId, setUserId] = useState('');
-    const [userName, setUserName] = useState('לקוח נאמנות');
+    const [userName, setUserName] = useState(tr("לקוח נאמנות"));
     const [userPhone, setUserPhone] = useState('');
     const [stores, setStores] = useState([]);
     
@@ -232,7 +233,7 @@ export default function LoyaltyPortal() {
                 })
                 .catch(err => {
                     console.error('Failed to access camera:', err);
-                    setScanError('לא ניתן לגשת למצלמה. אנא ודא שאישרת הרשאות מצלמה.');
+                    setScanError(tr("לא ניתן לגשת למצלמה. אנא ודא שאישרת הרשאות מצלמה."));
                 });
         }
 
@@ -252,7 +253,7 @@ export default function LoyaltyPortal() {
         } else if (data.startsWith('icaffeos-stamp:')) {
             scannedBizId = data.replace('icaffeos-stamp:', '').trim();
         } else {
-            showToast('קוד QR לא תקין או שאינו שייך למערכת Stampa', 'error');
+            showToast(tr("קוד QR לא תקין או שאינו שייך למערכת Stampa"), 'error');
             return;
         }
 
@@ -267,7 +268,7 @@ export default function LoyaltyPortal() {
                     .single();
                 
                 if (bizErr || !bizData) {
-                    showToast('בית העסק לא נמצא במערכת 🔍', 'error');
+                    showToast(tr("בית העסק לא נמצא במערכת 🔍"), 'error');
                     return;
                 }
 
@@ -290,22 +291,22 @@ export default function LoyaltyPortal() {
                 // Expand the new card
                 setExpandedCardId(scannedBizId);
                 
-                showToast(`🎉 הצטרפת בהצלחה למועדון הלקוחות של ${bizData.name}!`, 'success');
+                showToast(tr("🎉 הצטרפת בהצלחה למועדון הלקוחות של {0}!", bizData.name), 'success');
             } catch (err) {
                 console.error('Failed to subscribe to business:', err);
-                showToast('שגיאה בהצטרפות למועדון הלקוחות. אנא נסה שוב.', 'error');
+                showToast(tr("שגיאה בהצטרפות למועדון הלקוחות. אנא נסה שוב."), 'error');
             }
             return;
         }
 
         if (scannedBizId !== activeScanBizId) {
-            showToast('קוד ה-QR שסרקת אינו שייך לעסק הנבחר!', 'error');
+            showToast(tr("קוד ה-QR שסרקת אינו שייך לעסק הנבחר!"), 'error');
             return;
         }
 
         const currentBiz = stores.find(b => b.id === scannedBizId);
         if (!currentBiz) {
-            showToast('שגיאה בטעינת פרטי העסק.', 'error');
+            showToast(tr("שגיאה בטעינת פרטי העסק."), 'error');
             return;
         }
 
@@ -325,12 +326,12 @@ export default function LoyaltyPortal() {
                 );
 
                 if (dist > 80) {
-                    showToast(`עליך להיות בטווח של בית העסק על מנת לקבל ניקוב 📍 (מרחק מהקופה: ${Math.round(dist)} מטרים)`, 'error');
+                    showToast(tr("עליך להיות בטווח של בית העסק על מנת לקבל ניקוב 📍 (מרחק מהקופה: {0} מטרים)", Math.round(dist)), 'error');
                     return;
                 }
             } catch (err) {
                 console.error('GPS error:', err);
-                showToast('שגיאה באימות מיקומך הגיאוגרפי. אנא ודא שהרשאות המיקום בנייד מופעלות ונסה שוב.', 'error');
+                showToast(tr("שגיאה באימות מיקומך הגיאוגרפי. אנא ודא שהרשאות המיקום בנייד מופעלות ונסה שוב."), 'error');
                 return;
             }
         }
@@ -392,10 +393,10 @@ export default function LoyaltyPortal() {
             }
 
             await fetchUserDataForBiz(bizId);
-            showToast('הניקוב נוסף בהצלחה! ☕🎉', 'success');
+            showToast(tr("הניקוב נוסף בהצלחה! ☕🎉"), 'success');
         } catch (err) {
             console.error('Failed to award stamp:', err);
-            showToast('שגיאה בעדכון הניקובים בבסיס הנתונים', 'error');
+            showToast(tr("שגיאה בעדכון הניקובים בבסיס הנתונים"), 'error');
         }
     };
 
@@ -429,7 +430,7 @@ export default function LoyaltyPortal() {
             });
 
             if (!response.ok) {
-                throw new Error('העלאת התמונה נכשלה');
+                throw new Error(tr("העלאת התמונה נכשלה"));
             }
 
             const result = await response.json();
@@ -437,11 +438,11 @@ export default function LoyaltyPortal() {
                 const fullUrl = `${url}${result.url}`;
                 setEditLogoUrl(fullUrl);
             } else {
-                throw new Error('תגובת שרת לא תקינה');
+                throw new Error(tr("תגובת שרת לא תקינה"));
             }
         } catch (err) {
             console.error('Failed to upload logo:', err);
-            setLogoUploadError(err.message || 'שגיאה בהעלאת הקובץ');
+            setLogoUploadError(err.message || tr("שגיאה בהעלאת הקובץ"));
         } finally {
             setIsUploadingLogo(false);
         }
@@ -474,7 +475,7 @@ export default function LoyaltyPortal() {
     const [newBizName, setNewBizName] = useState('');
     const [newBizOwner, setNewBizOwner] = useState('');
     const [newBizLink, setNewBizLink] = useState('');
-    const [newBizClubType, setNewBizClubType] = useState('☕ כרטיסיית ניקובים (עגלת קפה, מאפייה)');
+    const [newBizClubType, setNewBizClubType] = useState(tr("☕ כרטיסיית ניקובים (עגלת קפה, מאפייה)"));
     const [createBizLoading, setCreateBizLoading] = useState(false);
     const [createBizError, setCreateBizError] = useState('');
 
@@ -497,7 +498,7 @@ export default function LoyaltyPortal() {
             });
 
             if (!response.ok) {
-                throw new Error('העלאת התמונה נכשלה');
+                throw new Error(tr("העלאת התמונה נכשלה"));
             }
 
             const result = await response.json();
@@ -505,11 +506,11 @@ export default function LoyaltyPortal() {
                 const fullUrl = `${url}${result.url}`;
                 setPromoImgUrl(fullUrl);
             } else {
-                throw new Error('תגובת שרת לא תקינה');
+                throw new Error(tr("תגובת שרת לא תקינה"));
             }
         } catch (err) {
             console.error('Failed to upload promo image:', err);
-            setPromoImgUploadError(err.message || 'שגיאה בהעלאת הקובץ');
+            setPromoImgUploadError(err.message || tr("שגיאה בהעלאת הקובץ"));
         } finally {
             setIsUploadingPromoImg(false);
         }
@@ -719,7 +720,7 @@ export default function LoyaltyPortal() {
 
         try {
             const rawPhone = localStorage.getItem('stampa_customer_phone') || userPhone || '';
-            const rawName = localStorage.getItem('stampa_customer_name') || userName || 'לקוח';
+            const rawName = localStorage.getItem('stampa_customer_name') || userName || tr("לקוח");
             
             const { data, error } = await supabase.rpc('create_pager', {
                 p_business_id: bizId,
@@ -730,11 +731,11 @@ export default function LoyaltyPortal() {
             if (data) {
                 localStorage.setItem('stampa_active_pager_id', data.id);
                 setActivePager(data);
-                showToast('הביפר הדיגיטלי הופעל בהצלחה! 📟');
+                showToast(tr("הביפר הדיגיטלי הופעל בהצלחה! 📟"));
             }
         } catch (err) {
             console.error(err);
-            showToast('שגיאה בהפעלת הביפר', 'error');
+            showToast(tr("שגיאה בהפעלת הביפר"), 'error');
         }
     };
 
@@ -744,14 +745,14 @@ export default function LoyaltyPortal() {
                 body: { pager_id: pagerId }
             });
             if (error) throw error;
-            showToast('התראה נשלחה ללקוח!');
+            showToast(tr("התראה נשלחה ללקוח!"));
         } catch (err) {
             console.error('Notification error:', err);
             await supabase
                 .from('pagers')
                 .update({ status: 'ready', notified_at: new Date().toISOString() })
                 .eq('id', pagerId);
-            showToast('התראה נשלחה ידנית (מצב גיבוי)');
+            showToast(tr("התראה נשלחה ידנית (מצב גיבוי)"));
         }
     };
 
@@ -1058,7 +1059,7 @@ export default function LoyaltyPortal() {
     const handleCreateBusiness = async (e) => {
         e.preventDefault();
         if (!newBizName || !newBizOwner || !newBizLink) {
-            setCreateBizError(i18n.language === 'he' ? 'נא למלא את כל השדות' : 'Please fill all required fields');
+            setCreateBizError(i18n.language === 'he' ? tr("נא למלא את כל השדות") : 'Please fill all required fields');
             return;
         }
         setCreateBizLoading(true);
@@ -1095,11 +1096,11 @@ export default function LoyaltyPortal() {
             // Refresh employee status
             await checkEmployeeRole(userPhone);
 
-            alert(i18n.language === 'he' ? '🎉 העסק נוצר והופעל בהצלחה! מועדון הלקוחות שלך מוכן.' : '🎉 Business registered successfully! Your loyalty club is ready.');
+            alert(i18n.language === 'he' ? tr("🎉 העסק נוצר והופעל בהצלחה! מועדון הלקוחות שלך מוכן.") : '🎉 Business registered successfully! Your loyalty club is ready.');
 
         } catch (err) {
             console.error('Failed to register business:', err);
-            setCreateBizError(err.message || (i18n.language === 'he' ? 'רישום העסק נכשל' : 'Registration failed'));
+            setCreateBizError(err.message || (i18n.language === 'he' ? tr("רישום העסק נכשל") : 'Registration failed'));
         } finally {
             setCreateBizLoading(false);
         }
@@ -1223,10 +1224,10 @@ export default function LoyaltyPortal() {
             
             await fetchManagerBizData();
             await fetchStoresAndSubscriptions();
-            alert('הגדרות כרטיס המועדון עודכנו בהצלחה!');
+            alert(tr("הגדרות כרטיס המועדון עודכנו בהצלחה!"));
         } catch (err) {
             console.error('Failed to update business settings:', err);
-            alert('שגיאה בעדכון הגדרות כרטיס המועדון');
+            alert(tr("שגיאה בעדכון הגדרות כרטיס המועדון"));
         } finally {
             setSaveLoading(false);
         }
@@ -1279,10 +1280,10 @@ export default function LoyaltyPortal() {
             setPromoImgUrl('');
             setSendPushOnCreate(false);
             fetchManagerPromotions();
-            alert('המבצע נוסף בהצלחה!');
+            alert(tr("המבצע נוסף בהצלחה!"));
         } catch (err) {
             console.error('Failed to add promotion:', err);
-            alert('שגיאה בהוספת המבצע');
+            alert(tr("שגיאה בהוספת המבצע"));
         } finally {
             setPromoLoading(false);
         }
@@ -1302,7 +1303,7 @@ export default function LoyaltyPortal() {
     };
 
     const handleDeletePromo = async (promoId) => {
-        if (!confirm('האם אתה בטוח שברצונך למחוק מבצע זה?')) return;
+        if (!confirm(tr("האם אתה בטוח שברצונך למחוק מבצע זה?"))) return;
         try {
             const { error } = await supabase
                 .from('marketplace_promotions')
@@ -1336,16 +1337,16 @@ export default function LoyaltyPortal() {
             const data = await response.json();
             if (response.ok) {
                 if (data.devMode) {
-                    alert(`[מצב פיתוח] שידור הפוש נרשם בהצלחה בשרת ל-${data.sentCount} לקוחות!`);
+                    alert(tr("[מצב פיתוח] שידור הפוש נרשם בהצלחה בשרת ל-{0} לקוחות!", data.sentCount));
                 } else {
-                    alert(`שידור הפוש נשלח בהצלחה ל-${data.sentCount} לקוחות!`);
+                    alert(tr("שידור הפוש נשלח בהצלחה ל-{0} לקוחות!", data.sentCount));
                 }
             } else {
-                alert(`שגיאה בשליחת הפוש: ${data.error || 'Unknown error'}`);
+                alert(tr("שגיאה בשליחת הפוש: {0}", data.error || 'Unknown error'));
             }
         } catch (err) {
             console.error('Push broadcast request failed:', err);
-            alert('שגיאה בחיבור לשרת לצורך שידור הפוש');
+            alert(tr("שגיאה בחיבור לשרת לצורך שידור הפוש"));
         } finally {
             setPushLoading(prev => ({ ...prev, [promo.id]: false }));
         }
@@ -1355,7 +1356,7 @@ export default function LoyaltyPortal() {
     const handleRequestOtp = async (e) => {
         e.preventDefault();
         if (!phone || phone.length < 9) {
-            setAuthError('אנא הזן מספר טלפון תקין');
+            setAuthError(tr("אנא הזן מספר טלפון תקין"));
             return;
         }
 
@@ -1375,13 +1376,13 @@ export default function LoyaltyPortal() {
             if (response.ok) {
                 setIsOtpSent(true);
                 if (data.devMode) {
-                    setAuthError(`[DEV MODE] קוד האימות: ${data.message.split(': ')[1]}`);
+                    setAuthError(tr("[DEV MODE] קוד האימות: {0}", data.message.split(': ')[1]));
                 }
             } else {
-                setAuthError(data.error || 'שגיאה בשליחת קוד אימות');
+                setAuthError(data.error || tr("שגיאה בשליחת קוד אימות"));
             }
         } catch (err) {
-            setAuthError(`לא ניתן להתחבר לשרת ה-API בכתובת ${backendUrl}. אנא ודא שהמכשיר מחובר לאותה רשת Wi-Fi של השרת.`);
+            setAuthError(tr("לא ניתן להתחבר לשרת ה-API בכתובת {0}. אנא ודא שהמכשיר מחובר לאותה רשת Wi-Fi של השרת.", backendUrl));
         } finally {
             setAuthLoading(false);
         }
@@ -1390,7 +1391,7 @@ export default function LoyaltyPortal() {
     const handleVerifyOtp = async (e) => {
         e.preventDefault();
         if (!otpCode || otpCode.length !== 6) {
-            setAuthError('אנא הזן קוד אימות בן 6 ספרות');
+            setAuthError(tr("אנא הזן קוד אימות בן 6 ספרות"));
             return;
         }
 
@@ -1421,10 +1422,10 @@ export default function LoyaltyPortal() {
                 fetchProfileName(user.id);
                 checkEmployeeRole(user.phone);
             } else {
-                setAuthError(data.error || 'קוד אימות שגוי');
+                setAuthError(data.error || tr("קוד אימות שגוי"));
             }
         } catch (err) {
-            setAuthError('שגיאה במהלך אימות הקוד');
+            setAuthError(tr("שגיאה במהלך אימות הקוד"));
         } finally {
             setAuthLoading(false);
         }
@@ -1438,7 +1439,7 @@ export default function LoyaltyPortal() {
         setPhone('');
         setOtpCode('');
         setIsOtpSent(false);
-        setUserName('לקוח נאמנות');
+        setUserName(tr("לקוח נאמנות"));
         setUserId('');
         setUserPhone('');
         setIsManagerUser(false);
@@ -1477,7 +1478,7 @@ export default function LoyaltyPortal() {
                                     : 'bg-stone-900/80 text-[#f5f0eb]/60 hover:text-[#f5f0eb] border border-amber-900/30'
                             }`}
                         >
-                            עב
+                            {tr("עב")}
                         </button>
                         <button
                             type="button"
@@ -1505,7 +1506,7 @@ export default function LoyaltyPortal() {
 
                     {authError && (
                         <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-xs text-red-400 text-center font-bold">
-                            {authError}
+                            {tr(authError)}
                         </div>
                     )}
 
@@ -1538,7 +1539,7 @@ export default function LoyaltyPortal() {
                                 <input
                                     type="text"
                                     maxLength={6}
-                                    placeholder=" הזן את הקוד שקיבלת"
+                                    placeholder={tr(" הזן את הקוד שקיבלת")}
                                     value={otpCode}
                                     onChange={(e) => setOtpCode(e.target.value)}
                                     className="w-full bg-[#12100e] border border-amber-900/30 rounded-xl px-5 py-4 text-[#f5f0eb] text-center text-2xl tracking-widest placeholder-[#f5f0eb]/20 focus:border-[#c59b27] focus:outline-none transition-all duration-300"
@@ -1584,7 +1585,7 @@ export default function LoyaltyPortal() {
                             className="text-xs font-black bg-stone-900 border border-amber-900/30 text-[#f5f0eb]/80 rounded-full px-4 py-2 hover:bg-stone-800 transition-all shadow-stone-950/30 shadow-md active:scale-95 flex items-center gap-1.5"
                         >
                             <span>👤</span>
-                            <span>{i18n.language === 'he' ? 'מצב לקוח' : 'Customer Mode'}</span>
+                            <span>{i18n.language === 'he' ? tr("מצב לקוח") : 'Customer Mode'}</span>
                         </button>
                         <button 
                             onClick={handleLogout}
@@ -1609,7 +1610,7 @@ export default function LoyaltyPortal() {
                                         : 'text-[#f5f0eb]/60 hover:text-[#f5f0eb]'
                                 }`}
                             >
-                                🎨 {i18n.language === 'he' ? 'עיצוב והגדרות' : 'Design & Settings'}
+                                🎨 {i18n.language === 'he' ? tr("עיצוב והגדרות") : 'Design & Settings'}
                             </button>
                             <button
                                 type="button"
@@ -1620,7 +1621,7 @@ export default function LoyaltyPortal() {
                                         : 'text-[#f5f0eb]/60 hover:text-[#f5f0eb]'
                                 }`}
                             >
-                                📟 {i18n.language === 'he' ? 'ביפרים' : 'Pagers'}
+                                📟 {i18n.language === 'he' ? tr("ביפרים") : 'Pagers'}
                             </button>
                         </div>
                     )}
@@ -1632,7 +1633,7 @@ export default function LoyaltyPortal() {
                                 <h3 className="text-md font-black text-[#c59b27] border-b border-amber-900/30 pb-3 flex items-center justify-between">
                                     <span className="flex items-center gap-2">
                                         <span>⏳</span>
-                                        <span>{i18n.language === 'he' ? 'הזמנות בהכנה' : 'Orders in Prep'}</span>
+                                        <span>{i18n.language === 'he' ? tr("הזמנות בהכנה") : 'Orders in Prep'}</span>
                                     </span>
                                     <span className="text-xs bg-[#c59b27]/10 text-[#c59b27] px-2 py-0.5 rounded-full">
                                         {managerPagers.filter(p => p.status === 'pending').length}
@@ -1640,7 +1641,7 @@ export default function LoyaltyPortal() {
                                 </h3>
 
                                 {managerPagers.filter(p => p.status === 'pending').length === 0 ? (
-                                    <p className="text-xs text-[#f5f0eb]/40 text-center py-6">{i18n.language === 'he' ? 'אין כרגע הזמנות בהכנה' : 'No active orders in prep'}</p>
+                                    <p className="text-xs text-[#f5f0eb]/40 text-center py-6">{i18n.language === 'he' ? tr("אין כרגע הזמנות בהכנה") : 'No active orders in prep'}</p>
                                 ) : (
                                     <div className="space-y-3.5 text-right" dir="rtl">
                                         {managerPagers.filter(p => p.status === 'pending').map((pager) => {
@@ -1650,10 +1651,10 @@ export default function LoyaltyPortal() {
                                                     <div>
                                                         <span className="text-2xl font-black text-[#c59b27] block">#{pager.pager_number}</span>
                                                         <span className="text-xs font-bold text-[#f5f0eb]/80 block mt-1">
-                                                            {pager.customer_name || 'לקוח'} • {pager.customer_phone || 'אין טלפון'}
+                                                            {pager.customer_name || tr("לקוח")} • {pager.customer_phone || tr("אין טלפון")}
                                                         </span>
                                                         <span className="text-[10px] text-[#f5f0eb]/40 mt-0.5 block">
-                                                            {i18n.language === 'he' ? `התחיל לפני ${elapsed} דק'` : `Started ${elapsed}m ago`}
+                                                            {i18n.language === 'he' ? tr("התחיל לפני {0} דק'", elapsed) : `Started ${elapsed}m ago`}
                                                         </span>
                                                     </div>
 
@@ -1662,7 +1663,7 @@ export default function LoyaltyPortal() {
                                                         className="bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-stone-950 font-bold px-4 py-2.5 rounded-xl text-xs shadow-md transition-all active:scale-95 flex items-center gap-1"
                                                     >
                                                         <span>🔔</span>
-                                                        <span>{i18n.language === 'he' ? 'קרא ללקוח!' : 'Call!'}</span>
+                                                        <span>{i18n.language === 'he' ? tr("קרא ללקוח!") : 'Call!'}</span>
                                                     </button>
                                                 </div>
                                             );
@@ -1676,7 +1677,7 @@ export default function LoyaltyPortal() {
                                 <h3 className="text-md font-black text-emerald-500 border-b border-amber-900/30 pb-3 flex items-center justify-between">
                                     <span className="flex items-center gap-2">
                                         <span>✅</span>
-                                        <span>{i18n.language === 'he' ? 'מוכן לאיסוף' : 'Ready for Pickup'}</span>
+                                        <span>{i18n.language === 'he' ? tr("מוכן לאיסוף") : 'Ready for Pickup'}</span>
                                     </span>
                                     <span className="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-full">
                                         {managerPagers.filter(p => p.status === 'ready').length}
@@ -1684,7 +1685,7 @@ export default function LoyaltyPortal() {
                                 </h3>
 
                                 {managerPagers.filter(p => p.status === 'ready').length === 0 ? (
-                                    <p className="text-xs text-[#f5f0eb]/40 text-center py-6">{i18n.language === 'he' ? 'אין כרגע הזמנות שממתינות לאיסוף' : 'No orders waiting for pickup'}</p>
+                                    <p className="text-xs text-[#f5f0eb]/40 text-center py-6">{i18n.language === 'he' ? tr("אין כרגע הזמנות שממתינות לאיסוף") : 'No orders waiting for pickup'}</p>
                                 ) : (
                                     <div className="space-y-3.5 text-right" dir="rtl">
                                         {managerPagers.filter(p => p.status === 'ready').map((pager) => {
@@ -1693,7 +1694,7 @@ export default function LoyaltyPortal() {
                                                     <div>
                                                         <span className="text-2xl font-black text-emerald-400 block">#{pager.pager_number}</span>
                                                         <span className="text-xs font-bold text-[#f5f0eb]/80 block mt-1">
-                                                            {pager.customer_name || 'לקוח'} • {pager.customer_phone || 'אין טלפון'}
+                                                            {pager.customer_name || tr("לקוח")} • {pager.customer_phone || tr("אין טלפון")}
                                                         </span>
                                                     </div>
 
@@ -1701,7 +1702,7 @@ export default function LoyaltyPortal() {
                                                         <button
                                                             onClick={() => triggerPagerNotification(pager.id)}
                                                             className="bg-[#12100e] border border-amber-500/30 text-[#c59b27] px-3 py-2 rounded-xl text-xs shadow-md transition-all active:scale-95"
-                                                            title="קרא שוב"
+                                                            title={tr("קרא שוב")}
                                                         >
                                                             🔄
                                                         </button>
@@ -1712,14 +1713,14 @@ export default function LoyaltyPortal() {
                                                                         .from('pagers')
                                                                         .update({ status: 'collected', collected_at: new Date().toISOString() })
                                                                         .eq('id', pager.id);
-                                                                    showToast('ההזמנה נמסרה בהצלחה!');
+                                                                    showToast(tr("ההזמנה נמסרה בהצלחה!"));
                                                                 } catch (err) {
                                                                     console.error(err);
                                                                 }
                                                             }}
                                                             className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-md transition-all active:scale-95"
                                                         >
-                                                            ✓ {i18n.language === 'he' ? 'נמסר' : 'Delivered'}
+                                                            ✓ {i18n.language === 'he' ? tr("נמסר") : 'Delivered'}
                                                         </button>
                                                     </div>
                                                 </div>
@@ -1740,7 +1741,7 @@ export default function LoyaltyPortal() {
 
                         <form onSubmit={handleSaveCardSettings} className="space-y-4">
                             <div>
-                                <label className="block text-xs font-bold text-[#f5f0eb]/60 mb-2">{i18n.language === 'he' ? 'צבע מותג (Hex)' : 'Brand Color (Hex)'}</label>
+                                <label className="block text-xs font-bold text-[#f5f0eb]/60 mb-2">{i18n.language === 'he' ? tr("צבע מותג (Hex)") : 'Brand Color (Hex)'}</label>
                                 <div className="flex gap-3">
                                     <input 
                                         type="color" 
@@ -1769,7 +1770,7 @@ export default function LoyaltyPortal() {
                                                 onClick={() => setEditLogoUrl('')}
                                                 className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-xs text-red-500 font-bold transition-all"
                                             >
-                                                {i18n.language === 'he' ? 'הסר ❌' : 'Remove ❌'}
+                                                {i18n.language === 'he' ? tr("הסר ❌") : 'Remove ❌'}
                                             </button>
                                         </div>
                                     ) : (
@@ -1791,7 +1792,7 @@ export default function LoyaltyPortal() {
                                         </label>
                                         
                                         {logoUploadError && (
-                                            <span className="text-xs text-red-500 font-semibold">{logoUploadError}</span>
+                                            <span className="text-xs text-red-500 font-semibold">{tr(logoUploadError)}</span>
                                         )}
                                         
                                         {!isUploadingLogo && !logoUploadError && (
@@ -1851,13 +1852,13 @@ export default function LoyaltyPortal() {
                             </div>
 
                             <div>
-                                <label className="block text-xs font-bold text-[#f5f0eb]/60 mb-2">{i18n.language === 'he' ? 'שפת המקור של התכנים' : 'Content Source Language'}</label>
+                                <label className="block text-xs font-bold text-[#f5f0eb]/60 mb-2">{i18n.language === 'he' ? tr("שפת המקור של התכנים") : 'Content Source Language'}</label>
                                 <select
                                     value={editSourceLanguage}
                                     onChange={(e) => setEditSourceLanguage(e.target.value)}
                                     className="w-full bg-[#12100e] border border-amber-900/30 rounded-xl px-4 py-3 text-[#f5f0eb] focus:border-[#c59b27] focus:outline-none"
                                 >
-                                    <option value="he">עברית (Hebrew)</option>
+                                    <option value="he">{tr("עברית (Hebrew)")}</option>
                                     <option value="en">English</option>
                                 </select>
                             </div>
@@ -1894,7 +1895,7 @@ export default function LoyaltyPortal() {
 
                             {/* Pager Settings */}
                             <div className="border-t border-amber-900/30 pt-4 space-y-4" dir="rtl">
-                                <span className="text-xs font-black text-[#c59b27] block text-right">📟 הגדרות ביפר דיגיטלי (Virtual Pager)</span>
+                                <span className="text-xs font-black text-[#c59b27] block text-right">{tr("📟 הגדרות ביפר דיגיטלי (Virtual Pager)")}</span>
                                 
                                 <div className="flex items-center gap-3">
                                     <button
@@ -1904,20 +1905,20 @@ export default function LoyaltyPortal() {
                                     >
                                         <div className={`bg-black w-4 h-4 rounded-full shadow-stone-950/30 shadow-md transform transition-transform duration-300 \${editEnableVirtualPager ? '-translate-x-5' : 'translate-x-0'}`}></div>
                                     </button>
-                                    <span className="text-xs font-bold text-[#f5f0eb]/80">הפעל מערכת ביפרים דיגיטליים לעסק זה</span>
+                                    <span className="text-xs font-bold text-[#f5f0eb]/80">{tr("הפעל מערכת ביפרים דיגיטליים לעסק זה")}</span>
                                 </div>
 
                                 {editEnableVirtualPager && (
                                     <div className="space-y-4 pt-2">
                                         <div>
-                                            <label className="block text-xs font-bold text-[#f5f0eb]/60 mb-2">לשונית ברירת מחדל למנהל:</label>
+                                            <label className="block text-xs font-bold text-[#f5f0eb]/60 mb-2">{tr("לשונית ברירת מחדל למנהל:")}</label>
                                             <select
                                                 value={editDefaultAdminTab}
                                                 onChange={(e) => setEditDefaultAdminTab(e.target.value)}
                                                 className="w-full bg-[#12100e] border border-amber-900/30 rounded-xl px-4 py-3 text-[#f5f0eb] focus:border-[#c59b27] focus:outline-none"
                                             >
-                                                <option value="pagers">📟 ביפר דיגיטלי (Pagers)</option>
-                                                <option value="stamps">🎨 כרטיס מועדון (Stamps)</option>
+                                                <option value="pagers">{tr("📟 ביפר דיגיטלי (Pagers)")}</option>
+                                                <option value="stamps">{tr("🎨 כרטיס מועדון (Stamps)")}</option>
                                             </select>
                                         </div>
 
@@ -1929,12 +1930,12 @@ export default function LoyaltyPortal() {
                                             >
                                                 <div className={`bg-black w-4 h-4 rounded-full shadow-stone-950/30 shadow-md transform transition-transform duration-300 \${editEnableSmsFallback ? '-translate-x-5' : 'translate-x-0'}`}></div>
                                             </button>
-                                            <span className="text-xs font-bold text-[#f5f0eb]/80">גיבוי התראות ב-SMS (SMS Fallback)</span>
+                                            <span className="text-xs font-bold text-[#f5f0eb]/80">{tr("גיבוי התראות ב-SMS (SMS Fallback)")}</span>
                                         </div>
 
                                         {editEnableSmsFallback && (
                                             <div>
-                                                <label className="block text-xs font-bold text-[#f5f0eb]/60 mb-2">עיכוב שליחת SMS (שניות):</label>
+                                                <label className="block text-xs font-bold text-[#f5f0eb]/60 mb-2">{tr("עיכוב שליחת SMS (שניות):")}</label>
                                                 <input 
                                                     type="number" 
                                                     value={editSmsFallbackDelaySeconds}
@@ -2098,7 +2099,7 @@ export default function LoyaltyPortal() {
                                 />
                             </div>
                             <div>
-                                <label className="block text-[10px] font-bold text-[#f5f0eb]/60 mb-1">{i18n.language === 'he' ? 'תמונת המבצע' : 'Promotion Image'}</label>
+                                <label className="block text-[10px] font-bold text-[#f5f0eb]/60 mb-1">{i18n.language === 'he' ? tr("תמונת המבצע") : 'Promotion Image'}</label>
                                 <div className="flex items-center gap-3">
                                     {promoImgUrl ? (
                                         <div className="w-12 h-12 rounded-xl overflow-hidden border border-amber-900/30 bg-[#12100e] relative group flex-shrink-0">
@@ -2108,7 +2109,7 @@ export default function LoyaltyPortal() {
                                                 onClick={() => setPromoImgUrl('')}
                                                 className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[10px] text-red-500 font-bold transition-all"
                                             >
-                                                {i18n.language === 'he' ? 'הסר' : 'Remove'}
+                                                {i18n.language === 'he' ? tr("הסר") : 'Remove'}
                                             </button>
                                         </div>
                                     ) : (
@@ -2119,7 +2120,7 @@ export default function LoyaltyPortal() {
 
                                     <div className="flex-1 flex flex-col gap-1">
                                         <label className="cursor-pointer bg-[#12100e] hover:bg-stone-900 border border-amber-900/30 hover:border-amber-900/30 text-[#f5f0eb] rounded-xl px-3 py-2 text-xs font-semibold transition-all text-center inline-block">
-                                            {isUploadingPromoImg ? t('manager.uploading') : (i18n.language === 'he' ? 'בחר תמונת מבצע 📸' : 'Select Promo Image 📸')}
+                                            {isUploadingPromoImg ? t('manager.uploading') : (i18n.language === 'he' ? tr("בחר תמונת מבצע 📸") : 'Select Promo Image 📸')}
                                             <input
                                                 type="file"
                                                 accept="image/*"
@@ -2130,7 +2131,7 @@ export default function LoyaltyPortal() {
                                         </label>
                                         
                                         {promoImgUploadError && (
-                                            <span className="text-[10px] text-red-500 font-bold">{promoImgUploadError}</span>
+                                            <span className="text-[10px] text-red-500 font-bold">{tr(promoImgUploadError)}</span>
                                         )}
                                     </div>
                                 </div>
@@ -2169,16 +2170,16 @@ export default function LoyaltyPortal() {
                                         <div key={promo.id} className="bg-[#12100e]/80 border border-amber-900/30 p-4 rounded-2xl space-y-4">
                                             <div className="flex justify-between items-start gap-2">
                                                 <div>
-                                                    <h4 className="text-sm font-bold tracking-wide text-[#f5f0eb]">{promo.title}</h4>
-                                                    <p className="text-xs text-[#f5f0eb]/60 mt-1">{promo.description}</p>
+                                                    <h4 className="text-sm font-bold tracking-wide text-[#f5f0eb]">{tr(promo.title)}</h4>
+                                                    <p className="text-xs text-[#f5f0eb]/60 mt-1">{tr(promo.description)}</p>
                                                     {promo.image_url && (
                                                         <a href={promo.image_url} target="_blank" rel="noreferrer" className="text-[10px] text-[#c59b27] underline mt-1 block">
-                                                            {i18n.language === 'he' ? 'צפה בתמונה' : 'View Image'}
+                                                            {i18n.language === 'he' ? tr("צפה בתמונה") : 'View Image'}
                                                         </a>
                                                     )}
                                                 </div>
                                                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${promo.is_active ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-stone-800 text-[#f5f0eb]/40'}`}>
-                                                    {promo.is_active ? (i18n.language === 'he' ? 'פעיל' : 'Active') : (i18n.language === 'he' ? 'כבוי' : 'Inactive')}
+                                                    {promo.is_active ? (i18n.language === 'he' ? tr("פעיל") : 'Active') : (i18n.language === 'he' ? tr("כבוי") : 'Inactive')}
                                                 </span>
                                             </div>
 
@@ -2188,7 +2189,7 @@ export default function LoyaltyPortal() {
                                                         onClick={() => handleTogglePromoStatus(promo.id, promo.is_active)}
                                                         className={`text-xs px-3 py-1.5 rounded-lg font-bold border transition-colors ${promo.is_active ? 'border-amber-900/30 text-[#f5f0eb]/60 hover:text-[#f5f0eb]' : 'border-green-800/30 text-green-500 hover:bg-green-500/10'}`}
                                                     >
-                                                        {promo.is_active ? (i18n.language === 'he' ? 'כיבוי' : 'Deactivate') : (i18n.language === 'he' ? 'הפעלה' : 'Activate')}
+                                                        {promo.is_active ? (i18n.language === 'he' ? tr("כיבוי") : 'Deactivate') : (i18n.language === 'he' ? tr("הפעלה") : 'Activate')}
                                                     </button>
                                                     <button
                                                         onClick={() => handleDeletePromo(promo.id)}
@@ -2204,7 +2205,7 @@ export default function LoyaltyPortal() {
                                                     className="text-xs bg-amber-600 hover:bg-[#c59b27] disabled:opacity-50 text-stone-950 font-bold px-3 py-1.5 rounded-lg flex items-center gap-1 active:scale-95 transition-all"
                                                 >
                                                     <span>📣</span>
-                                                    <span>{pushLoading[promo.id] ? (i18n.language === 'he' ? 'משדר פוש...' : 'Broadcasting...') : (i18n.language === 'he' ? 'שלח פוש ללקוחות' : 'Send Push to Customers')}</span>
+                                                    <span>{pushLoading[promo.id] ? (i18n.language === 'he' ? tr("משדר פוש...") : 'Broadcasting...') : (i18n.language === 'he' ? tr("שלח פוש ללקוחות") : 'Send Push to Customers')}</span>
                                                 </button>
                                             </div>
                                         </div>
@@ -2222,11 +2223,11 @@ export default function LoyaltyPortal() {
 
     // Render Client Mode View
     const regionLocalization = {
-        'Jordan Valley': 'בקעת הירדן 🌾',
-        'Sharon': 'השרון 🌳',
-        'Poleg': 'פולג 🌊'
+        'Jordan Valley': tr("בקעת הירדן 🌾"),
+        'Sharon': tr("השרון 🌳"),
+        'Poleg': tr("פולג 🌊")
     };
-    const displayRegion = regionLocalization[currentRegion] || currentRegion || 'בחר סניף 📍';
+    const displayRegion = regionLocalization[currentRegion] || currentRegion || tr("בחר סניף 📍");
 
     return (
         <div className="min-h-screen bg-[#12100e] text-[#f5f0eb] font-inter pb-12" dir={i18n.language === 'he' ? 'rtl' : 'ltr'}>
@@ -2240,7 +2241,7 @@ export default function LoyaltyPortal() {
 
                 <div className="flex items-center gap-3.5">
                     <span className="text-xs font-bold text-[#f5f0eb]/80 flex items-center gap-1.5">
-                        <span>{i18n.language === 'he' ? `שלום, ${userName.split(' ')[0]}` : `Hello, ${userName.split(' ')[0]}`}</span>
+                        <span>{i18n.language === 'he' ? tr("שלום, {0}", userName.split(' ')[0]) : `Hello, ${userName.split(' ')[0]}`}</span>
                         <span>☕</span>
                     </span>
                     
@@ -2250,7 +2251,7 @@ export default function LoyaltyPortal() {
                             className="text-[11px] font-extrabold bg-gradient-to-r from-amber-700 to-[#b45309] border border-[#c59b27]/25 text-[#f5f0eb] rounded-full px-3.5 py-2 hover:from-amber-500 hover:to-amber-600 transition-all shadow-stone-950/30 shadow-md active:scale-95 flex items-center gap-1"
                         >
                             <span>🛠️</span>
-                            <span>{i18n.language === 'he' ? 'ניהול' : 'Manage'}</span>
+                            <span>{i18n.language === 'he' ? tr("ניהול") : 'Manage'}</span>
                         </button>
                     )}
                     
@@ -2346,15 +2347,15 @@ export default function LoyaltyPortal() {
                                               return (
                                                   <div>
                                                       <h3 className="text-[20px] font-bold tracking-wide text-[#f5f0eb] flex items-center gap-1.5 flex-wrap">
-                                                          <span>{displayName}</span>
+                                                          <span>{tr(displayName)}</span>
                                                           {isTranslated && (
                                                               <span className="text-[7.5px] font-black text-[#c59b27]/80 bg-[#c59b27]/5 px-1.5 py-0.5 rounded border border-[#c59b27]/10 tracking-wide uppercase">
-                                                                  {targetLang === 'he' ? '✨ תורגם אוטומטית' : '✨ Translated automatically'}
+                                                                  {targetLang === 'he' ? tr("✨ תורגם אוטומטית") : '✨ Translated automatically'}
                                                               </span>
                                                           )}
                                                       </h3>
                                                       {displayDesc && (
-                                                           <p className="text-[12px] text-[#f5f0eb]/80 mt-0.5 line-clamp-1">{displayDesc}</p>
+                                                           <p className="text-[12px] text-[#f5f0eb]/80 mt-0.5 line-clamp-1">{tr(displayDesc)}</p>
                                                       )}
                                                   </div>
                                               );
@@ -2375,7 +2376,7 @@ export default function LoyaltyPortal() {
                                               </button>
                                           ) : (
                                               <span className="text-[10px] font-extrabold text-[#1a100b] bg-gradient-to-r from-[#e5c17d] via-[#d9a752] to-[#c59b27] border border-[#f3dbad]/30 px-3 py-1 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.4),0_2px_4px_rgba(0,0,0,0.2)] tracking-wide">
-                                                  {biz.has_stamps ? `${bizCoffeeCount}/${biz.stamp_limit || 10} ${i18n.language === 'he' ? 'כוסות' : 'Stamps'}` : `${bizPromos.length} ${i18n.language === 'he' ? 'מבצעים' : 'Promotions'}`}
+                                                  {biz.has_stamps ? `${bizCoffeeCount}/${biz.stamp_limit || 10} ${i18n.language === 'he' ? tr("כוסות") : 'Stamps'}` : `${bizPromos.length} ${i18n.language === 'he' ? tr("מבצעים") : 'Promotions'}`}
                                               </span>
                                           )}
                                       </div>
@@ -2399,7 +2400,7 @@ export default function LoyaltyPortal() {
                                                           }`}
                                                       >
                                                           <span>☕</span>
-                                                          <span>{i18n.language === 'he' ? 'כרטיסייה' : 'Stamp Card'}</span>
+                                                          <span>{i18n.language === 'he' ? tr("כרטיסייה") : 'Stamp Card'}</span>
                                                       </button>
                                                       <button
                                                           type="button"
@@ -2411,7 +2412,7 @@ export default function LoyaltyPortal() {
                                                           }`}
                                                       >
                                                           <span>🏷️</span>
-                                                          <span>{i18n.language === 'he' ? `מבצעים (${bizPromos.length})` : `Promos (${bizPromos.length})`}</span>
+                                                          <span>{i18n.language === 'he' ? tr("מבצעים ({0})", bizPromos.length) : `Promos (${bizPromos.length})`}</span>
                                                       </button>
                                                   </div>
                                               )}
@@ -2426,10 +2427,10 @@ export default function LoyaltyPortal() {
                                                               </div>
                                                               <div>
                                                                   <h4 className="text-lg font-black text-[#f5f0eb]">
-                                                                      {i18n.language === 'he' ? `הזמנה #${activePager.pager_number} בהכנה...` : `Order #${activePager.pager_number} in prep...`}
+                                                                      {i18n.language === 'he' ? tr("הזמנה #{0} בהכנה...", activePager.pager_number) : `Order #${activePager.pager_number} in prep...`}
                                                                   </h4>
                                                                   <p className="text-xs text-[#f5f0eb]/60 mt-1.5">
-                                                                      {i18n.language === 'he' ? 'נשלח לך התראה ברגע שההזמנה תהיה מוכנה!' : 'We\'ll notify you when your order is ready!'}
+                                                                      {i18n.language === 'he' ? tr("נשלח לך התראה ברגע שההזמנה תהיה מוכנה!") : 'We\'ll notify you when your order is ready!'}
                                                                   </p>
                                                               </div>
 
@@ -2439,7 +2440,7 @@ export default function LoyaltyPortal() {
                                                                           if (typeof window !== 'undefined' && 'Notification' in window) {
                                                                               const perm = await Notification.requestPermission();
                                                                               if (perm === 'granted') {
-                                                                                  showToast('התראות דפדפן פעילות בהצלחה!');
+                                                                                  showToast(tr("התראות דפדפן פעילות בהצלחה!"));
                                                                               }
                                                                           }
                                                                       }}
@@ -2448,8 +2449,8 @@ export default function LoyaltyPortal() {
                                                                       <span>🔔</span>
                                                                       <span>
                                                                           {typeof window !== 'undefined' && Notification.permission === 'granted'
-                                                                              ? (i18n.language === 'he' ? 'התראות דפדפן פעילות' : 'Browser alerts active')
-                                                                              : (i18n.language === 'he' ? 'שלח לי התראה כשהקפה מוכן' : 'Send me alert when ready')
+                                                                              ? (i18n.language === 'he' ? tr("התראות דפדפן פעילות") : 'Browser alerts active')
+                                                                              : (i18n.language === 'he' ? tr("שלח לי התראה כשהקפה מוכן") : 'Send me alert when ready')
                                                                           }
                                                                       </span>
                                                                   </button>
@@ -2463,14 +2464,14 @@ export default function LoyaltyPortal() {
                                                                                   .eq('id', activePager.id);
                                                                               localStorage.removeItem('stampa_active_pager_id');
                                                                               setActivePager(null);
-                                                                              showToast('הביפר בוטל.');
+                                                                              showToast(tr("הביפר בוטל."));
                                                                           } catch (err) {
                                                                               console.error(err);
                                                                           }
                                                                       }}
                                                                       className="w-full bg-red-950/20 border border-red-500/20 text-red-400 py-3 rounded-xl text-xs hover:bg-red-950/40 transition-all duration-300"
                                                                   >
-                                                                      {i18n.language === 'he' ? 'ביטול ביפר' : 'Cancel Pager'}
+                                                                      {i18n.language === 'he' ? tr("ביטול ביפר") : 'Cancel Pager'}
                                                                   </button>
                                                               </div>
                                                           </div>
@@ -2479,29 +2480,29 @@ export default function LoyaltyPortal() {
                                                               <div className="text-center">
                                                                   <span className="text-5xl">📟</span>
                                                                   <h4 className="text-md font-black text-[#f5f0eb] mt-3">
-                                                                      {i18n.language === 'he' ? 'ביפר דיגיטלי - לא צריך לעמוד בתור!' : 'Digital Pager - No Queue!'}
+                                                                      {i18n.language === 'he' ? tr("ביפר דיגיטלי - לא צריך לעמוד בתור!") : 'Digital Pager - No Queue!'}
                                                                   </h4>
                                                                   <p className="text-[11px] text-[#f5f0eb]/60 mt-1 max-w-[240px] mx-auto leading-relaxed text-center">
                                                                       {i18n.language === 'he'
-                                                                          ? 'הפעל ביפר דיגיטלי להזמנה הנוכחית שלך. נשלח לך התראה ישר לטלפון ברגע שההזמנה מוכנה.'
+                                                                          ? tr("הפעל ביפר דיגיטלי להזמנה הנוכחית שלך. נשלח לך התראה ישר לטלפון ברגע שההזמנה מוכנה.")
                                                                           : 'Activate a digital pager for your order. We\'ll send an alert directly to your phone when ready.'}
                                                                   </p>
                                                               </div>
 
                                                               <div className="space-y-4">
                                                                   <div>
-                                                                      <label className="block text-[10px] font-bold text-[#f5f0eb]/60 mb-1.5 mr-1">שם הלקוח (אופציונלי):</label>
+                                                                      <label className="block text-[10px] font-bold text-[#f5f0eb]/60 mb-1.5 mr-1">{tr("שם הלקוח (אופציונלי):")}</label>
                                                                       <input 
                                                                           type="text" 
                                                                           defaultValue={userName || localStorage.getItem('stampa_customer_name') || ''} 
                                                                           onChange={(e) => localStorage.setItem('stampa_customer_name', e.target.value)}
-                                                                          placeholder="למשל: רן"
+                                                                          placeholder={tr("למשל: רן")}
                                                                           className="w-full bg-[#12100e] border border-amber-900/30 rounded-xl px-4 py-2.5 text-xs text-[#f5f0eb] focus:border-[#c59b27] focus:outline-none"
                                                                       />
                                                                   </div>
 
                                                                   <div>
-                                                                      <label className="block text-[10px] font-bold text-[#f5f0eb]/60 mb-1.5 mr-1">מספר טלפון להתראת SMS (חובה):</label>
+                                                                      <label className="block text-[10px] font-bold text-[#f5f0eb]/60 mb-1.5 mr-1">{tr("מספר טלפון להתראת SMS (חובה):")}</label>
                                                                       <input 
                                                                           type="tel" 
                                                                           defaultValue={userPhone || localStorage.getItem('stampa_customer_phone') || ''} 
@@ -2515,7 +2516,7 @@ export default function LoyaltyPortal() {
                                                                       onClick={() => handleCreatePager(biz.id)}
                                                                       className="w-full bg-gradient-to-r from-[#e5c17d] to-[#c59b27] text-black font-black py-4 rounded-xl text-xs shadow-lg hover:scale-[1.02] active:scale-95 transition-all duration-300"
                                                                   >
-                                                                      {i18n.language === 'he' ? '📟 הפעל ביפר דיגיטלי' : '📟 Activate Digital Pager'}
+                                                                      {i18n.language === 'he' ? tr("📟 הפעל ביפר דיגיטלי") : '📟 Activate Digital Pager'}
                                                                   </button>
                                                               </div>
                                                           </div>
@@ -2541,7 +2542,7 @@ export default function LoyaltyPortal() {
                                                                   <span>{t('customer.scanPrompt')}</span>
                                                               </p>
                                                               <p className="text-[8.5px] text-[#f5f0eb]/40 font-bold mt-1 uppercase tracking-wider">
-                                                                  {i18n.language === 'he' ? 'כרטיסיית קפה' : 'Coffee Stamp Card'} ({bizCoffeeCount}/{biz.stamp_limit || 10} {i18n.language === 'he' ? 'כוסות' : 'Stamps'})
+                                                                  {i18n.language === 'he' ? tr("כרטיסיית קפה") : 'Coffee Stamp Card'} ({bizCoffeeCount}/{biz.stamp_limit || 10} {i18n.language === 'he' ? tr("כוסות") : 'Stamps'})
                                                               </p>
                                                           </div>
 
@@ -2573,7 +2574,7 @@ export default function LoyaltyPortal() {
                                                                                       }`}
                                                                                   >
                                                                                       <span className={`text-2xl ${isStamped ? 'opacity-100 filter drop-shadow-[0_0_8px_rgba(251,191,36,0.9)] text-[#fbbf24]' : 'opacity-60 text-[#c59b27]/60'}`}>🎁</span>
-                                                                                      <span className="text-[7px] font-black absolute bottom-0.5 text-[#c59b27]/80">{limit}</span>
+                                                                                      <span className="text-[7px] font-black absolute bottom-0.5 text-[#c59b27]/80">{tr(limit)}</span>
                                                                                   </div>
                                                                               );
                                                                           }
@@ -2587,7 +2588,7 @@ export default function LoyaltyPortal() {
                                                                                           : 'bg-black/60 border-dashed border-[#c59b27]/30 text-[#c59b27]/40'
                                                                                   }`}
                                                                               >
-                                                                                  <span className={`text-xl ${isStamped ? 'opacity-100 filter drop-shadow-[0_0_8px_rgba(251,191,36,0.9)] text-[#fbbf24]' : 'opacity-35 text-[#c59b27]/40'}`}>{stampIconChar}</span>
+                                                                                  <span className={`text-xl ${isStamped ? 'opacity-100 filter drop-shadow-[0_0_8px_rgba(251,191,36,0.9)] text-[#fbbf24]' : 'opacity-35 text-[#c59b27]/40'}`}>{tr(stampIconChar)}</span>
                                                                                   <span className={`text-[7px] font-bold mt-0.5 ${isStamped ? 'text-[#fbbf24]' : 'text-[#c59b27]/40'}`}>{idx + 1}</span>
                                                                               </div>
                                                                           );
@@ -2599,7 +2600,7 @@ export default function LoyaltyPortal() {
                                                   ) : (
                                                       <div className="bg-[#12100e]/40 border border-amber-900/30 rounded-2xl p-6 text-center text-[#f5f0eb]/40">
                                                           <span className="text-2xl block mb-2">☕</span>
-                                                          <p className="text-xs">{i18n.language === 'he' ? 'אין כרטיסיית חותמות לעסק זה' : 'No stamp card available'}</p>
+                                                          <p className="text-xs">{i18n.language === 'he' ? tr("אין כרטיסיית חותמות לעסק זה") : 'No stamp card available'}</p>
                                                       </div>
                                                   )
                                               ) : (
@@ -2608,11 +2609,11 @@ export default function LoyaltyPortal() {
                                                            <div className="bg-[#12100e]/40 border border-amber-900/10 rounded-2xl p-8 text-center text-[#f5f0eb]/40 flex flex-col items-center justify-center gap-2">
                                                                <span className="text-4xl">🐶</span>
                                                                <h5 className="text-xs font-bold text-[#f5f0eb]/70 mt-2">
-                                                                   {i18n.language === 'he' ? 'אין עדיין מבצעים חמים...' : 'No promotions yet...'}
+                                                                   {i18n.language === 'he' ? tr("אין עדיין מבצעים חמים...") : 'No promotions yet...'}
                                                                </h5>
                                                                <p className="text-[10px] text-[#f5f0eb]/40 leading-relaxed max-w-[200px] mx-auto">
                                                                    {i18n.language === 'he' 
-                                                                       ? 'העסק עדיין לא פרסם מבצעים חדשים. שווה להתעדכן בקרוב!' 
+                                                                       ? tr("העסק עדיין לא פרסם מבצעים חדשים. שווה להתעדכן בקרוב!") 
                                                                        : 'The shop hasn\'t posted new offers yet. Check back soon!'}
                                                                </p>
                                                            </div>
@@ -2640,20 +2641,20 @@ export default function LoyaltyPortal() {
                                                                           <div className="flex-1 flex flex-col justify-between">
                                                                               <div>
                                                                                   <h6 className="text-xs font-bold tracking-wide text-[#f5f0eb] flex items-center gap-1.5 flex-wrap">
-                                                                                      <span>{promoTitle}</span>
+                                                                                      <span>{tr(promoTitle)}</span>
                                                                                       {isTranslatedPromo && (
                                                                                           <span className="text-[6.5px] font-black text-[#c59b27]/80 bg-[#c59b27]/5 px-1 py-0.5 rounded border border-[#c59b27]/10 tracking-wide uppercase">
-                                                                                              {targetLang === 'he' ? '✨ תורגם' : '✨ Auto'}
+                                                                                              {targetLang === 'he' ? tr("✨ תורגם") : '✨ Auto'}
                                                                                           </span>
                                                                                       )}
                                                                                   </h6>
                                                                                   {promoDesc && (
-                                                                                      <p className="text-[10px] text-[#f5f0eb]/60 mt-0.5 line-clamp-2">{promoDesc}</p>
+                                                                                      <p className="text-[10px] text-[#f5f0eb]/60 mt-0.5 line-clamp-2">{tr(promoDesc)}</p>
                                                                                   )}
                                                                               </div>
                                                                               {promo.valid_to && (
                                                                                   <span className="text-[8px] font-bold text-[#c59b27]/80 bg-[#c59b27]/10 px-2 py-0.5 rounded self-start mt-2 border border-[#c59b27]/10">
-                                                                                      {i18n.language === 'he' ? 'בתוקף עד:' : 'Valid until:'} {new Date(promo.valid_to).toLocaleDateString(i18n.language === 'he' ? 'he-IL' : 'en-US')}
+                                                                                      {i18n.language === 'he' ? tr("בתוקף עד:") : 'Valid until:'} {new Date(promo.valid_to).toLocaleDateString(i18n.language === 'he' ? 'he-IL' : 'en-US')}
                                                                                   </span>
                                                                               )}
                                                                           </div>
@@ -2670,7 +2671,7 @@ export default function LoyaltyPortal() {
                                                   <div className="flex items-center gap-2">
                                                       <span className="text-xs">🔔</span>
                                                       <span className="text-[10px] font-medium text-[#f5f0eb]/80">
-                                                          {i18n.language === 'he' ? 'קבלת התראות שיווקיות ומבצעים לעסק זה' : 'Receive promotions & push updates'}
+                                                          {i18n.language === 'he' ? tr("קבלת התראות שיווקיות ומבצעים לעסק זה") : 'Receive promotions & push updates'}
                                                       </span>
                                                   </div>
                                                   <button 
@@ -2720,50 +2721,50 @@ export default function LoyaltyPortal() {
                               ✕
                           </button>
                           <h3 className="text-lg font-black mb-1 text-[#f5f0eb]">
-                              {i18n.language === 'he' ? '➕ הוספת עסק חדש למערכת' : '➕ Register New Business'}
+                              {i18n.language === 'he' ? tr("➕ הוספת עסק חדש למערכת") : '➕ Register New Business'}
                           </h3>
                           <p className="text-[10px] text-[#f5f0eb]/60 mb-6 font-bold">
-                              {i18n.language === 'he' ? 'בעל עסק? מלא את הפרטים הבאים כדי להקים מועדון לקוחות עבור העסק שלך' : 'Business owner? Fill details below to set up a loyalty club for your business'}
+                              {i18n.language === 'he' ? tr("בעל עסק? מלא את הפרטים הבאים כדי להקים מועדון לקוחות עבור העסק שלך") : 'Business owner? Fill details below to set up a loyalty club for your business'}
                           </p>
 
                           {createBizError && (
                               <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-xs p-3 rounded-xl mb-4 font-bold">
-                                  ⚠️ {createBizError}
+                                  ⚠️ {tr(createBizError)}
                               </div>
                           )}
 
                           <form className="space-y-4" onSubmit={handleCreateBusiness}>
                               <div>
                                   <label className="block text-xs font-bold text-[#f5f0eb]/60 mb-1.5 mr-1">
-                                      {i18n.language === 'he' ? 'שם העסק *' : 'Business Name *'}
+                                      {i18n.language === 'he' ? tr("שם העסק *") : 'Business Name *'}
                                   </label>
                                   <input 
                                       type="text" 
                                       required 
                                       value={newBizName} 
                                       onChange={(e) => setNewBizName(e.target.value)} 
-                                      placeholder={i18n.language === 'he' ? 'למשל: קפה פינת החמד' : 'e.g. Sunny Coffee Shop'}
+                                      placeholder={i18n.language === 'he' ? tr("למשל: קפה פינת החמד") : 'e.g. Sunny Coffee Shop'}
                                       className="w-full bg-[#12100e] border border-amber-900/30 rounded-xl px-4 py-3 text-[#f5f0eb] text-xs focus:border-[#c59b27] focus:outline-none" 
                                   />
                               </div>
 
                               <div>
                                   <label className="block text-xs font-bold text-[#f5f0eb]/60 mb-1.5 mr-1">
-                                      {i18n.language === 'he' ? 'שם הבעלים *' : 'Owner Name *'}
+                                      {i18n.language === 'he' ? tr("שם הבעלים *") : 'Owner Name *'}
                                   </label>
                                   <input 
                                       type="text" 
                                       required 
                                       value={newBizOwner} 
                                       onChange={(e) => setNewBizOwner(e.target.value)} 
-                                      placeholder={i18n.language === 'he' ? 'שמך המלא' : 'Your full name'}
+                                      placeholder={i18n.language === 'he' ? tr("שמך המלא") : 'Your full name'}
                                       className="w-full bg-[#12100e] border border-amber-900/30 rounded-xl px-4 py-3 text-[#f5f0eb] text-xs focus:border-[#c59b27] focus:outline-none" 
                                   />
                               </div>
 
                               <div>
                                   <label className="block text-xs font-bold text-[#f5f0eb]/60 mb-1.5 mr-1">
-                                      {i18n.language === 'he' ? 'טלפון בעלים (מאומת כעת)' : 'Verified Owner Phone'}
+                                      {i18n.language === 'he' ? tr("טלפון בעלים (מאומת כעת)") : 'Verified Owner Phone'}
                                   </label>
                                   <input 
                                       type="text" 
@@ -2775,7 +2776,7 @@ export default function LoyaltyPortal() {
 
                               <div>
                                   <label className="block text-xs font-bold text-[#f5f0eb]/60 mb-1.5 mr-1">
-                                      {i18n.language === 'he' ? 'קישור למיקום / כתובת בגוגל מאפס *' : 'Google Maps Location Link *'}
+                                      {i18n.language === 'he' ? tr("קישור למיקום / כתובת בגוגל מאפס *") : 'Google Maps Location Link *'}
                                   </label>
                                   <input 
                                       type="url" 
@@ -2789,7 +2790,7 @@ export default function LoyaltyPortal() {
 
                               <div>
                                   <label className="block text-xs font-bold text-[#f5f0eb]/60 mb-1.5 mr-1">
-                                      {i18n.language === 'he' ? 'סוג כרטיס המועדון' : 'Loyalty Club Type'}
+                                      {i18n.language === 'he' ? tr("סוג כרטיס המועדון") : 'Loyalty Club Type'}
                                   </label>
                                   <select 
                                       value={newBizClubType} 
@@ -2797,10 +2798,10 @@ export default function LoyaltyPortal() {
                                       className="w-full bg-[#12100e] border border-amber-900/30 rounded-xl px-4 py-3 text-[#f5f0eb] text-xs focus:border-[#c59b27] focus:outline-none"
                                   >
                                       <option value="☕ כרטיסיית ניקובים (עגלת קפה, מאפייה)">
-                                          {i18n.language === 'he' ? '☕ כרטיסיית ניקובים (עגלת קפה, מאפייה)' : '☕ Stamp Card (Cafe, Bakery)'}
+                                          {i18n.language === 'he' ? tr("☕ כרטיסיית ניקובים (עגלת קפה, מאפייה)") : '☕ Stamp Card (Cafe, Bakery)'}
                                       </option>
                                       <option value="🎁 כרטיסיית הטבות (הנחות ונקודות)">
-                                          {i18n.language === 'he' ? '🎁 כרטיסיית הטבות (הנחות ונקודות)' : '🎁 Rewards Card (Discounts & Points)'}
+                                          {i18n.language === 'he' ? tr("🎁 כרטיסיית הטבות (הנחות ונקודות)") : '🎁 Rewards Card (Discounts & Points)'}
                                       </option>
                                   </select>
                               </div>
@@ -2811,8 +2812,8 @@ export default function LoyaltyPortal() {
                                   className="w-full bg-gradient-to-r from-[#c59b27] to-amber-700 hover:from-amber-600 hover:to-amber-700 text-black text-xs font-black py-4 rounded-xl shadow-stone-950/40 shadow-lg transition-all duration-300 disabled:opacity-50 mt-4 active:scale-[0.98]"
                               >
                                   {createBizLoading 
-                                      ? (i18n.language === 'he' ? 'מקים עסק מועדון...' : 'Creating loyalty club...') 
-                                      : (i18n.language === 'he' ? 'צור והפעל עסק חדש! 🚀' : 'Create & Activate Business! 🚀')}
+                                      ? (i18n.language === 'he' ? tr("מקים עסק מועדון...") : 'Creating loyalty club...') 
+                                      : (i18n.language === 'he' ? tr("צור והפעל עסק חדש! 🚀") : 'Create & Activate Business! 🚀')}
                               </button>
                           </form>
                       </div>
@@ -2851,11 +2852,11 @@ export default function LoyaltyPortal() {
                       <div className="bg-[#1f1b16] border border-amber-900/30 rounded-3xl p-6 max-w-sm w-full shadow-2xl relative text-center">
                           <span className="text-4xl block mb-4">🎁</span>
                           <h3 className="text-lg font-black mb-2 text-[#f5f0eb]">
-                              {i18n.language === 'he' ? `הצטרפות למועדון: ${joinConfirmBiz.name}` : `Join: ${joinConfirmBiz.name}`}
+                              {i18n.language === 'he' ? tr("הצטרפות למועדון: {0}", joinConfirmBiz.name) : `Join: ${joinConfirmBiz.name}`}
                           </h3>
                           <p className="text-xs text-[#f5f0eb]/70 mb-6 leading-relaxed">
                               {i18n.language === 'he' 
-                                  ? 'הצטרף למועדון הלקוחות כעת וקבל 2 חותמות בונוס במתנה ישירות לכרטיסייה החדשה שלך! ☕✨' 
+                                  ? tr("הצטרף למועדון הלקוחות כעת וקבל 2 חותמות בונוס במתנה ישירות לכרטיסייה החדשה שלך! ☕✨") 
                                   : 'Join the loyalty club now and get 2 bonus stamps credited instantly to your wallet! ☕✨'}
                           </p>
                           
@@ -2900,21 +2901,21 @@ export default function LoyaltyPortal() {
 
                                           await loadCustomerDashboard();
                                           setExpandedCardId(bizId);
-                                          showToast(i18n.language === 'he' ? '🎉 ברוכים הבאים! הצטרפת וקיבלת 2 חותמות בונוס!' : '🎉 Welcome! Joined with 2 bonus stamps!');
+                                          showToast(i18n.language === 'he' ? tr("🎉 ברוכים הבאים! הצטרפת וקיבלת 2 חותמות בונוס!") : '🎉 Welcome! Joined with 2 bonus stamps!');
                                       } catch (err) {
                                           console.error(err);
-                                          showToast('שגיאה בתהליך ההצטרפות', 'error');
+                                          showToast(tr("שגיאה בתהליך ההצטרפות"), 'error');
                                       }
                                   }}
                                   className="w-full bg-gradient-to-r from-[#c59b27] to-amber-700 hover:from-amber-600 hover:to-amber-700 text-black font-black py-4 rounded-xl shadow-lg transition-all duration-300 active:scale-95"
                               >
-                                  {i18n.language === 'he' ? 'כן, אני רוצה להצטרף! 🎉' : 'Yes, Join Loyalty Club! 🎉'}
+                                  {i18n.language === 'he' ? tr("כן, אני רוצה להצטרף! 🎉") : 'Yes, Join Loyalty Club! 🎉'}
                               </button>
                               <button 
                                   onClick={() => setJoinConfirmBiz(null)}
                                   className="w-full bg-[#12100e] border border-amber-900/30 text-[#f5f0eb]/60 hover:text-[#f5f0eb] font-bold py-3 rounded-xl transition-all duration-300"
                               >
-                                  {i18n.language === 'he' ? 'ביטול' : 'Cancel'}
+                                  {i18n.language === 'he' ? tr("ביטול") : 'Cancel'}
                               </button>
                           </div>
                       </div>
@@ -2927,11 +2928,11 @@ export default function LoyaltyPortal() {
                       <div className="bg-[#1f1b16] border border-amber-900/30 rounded-3xl p-6 max-w-sm w-full shadow-2xl relative text-center">
                           <span className="text-4xl block mb-4">🏆</span>
                           <h3 className="text-lg font-black mb-2 text-[#f5f0eb]">
-                              {i18n.language === 'he' ? `הגעת לפרס ב-<truncated 3 bytes>${redeemChoiceBiz.biz.name}!` : `Reward at ${redeemChoiceBiz.biz.name}!`}
+                              {i18n.language === 'he' ? tr("הגעת לפרס ב-<truncated 3 bytes>{0}!", redeemChoiceBiz.biz.name) : `Reward at ${redeemChoiceBiz.biz.name}!`}
                           </h3>
                           <p className="text-xs text-[#f5f0eb]/70 mb-6 leading-relaxed">
                               {i18n.language === 'he' 
-                                  ? 'האם תרצה לממש את כוס המשקה החינמית שלך כעת מול הקופאי, או לצבור חותמת רגילה לכרטיסייה הבאה?' 
+                                  ? tr("האם תרצה לממש את כוס המשקה החינמית שלך כעת מול הקופאי, או לצבור חותמת רגילה לכרטיסייה הבאה?") 
                                   : 'Would you like to redeem your free drink reward now with the cashier, or collect a regular stamp for the next card?'}
                           </p>
                           
@@ -2966,18 +2967,18 @@ export default function LoyaltyPortal() {
                                           
                                           setValidationScreenData({
                                               bizName: redeemChoiceBiz.biz.name,
-                                              rewardName: i18n.language === 'he' ? 'כוס קפה/משקה במתנה' : 'Free Coffee/Drink Reward',
+                                              rewardName: i18n.language === 'he' ? tr("כוס קפה/משקה במתנה") : 'Free Coffee/Drink Reward',
                                               phone: userPhone,
                                               timeLeft: 60
                                           });
                                       } catch (err) {
                                           console.error(err);
-                                          showToast('שגיאה במימוש ההטבה', 'error');
+                                          showToast(tr("שגיאה במימוש ההטבה"), 'error');
                                       }
                                   }}
                                   className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-[#f5f0eb] font-black py-4 rounded-xl shadow-lg transition-all duration-300 active:scale-95"
                               >
-                                  {i18n.language === 'he' ? '🎁 לממש כוס חינם כעת!' : '🎁 Redeem Free Drink Now!'}
+                                  {i18n.language === 'he' ? tr("🎁 לממש כוס חינם כעת!") : '🎁 Redeem Free Drink Now!'}
                               </button>
                               <button 
                                   onClick={async () => {
@@ -2993,7 +2994,7 @@ export default function LoyaltyPortal() {
                                   }}
                                   className="w-full bg-gradient-to-r from-[#c59b27] to-amber-700 hover:from-amber-600 hover:to-amber-700 text-black font-black py-4 rounded-xl shadow-lg transition-all duration-300 active:scale-95"
                               >
-                                  {i18n.language === 'he' ? '☕ לצבור חותמת רגילה' : '☕ Collect Regular Stamp'}
+                                  {i18n.language === 'he' ? tr("☕ לצבור חותמת רגילה") : '☕ Collect Regular Stamp'}
                               </button>
                           </div>
                       </div>
@@ -3010,19 +3011,19 @@ export default function LoyaltyPortal() {
                           
                           <div>
                               <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest block mb-1">
-                                  {i18n.language === 'he' ? 'אישור מימוש לקופאי' : 'Cashier Validation Screen'}
+                                  {i18n.language === 'he' ? tr("אישור מימוש לקופאי") : 'Cashier Validation Screen'}
                               </span>
                               <h2 className="text-xl font-black text-[#f5f0eb]">
-                                  {validationScreenData.rewardName}
+                                  {tr(validationScreenData.rewardName)}
                               </h2>
                               <p className="text-sm font-bold text-[#c59b27] mt-1">
-                                  {validationScreenData.bizName}
+                                  {tr(validationScreenData.bizName)}
                               </p>
                           </div>
 
                           <div className="bg-black/40 border border-amber-900/20 rounded-2xl p-4">
                               <p className="text-[10px] text-[#f5f0eb]/40 font-bold uppercase tracking-wider">
-                                  {i18n.language === 'he' ? 'קוד אימות לקוח:' : 'Customer verification:'}
+                                  {i18n.language === 'he' ? tr("קוד אימות לקוח:") : 'Customer verification:'}
                               </p>
                               <p className="text-lg font-mono text-[#f5f0eb] font-bold mt-1 tracking-widest">
                                   {validationScreenData.phone.replace('+', '')}
@@ -3031,10 +3032,10 @@ export default function LoyaltyPortal() {
 
                           <div className="text-center">
                               <p className="text-[10px] text-[#f5f0eb]/40 font-bold">
-                                  {i18n.language === 'he' ? 'הראה מסך זה לקופאי לאישור. פג תוקף בעוד:' : 'Show this to the cashier. Expires in:'}
+                                  {i18n.language === 'he' ? tr("הראה מסך זה לקופאי לאישור. פג תוקף בעוד:") : 'Show this to the cashier. Expires in:'}
                               </p>
                               <p className="text-3xl font-black text-emerald-500 mt-2 font-mono">
-                                  {validationScreenData.timeLeft}s
+                                  {tr(validationScreenData.timeLeft)}s
                               </p>
                           </div>
 
@@ -3042,7 +3043,7 @@ export default function LoyaltyPortal() {
                               onClick={() => setValidationScreenData(null)}
                               className="w-full bg-[#12100e] border border-amber-900/30 text-[#f5f0eb]/60 hover:text-[#f5f0eb] font-bold py-3.5 rounded-xl transition-all duration-300"
                           >
-                              {i18n.language === 'he' ? 'סגור מסך אישור' : 'Close Validation Screen'}
+                              {i18n.language === 'he' ? tr("סגור מסך אישור") : 'Close Validation Screen'}
                           </button>
                       </div>
                   </div>
@@ -3077,7 +3078,7 @@ export default function LoyaltyPortal() {
                         </div>
 
                         {scanError && (
-                            <p className="text-xs text-red-500 font-bold text-center px-4 bg-red-500/10 border border-red-500/25 py-2.5 rounded-xl">{scanError}</p>
+                            <p className="text-xs text-red-500 font-bold text-center px-4 bg-red-500/10 border border-red-500/25 py-2.5 rounded-xl">{tr(scanError)}</p>
                         )}
 
                         <button 
@@ -3128,7 +3129,7 @@ export default function LoyaltyPortal() {
                                     }}
                                     className="aspect-square bg-stone-900 hover:bg-stone-850 border border-amber-900/30 active:scale-95 rounded-xl font-bold text-base transition-all flex items-center justify-center text-[#f5f0eb]/80"
                                 >
-                                    {num}
+                                    {tr(num)}
                                 </button>
                             ))}
                             <button
@@ -3163,7 +3164,7 @@ export default function LoyaltyPortal() {
                                 disabled={enteredPin.length !== 4}
                                 className="aspect-square bg-[#c59b27] hover:bg-amber-400 disabled:opacity-40 text-black active:scale-95 rounded-xl font-black text-xs transition-all flex items-center justify-center"
                             >
-                                אשר
+                                {tr("אשר")}
                             </button>
                         </div>
 
@@ -3175,7 +3176,7 @@ export default function LoyaltyPortal() {
                             }}
                             className="w-full text-xs text-[#f5f0eb]/60 hover:text-[#f5f0eb]/80 pt-2 transition-colors"
                         >
-                            ביטול סריקה
+                            {tr("ביטול סריקה")}
                         </button>
                     </div>
                 </div>
@@ -3191,14 +3192,14 @@ export default function LoyaltyPortal() {
                         
                         <div>
                             <span className="text-xs font-black text-emerald-500 uppercase tracking-widest block mb-1">
-                                {i18n.language === 'he' ? 'הקפה שלך מוכן!' : 'Your Coffee is Ready!'}
+                                {i18n.language === 'he' ? tr("הקפה שלך מוכן!") : 'Your Coffee is Ready!'}
                             </span>
                             <h2 className="text-3xl font-black text-[#f5f0eb]">
                                 #${activePager.pager_number}
                             </h2>
                             <p className="text-xs text-[#f5f0eb]/70 mt-3 leading-relaxed">
                                 {i18n.language === 'he' 
-                                    ? 'ההזמנה שלך מוכנה וממתינה לך בדלפק האיסוף. בתיאבון!' 
+                                    ? tr("ההזמנה שלך מוכנה וממתינה לך בדלפק האיסוף. בתיאבון!") 
                                     : 'Your order is ready and waiting for you at the counter. Enjoy!'}
                             </p>
                         </div>
@@ -3213,7 +3214,7 @@ export default function LoyaltyPortal() {
                                     localStorage.removeItem('stampa_active_pager_id');
                                     setActivePager(null);
                                     setIsPagerReadyAlertActive(false);
-                                    showToast('בתיאבון! ☕');
+                                    showToast(tr("בתיאבון! ☕"));
                                 } catch (err) {
                                     console.error(err);
                                     setIsPagerReadyAlertActive(false);
@@ -3221,7 +3222,7 @@ export default function LoyaltyPortal() {
                             }}
                             className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-4.5 rounded-xl shadow-lg transition-all duration-300 active:scale-95"
                         >
-                            {i18n.language === 'he' ? '✓ אספתי את ההזמנה' : '✓ I collected the order'}
+                            {i18n.language === 'he' ? tr("✓ אספתי את ההזמנה") : '✓ I collected the order'}
                         </button>
                     </div>
                 </div>
@@ -3238,7 +3239,7 @@ export default function LoyaltyPortal() {
                         <span className="text-xl">
                             {toast.type === 'success' ? '✨' : '⚠️'}
                         </span>
-                        <p className="text-xs font-black flex-1" dir="rtl">{toast.message}</p>
+                        <p className="text-xs font-black flex-1" dir="rtl">{tr(toast.message)}</p>
                         <button onClick={() => setToast(null)} className="text-[#f5f0eb]/40 hover:text-[#f5f0eb] text-xs font-bold">
                             ✕
                         </button>
@@ -3257,7 +3258,7 @@ export default function LoyaltyPortal() {
                         <span className="text-xl">
                             {toast.type === 'success' ? '✨' : '⚠️'}
                         </span>
-                        <p className="text-xs font-black flex-1" dir="rtl">{toast.message}</p>
+                        <p className="text-xs font-black flex-1" dir="rtl">{tr(toast.message)}</p>
                         <button onClick={() => setToast(null)} className="text-[#f5f0eb]/40 hover:text-[#f5f0eb] text-xs font-bold">
                             ✕
                         </button>
@@ -3276,7 +3277,7 @@ export default function LoyaltyPortal() {
                         <span className="text-xl">
                             {toast.type === 'success' ? '✨' : '⚠️'}
                         </span>
-                        <p className="text-xs font-black flex-1" dir="rtl">{toast.message}</p>
+                        <p className="text-xs font-black flex-1" dir="rtl">{tr(toast.message)}</p>
                         <button onClick={() => setToast(null)} className="text-[#f5f0eb]/40 hover:text-[#f5f0eb] text-xs font-bold">
                             ✕
                         </button>

@@ -1,0 +1,150 @@
+B290	You need to be near the business to get a stamp 📍 (distance from the register: {0} meters)	يجب أن تكون بالقرب من المنشأة للحصول على ختم 📍 (المسافة من الصندوق: {0} متر)
+B291	Error verifying your location. Please make sure location permissions are enabled on your phone and try again.	خطأ في التحقق من موقعك الجغرافي. يرجى التأكد من تفعيل أذونات الموقع في الهاتف والمحاولة مجددًا.
+B292	Stamp added! ☕🎉	تمت إضافة الختم بنجاح! ☕🎉
+B293	Error updating the stamps in the database	خطأ في تحديث الأختام في قاعدة البيانات
+B294	Digital pager activated! 📟	تم تفعيل جهاز النداء الرقمي بنجاح! 📟
+B295	Error activating the pager	خطأ في تفعيل جهاز النداء
+B296	Customer notified!	تم إرسال تنبيه للزبون!
+B297	Notification sent manually (fallback mode)	تم إرسال التنبيه يدويًا (وضع احتياطي)
+B298	Please fill in all fields	يرجى تعبئة جميع الحقول
+B299	🎉 Business created and activated! Your customer club is ready.	🎉 تم إنشاء المنشأة وتفعيلها بنجاح! نادي زبائنك جاهز.
+B300	Business registration failed	فشل تسجيل المنشأة
+B301	Club card settings updated!	تم تحديث إعدادات بطاقة النادي بنجاح!
+B302	Error updating club card settings	خطأ في تحديث إعدادات بطاقة النادي
+B303	Promotion added!	تمت إضافة العرض بنجاح!
+B304	Error adding the promotion	خطأ في إضافة العرض
+B305	Are you sure you want to delete this promotion?	هل أنت متأكد أنك تريد حذف هذا العرض؟
+B306	[Dev mode] Push broadcast registered on the server for {0} customers!	[وضع التطوير] تم تسجيل بث الإشعار في الخادم لـ{0} زبائن!
+B307	Push broadcast sent to {0} customers!	تم إرسال الإشعار بنجاح إلى {0} زبائن!
+B308	Error sending the push: {0}	خطأ في إرسال الإشعار: {0}
+B309	Error connecting to the server for the push broadcast	خطأ في الاتصال بالخادم لبث الإشعار
+B310	Please enter a valid phone number	يرجى إدخال رقم هاتف صحيح
+B311	[DEV MODE] Verification code: {0}	[DEV MODE] رمز التحقق: {0}
+B312	Error sending the verification code	خطأ في إرسال رمز التحقق
+B313	Can't connect to the API server at {0}. Make sure the device is on the same Wi-Fi network as the server.	تعذّر الاتصال بخادم API على العنوان {0}. تأكد من أن الجهاز متصل بشبكة Wi-Fi نفسها التي يتصل بها الخادم.
+B314	Please enter a 6-digit verification code	يرجى إدخال رمز تحقق من 6 أرقام
+B315	Wrong verification code	رمز التحقق غير صحيح
+B316	Error while verifying the code	خطأ أثناء التحقق من الرمز
+B317	HE	عب
+B318	 Enter the code you received	 أدخل الرمز الذي استلمته
+B319	Customer mode	وضع الزبون
+B320	Design & settings	التصميم والإعدادات
+B321	Pagers	أجهزة النداء
+B322	Orders in progress	طلبات قيد التحضير
+B323	No orders in progress right now	لا توجد طلبات قيد التحضير حاليًا
+B324	Started {0} min ago	بدأ قبل {0} دقيقة
+B325	Call the customer!	نادِ الزبون!
+B326	Ready for pickup	جاهز للاستلام
+B327	No orders waiting for pickup right now	لا توجد طلبات بانتظار الاستلام حاليًا
+B328	Call again	النداء مجددًا
+B329	Order handed over!	تم تسليم الطلب بنجاح!
+B330	Brand color (Hex)	لون العلامة التجارية (Hex)
+B331	Remove ❌	إزالة ❌
+B332	Content source language	لغة المحتوى الأصلية
+B333	Hebrew	العبرية (Hebrew)
+B334	📟 Digital pager settings (Virtual Pager)	📟 إعدادات جهاز النداء الرقمي (Virtual Pager)
+B335	Enable digital pagers for this business	تفعيل أجهزة النداء الرقمية لهذه المنشأة
+B336	Default tab for the manager:	التبويب الافتراضي للمدير:
+B337	📟 Digital pager (Pagers)	📟 جهاز نداء رقمي (Pagers)
+B338	🎨 Club card (Stamps)	🎨 بطاقة النادي (Stamps)
+B339	SMS notification fallback	تنبيهات احتياطية عبر SMS (SMS Fallback)
+B340	SMS send delay (seconds):	تأخير إرسال SMS (ثوانٍ):
+B341	Promotion image	صورة العرض
+B342	Remove	إزالة
+B343	Choose a promotion image 📸	اختر صورة للعرض 📸
+B344	View image	عرض الصورة
+B345	Off	إيقاف
+B346	On	تشغيل
+B347	Broadcasting push...	جارٍ بث الإشعار...
+B348	Send push to customers	إرسال إشعار للزبائن
+B349	Choose a branch 📍	اختر فرعًا 📍
+B350	Hello, {0}	مرحبًا، {0}
+B351	Manage	إدارة
+B352	✨ Auto-translated	✨ مترجم تلقائيًا
+B353	Promotions	العروض
+B354	Punch card	البطاقة
+B355	Promotions ({0})	العروض ({0})
+B356	Order #{0} in progress...	الطلب #{0} قيد التحضير...
+B357	We'll notify you as soon as the order is ready!	سنرسل لك تنبيهًا فور جاهزية الطلب!
+B358	Browser notifications enabled!	تم تفعيل إشعارات المتصفح بنجاح!
+B359	Browser notifications on	إشعارات المتصفح مفعّلة
+B360	Notify me when my coffee is ready	نبّهني عندما تجهز القهوة
+B361	Pager cancelled.	تم إلغاء جهاز النداء.
+B362	Cancel pager	إلغاء جهاز النداء
+B363	Digital pager - no need to wait in line!	جهاز نداء رقمي - لا حاجة للانتظار في الطابور!
+B364	Activate a digital pager for your current order. We'll notify your phone as soon as the order is ready.	فعّل جهاز نداء رقميًا لطلبك الحالي. سنرسل تنبيهًا مباشرة إلى هاتفك فور جاهزية الطلب.
+B365	Customer name (optional):	اسم الزبون (اختياري):
+B366	E.g.: Dan	مثال: سامي
+B367	Phone number for SMS alert (required):	رقم الهاتف لتنبيه SMS (إلزامي):
+B368	📟 Activate digital pager	📟 تفعيل جهاز النداء الرقمي
+B369	Coffee punch card	بطاقة القهوة
+B370	This business has no stamp card	لا توجد بطاقة أختام لهذه المنشأة
+B371	No hot deals yet...	لا توجد عروض مميزة بعد...
+B372	The business hasn't posted new promotions yet. Check back soon!	لم تنشر المنشأة عروضًا جديدة بعد. تابعنا قريبًا!
+B373	✨ Translated	✨ مترجم
+B374	Valid until:	صالح حتى:
+B375	Receive marketing notifications and promotions from this business	استلام إشعارات تسويقية وعروض من هذه المنشأة
+B376	➕ Add a new business to the system	➕ إضافة منشأة جديدة إلى النظام
+B377	Business owner? Fill in the details below to set up a customer club for your business	صاحب منشأة؟ املأ التفاصيل التالية لإنشاء نادي زبائن لمنشأتك
+B378	Business name *	اسم المنشأة *
+B379	E.g.: The Corner Café	مثال: مقهى الزاوية
+B380	Owner name *	اسم المالك *
+B381	Your full name	اسمك الكامل
+B382	Owner phone (verified now)	هاتف المالك (تم التحقق الآن)
+B383	Google Maps link / address *	رابط الموقع / العنوان في خرائط Google *
+B384	Club card type	نوع بطاقة النادي
+B385	🎁 Rewards card (discounts and points)	🎁 بطاقة مزايا (خصومات ونقاط)
+B386	Setting up the club business...	جارٍ إنشاء منشأة النادي...
+B387	Create and launch a new business! 🚀	أنشئ وفعّل منشأة جديدة! 🚀
+B388	Join the club: {0}	الانضمام إلى النادي: {0}
+B389	Join the customer club now and get 2 bonus stamps straight on your new card! ☕✨	انضم إلى نادي الزبائن الآن واحصل على ختمين إضافيين هدية مباشرة على بطاقتك الجديدة! ☕✨
+B390	🎉 Welcome! You joined and got 2 bonus stamps!	🎉 أهلًا بك! انضممت وحصلت على ختمين إضافيين!
+B391	Error during sign-up	خطأ في عملية الانضمام
+B392	Yes, I want to join! 🎉	نعم، أريد الانضمام! 🎉
+B393	Reward at {0}!	وصلت إلى المكافأة في {0}!
+B394	Would you like to redeem your free drink now with the cashier, or collect a regular stamp toward the next card?	هل تريد استبدال مشروبك المجاني الآن لدى الكاشير، أم جمع ختم عادي للبطاقة التالية؟
+B395	Free coffee/drink	كوب قهوة/مشروب هدية
+B396	Error redeeming the reward	خطأ في استبدال المكافأة
+B397	🎁 Redeem a free cup now!	🎁 استبدل كوبًا مجانيًا الآن!
+B398	☕ Collect a regular stamp	☕ اجمع ختمًا عاديًا
+B399	Redemption confirmation for the cashier	تأكيد الاستبدال للكاشير
+B400	Customer verification code:	رمز التحقق للزبون:
+B401	Show this screen to the cashier for approval. Expires in:	أظهر هذه الشاشة للكاشير للموافقة. تنتهي الصلاحية خلال:
+B402	Close confirmation screen	إغلاق شاشة التأكيد
+B403	Cancel scan	إلغاء المسح
+B404	Your coffee is ready!	قهوتك جاهزة!
+B405	Your order is ready and waiting for you at the pickup counter. Enjoy!	طلبك جاهز وبانتظارك عند منضدة الاستلام. بالهناء والشفاء!
+B406	Enjoy! ☕	بالهناء! ☕
+B407	✓ I picked up my order	✓ استلمت الطلب
+B408	Are you sure you want to clear all local data?	هل أنت متأكد أنك تريد مسح كل البيانات المحلية؟
+B409	Local cache cleared. Refreshing...	تم مسح الذاكرة المؤقتة المحلية. جارٍ التحديث...
+B410	Syncing data from the local server...	جارٍ مزامنة البيانات من الخادم المحلي...
+B411	Shift view	نظرة على الوردية
+B412	Server: {0}	الخادم: {0}
+B413	Prep time:	وقت التحضير:
+B414	8 min	8 د
+B415	Daily revenue	الإيرادات اليومية
+B416	+12% vs. yesterday	+12% مقارنة بالأمس
+B417	{0} open	{0} مفتوحة
+B418	KDS load	ضغط KDS
+B419	Estimated wait time	وقت الانتظار المتوقع
+B420	3 new today	3 جدد اليوم
+B421	Top categories (today)	الفئات الأقوى (اليوم)
+B422	No sales data to show	لا توجد بيانات مبيعات للعرض
+B423	Item of the hour	صنف الساعة
+B424	Large latte	لاتيه كبير
+B425	24 units sold in the last hour	تم بيع 24 وحدة في الساعة الأخيرة
+B426	Continuous activity	نشاط متواصل
+B427	System status	حالة النظام
+B428	Database	قاعدة البيانات
+B429	Kitchen printer	طابعة المطبخ
+B430	Internet connection	اتصال الإنترنت
+B431	Cloud sync	مزامنة السحابة
+B432	Clear cache	مسح الذاكرة المؤقتة
+B433	Advanced Mirror sync	مزامنة Mirror متقدمة
+B434	Full sync	مزامنة كاملة
+B435	Clean up duplicate inventory	تنظيف تكرارات المخزون
+B436	Clean up duplicate inventory in the database? (only the most recent copy of each item will be kept)	هل تريد تنظيف تكرارات المخزون في قاعدة البيانات؟ (ستبقى النسخة الأحدث فقط من كل صنف)
+B437	Cleanup error: 	خطأ في التنظيف: 
+B438	SMS balance	رصيد SMS
+B439	Top up recommended below 50	يُنصح بالشحن عند أقل من 50

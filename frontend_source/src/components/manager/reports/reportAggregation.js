@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n/tr';
 /**
  * Report aggregation helpers for the manager Reports screen (דוחות).
  *
@@ -138,20 +139,20 @@ export const isWithinRange = (date, range) => {
 // ───────────────────────── Matrix columns ─────────────────────────
 
 export const DAYS_OF_WEEK = [
-  { index: 0, label: 'א׳', key: 'sun' },
-  { index: 1, label: 'ב׳', key: 'mon' },
-  { index: 2, label: 'ג׳', key: 'tue' },
-  { index: 3, label: 'ד׳', key: 'wed' },
-  { index: 4, label: 'ה׳', key: 'thu' },
-  { index: 5, label: 'ו׳', key: 'fri' }
+  { index: 0, label: tr("א׳"), key: 'sun' },
+  { index: 1, label: tr("ב׳"), key: 'mon' },
+  { index: 2, label: tr("ג׳"), key: 'tue' },
+  { index: 3, label: tr("ד׳"), key: 'wed' },
+  { index: 4, label: tr("ה׳"), key: 'thu' },
+  { index: 5, label: tr("ו׳"), key: 'fri' }
 ];
 
 export const WEEKS_OF_MONTH = [
-  { index: 1, label: 'שב׳ 1', key: 'w1' },
-  { index: 2, label: 'שב׳ 2', key: 'w2' },
-  { index: 3, label: 'שב׳ 3', key: 'w3' },
-  { index: 4, label: 'שב׳ 4', key: 'w4' },
-  { index: 5, label: 'שב׳ 5', key: 'w5' }
+  { index: 1, label: tr("שב׳ 1"), key: 'w1' },
+  { index: 2, label: tr("שב׳ 2"), key: 'w2' },
+  { index: 3, label: tr("שב׳ 3"), key: 'w3' },
+  { index: 4, label: tr("שב׳ 4"), key: 'w4' },
+  { index: 5, label: tr("שב׳ 5"), key: 'w5' }
 ];
 
 /** Daily report columns: Jerusalem hour slots. */
@@ -189,12 +190,12 @@ export const getPeriodColumnKey = (date, periodStart, mode, tz = REPORT_TZ) => {
 // ───────────────────────── Payment methods ─────────────────────────
 
 export const PAYMENT_BUCKETS = [
-  { key: 'cash', label: 'מזומן' },
-  { key: 'credit', label: 'אשראי' },
-  { key: 'gift', label: 'שוברים / גיפט' },
+  { key: 'cash', label: tr("מזומן") },
+  { key: 'credit', label: tr("אשראי") },
+  { key: 'gift', label: tr("שוברים / גיפט") },
   { key: 'bit', label: 'Bit' },
   { key: 'paybox', label: 'PayBox' },
-  { key: 'other', label: 'אחר' }
+  { key: 'other', label: tr("אחר") }
 ];
 
 const METHOD_ALIASES = {

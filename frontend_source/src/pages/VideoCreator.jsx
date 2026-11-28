@@ -19,6 +19,7 @@ import {
   Film
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const VideoCreator = () => {
   const { currentUser } = useAuth();
@@ -71,13 +72,13 @@ const VideoCreator = () => {
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      setError('אנא בחר קובץ תמונה בלבד');
+      setError(tr("אנא בחר קובץ תמונה בלבד"));
       return;
     }
 
     // Validate file size (max 10MB)
     if (file.size > 10 * 1024 * 1024) {
-      setError('גודל התמונה חייב להיות פחות מ-10MB');
+      setError(tr("גודל התמונה חייב להיות פחות מ-10MB"));
       return;
     }
 
@@ -107,7 +108,7 @@ const VideoCreator = () => {
 
   const handleGenerate = async () => {
     if (!prompt.trim()) {
-      setError('אנא הזן תיאור לסרטון');
+      setError(tr("אנא הזן תיאור לסרטון"));
       return;
     }
 
@@ -136,7 +137,7 @@ const VideoCreator = () => {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.message || 'שגיאה ביצירת הסרטון');
+        throw new Error(errorData.message || tr("שגיאה ביצירת הסרטון"));
       }
 
       const data = await response.json();
@@ -146,7 +147,7 @@ const VideoCreator = () => {
 
     } catch (err) {
       console.error('Video generation error:', err);
-      setError(err.message || 'שגיאה ביצירת הסרטון');
+      setError(err.message || tr("שגיאה ביצירת הסרטון"));
       setIsGenerating(false);
     }
   };
@@ -169,7 +170,7 @@ const VideoCreator = () => {
           setProgress(100);
         } else if (data.status === 'failed') {
           clearInterval(pollInterval);
-          throw new Error(data.error || 'הסרטון נכשל');
+          throw new Error(data.error || tr("הסרטון נכשל"));
         }
       } catch (err) {
         clearInterval(pollInterval);
@@ -210,14 +211,14 @@ const VideoCreator = () => {
           <div className="flex items-center justify-center gap-3 mb-4">
             <Film className="w-12 h-12 text-purple-400" />
             <h1 className="text-4xl font-bold text-white">
-              יצירת סרטון AI
+              {tr("יצירת סרטון AI")}
             </h1>
           </div>
           <p className="text-white/60 mb-2">
-            צור סרטונים מדהימים עם Kling AI
+            {tr("צור סרטונים מדהימים עם Kling AI")}
           </p>
           <div className="text-sm text-cyan-400">
-            {creditsRemaining} יחידות נותרו היום
+            {creditsRemaining}{" "}{tr("יחידות נותרו היום")}
           </div>
         </motion.div>
 
@@ -233,17 +234,17 @@ const VideoCreator = () => {
               <div>
                 <label className="block text-white font-medium mb-3 flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-purple-400" />
-                  תיאור הסרטון
+                  {tr("תיאור הסרטון")}
                 </label>
                 <textarea
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
-                  placeholder="תאר את הסרטון שאתה רוצה ליצור... (לדוגמה: 'חתול מצחיק משחק עם כדור צמר')"
+                  placeholder={tr("תאר את הסרטון שאתה רוצה ליצור... (לדוגמה: 'חתול מצחיק משחק עם כדור צמר')")}
                   className="w-full h-32 px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-purple-400 transition-colors resize-none"
-                  dir="rtl"
+                  dir={uiDir()}
                 />
                 <div className="text-xs text-white/40 mt-2">
-                  {prompt.length}/500 תווים
+                  {prompt.length}{tr("/500 תווים")}
                 </div>
               </div>
 
@@ -253,7 +254,7 @@ const VideoCreator = () => {
                 <div>
                   <label className="block text-white font-medium mb-3 flex items-center gap-2">
                     <Upload className="w-5 h-5 text-green-400" />
-                    תמונת פתיחה (אופציונלי)
+                    {tr("תמונת פתיחה (אופציונלי)")}
                   </label>
 
                   {openingPreview ? (
@@ -280,8 +281,8 @@ const VideoCreator = () => {
                       />
                       <div className="flex flex-col items-center justify-center h-full text-white/40 hover:text-green-400 transition-colors">
                         <Upload className="w-8 h-8 mb-2" />
-                        <span className="text-sm">לחץ להעלאת תמונה</span>
-                        <span className="text-xs mt-1">PNG, JPG עד 10MB</span>
+                        <span className="text-sm">{tr("לחץ להעלאת תמונה")}</span>
+                        <span className="text-xs mt-1">{tr("PNG, JPG עד 10MB")}</span>
                       </div>
                     </label>
                   )}
@@ -291,7 +292,7 @@ const VideoCreator = () => {
                 <div>
                   <label className="block text-white font-medium mb-3 flex items-center gap-2">
                     <Upload className="w-5 h-5 text-blue-400" />
-                    תמונת סיום (אופציונלי)
+                    {tr("תמונת סיום (אופציונלי)")}
                   </label>
 
                   {endingPreview ? (
@@ -318,8 +319,8 @@ const VideoCreator = () => {
                       />
                       <div className="flex flex-col items-center justify-center h-full text-white/40 hover:text-blue-400 transition-colors">
                         <Upload className="w-8 h-8 mb-2" />
-                        <span className="text-sm">לחץ להעלאת תמונה</span>
-                        <span className="text-xs mt-1">PNG, JPG עד 10MB</span>
+                        <span className="text-sm">{tr("לחץ להעלאת תמונה")}</span>
+                        <span className="text-xs mt-1">{tr("PNG, JPG עד 10MB")}</span>
                       </div>
                     </label>
                   )}
@@ -350,12 +351,12 @@ const VideoCreator = () => {
                 {isGenerating ? (
                   <>
                     <Loader2 className="w-6 h-6 animate-spin" />
-                    יוצר סרטון... {progress}%
+                    {tr("יוצר סרטון...")}{" "}{progress}%
                   </>
                 ) : (
                   <>
                     <Video className="w-6 h-6" />
-                    צור סרטון ✨
+                    {tr("צור סרטון ✨")}
                   </>
                 )}
               </button>
@@ -386,10 +387,10 @@ const VideoCreator = () => {
               >
                 <CheckCircle2 className="w-16 h-16 text-green-400 mx-auto mb-4" />
                 <h2 className="text-2xl font-bold text-white mb-2">
-                  הסרטון מוכן! 🎉
+                  {tr("הסרטון מוכן! 🎉")}
                 </h2>
                 <p className="text-white/60 mb-6">
-                  הסרטון שלך נוצר בהצלחה
+                  {tr("הסרטון שלך נוצר בהצלחה")}
                 </p>
 
                 {/* Video Player */}
@@ -409,20 +410,18 @@ const VideoCreator = () => {
                     className="flex-1 py-3 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl text-white font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
                   >
                     <Download className="w-5 h-5" />
-                    הורד סרטון
+                    {tr("הורד סרטון")}
                   </a>
                   <button
                     onClick={handleReset}
                     className="flex-1 py-3 bg-white/10 border border-white/20 rounded-xl text-white font-bold hover:bg-white/20 transition-colors"
                   >
-                    צור סרטון נוסף
+                    {tr("צור סרטון נוסף")}
                   </button>
                 </div>
 
                 {/* Credits Info */}
-                <div className="mt-4 text-sm text-white/60">
-                  נותרו {creditsRemaining} יחידות להיום
-                </div>
+                <div className="mt-4 text-sm text-white/60">{trJsx("נותרו {0} יחידות להיום", creditsRemaining)}</div>
               </motion.div>
             </div>
           )}
@@ -436,16 +435,16 @@ const VideoCreator = () => {
           className="mt-6 grid md:grid-cols-3 gap-4"
         >
           <div className="p-4 bg-white/5 backdrop-blur-md rounded-xl border border-white/10">
-            <div className="text-purple-400 font-bold mb-1">⚡ מהיר</div>
-            <div className="text-sm text-white/60">יצירת סרטון תוך דקות ספורות</div>
+            <div className="text-purple-400 font-bold mb-1">{tr("⚡ מהיר")}</div>
+            <div className="text-sm text-white/60">{tr("יצירת סרטון תוך דקות ספורות")}</div>
           </div>
           <div className="p-4 bg-white/5 backdrop-blur-md rounded-xl border border-white/10">
-            <div className="text-cyan-400 font-bold mb-1">🎨 איכותי</div>
-            <div className="text-sm text-white/60">רזולוציה גבוהה ואיכות מקצועית</div>
+            <div className="text-cyan-400 font-bold mb-1">{tr("🎨 איכותי")}</div>
+            <div className="text-sm text-white/60">{tr("רזולוציה גבוהה ואיכות מקצועית")}</div>
           </div>
           <div className="p-4 bg-white/5 backdrop-blur-md rounded-xl border border-white/10">
-            <div className="text-pink-400 font-bold mb-1">✨ פשוט</div>
-            <div className="text-sm text-white/60">רק תאר מה אתה רוצה ואנחנו נדאג לשאר</div>
+            <div className="text-pink-400 font-bold mb-1">{tr("✨ פשוט")}</div>
+            <div className="text-sm text-white/60">{tr("רק תאר מה אתה רוצה ואנחנו נדאג לשאר")}</div>
           </div>
         </motion.div>
       </div>

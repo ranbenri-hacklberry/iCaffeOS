@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import '@/styles/music.css';
 
 import { getBackendApiUrl } from '@/utils/apiUtils';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const MUSIC_API_URL = getBackendApiUrl();
 
@@ -41,11 +42,11 @@ const DirectoryScanner = ({ isOpen, onClose, onScan }) => {
 
     // Common paths suggestions
     const suggestions = [
-        { path: '/Volumes/RANTUNES', label: 'דיסק RANTUNES' },
-        { path: '/mnt/music_ssd/', label: 'SSD חיצוני' },
-        { path: '/Volumes/', label: 'דיסקים אחרים' },
-        { path: '/Users/Shared/Music/', label: 'מוזיקה משותפת' },
-        { path: `${window.location.hostname === 'localhost' ? '/Users/' : '~/'}Music/`, label: 'מוזיקה מקומית' },
+        { path: '/Volumes/RANTUNES', label: tr("דיסק RANTUNES") },
+        { path: '/mnt/music_ssd/', label: tr("SSD חיצוני") },
+        { path: '/Volumes/', label: tr("דיסקים אחרים") },
+        { path: '/Users/Shared/Music/', label: tr("מוזיקה משותפת") },
+        { path: `${window.location.hostname === 'localhost' ? '/Users/' : '~/'}Music/`, label: tr("מוזיקה מקומית") },
     ];
 
     const handleScan = async (forceClean = false) => {
@@ -53,7 +54,7 @@ const DirectoryScanner = ({ isOpen, onClose, onScan }) => {
 
         setIsScanning(true);
         setResult(null);
-        setProgress({ phase: 'מתחיל...', current: 0, total: 0 });
+        setProgress({ phase: tr("מתחיל..."), current: 0, total: 0 });
 
         try {
             const scanResult = await onScan(directoryPath.trim(), forceClean, setProgress);
@@ -83,7 +84,7 @@ const DirectoryScanner = ({ isOpen, onClose, onScan }) => {
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.9, opacity: 0 }}
                 className="bg-[#1a1a2e] rounded-2xl w-full max-w-lg max-h-[85vh] overflow-hidden"
-                dir="rtl"
+                dir={uiDir()}
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
@@ -92,7 +93,7 @@ const DirectoryScanner = ({ isOpen, onClose, onScan }) => {
                         <div className="w-10 h-10 rounded-xl music-gradient-blue flex items-center justify-center">
                             <HardDrive className="w-5 h-5 text-white" />
                         </div>
-                        <h2 className="text-white text-xl font-bold">סריקת ספריית מוזיקה</h2>
+                        <h2 className="text-white text-xl font-bold">{tr("סריקת ספריית מוזיקה")}</h2>
                     </div>
 
                     <button
@@ -109,13 +110,13 @@ const DirectoryScanner = ({ isOpen, onClose, onScan }) => {
                     <div className="bg-purple-500/20 rounded-xl p-4 mb-6 border border-purple-500/30">
                         <h3 className="text-purple-300 font-bold mb-2 flex items-center gap-2">
                             <FolderOpen className="w-4 h-4" />
-                            איך למצוא את הנתיב?
+                            {tr("איך למצוא את הנתיב?")}
                         </h3>
                         <ol className="text-white/70 text-sm space-y-1 list-decimal list-inside">
-                            <li>פתח את Finder</li>
-                            <li>נווט לתיקיית המוזיקה בדיסק החיצוני</li>
-                            <li>לחץ <span className="bg-white/20 px-2 py-0.5 rounded text-xs">Cmd + Option + C</span> להעתקת הנתיב</li>
-                            <li>הדבק כאן</li>
+                            <li>{tr("פתח את Finder")}</li>
+                            <li>{tr("נווט לתיקיית המוזיקה בדיסק החיצוני")}</li>
+                            <li>{trJsx("לחץ {0} להעתקת הנתיב", <span className="bg-white/20 px-2 py-0.5 rounded text-xs">Cmd + Option + C</span>)}</li>
+                            <li>{tr("הדבק כאן")}</li>
                         </ol>
                     </div>
 
@@ -123,7 +124,7 @@ const DirectoryScanner = ({ isOpen, onClose, onScan }) => {
                     {availableVolumes.length > 0 && (
                         <div className="mb-6">
                             <label className="text-white/60 text-sm block mb-2">
-                                דיסקים זמינים במחשב
+                                {tr("דיסקים זמינים במחשב")}
                             </label>
                             <div className="space-y-2">
                                 {availableVolumes.map((vol, idx) => (
@@ -151,7 +152,7 @@ const DirectoryScanner = ({ isOpen, onClose, onScan }) => {
                     {/* Path input */}
                     <div className="mb-6">
                         <label className="text-white/60 text-sm block mb-2">
-                            נתיב לספריית המוזיקה
+                            {tr("נתיב לספריית המוזיקה")}
                         </label>
                         <div className="relative">
                             <FolderOpen className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
@@ -170,7 +171,7 @@ const DirectoryScanner = ({ isOpen, onClose, onScan }) => {
 
                     {/* Quick suggestions */}
                     <div className="mb-6">
-                        <label className="text-white/60 text-sm block mb-2">נתיבים מהירים</label>
+                        <label className="text-white/60 text-sm block mb-2">{tr("נתיבים מהירים")}</label>
                         <div className="flex flex-wrap gap-2">
                             {suggestions.map(({ path: sPath, label }, idx) => (
                                 <button
@@ -191,7 +192,7 @@ const DirectoryScanner = ({ isOpen, onClose, onScan }) => {
                             <Music className="w-5 h-5 text-purple-400 mt-0.5" />
                             <div>
                                 <p className="text-white/80 text-sm mb-2">
-                                    מבנה ספריות מומלץ:
+                                    {tr("מבנה ספריות מומלץ:")}
                                 </p>
                                 <pre className="text-white/50 text-xs bg-black/30 p-2 rounded-lg overflow-x-auto" dir="ltr">
                                     {`/Music/
@@ -239,12 +240,10 @@ const DirectoryScanner = ({ isOpen, onClose, onScan }) => {
                             )}
                             <div>
                                 <p className={result.success ? 'text-green-400' : 'text-red-400'}>
-                                    {result.message || (result.success ? 'הסריקה הושלמה!' : 'שגיאה בסריקה')}
+                                    {result.message || (result.success ? tr("הסריקה הושלמה!") : tr("שגיאה בסריקה"))}
                                 </p>
                                 {result.stats && (
-                                    <p className="text-white/60 text-sm mt-1">
-                                        נמצאו {result.stats.artists} אמנים, {result.stats.albums} אלבומים, {result.stats.songs} שירים
-                                    </p>
+                                    <p className="text-white/60 text-sm mt-1">{trJsx("נמצאו {0} אמנים, {1} אלבומים, {2} שירים", result.stats.artists, result.stats.albums, result.stats.songs)}</p>
                                 )}
                             </div>
                         </motion.div>
@@ -263,12 +262,12 @@ const DirectoryScanner = ({ isOpen, onClose, onScan }) => {
                         {isScanning ? (
                             <>
                                 <RefreshCw className="w-5 h-5 animate-spin" />
-                                סורק...
+                                {tr("סורק...")}
                             </>
                         ) : (
                             <>
                                 <FolderOpen className="w-5 h-5" />
-                                התחל סריקה
+                                {tr("התחל סריקה")}
                             </>
                         )}
                     </button>
@@ -280,7 +279,7 @@ const DirectoryScanner = ({ isOpen, onClose, onScan }) => {
                         className="w-full py-2 rounded-xl bg-red-500/20 border border-red-500/50 text-red-300 font-medium
                       disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
                     >
-                        🗑️ סריקה נקייה (מוחק הכל ומתחיל מחדש)
+                        {tr("🗑️ סריקה נקייה (מוחק הכל ומתחיל מחדש)")}
                     </button>
                 </div>
             </motion.div>

@@ -7,6 +7,7 @@ import { fetchManagerItemOptions, clearOptionsCache } from '@/lib/managerApi';
 import CategoryManager from '@/components/manager/CategoryManager';
 import TranslationFields from '@/components/menu/TranslationFields';
 import { itemTranslationPayload } from '@/lib/menuTranslations';
+import { tr, uiDir, uiLocale, trJsx } from '@/lib/i18n/tr';
 
 // Reusable animated accordion section to prevent layout jumps
 const AnimatedSection = ({ show, children }) => (
@@ -59,7 +60,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
         const checkName = async () => {
             if (!newGroupName || newGroupName.length < 2) { setNameWarning(null); return; }
             const { data } = await supabase.from('optiongroups').select('id').eq('name', newGroupName).maybeSingle();
-            if (data) setNameWarning('שים לב: שם קבוצה זה כבר קיים במערכת');
+            if (data) setNameWarning(tr("שים לב: שם קבוצה זה כבר קיים במערכת"));
             else setNameWarning(null);
         };
         const timer = setTimeout(checkName, 500);
@@ -594,7 +595,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                     subtotal: qty * price
                 };
             }));
-        } catch (e) { console.error(e); setComponentsError('שגיאה בטעינת רכיבים'); }
+        } catch (e) { console.error(e); setComponentsError(tr("שגיאה בטעינת רכיבים")); }
         finally { setLoading(false); }
     };
 
@@ -684,7 +685,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
 
     const handleCreatePrivateGroup = async () => {
         let name = newGroupName.trim();
-        if (!name) name = `תוספות - ${formData.name || currentItem?.name || ''}`;
+        if (!name) name = tr("תוספות - {0}", formData.name || currentItem?.name || '');
 
         // Local creation only - using temp ID
         const tempId = `temp_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
@@ -716,7 +717,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
             // Strict delete from DB
             const { error } = await supabase.from('optiongroups').delete().eq('id', group.id);
             if (error) {
-                alert('שגיאה במחיקת הקבוצה: ' + error.message);
+                alert(tr("שגיאה במחיקת הקבוצה: ") + error.message);
                 return;
             }
             // Junction table cleans up via cascade usually, or we let it be
@@ -724,7 +725,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
             fetchModifiers();
         } catch (e) {
             console.error(e);
-            alert('שגיאה בלתי צפויה');
+            alert(tr("שגיאה בלתי צפויה"));
         }
     };
 
@@ -820,7 +821,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                 };
             }));
         } else if (pickerMode === 'create_group') {
-            const groupName = pickerGroupName.trim() || 'קבוצה חדשה';
+            const groupName = pickerGroupName.trim() || tr("קבוצה חדשה");
             const tempId = `temp_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
 
             const newGroup = {
@@ -962,7 +963,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
 
     const handleDeleteItemVerify = async () => {
         if (!pinInput) {
-            setGeneralError({ title: 'חסר קוד אישי', message: 'אנא הזן את הקוד האישי שלך כדי לאשר את המחיקה.' });
+            setGeneralError({ title: tr("חסר קוד אישי"), message: tr("אנא הזן את הקוד האישי שלך כדי לאשר את המחיקה.") });
             return;
         }
 
@@ -977,7 +978,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
 
             if (pinError || !employee) {
                 console.error('PIN verification failed:', pinError);
-                setGeneralError({ title: 'קוד שגוי', message: 'הקוד האישי שהזנת אינו תואם. נסה שנית.' });
+                setGeneralError({ title: tr("קוד שגוי"), message: tr("הקוד האישי שהזנת אינו תואם. נסה שנית.") });
                 return;
             }
 
@@ -994,8 +995,8 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                 if (deleteError) {
                     console.error('Delete error:', deleteError);
                     setGeneralError({
-                        title: 'שגיאה במחיקה',
-                        message: `מערכת לא הצליחה למחוק את הפריט. פרטים טכניים: ${deleteError.message}`,
+                        title: tr("שגיאה במחיקה"),
+                        message: tr("מערכת לא הצליחה למחוק את הפריט. פרטים טכניים: {0}", deleteError.message),
                         canReport: true
                     });
                     return;
@@ -1007,8 +1008,8 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
         } catch (e) {
             console.error(e);
             setGeneralError({
-                title: 'שגיאה לא צפויה',
-                message: 'אירעה שגיאה כללית במהלך המחיקה. אנא נסה שוב או פנה לתמיכה.',
+                title: tr("שגיאה לא צפויה"),
+                message: tr("אירעה שגיאה כללית במהלך המחיקה. אנא נסה שוב או פנה לתמיכה."),
                 canReport: true
             });
         }
@@ -1067,15 +1068,15 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
 
             if (grams >= 1000) {
                 const kgVal = Number(numQ.toFixed(3));
-                return `${kgVal} ${isLiq ? 'ליטר' : 'ק"ג'}`;
+                return `${kgVal} ${isLiq ? tr("ליטר") : tr("ק\"ג")}`;
             }
-            return `${grams} ${isLiq ? 'מ"ל' : 'גרם'}`;
+            return `${grams} ${isLiq ? tr("מ\"ל") : tr("גרם")}`;
         }
 
         // Format without unnecessary decimals
         const formatted = Number.isInteger(numQ) ? numQ.toString() : numQ.toFixed(2).replace(/\.?0+$/, '');
 
-        const unitMap = { 'gr': 'גרם', 'g': 'גרם', 'ml': 'מ"ל', 'l': 'ליטר', 'pcs': 'יח׳', 'unit': 'יח׳' };
+        const unitMap = { 'gr': tr("גרם"), 'g': tr("גרם"), 'ml': tr("מ\"ל"), 'l': tr("ליטר"), 'pcs': tr("יח׳"), 'unit': 'יח׳' };
         return `${formatted} ${unitMap[u] || u}`;
     };
 
@@ -1179,7 +1180,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
 
                 if (recipeError) {
                     console.error('❌ Recipe creation error:', recipeError);
-                    alert('שגיאה ביצירת מתכון: ' + recipeError.message);
+                    alert(tr("שגיאה ביצירת מתכון: ") + recipeError.message);
                     setComponentsLoading(false);
                     return;
                 }
@@ -1231,7 +1232,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
             }
         } catch (e) {
             console.error(e);
-            alert('שגיאה בהוספת רכיב');
+            alert(tr("שגיאה בהוספת רכיב"));
         } finally {
             setComponentsLoading(false);
         }
@@ -1409,7 +1410,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
 
             if (uploadError) {
                 console.error('❌ Upload error:', uploadError);
-                alert('שגיאה בהעלאת תמונה: ' + uploadError.message);
+                alert(tr("שגיאה בהעלאת תמונה: ") + uploadError.message);
                 return;
             }
 
@@ -1418,7 +1419,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
             setFormData(prev => ({ ...prev, image_url: data.publicUrl }));
         } catch (e) {
             console.error('❌ Image upload failed:', e);
-            alert('שגיאה בהעלאת תמונה');
+            alert(tr("שגיאה בהעלאת תמונה"));
         }
     };
 
@@ -1503,7 +1504,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                     .eq('id', savedId);
 
                 if (error) {
-                    throw new Error('שגיאה בעדכון: ' + error.message);
+                    throw new Error(tr("שגיאה בעדכון: ") + error.message);
                 }
                 console.log('✅ Item updated in Supabase');
             } else {
@@ -1517,7 +1518,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                     .single();
 
                 if (error) {
-                    throw new Error('שגיאה ביצירה: ' + error.message);
+                    throw new Error(tr("שגיאה ביצירה: ") + error.message);
                 }
                 savedId = newRecord.id;
                 console.log('✅ Item created in Supabase:', savedId);
@@ -1571,7 +1572,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
         } catch (e) {
             console.error('Save failed:', e);
             if (!silent) {
-                setErrorBanner(e.message || 'שגיאה בשמירה');
+                setErrorBanner(e.message || tr("שגיאה בשמירה"));
                 setTimeout(() => setErrorBanner(null), 4000);
             }
         } finally {
@@ -1620,7 +1621,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
 
     return (
         // Wrapper: Covers almost full screen with 40px top margin
-        <div className="fixed inset-0 z-40 flex flex-col font-heebo pt-[40px]" dir="rtl">
+        <div className="fixed inset-0 z-40 flex flex-col font-heebo pt-[40px]" dir={uiDir()}>
 
             {/* Modal Content - Fills remaining space */}
             <motion.div
@@ -1647,10 +1648,10 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                         {/* Title Section */}
                         <div className="flex-1 min-w-0">
                             <h2 className="text-xl font-black text-gray-800 truncate leading-tight">
-                                {activeView === 'modifiers' ? 'בחירת תוספות' : activeView === 'picker' ? 'בחר תוספות' : (item?.id ? 'עריכת מנה' : 'מנה חדשה')}
+                                {activeView === 'modifiers' ? tr("בחירת תוספות") : activeView === 'picker' ? tr("בחר תוספות") : (item?.id ? tr("עריכת מנה") : tr("מנה חדשה"))}
                             </h2>
                             <p className="text-xs font-bold text-gray-400 truncate">
-                                {activeView === 'modifiers' ? 'סמן את התוספות שיוצגו למנה זו' : activeView === 'picker' ? 'בחר תוספות קיימות או צור חדשות' : (item?.name || 'הזן פרטי מנה')}
+                                {activeView === 'modifiers' ? tr("סמן את התוספות שיוצגו למנה זו") : activeView === 'picker' ? tr("בחר תוספות קיימות או צור חדשות") : (item?.name || tr("הזן פרטי מנה"))}
                             </p>
                         </div>
 
@@ -1662,7 +1663,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         <input
                                             value={searchTerm}
                                             onChange={e => setSearchTerm(e.target.value)}
-                                            placeholder="חיפוש..."
+                                            placeholder={tr("חיפוש...")}
                                             className="w-full pl-3 pr-10 py-3 bg-white border border-gray-200 rounded-xl text-sm font-bold shadow-sm"
                                         />
                                         <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"><DollarSign size={0} className="hidden" /><ArrowRight size={0} className="hidden" />🔍</div>
@@ -1672,18 +1673,18 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         onClick={() => setActiveView('main')}
                                         className="bg-blue-600 text-white px-6 py-3 rounded-xl font-black shadow-lg shadow-blue-200 hover:bg-blue-700 active:scale-95 transition-all text-sm whitespace-nowrap"
                                     >
-                                        שמור בחירה
+                                        {tr("שמור בחירה")}
                                     </button>
                                 </div>
                             ) : activeView === 'picker' ? (
                                 <>
-                                    <button onClick={() => setActiveView('main')} className="px-4 py-2 bg-gray-100 text-gray-500 font-bold rounded-xl hover:bg-gray-200">ביטול</button>
+                                    <button onClick={() => setActiveView('main')} className="px-4 py-2 bg-gray-100 text-gray-500 font-bold rounded-xl hover:bg-gray-200">{tr("ביטול")}</button>
                                     <button
                                         onClick={handlePickerSave}
                                         className="px-6 py-2 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:bg-blue-700 flex items-center gap-2"
                                         disabled={pickerMode === 'create_group' && !pickerGroupName.trim()}
                                     >
-                                        <Check size={18} /> שמור {pickerSelectedNames.size > 0 ? `(${pickerSelectedNames.size})` : ''}
+                                        <Check size={18} />{" "}{tr("שמור")}{" "}{pickerSelectedNames.size > 0 ? `(${pickerSelectedNames.size})` : ''}
                                     </button>
                                 </>
                             ) : (
@@ -1691,7 +1692,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                     {/* Save Indicator (Popup) linked to auto-save */}
                                     {isSaving && (
                                         <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-3 py-1 rounded-full shadow-md animate-pulse whitespace-nowrap z-50">
-                                            שומר...
+                                            {tr("שומר...")}
                                         </div>
                                     )}
 
@@ -1701,7 +1702,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         onClick={handleUndo}
                                         disabled={history.length <= 1}
                                         className="w-10 md:w-12 aspect-square flex items-center justify-center bg-gray-100 text-gray-400 font-bold rounded-2xl hover:bg-gray-200 active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed border border-gray-200"
-                                        title="בטל שינוי אחרון"
+                                        title={tr("בטל שינוי אחרון")}
                                     >
                                         <RotateCcw size={20} />
                                     </button>
@@ -1712,7 +1713,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                             type="button"
                                             onClick={() => setShowPinModal(true)}
                                             className="w-10 md:w-12 aspect-square flex items-center justify-center bg-red-50 text-red-500 font-bold rounded-2xl hover:bg-red-100 active:scale-95 transition-all border border-red-100"
-                                            title="מחק מנה"
+                                            title={tr("מחק מנה")}
                                         >
                                             <Trash2 size={20} />
                                         </button>
@@ -1726,7 +1727,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                             }`}
                                     >
                                         {loading ? <Loader2 className="animate-spin" /> : isDirty ? <Save size={20} /> : <Check size={20} />}
-                                        <span>{loading ? 'שומר...' : isDirty ? 'שמור' : 'נשמר'}</span>
+                                        <span>{loading ? tr("שומר...") : isDirty ? tr("שמור") : tr("נשמר")}</span>
                                     </button>
                                 </div>
                             )}
@@ -1744,27 +1745,27 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                 <div className="w-16 h-16 rounded-full bg-red-50 text-red-500 flex items-center justify-center mb-2">
                                     <Trash2 size={32} />
                                 </div>
-                                <h3 className="text-xl font-black text-gray-800 text-center">אישור מחיקת מנה</h3>
-                                <p className="text-sm text-gray-500 text-center">אנא הזן קוד אישי לאישור המחיקה.<br />פעולה זו אינה הפיכה.</p>
+                                <h3 className="text-xl font-black text-gray-800 text-center">{tr("אישור מחיקת מנה")}</h3>
+                                <p className="text-sm text-gray-500 text-center">{trJsx("אנא הזן קוד אישי לאישור המחיקה.{0}פעולה זו אינה הפיכה.", <br />)}</p>
 
                                 <input
                                     type="password"
                                     autoFocus
                                     value={pinInput}
                                     onChange={e => setPinInput(e.target.value)}
-                                    placeholder="קוד אישי (PIN)"
+                                    placeholder={tr("קוד אישי (PIN)")}
                                     className="w-full text-center text-2xl font-black tracking-widest h-14 bg-gray-50 border-2 border-gray-200 rounded-xl outline-none focus:border-red-400 focus:bg-white transition-all"
                                     maxLength={6}
                                 />
 
                                 <div className="flex gap-3 w-full mt-2">
-                                    <button onClick={() => { setShowPinModal(false); setPinInput(''); }} className="flex-1 py-3 bg-gray-100 text-gray-600 font-bold rounded-xl hover:bg-gray-200">ביטול</button>
+                                    <button onClick={() => { setShowPinModal(false); setPinInput(''); }} className="flex-1 py-3 bg-gray-100 text-gray-600 font-bold rounded-xl hover:bg-gray-200">{tr("ביטול")}</button>
                                     <button
                                         onClick={handleDeleteItemVerify}
                                         className="flex-1 py-3 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 shadow-lg shadow-red-200"
                                         disabled={!pinInput}
                                     >
-                                        מחק
+                                        {tr("מחק")}
                                     </button>
                                 </div>
                             </motion.div>
@@ -1782,21 +1783,21 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                 <div className="w-16 h-16 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center mb-2">
                                     <Save size={32} />
                                 </div>
-                                <h3 className="text-xl font-black text-gray-800 text-center">שינויים לא נשמרו</h3>
-                                <p className="text-sm text-gray-500 text-center">יש לך שינויים שלא נשמרו.<br />האם לשמור לפני היציאה?</p>
+                                <h3 className="text-xl font-black text-gray-800 text-center">{tr("שינויים לא נשמרו")}</h3>
+                                <p className="text-sm text-gray-500 text-center">{trJsx("יש לך שינויים שלא נשמרו.{0}האם לשמור לפני היציאה?", <br />)}</p>
 
                                 <div className="flex gap-3 w-full mt-2">
                                     <button
                                         onClick={() => { setShowUnsavedModal(false); onClose(); }}
                                         className="flex-1 py-3 bg-gray-100 text-gray-600 font-bold rounded-xl hover:bg-gray-200"
                                     >
-                                        התעלם
+                                        {tr("התעלם")}
                                     </button>
                                     <button
                                         onClick={() => { setShowUnsavedModal(false); handleSubmit({ preventDefault: () => { } }); }}
                                         className="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-200"
                                     >
-                                        שמור
+                                        {tr("שמור")}
                                     </button>
                                 </div>
                             </motion.div>
@@ -1818,7 +1819,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         className="bg-white rounded-2xl shadow-xl w-full max-w-xs p-6"
                                         onClick={e => e.stopPropagation()}
                                     >
-                                        <h3 className="text-lg font-black text-gray-800 text-center mb-6">בחר מקור תמונה</h3>
+                                        <h3 className="text-lg font-black text-gray-800 text-center mb-6">{tr("בחר מקור תמונה")}</h3>
                                         <div className="grid grid-cols-2 gap-4">
                                             <button
                                                 type="button"
@@ -1829,7 +1830,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                 className="flex flex-col items-center justify-center gap-3 p-6 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-2xl border-2 border-blue-100 transition-all active:scale-95"
                                             >
                                                 <Camera size={32} />
-                                                <span className="font-bold text-sm">מצלמה</span>
+                                                <span className="font-bold text-sm">{tr("מצלמה")}</span>
                                             </button>
                                             <button
                                                 type="button"
@@ -1840,7 +1841,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                 className="flex flex-col items-center justify-center gap-3 p-6 bg-purple-50 hover:bg-purple-100 text-purple-600 rounded-2xl border-2 border-purple-100 transition-all active:scale-95"
                                             >
                                                 <Images size={32} />
-                                                <span className="font-bold text-sm">גלריה</span>
+                                                <span className="font-bold text-sm">{tr("גלריה")}</span>
                                             </button>
                                         </div>
                                         <button
@@ -1848,7 +1849,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                             onClick={() => setShowImagePicker(false)}
                                             className="w-full mt-4 py-3 bg-gray-100 text-gray-600 font-bold rounded-xl hover:bg-gray-200 transition-all"
                                         >
-                                            ביטול
+                                            {tr("ביטול")}
                                         </button>
                                     </motion.div>
                                 </div>
@@ -1889,7 +1890,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                             )}
                                         </div>
                                         <div className="px-4 flex items-center justify-center bg-gray-50 text-gray-600 font-bold text-xs hover:bg-gray-100 transition-all border-r border-gray-200">
-                                            {formData.image_url ? 'החלף' : 'הוסף'}
+                                            {formData.image_url ? tr("החלף") : tr("הוסף")}
                                         </div>
                                     </div>
 
@@ -1901,10 +1902,10 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         const isInventoryItem = inventorySettings?.isPreparedItem;
 
                                         const modes = [
-                                            { value: null, label: 'קטגוריה', color: 'bg-gray-100 text-gray-600 border-gray-200' },
-                                            { value: 'MADE_TO_ORDER', label: 'דורש הכנה', color: 'bg-green-100 text-green-700 border-green-300' },
-                                            { value: 'NEVER_SHOW', label: 'מוכן להגשה', color: 'bg-red-100 text-red-700 border-red-300' },
-                                            { value: 'CONDITIONAL', label: 'שאל קופאי', color: 'bg-purple-100 text-purple-700 border-purple-300' }
+                                            { value: null, label: tr("קטגוריה"), color: 'bg-gray-100 text-gray-600 border-gray-200' },
+                                            { value: 'MADE_TO_ORDER', label: tr("דורש הכנה"), color: 'bg-green-100 text-green-700 border-green-300' },
+                                            { value: 'NEVER_SHOW', label: tr("מוכן להגשה"), color: 'bg-red-100 text-red-700 border-red-300' },
+                                            { value: 'CONDITIONAL', label: tr("שאל קופאי"), color: 'bg-purple-100 text-purple-700 border-purple-300' }
                                         ];
 
                                         const effectiveValue = kdsVisibility;
@@ -1923,9 +1924,9 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                 className={`h-14 px-3 rounded-xl flex flex-col items-center justify-center font-bold transition-all shrink-0 border-2 ${currentMode.color} cursor-pointer hover:brightness-95`}
                                             >
                                                 <div className="flex items-center justify-center gap-1">
-                                                    <span className="text-xs leading-tight whitespace-nowrap">KDS: {currentMode.label}</span>
+                                                    <span className="text-xs leading-tight whitespace-nowrap">KDS: {tr(currentMode.label)}</span>
                                                 </div>
-                                                <span className="text-[9px] opacity-60 font-medium">(לחץ לשינוי)</span>
+                                                <span className="text-[9px] opacity-60 font-medium">{tr("(לחץ לשינוי)")}</span>
                                             </button>
                                         );
                                     })()}
@@ -1940,8 +1941,8 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         const isUsingCategoryDefault = prepAreas.length === 0;
 
                                         return [
-                                            { value: 'kitchen', label: 'מטבח', emoji: '🍳' },
-                                            { value: 'bar', label: 'בר', emoji: '☕' }
+                                            { value: 'kitchen', label: tr("מטבח"), emoji: '🍳' },
+                                            { value: 'bar', label: tr("בר"), emoji: '☕' }
                                         ].map(area => {
                                             const isActive = effectiveAreas.includes(area.value);
                                             const isFromCategory = isUsingCategoryDefault && isActive;
@@ -1974,10 +1975,10 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                             : 'bg-blue-100 text-blue-700 border-blue-300' // Explicit override
                                                         : 'bg-gray-50 text-gray-400 border-gray-200 hover:border-gray-300'
                                                         }`}
-                                                    title={isFromCategory ? 'ברירת מחדל מהקטגוריה' : ''}
+                                                    title={isFromCategory ? tr("ברירת מחדל מהקטגוריה") : ''}
                                                 >
-                                                    <span className="text-base">{area.emoji}</span>
-                                                    <span>{area.label}</span>
+                                                    <span className="text-base">{tr(area.emoji)}</span>
+                                                    <span>{tr(area.label)}</span>
                                                 </button>
                                             );
                                         });
@@ -1990,7 +1991,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         className={`w-14 h-14 rounded-xl flex flex-col items-center justify-center gap-0.5 font-bold text-[10px] transition-all shrink-0 border-2 ${formData.is_in_stock ? 'bg-green-100 text-green-700 border-green-200' : 'bg-red-100 text-red-700 border-red-200'}`}
                                     >
                                         <Power size={18} strokeWidth={2.5} />
-                                        <span>{formData.is_in_stock ? 'במלאי' : 'חסר'}</span>
+                                        <span>{formData.is_in_stock ? tr("במלאי") : tr("חסר")}</span>
                                     </button>
                                 </div>
 
@@ -1998,7 +1999,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                 <div className="grid grid-cols-2 gap-4 items-start">
                                     <div>
                                         <div className="flex justify-between items-end mb-1.5 mr-1">
-                                            <label className="text-xs font-bold text-slate-500">שם המנה</label>
+                                            <label className="text-xs font-bold text-slate-500">{tr("שם המנה")}</label>
                                             {/* Quick Save Removed as per user request */}
                                         </div>
                                         <div className="flex gap-2">
@@ -2007,7 +2008,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                 value={formData.name}
                                                 onChange={e => setFormData({ ...formData, name: e.target.value })}
                                                 className="w-full text-lg font-bold px-4 py-3 bg-gray-50 border-2 border-transparent focus:bg-white focus:border-blue-500 rounded-xl outline-none transition-all placeholder-gray-300"
-                                                placeholder="לדוגמה: קפוצ'ינו..."
+                                                placeholder={tr("לדוגמה: קפוצ'ינו...")}
                                                 required
                                                 dir="rtl"
                                             />
@@ -2021,7 +2022,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-500 mb-1.5 mr-1">קטגוריה</label>
+                                        <label className="block text-xs font-bold text-slate-500 mb-1.5 mr-1">{tr("קטגוריה")}</label>
                                         <select
                                             value={formData.category_id || (formData.category ? (availableCategories.find(c => c.name === formData.category)?.id || '') : '')}
                                             onChange={(e) => {
@@ -2045,9 +2046,9 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                             }}
                                             className="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl font-bold text-slate-700 outline-none focus:border-blue-500 text-sm appearance-none"
                                         >
-                                            <option value="">בחר...</option>
+                                            <option value="">{tr("בחר...")}</option>
                                             {availableCategories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                            <option value="__NEW__" className="font-black text-blue-600">⚙️ ניהול קטגוריות</option>
+                                            <option value="__NEW__" className="font-black text-blue-600">{tr("⚙️ ניהול קטגוריות")}</option>
                                         </select>
                                     </div>
                                 </div>
@@ -2068,9 +2069,9 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         const diffMs = startDate - now;
                                         const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
                                         const diffDays = Math.floor(diffHours / 24);
-                                        if (diffDays > 0) saleStartLabel = `מתחיל בעוד ${diffDays} ימים`;
-                                        else if (diffHours > 0) saleStartLabel = `מתחיל בעוד ${diffHours} שעות`;
-                                        else saleStartLabel = 'מתחיל בקרוב';
+                                        if (diffDays > 0) saleStartLabel = tr("מתחיל בעוד {0} ימים", diffDays);
+                                        else if (diffHours > 0) saleStartLabel = tr("מתחיל בעוד {0} שעות", diffHours);
+                                        else saleStartLabel = tr("מתחיל בקרוב");
                                     }
                                 }
 
@@ -2089,16 +2090,16 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                     <DollarSign size={24} strokeWidth={1.5} />
                                                 </div>
                                                 <div className="flex flex-col min-w-0">
-                                                    <h3 className="font-black text-gray-800 text-base truncate leading-tight">מחיר ומבצעים</h3>
+                                                    <h3 className="font-black text-gray-800 text-base truncate leading-tight">{tr("מחיר ומבצעים")}</h3>
                                                     {!showPriceSection && (
                                                         <div className="flex items-center gap-2 mt-0.5">
                                                             {isSaleActive ? (
                                                                 <>
-                                                                    <span className="text-xs font-bold text-red-500">מבצע פעיל: ₪{formData.sale_price}</span>
+                                                                    <span className="text-xs font-bold text-red-500">{tr("מבצע פעיל: ₪")}{formData.sale_price}</span>
                                                                     <span className="text-[10px] text-gray-400 font-bold line-through">₪{formData.price}</span>
                                                                 </>
                                                             ) : (
-                                                                <span className="text-xs font-bold text-gray-500">הגדרת מחיר, הנחות ותוקף</span>
+                                                                <span className="text-xs font-bold text-gray-500">{tr("הגדרת מחיר, הנחות ותוקף")}</span>
                                                             )}
                                                         </div>
                                                     )}
@@ -2108,7 +2109,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                             <div className="flex items-center gap-3 pl-1">
                                                 {!showPriceSection && (
                                                     <div className="flex flex-col items-center justify-center px-3 py-1.5 rounded-xl border min-w-[3.5rem] bg-gray-50 border-gray-100 text-gray-700">
-                                                        <span className="text-[9px] font-bold text-gray-400 leading-none mb-0.5 uppercase tracking-wide">מחיר</span>
+                                                        <span className="text-[9px] font-bold text-gray-400 leading-none mb-0.5 uppercase tracking-wide">{tr("מחיר")}</span>
                                                         <span className="font-black text-lg leading-none">₪{formData.price || 0}</span>
                                                     </div>
                                                 )}
@@ -2156,11 +2157,11 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                                 <div className="flex items-center justify-between mb-3">
                                                                     <div className="flex flex-col">
                                                                         <span className={`text-sm font-black flex items-center gap-1.5 ${isSaleModified ? 'text-red-800' : 'text-gray-500'}`}>
-                                                                            מחיר מבצע
+                                                                            {tr("מחיר מבצע")}
                                                                         </span>
-                                                                        <span className="text-[11px] text-gray-400 font-bold">המחיר שיוצג ללקוח</span>
+                                                                        <span className="text-[11px] text-gray-400 font-bold">{tr("המחיר שיוצג ללקוח")}</span>
                                                                     </div>
-                                                                    {isSaleModified && <span className="text-xs font-bold text-red-600 bg-red-100 px-2 py-0.5 rounded-md">פעיל</span>}
+                                                                    {isSaleModified && <span className="text-xs font-bold text-red-600 bg-red-100 px-2 py-0.5 rounded-md">{tr("פעיל")}</span>}
                                                                 </div>
 
                                                                 <div className="flex items-center gap-3">
@@ -2197,7 +2198,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                         const formatDate = (dateStr) => {
                                                             if (!dateStr) return '';
                                                             const d = new Date(dateStr);
-                                                            return d.toLocaleDateString('he-IL', { day: 'numeric', month: 'short', year: '2-digit' });
+                                                            return d.toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short', year: '2-digit' });
                                                         };
 
                                                         return (
@@ -2208,38 +2209,38 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                                             {formatDate(formData.sale_start_date)} {formData.sale_start_time} - {formatDate(formData.sale_end_date)} {formData.sale_end_time}
                                                                         </div>
                                                                         <div className="flex gap-2">
-                                                                            <button type="button" onClick={() => setShowSaleDates(true)} className="text-xs font-bold text-amber-600 hover:text-amber-800 px-2 py-1 hover:bg-amber-100 rounded-lg">ערוך</button>
-                                                                            <button type="button" onClick={() => setFormData(p => ({ ...p, sale_price: '', sale_start_date: '', sale_start_time: '', sale_end_date: '', sale_end_time: '' }))} className="text-xs font-bold text-red-500 hover:text-red-700 px-2 py-1 hover:bg-red-50 rounded-lg">בטל מבצע</button>
+                                                                            <button type="button" onClick={() => setShowSaleDates(true)} className="text-xs font-bold text-amber-600 hover:text-amber-800 px-2 py-1 hover:bg-amber-100 rounded-lg">{tr("ערוך")}</button>
+                                                                            <button type="button" onClick={() => setFormData(p => ({ ...p, sale_price: '', sale_start_date: '', sale_start_time: '', sale_end_date: '', sale_end_time: '' }))} className="text-xs font-bold text-red-500 hover:text-red-700 px-2 py-1 hover:bg-red-50 rounded-lg">{tr("בטל מבצע")}</button>
                                                                         </div>
                                                                     </div>
                                                                 ) : !showSaleDates ? (
                                                                     <button type="button" onClick={() => setShowSaleDates(true)} className="w-full py-3 border-2 border-dashed border-gray-200 rounded-xl text-gray-400 font-bold hover:border-blue-300 hover:text-blue-500 transition-all text-xs">
-                                                                        + הגדר תאריכי תוקף למבצע
+                                                                        {tr("+ הגדר תאריכי תוקף למבצע")}
                                                                     </button>
                                                                 ) : (
                                                                     <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 animate-in slide-in-from-top-2">
-                                                                        <div className="text-xs font-bold text-gray-500 mb-3">תקופת המבצע</div>
+                                                                        <div className="text-xs font-bold text-gray-500 mb-3">{tr("תקופת המבצע")}</div>
                                                                         <div className="grid grid-cols-2 gap-4 mb-4">
                                                                             <div>
-                                                                                <div className="text-[10px] font-bold text-gray-400 mb-2">התחלה</div>
+                                                                                <div className="text-[10px] font-bold text-gray-400 mb-2">{tr("התחלה")}</div>
                                                                                 <input type="date" value={formData.sale_start_date || ''} min={new Date().toLocaleDateString('en-CA')} onChange={e => setFormData({ ...formData, sale_start_date: e.target.value })} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm font-bold outline-none mb-2" />
                                                                                 <select value={formData.sale_start_time || ''} onChange={e => setFormData({ ...formData, sale_start_time: e.target.value })} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm font-bold outline-none">
-                                                                                    <option value="">שעה...</option>
+                                                                                    <option value="">{tr("שעה...")}</option>
                                                                                     {[...Array(24)].map((_, h) => <option key={h} value={`${String(h).padStart(2, '0')}:00`}>{`${String(h).padStart(2, '0')}:00`}</option>)}
                                                                                 </select>
                                                                             </div>
                                                                             <div>
-                                                                                <div className="text-[10px] font-bold text-gray-400 mb-2">סיום</div>
+                                                                                <div className="text-[10px] font-bold text-gray-400 mb-2">{tr("סיום")}</div>
                                                                                 <input type="date" value={formData.sale_end_date || ''} min={formData.sale_start_date} onChange={e => setFormData({ ...formData, sale_end_date: e.target.value })} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm font-bold outline-none mb-2" />
                                                                                 <select value={formData.sale_end_time || ''} onChange={e => setFormData({ ...formData, sale_end_time: e.target.value })} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm font-bold outline-none">
-                                                                                    <option value="">שעה...</option>
+                                                                                    <option value="">{tr("שעה...")}</option>
                                                                                     {[...Array(24)].map((_, h) => <option key={h} value={`${String(h).padStart(2, '0')}:00`}>{`${String(h).padStart(2, '0')}:00`}</option>)}
                                                                                 </select>
                                                                             </div>
                                                                         </div>
                                                                         <div className="flex gap-2">
-                                                                            <button type="button" onClick={() => setShowSaleDates(false)} className="flex-1 py-2 bg-blue-600 text-white font-bold text-sm rounded-xl hover:bg-blue-700">שמור תאריכים</button>
-                                                                            <button type="button" onClick={() => { setShowSaleDates(false); setFormData(p => ({ ...p, sale_start_date: '', sale_end_date: '' })); }} className="px-4 py-2 bg-gray-100 text-gray-600 font-bold rounded-xl">ביטול</button>
+                                                                            <button type="button" onClick={() => setShowSaleDates(false)} className="flex-1 py-2 bg-blue-600 text-white font-bold text-sm rounded-xl hover:bg-blue-700">{tr("שמור תאריכים")}</button>
+                                                                            <button type="button" onClick={() => { setShowSaleDates(false); setFormData(p => ({ ...p, sale_start_date: '', sale_end_date: '' })); }} className="px-4 py-2 bg-gray-100 text-gray-600 font-bold rounded-xl">{tr("ביטול")}</button>
                                                                         </div>
                                                                     </div>
                                                                 )}
@@ -2269,9 +2270,9 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                             <GripHorizontal size={24} strokeWidth={1.5} />
                                         </div>
                                         <div className="flex flex-col min-w-0">
-                                            <h3 className="font-black text-gray-800 text-base truncate leading-tight">תוספות ושדרוגים</h3>
+                                            <h3 className="font-black text-gray-800 text-base truncate leading-tight">{tr("תוספות ושדרוגים")}</h3>
                                             <div className="flex items-center gap-2 mt-1">
-                                                <span className="text-xs font-bold text-gray-500">ניהול אפשרויות ללקוח</span>
+                                                <span className="text-xs font-bold text-gray-500">{tr("ניהול אפשרויות ללקוח")}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -2279,8 +2280,8 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                     <div className="flex items-center gap-3 pl-1">
                                         {!showModifiersSection && selectedGroupIds.size > 0 && (
                                             <div className="flex flex-col items-center justify-center px-3 py-1.5 rounded-xl border min-w-[3.5rem] bg-blue-50 border-blue-100 text-blue-600">
-                                                <span className="text-[9px] font-bold text-blue-400 leading-none mb-0.5">קבוצות</span>
-                                                <span className="font-black text-lg leading-none">{selectedGroupIds.size}</span>
+                                                <span className="text-[9px] font-bold text-blue-400 leading-none mb-0.5">{tr("קבוצות")}</span>
+                                                <span className="font-black text-lg leading-none">{tr(selectedGroupIds.size)}</span>
                                             </div>
                                         )}
                                         <div className={`p-1 rounded-full text-gray-400 transition-transform duration-300 ${showModifiersSection ? 'rotate-180 bg-gray-100' : ''}`}>
@@ -2295,7 +2296,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         {/* Debug Info */}
                                         {process.env.NODE_ENV === 'development' && (
                                             <div className="text-xs text-gray-400 bg-gray-50 p-2 rounded-lg mb-2">
-                                                Debug: allGroups={allGroups.length}, selectedGroupIds={selectedGroupIds.size}, sortedGroups={sortedGroups.length}
+                                                Debug: allGroups={allGroups.length}, selectedGroupIds={tr(selectedGroupIds.size)}, sortedGroups={sortedGroups.length}
                                             </div>
                                         )}
 
@@ -2304,27 +2305,27 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                 {formData.allow_notes && <Check size={16} strokeWidth={3} />}
                                             </div>
                                             <div>
-                                                <span className="font-bold text-sm text-slate-800 block">אפשר הערות חופשיות</span>
-                                                <span className="text-xs text-gray-400">לקוחות יוכלו לכתוב בקשות מיוחדות</span>
+                                                <span className="font-bold text-sm text-slate-800 block">{tr("אפשר הערות חופשיות")}</span>
+                                                <span className="text-xs text-gray-400">{tr("לקוחות יוכלו לכתוב בקשות מיוחדות")}</span>
                                             </div>
                                         </label>
 
                                         {/* Empty State for No Groups */}
                                         {sortedGroups.filter(g => selectedGroupIds.has(g.id)).length === 0 && (
                                             <div className="text-center py-6 text-gray-400 bg-gray-50 rounded-xl border border-dashed border-gray-200">
-                                                <p className="font-bold mb-1">אין תוספות מוגדרות</p>
-                                                <p className="text-sm">לחץ על הכפתור למטה להוספת תוספות חדשות</p>
+                                                <p className="font-bold mb-1">{tr("אין תוספות מוגדרות")}</p>
+                                                <p className="text-sm">{tr("לחץ על הכפתור למטה להוספת תוספות חדשות")}</p>
                                             </div>
                                         )}
 
                                         {sortedGroups.filter(g => selectedGroupIds.has(g.id)).map(group => (
                                             <div key={group.id} className="border border-blue-100 rounded-2xl bg-white overflow-hidden">
                                                 <div className="flex items-center justify-between p-4 bg-blue-50/40 border-b border-blue-100">
-                                                    <span className="font-black text-slate-700">{group.name}</span>
+                                                    <span className="font-black text-slate-700">{tr(group.name)}</span>
                                                     <div className="flex gap-2">
                                                         {group.menu_item_id && groupDeleteCandidateId === group.id ? (
                                                             <div className="flex items-center gap-2 bg-white p-1 rounded-xl shadow border border-red-100">
-                                                                <span className="text-xs text-red-500 font-bold px-1">למחוק?</span>
+                                                                <span className="text-xs text-red-500 font-bold px-1">{tr("למחוק?")}</span>
                                                                 <button type="button" onClick={() => handleDeleteGroup(group)} className="w-6 h-6 flex items-center justify-center bg-red-500 text-white rounded-lg hover:bg-red-600"><Check size={14} /></button>
                                                                 <button type="button" onClick={() => setGroupDeleteCandidateId(null)} className="w-6 h-6 flex items-center justify-center bg-gray-100 text-gray-500 rounded-lg hover:bg-gray-200"><X size={14} /></button>
                                                             </div>
@@ -2352,7 +2353,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                             onChange={(e) => handleUpdateGroup(group.id, { is_required: e.target.checked })}
                                                             className="w-4 h-4 accent-blue-600 rounded"
                                                         />
-                                                        <span className="text-xs font-bold text-gray-600">חובה לבחור</span>
+                                                        <span className="text-xs font-bold text-gray-600">{tr("חובה לבחור")}</span>
                                                     </label>
                                                     <label className="flex items-center gap-2 cursor-pointer select-none">
                                                         <input
@@ -2361,7 +2362,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                             onChange={(e) => handleUpdateGroup(group.id, { is_multiple_select: e.target.checked })}
                                                             className="w-4 h-4 accent-blue-600 rounded"
                                                         />
-                                                        <span className="text-xs font-bold text-gray-600">אפשר כמה בחירות</span>
+                                                        <span className="text-xs font-bold text-gray-600">{tr("אפשר כמה בחירות")}</span>
                                                     </label>
                                                 </div>
 
@@ -2378,7 +2379,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                                     className="p-3 flex items-center justify-between cursor-pointer select-none"
                                                                 >
                                                                     <div className="flex items-center gap-3">
-                                                                        <div className="font-bold text-gray-800">{ov.value_name}</div>
+                                                                        <div className="font-bold text-gray-800">{tr(ov.value_name)}</div>
                                                                     </div>
                                                                     <div className="flex items-center gap-3">
                                                                         <div className="text-sm font-bold text-teal-700">
@@ -2396,22 +2397,22 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                                             <div className="flex flex-col gap-4 flex-1">
                                                                                 {/* Inventory Link Row */}
                                                                                 <div className="flex flex-col gap-1">
-                                                                                    <span className="text-[10px] font-bold text-gray-400">קישור למלאי (להורדה מהמלאי במכירה)</span>
+                                                                                    <span className="text-[10px] font-bold text-gray-400">{tr("קישור למלאי (להורדה מהמלאי במכירה)")}</span>
                                                                                     <select
                                                                                         className="w-full p-3 bg-blue-50/50 border border-blue-100 rounded-xl text-sm font-bold outline-none focus:border-blue-300 transition-colors"
                                                                                         value={ov.inventory_item_id || ''}
                                                                                         onChange={(e) => handleUpdateOption(ov.id, { inventory_item_id: e.target.value ? Number(e.target.value) : null })}
                                                                                     >
-                                                                                        <option value="">בחר פריט מלאי...</option>
+                                                                                        <option value="">{tr("בחר פריט מלאי...")}</option>
                                                                                         {inventoryOptions.map(inv => (
-                                                                                            <option key={inv.id} value={inv.id}>{inv.name} ({inv.unit || 'יח\''})</option>
+                                                                                            <option key={inv.id} value={inv.id}>{inv.name} ({inv.unit || tr("יח'")})</option>
                                                                                         ))}
                                                                                     </select>
                                                                                 </div>
 
                                                                                 {/* Price Picker Row */}
                                                                                 <div className="flex items-center justify-between gap-2">
-                                                                                    <span className="text-sm font-bold text-gray-500 w-20 shrink-0">תוספת מחיר</span>
+                                                                                    <span className="text-sm font-bold text-gray-500 w-20 shrink-0">{tr("תוספת מחיר")}</span>
                                                                                     <div className="flex items-center gap-1">
                                                                                         <button
                                                                                             type="button"
@@ -2443,11 +2444,11 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                                                 <div className="flex items-center justify-between gap-2">
                                                                                     {(() => {
                                                                                         const invItem = inventoryOptions.find(i => String(i.id) === String(ov.inventory_item_id));
-                                                                                        const unit = invItem?.unit || 'גרם';
+                                                                                        const unit = invItem?.unit || tr("גרם");
                                                                                         const isKg = ['kg', 'kilo', 'ק"ג', 'l', 'liter', 'ליטר'].includes(unit.toLowerCase());
                                                                                         return (
                                                                                             <>
-                                                                                                <span className="text-sm font-bold text-gray-500 w-20 shrink-0">כמות ({isKg ? 'גרם/מ"ל' : 'יח\''})</span>
+                                                                                                <span className="text-sm font-bold text-gray-500 w-20 shrink-0">{tr("כמות (")}{isKg ? tr("גרם/מ\"ל") : tr("יח'")})</span>
                                                                                                 <div className="flex items-center gap-1">
                                                                                                     <button
                                                                                                         type="button"
@@ -2489,7 +2490,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                                                         const cost = invItem && ov.quantity ? ((Number(ov.quantity) / 1000) * Number(invItem.cost_per_unit || 0)).toFixed(2) : null;
                                                                                         return (
                                                                                             <div className={`rounded-xl px-3 py-2 text-center shrink-0 ${cost ? 'bg-amber-50 border border-amber-200' : 'bg-gray-50 border border-gray-100'}`}>
-                                                                                                <div className={`text-[10px] font-bold ${cost ? 'text-amber-600' : 'text-gray-400'}`}>עלות</div>
+                                                                                                <div className={`text-[10px] font-bold ${cost ? 'text-amber-600' : 'text-gray-400'}`}>{tr("עלות")}</div>
                                                                                                 <div className={`text-sm font-black ${cost ? 'text-amber-700' : 'text-gray-400'}`}>{cost ? `₪${cost}` : '--'}</div>
                                                                                             </div>
                                                                                         );
@@ -2506,9 +2507,9 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                                                             />
                                                                                         </div>
                                                                                         <div className="flex flex-col">
-                                                                                            <span className={`text-xs font-bold ${ov.is_default ? 'text-blue-700' : 'text-gray-700'}`}>ברירת מחדל</span>
+                                                                                            <span className={`text-xs font-bold ${ov.is_default ? 'text-blue-700' : 'text-gray-700'}`}>{tr("ברירת מחדל")}</span>
                                                                                             <span className="text-[10px] text-gray-400 leading-tight mt-0.5">
-                                                                                                {ov.is_default ? 'תוספת זו נבחרת אוטומטית' : 'הלקוח יבחר ידנית'}
+                                                                                                {ov.is_default ? tr("תוספת זו נבחרת אוטומטית") : tr("הלקוח יבחר ידנית")}
                                                                                             </span>
                                                                                         </div>
                                                                                     </label>
@@ -2524,9 +2525,9 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                                                             />
                                                                                         </div>
                                                                                         <div className="flex flex-col">
-                                                                                            <span className={`text-xs font-bold ${ov.is_replacement ? 'text-teal-700' : 'text-gray-700'}`}>מחליף פריט במתכון?</span>
+                                                                                            <span className={`text-xs font-bold ${ov.is_replacement ? 'text-teal-700' : 'text-gray-700'}`}>{tr("מחליף פריט במתכון?")}</span>
                                                                                             <span className="text-[10px] text-gray-400 max-w-[140px] leading-tight mt-0.5">
-                                                                                                {ov.is_replacement ? 'יורד ממלאי של התוספות במקום מהרכיב הראשי' : 'יורד בנוסף למרכיבים הרגילים'}
+                                                                                                {ov.is_replacement ? tr("יורד ממלאי של התוספות במקום מהרכיב הראשי") : tr("יורד בנוסף למרכיבים הרגילים")}
                                                                                             </span>
                                                                                         </div>
                                                                                     </label>
@@ -2538,7 +2539,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                                                     onClick={() => handleDeleteOption(ov.id)}
                                                                                     className="flex items-center justify-center gap-2 text-red-500 bg-red-50 hover:bg-red-100 border border-red-100 py-3 rounded-xl text-sm font-bold transition-colors w-full"
                                                                                 >
-                                                                                    <Trash2 size={16} /> מחק תוספת
+                                                                                    <Trash2 size={16} />{" "}{tr("מחק תוספת")}
                                                                                 </button>
                                                                             </div>
                                                                         </div>
@@ -2549,7 +2550,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                     })}
                                                     {(!group.optionvalues || group.optionvalues.length === 0) && (
                                                         <div className="text-center text-gray-400 italic text-xs py-4">
-                                                            אין אפשרויות בקבוצה זו
+                                                            {tr("אין אפשרויות בקבוצה זו")}
                                                         </div>
                                                     )}
 
@@ -2559,7 +2560,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                         onClick={() => openPickerForGroup(group.id)}
                                                         className="w-full py-2 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-xl text-xs font-bold border border-blue-100 border-dashed flex items-center justify-center gap-1 transition-colors mt-2"
                                                     >
-                                                        <Plus size={14} /> הוסף תוספת
+                                                        <Plus size={14} />{" "}{tr("הוסף תוספת")}
                                                     </button>
                                                 </div>
                                             </div>
@@ -2572,7 +2573,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                 onClick={openPickerForNewGroup}
                                                 className="w-full py-4 bg-blue-600 text-white rounded-2xl text-sm font-black hover:bg-blue-700 transition-all shadow-lg flex items-center justify-center gap-2"
                                             >
-                                                <PlusCircle size={20} /> צור רשימת תוספות חדשה
+                                                <PlusCircle size={20} />{" "}{tr("צור רשימת תוספות חדשה")}
                                             </button>
                                         </div>
                                     </div>
@@ -2594,9 +2595,9 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                             <CheckCircle size={24} strokeWidth={1.5} />
                                         </div>
                                         <div className="flex flex-col min-w-0">
-                                            <h3 className="font-black text-gray-800 text-base truncate leading-tight">ניהול מלאי ומתכון</h3>
+                                            <h3 className="font-black text-gray-800 text-base truncate leading-tight">{tr("ניהול מלאי ומתכון")}</h3>
                                             <div className="flex items-center gap-2 mt-1">
-                                                <span className="text-xs font-bold text-gray-500">רכיבי המנה ועלויות</span>
+                                                <span className="text-xs font-bold text-gray-500">{tr("רכיבי המנה ועלויות")}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -2604,7 +2605,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                     <div className="flex items-center gap-3 pl-1">
                                         {!showComponentsSection && components.filter(c => !deletedComponentIds.has(c.id)).length > 0 && (
                                             <div className="flex flex-col items-center justify-center px-3 py-1.5 rounded-xl border min-w-[3.5rem] bg-teal-50 border-teal-100 text-teal-600">
-                                                <span className="text-[9px] font-bold text-teal-400 leading-none mb-0.5">רכיבים</span>
+                                                <span className="text-[9px] font-bold text-teal-400 leading-none mb-0.5">{tr("רכיבים")}</span>
                                                 <span className="font-black text-lg leading-none">{components.filter(c => !deletedComponentIds.has(c.id)).length}</span>
                                             </div>
                                         )}
@@ -2664,7 +2665,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                                 <div className="flex items-center justify-between gap-4">
                                                                     {/* Quantity Picker */}
                                                                     {/* Quantity Picker (Detached) */}
-                                                                    <div className="flex items-center gap-2 flex-1 max-w-[200px]" dir="rtl">
+                                                                    <div className="flex items-center gap-2 flex-1 max-w-[200px]" dir={uiDir()}>
                                                                         <button type="button" onClick={() => adjustComponentQuantity(comp.id, -step)} className="w-12 h-12 bg-gray-50 hover:bg-gray-100 text-gray-500 font-bold border border-gray-200 rounded-xl active:bg-gray-200 text-lg flex items-center justify-center transition-colors">
                                                                             <Minus size={18} strokeWidth={2.5} />
                                                                         </button>
@@ -2675,7 +2676,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                                                 value={isKg ? gramsValue : comp.quantity}
                                                                                 onChange={(e) => isKg ? setQuantityFromGrams(comp.id, e.target.value, comp.unit) : handleComponentChange(comp.id, 'quantity', e.target.value)}
                                                                             />
-                                                                            {!isKg && <span className="absolute left-3 text-[10px] font-bold text-gray-400 pointer-events-none">{(comp.unit || 'יח׳')}</span>}
+                                                                            {!isKg && <span className="absolute left-3 text-[10px] font-bold text-gray-400 pointer-events-none">{(comp.unit || tr("יח׳"))}</span>}
                                                                         </div>
                                                                         <button type="button" onClick={() => adjustComponentQuantity(comp.id, step)} className="w-12 h-12 bg-gray-50 hover:bg-gray-100 text-gray-500 font-bold border border-gray-200 rounded-xl active:bg-gray-200 text-lg flex items-center justify-center transition-colors">
                                                                             <Plus size={18} strokeWidth={2.5} />
@@ -2697,7 +2698,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                             })}
                                             {components.filter(c => !deletedComponentIds.has(c.id)).length === 0 && (
                                                 <div className="text-center text-gray-400 italic text-sm py-4">
-                                                    לא הוגדרו רכיבים
+                                                    {tr("לא הוגדרו רכיבים")}
                                                 </div>
                                             )}
                                         </div>
@@ -2706,7 +2707,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         {components.filter(c => !deletedComponentIds.has(c.id)).length > 0 && (
                                             <div className="bg-teal-50 rounded-2xl p-4 border border-teal-100 flex items-center justify-between text-sm mb-4">
                                                 <div className="flex flex-col">
-                                                    <span className="text-teal-600/70 text-xs font-bold">סה״כ משקל/כמות</span>
+                                                    <span className="text-teal-600/70 text-xs font-bold">{tr("סה״כ משקל/כמות")}</span>
                                                     <div className="flex items-baseline gap-1">
                                                         <span className="font-black text-lg text-teal-800">
                                                             {/* Sum Grams for Kg items */}
@@ -2718,7 +2719,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                                 return sum;
                                                             }, 0))}
                                                         </span>
-                                                        <span className="text-xs font-bold text-teal-600">גרם</span>
+                                                        <span className="text-xs font-bold text-teal-600">{tr("גרם")}</span>
                                                         <span className="mx-1 text-teal-300">|</span>
                                                         <span className="font-black text-lg text-teal-800">
                                                             {/* Sum Units for Unit items */}
@@ -2730,11 +2731,11 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                                 return sum;
                                                             }, 0)}
                                                         </span>
-                                                        <span className="text-xs font-bold text-teal-600">יח׳</span>
+                                                        <span className="text-xs font-bold text-teal-600">{tr("יח׳")}</span>
                                                     </div>
                                                 </div>
                                                 <div className="flex flex-col items-end">
-                                                    <span className="text-teal-600/70 text-xs font-bold">סה״כ עלות</span>
+                                                    <span className="text-teal-600/70 text-xs font-bold">{tr("סה״כ עלות")}</span>
                                                     <span className="font-black text-2xl text-teal-800 leading-none">
                                                         ₪{components.reduce((sum, c) => !deletedComponentIds.has(c.id) && c.subtotal ? sum + Number(c.subtotal) : sum, 0).toFixed(2)}
                                                     </span>
@@ -2749,11 +2750,11 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                 onClick={() => setNewIngredientExpanded(true)}
                                                 className="w-full py-4 bg-white border-2 border-dashed border-teal-200 text-teal-600 rounded-2xl text-sm font-black flex items-center justify-center gap-2 hover:bg-teal-50 transition-all shadow-sm"
                                             >
-                                                <PlusCircle size={20} /> הוסף רכיב למתכון
+                                                <PlusCircle size={20} />{" "}{tr("הוסף רכיב למתכון")}
                                             </button>
                                         ) : (
                                             <div className="bg-white p-4 rounded-2xl border-2 border-teal-500 shadow-xl animate-in zoom-in-95">
-                                                <h4 className="font-black text-teal-800 mb-3 text-center">הוספת רכיב חדש</h4>
+                                                <h4 className="font-black text-teal-800 mb-3 text-center">{tr("הוספת רכיב חדש")}</h4>
                                                 <div className="space-y-4">
                                                     <select
                                                         className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl font-bold outline-none text-sm"
@@ -2768,14 +2769,14 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                             });
                                                         }}
                                                     >
-                                                        <option value="">בחר רכיב מהמלאי...</option>
+                                                        <option value="">{tr("בחר רכיב מהמלאי...")}</option>
                                                         {inventoryOptions.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}
                                                     </select>
 
                                                     <div className="flex gap-3">
                                                         <div className="flex-1">
-                                                            <label className="text-[10px] text-gray-400 font-bold block mb-1">כמות {['kg', 'kilo', 'ק"ג'].includes((newIngredient.unit || '').toLowerCase().trim()) ? '(גרם)' : ''}</label>
-                                                            <div className="flex items-center gap-2 h-12 flex-1 relative shadow-sm" dir="rtl">
+                                                            <label className="text-[10px] text-gray-400 font-bold block mb-1">{tr("כמות")}{" "}{['kg', 'kilo', 'ק"ג'].includes((newIngredient.unit || '').toLowerCase().trim()) ? tr("(גרם)") : ''}</label>
+                                                            <div className="flex items-center gap-2 h-12 flex-1 relative shadow-sm" dir={uiDir()}>
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => {
@@ -2824,8 +2825,8 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                     </div>
 
                                                     <div className="flex gap-3 pt-4">
-                                                        <button type="button" onClick={handleAddComponent} className="flex-1 bg-teal-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-teal-200 hover:bg-teal-700 active:scale-95 transition-all">הוסף למתכון</button>
-                                                        <button type="button" onClick={() => setNewIngredientExpanded(false)} className="px-5 bg-gray-100 text-gray-500 rounded-xl font-bold hover:bg-gray-200 active:scale-95 transition-all">ביטול</button>
+                                                        <button type="button" onClick={handleAddComponent} className="flex-1 bg-teal-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-teal-200 hover:bg-teal-700 active:scale-95 transition-all">{tr("הוסף למתכון")}</button>
+                                                        <button type="button" onClick={() => setNewIngredientExpanded(false)} className="px-5 bg-gray-100 text-gray-500 rounded-xl font-bold hover:bg-gray-200 active:scale-95 transition-all">{tr("ביטול")}</button>
                                                     </div>
                                                 </div>
                                             </div>
@@ -2847,8 +2848,8 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                 <Package size={20} />
                                             </div>
                                             <div className="text-right">
-                                                <div className="font-black text-lg text-gray-800">ניהול מלאי והכנות</div>
-                                                <div className="text-xs font-bold text-gray-400">הגדרת רמות מלאי (Pars) וייצור יומי</div>
+                                                <div className="font-black text-lg text-gray-800">{tr("ניהול מלאי והכנות")}</div>
+                                                <div className="text-xs font-bold text-gray-400">{tr("הגדרת רמות מלאי (Pars) וייצור יומי")}</div>
                                             </div>
                                         </div>
                                         <div className={`transform transition-transform duration-300 ${showInventorySection ? 'rotate-180 bg-blue-500 text-white rounded-full p-1' : ''}`}>
@@ -2863,9 +2864,9 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         {/* Toggle Master Switch */}
                                         <div className="flex items-center justify-between p-4 bg-blue-50/50 rounded-2xl border border-blue-100">
                                             <div className="space-y-1">
-                                                <div className="font-black text-gray-800 text-lg">פריט מוכן מראש (Prepared Item)</div>
+                                                <div className="font-black text-gray-800 text-lg">{tr("פריט מוכן מראש (Prepared Item)")}</div>
                                                 <div className="text-xs text-gray-500 font-bold max-w-[300px] leading-relaxed">
-                                                    מוצר זה מיוצר מראש (Grab & Go). הפעל כדי לעקוב אחר מלאי ולחסום מכירה כשהוא נגמר.
+                                                    {tr("מוצר זה מיוצר מראש (Grab & Go). הפעל כדי לעקוב אחר מלאי ולחסום מכירה כשהוא נגמר.")}
                                                 </div>
                                             </div>
                                             <button
@@ -2881,25 +2882,25 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
 
                                                 {/* Prep Type Toggle */}
                                                 <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100">
-                                                    <label className="block text-sm font-black text-gray-700 mb-3">סוג הכנה</label>
+                                                    <label className="block text-sm font-black text-gray-700 mb-3">{tr("סוג הכנה")}</label>
                                                     <div className="flex bg-gray-200/50 p-1 rounded-xl">
                                                         <button
                                                             onClick={() => updateInventorySettings('prepType', 'production')}
                                                             className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${inventorySettings.prepType === 'production' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
                                                         >
-                                                            ייצור קבוע (Production)
+                                                            {tr("ייצור קבוע (Production)")}
                                                         </button>
                                                         <button
                                                             onClick={() => updateInventorySettings('prepType', 'completion')}
                                                             className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${inventorySettings.prepType === 'completion' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
                                                         >
-                                                            השלמה ל-Par (Completion)
+                                                            {tr("השלמה ל-Par (Completion)")}
                                                         </button>
                                                     </div>
                                                     <p className="mt-3 text-xs text-gray-500 px-1">
                                                         {inventorySettings.prepType === 'production'
-                                                            ? 'צוות המטבח יתבקש לייצר כמות קבועה בכל יום (לדוגמה: הכן 20 בקבוקים טריים).'
-                                                            : 'צוות המטבח יתבקש להשלים את המדף לרמת המלאי (Par Level).'}
+                                                            ? tr("צוות המטבח יתבקש לייצר כמות קבועה בכל יום (לדוגמה: הכן 20 בקבוקים טריים).")
+                                                            : tr("צוות המטבח יתבקש להשלים את המדף לרמת המלאי (Par Level).")}
                                                     </p>
                                                 </div>
 
@@ -2908,27 +2909,27 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                     <div className="flex items-center justify-between mb-4">
                                                         <label className="text-sm font-black text-gray-800 flex items-center gap-2">
                                                             <RotateCcw size={16} className="text-blue-500" />
-                                                            כמויות יעד יומיות (Pars)
+                                                            {tr("כמויות יעד יומיות (Pars)")}
                                                         </label>
                                                     </div>
 
                                                     <div className="grid grid-cols-1 gap-2">
                                                         <div className="flex items-center justify-between px-2 text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">
-                                                            <span>יום</span>
-                                                            <span>כמות יעד</span>
+                                                            <span>{tr("יום")}</span>
+                                                            <span>{tr("כמות יעד")}</span>
                                                         </div>
                                                         {[
-                                                            { key: 'sunday', label: 'ראשון' },
-                                                            { key: 'monday', label: 'שני' },
-                                                            { key: 'tuesday', label: 'שלישי' },
-                                                            { key: 'wednesday', label: 'רביעי' },
-                                                            { key: 'thursday', label: 'חמישי' },
-                                                            { key: 'friday', label: 'שישי' },
-                                                            { key: 'saturday', label: 'שבת' },
+                                                            { key: 'sunday', label: tr("ראשון") },
+                                                            { key: 'monday', label: tr("שני") },
+                                                            { key: 'tuesday', label: tr("שלישי") },
+                                                            { key: 'wednesday', label: tr("רביעי") },
+                                                            { key: 'thursday', label: tr("חמישי") },
+                                                            { key: 'friday', label: tr("שישי") },
+                                                            { key: 'saturday', label: tr("שבת") },
                                                         ].map((day) => (
                                                             <div key={day.key} className="flex items-center justify-between bg-white border border-gray-100 p-2 rounded-2xl shadow-sm hover:border-blue-200 transition-colors">
-                                                                <div className="font-black text-gray-600 px-2 text-sm">{day.label}</div>
-                                                                <div className="flex items-center gap-2 h-10 w-[160px] relative" dir="rtl">
+                                                                <div className="font-black text-gray-600 px-2 text-sm">{tr(day.label)}</div>
+                                                                <div className="flex items-center gap-2 h-10 w-[160px] relative" dir={uiDir()}>
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => updateDailyPar(day.key, Math.max(0, (inventorySettings.dailyPars?.[day.key] || 0) - 1))}
@@ -2975,7 +2976,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         onClick={() => setModifierFilter(f)}
                                         className={`flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${modifierFilter === f ? 'bg-blue-600 text-white shadow-md' : 'text-gray-500 hover:bg-gray-50'}`}
                                     >
-                                        {f === 'all' ? 'הכל' : f === 'food' ? 'אוכל' : 'שתייה'}
+                                        {f === 'all' ? tr("הכל") : f === 'food' ? tr("אוכל") : tr("שתייה")}
                                     </button>
                                 ))}
                             </div>
@@ -3001,14 +3002,14 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                 {/* Group Header */}
                                                 <div className="p-4 flex items-center justify-between bg-blue-50/50">
                                                     <div>
-                                                        <h3 className="font-black text-gray-800 text-lg">{group.name}</h3>
-                                                        <p className="text-xs text-blue-400 font-bold">קבוצה פרטית למנה זו</p>
+                                                        <h3 className="font-black text-gray-800 text-lg">{tr(group.name)}</h3>
+                                                        <p className="text-xs text-blue-400 font-bold">{tr("קבוצה פרטית למנה זו")}</p>
                                                     </div>
                                                     <button
                                                         type="button"
                                                         onClick={() => handleDeleteGroup(group)}
                                                         className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors"
-                                                        title="מחק קבוצה"
+                                                        title={tr("מחק קבוצה")}
                                                     >
                                                         <Trash2 size={18} />
                                                     </button>
@@ -3027,7 +3028,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                             </button>
 
                                                             <div className="flex justify-between items-start pr-1">
-                                                                <span className="font-bold text-gray-800 text-sm">{ov.value_name}</span>
+                                                                <span className="font-bold text-gray-800 text-sm">{tr(ov.value_name)}</span>
                                                             </div>
 
                                                             {/* Price Picker (Styled like Inventory) */}
@@ -3062,7 +3063,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                                         <Minus size={16} strokeWidth={2.5} />
                                                                     </button>
                                                                     <div className="flex-1 flex items-center justify-center relative bg-white">
-                                                                        <span className="absolute right-2 text-[9px] font-bold text-gray-400 pointer-events-none">גרם</span>
+                                                                        <span className="absolute right-2 text-[9px] font-bold text-gray-400 pointer-events-none">{tr("גרם")}</span>
                                                                         <input
                                                                             type="number"
                                                                             value={ov.quantity || ''}
@@ -3085,7 +3086,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                                         onChange={e => handleUpdateOption(ov.id, { inventory_item_id: e.target.value || null })}
                                                                         className="w-full text-xs font-bold bg-gray-50 border-0 rounded-lg py-1.5 pr-1 pl-6 text-gray-600 outline-none focus:ring-1 focus:ring-blue-200 cursor-pointer"
                                                                     >
-                                                                        <option value="">-- חיבור למלאי --</option>
+                                                                        <option value="">{tr("-- חיבור למלאי --")}</option>
                                                                         {inventoryOptions.map(i => (
                                                                             <option key={i.id} value={i.id}>{i.name}</option>
                                                                         ))}
@@ -3119,13 +3120,13 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
 
                                                     {/* New Modifier Input Card (Always last) */}
                                                     <div className="bg-gray-50 rounded-xl border-2 border-dashed border-gray-200 p-3 flex flex-col justify-center gap-2 hover:border-blue-300 transition-colors">
-                                                        <span className="text-xs font-bold text-gray-400 text-center mb-1">הוסף תוספת חדשה</span>
+                                                        <span className="text-xs font-bold text-gray-400 text-center mb-1">{tr("הוסף תוספת חדשה")}</span>
                                                         <input
                                                             value={addingToGroupId === group.id ? searchTerm : ''}
                                                             onFocus={() => setAddingToGroupId(group.id)}
                                                             onChange={e => { setAddingToGroupId(group.id); setSearchTerm(e.target.value); }}
                                                             onKeyDown={e => e.key === 'Enter' && handleSaveNewOption()}
-                                                            placeholder="שם התוספת..."
+                                                            placeholder={tr("שם התוספת...")}
                                                             className="w-full h-9 px-3 rounded-lg border border-gray-200 text-sm font-bold text-center outline-none focus:border-blue-400 bg-white"
                                                         />
                                                         <button
@@ -3134,7 +3135,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                             className={`w-full h-8 rounded-lg font-black text-xs transition-all ${addingToGroupId === group.id && searchTerm ? 'bg-blue-600 text-white shadow-md' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
                                                             disabled={!(addingToGroupId === group.id && searchTerm)}
                                                         >
-                                                            הוסף +
+                                                            {tr("הוסף +")}
                                                         </button>
                                                     </div>
                                                 </div>
@@ -3149,16 +3150,16 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         type="button"
                                         onClick={() => {
                                             setIsCreatingGroup(true);
-                                            setNewGroupName(`תוספות - ${formData.name || currentItem?.name || ''}`);
+                                            setNewGroupName(tr("תוספות - {0}", formData.name || currentItem?.name || ''));
                                         }}
                                         className="w-full py-6 border-2 border-dashed border-gray-300 rounded-2xl flex flex-col items-center justify-center gap-2 text-gray-400 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50 transition-all group"
                                     >
                                         <PlusCircle size={32} strokeWidth={1.5} className="group-hover:scale-110 transition-transform" />
-                                        <span className="font-black text-lg">צור קבוצת תוספות חדשה</span>
+                                        <span className="font-black text-lg">{tr("צור קבוצת תוספות חדשה")}</span>
                                     </button>
                                 ) : (
                                     <div className="bg-white border-2 border-blue-500 rounded-2xl p-6 shadow-xl animate-in zoom-in-95">
-                                        <h4 className="font-black text-gray-800 mb-4 text-center text-lg">יצירת קבוצה חדשה למנה זו</h4>
+                                        <h4 className="font-black text-gray-800 mb-4 text-center text-lg">{tr("יצירת קבוצה חדשה למנה זו")}</h4>
                                         <div className="flex gap-3">
                                             <div className="flex-1 relative">
                                                 <input
@@ -3166,17 +3167,17 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                     value={newGroupName}
                                                     onChange={e => setNewGroupName(e.target.value)}
                                                     onKeyDown={e => e.key === 'Enter' && handleCreatePrivateGroup()}
-                                                    placeholder="שם הקבוצה (לדוגמה: תוספות לפיצה)"
+                                                    placeholder={tr("שם הקבוצה (לדוגמה: תוספות לפיצה)")}
                                                     className={`w-full bg-gray-50 border ${nameWarning ? 'border-orange-300 focus:ring-orange-200' : 'border-gray-200 focus:ring-blue-100'} rounded-xl px-4 py-3 font-bold outline-none focus:ring-2 text-lg`}
                                                 />
                                                 {nameWarning && (
                                                     <div className="absolute top-full right-0 mt-1 text-xs font-bold text-orange-600 bg-orange-50 px-2 py-1 rounded-md shadow-sm border border-orange-100 w-full animate-in fade-in slide-in-from-top-1 z-10">
-                                                        {nameWarning}
+                                                        {tr(nameWarning)}
                                                     </div>
                                                 )}
                                             </div>
-                                            <button type="button" onClick={handleCreatePrivateGroup} className="bg-blue-600 text-white px-8 rounded-xl font-black shadow-lg hover:bg-blue-700">שמור</button>
-                                            <button type="button" onClick={resetGroupCreation} className="bg-gray-100 text-gray-500 px-6 rounded-xl font-bold hover:bg-gray-200">ביטול</button>
+                                            <button type="button" onClick={handleCreatePrivateGroup} className="bg-blue-600 text-white px-8 rounded-xl font-black shadow-lg hover:bg-blue-700">{tr("שמור")}</button>
+                                            <button type="button" onClick={resetGroupCreation} className="bg-gray-100 text-gray-500 px-6 rounded-xl font-bold hover:bg-gray-200">{tr("ביטול")}</button>
                                         </div>
                                     </div>
                                 )}
@@ -3185,8 +3186,8 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                             {/* Empty State */}
                             {sortedGroups.length === 0 && !isCreatingGroup && (
                                 <div className="text-center py-10 text-gray-400">
-                                    <p className="font-bold text-lg mb-2">אין תוספות למנה זו</p>
-                                    <p className="text-sm">לחץ על הכפתור למטה כדי ליצור את הקבוצה הראשונה</p>
+                                    <p className="font-bold text-lg mb-2">{tr("אין תוספות למנה זו")}</p>
+                                    <p className="text-sm">{tr("לחץ על הכפתור למטה כדי ליצור את הקבוצה הראשונה")}</p>
                                 </div>
                             )}
                         </div>
@@ -3202,16 +3203,16 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                             <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-4 mb-4 flex flex-col gap-3 shrink-0">
                                 <div className="flex items-center justify-between">
                                     <h3 className="font-black text-gray-800 text-lg">
-                                        {pickerMode === 'create_group' ? 'יצירת רשימת תוספות חדשה' : 'הוספת תוספות לקבוצה'}
+                                        {pickerMode === 'create_group' ? tr("יצירת רשימת תוספות חדשה") : tr("הוספת תוספות לקבוצה")}
                                     </h3>
                                     <div className="flex gap-2">
-                                        <button onClick={() => setActiveView('main')} className="px-3 py-1.5 bg-gray-100 text-gray-500 font-bold rounded-lg hover:bg-gray-200 text-sm">ביטול</button>
+                                        <button onClick={() => setActiveView('main')} className="px-3 py-1.5 bg-gray-100 text-gray-500 font-bold rounded-lg hover:bg-gray-200 text-sm">{tr("ביטול")}</button>
                                         <button
                                             onClick={handlePickerSave}
                                             className="px-4 py-1.5 bg-blue-600 text-white font-bold rounded-lg shadow-md hover:bg-blue-700 flex items-center gap-2 text-sm"
                                             disabled={pickerMode === 'create_group' && !pickerGroupName.trim()}
                                         >
-                                            <Check size={16} /> שמור {pickerSelectedNames.size > 0 ? `(${pickerSelectedNames.size})` : ''}
+                                            <Check size={16} />{" "}{tr("שמור")}{" "}{pickerSelectedNames.size > 0 ? `(${pickerSelectedNames.size})` : ''}
                                         </button>
                                     </div>
                                 </div>
@@ -3223,7 +3224,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                             autoFocus
                                             value={pickerGroupName}
                                             onChange={e => setPickerGroupName(e.target.value)}
-                                            placeholder="שם הקבוצה (חובה)..."
+                                            placeholder={tr("שם הקבוצה (חובה)...")}
                                             className="w-full h-10 px-3 rounded-lg border-2 border-blue-100 font-black text-base outline-none focus:border-blue-400 focus:bg-blue-50/10 bg-gray-50"
                                         />
                                     </div>
@@ -3235,7 +3236,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                     <input
                                         value={pickerSearch}
                                         onChange={e => setPickerSearch(e.target.value)}
-                                        placeholder="חפש תוספת..."
+                                        placeholder={tr("חפש תוספת...")}
                                         className="w-full h-9 pr-10 pl-3 bg-gray-50 border border-gray-200 rounded-lg font-bold text-sm outline-none focus:border-blue-400 focus:bg-white transition-all"
                                     />
                                 </div>
@@ -3256,7 +3257,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                                         ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
                                                         : 'bg-white border-gray-200 text-gray-600 hover:border-blue-300 hover:bg-blue-50/30'}`}
                                                 >
-                                                    <span className="font-bold text-xs truncate pl-1">{name}</span>
+                                                    <span className="font-bold text-xs truncate pl-1">{tr(name)}</span>
                                                     {isSelected && <CheckCircle size={14} strokeWidth={3} className="shrink-0" />}
                                                 </button>
                                             );
@@ -3264,7 +3265,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
 
                                     {uniqueModifiers.length === 0 && (
                                         <div className="col-span-full py-10 text-center text-gray-400">
-                                            <p className="text-xs">לא נמצאו תוספות.</p>
+                                            <p className="text-xs">{tr("לא נמצאו תוספות.")}</p>
                                         </div>
                                     )}
                                 </div>
@@ -3280,7 +3281,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                 saveBanner && (
                     <div className="fixed top-24 left-1/2 -translate-x-1/2 bg-slate-900/90 backdrop-blur-md text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3 z-[60] animate-in slide-in-from-top-4 fade-in">
                         <div className="bg-green-500 rounded-full p-1"><Check size={14} className="text-white" strokeWidth={3} /></div>
-                        <div className="font-bold">השינויים נשמרו בהצלחה!</div>
+                        <div className="font-bold">{tr("השינויים נשמרו בהצלחה!")}</div>
                     </div>
                 )
             }
@@ -3290,7 +3291,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                 errorBanner && (
                     <div className="fixed top-24 left-1/2 -translate-x-1/2 bg-red-600/95 backdrop-blur-md text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3 z-[60] animate-in slide-in-from-top-4 fade-in">
                         <div className="bg-white rounded-full p-1"><X size={14} className="text-red-600" strokeWidth={3} /></div>
-                        <div className="font-bold">{errorBanner}</div>
+                        <div className="font-bold">{tr(errorBanner)}</div>
                     </div>
                 )
             }
@@ -3304,11 +3305,11 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                 <div className="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center text-red-500 mb-1">
                                     <AlertTriangle size={32} strokeWidth={2.5} />
                                 </div>
-                                <h3 className="text-xl font-black text-red-900 text-center">{generalError.title || 'שגיאה'}</h3>
+                                <h3 className="text-xl font-black text-red-900 text-center">{generalError.title || tr("שגיאה")}</h3>
                             </div>
                             <div className="p-6 text-center">
                                 <p className="text-gray-600 font-medium leading-relaxed mb-6">
-                                    {generalError.message}
+                                    {tr(generalError.message)}
                                 </p>
 
                                 <div className="flex flex-col gap-3">
@@ -3316,7 +3317,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                         onClick={() => setGeneralError(null)}
                                         className="w-full py-3.5 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800 transition shadow-lg shadow-gray-200"
                                     >
-                                        הבנתי, סגור
+                                        {tr("הבנתי, סגור")}
                                     </button>
 
                                     {generalError.canReport && (
@@ -3324,15 +3325,15 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
                                             onClick={() => {
                                                 // For now just simulate report
                                                 setGeneralError({
-                                                    title: 'הדיווח נשלח',
-                                                    message: 'תודה! הדיווח הועבר לצוות הטכני לבדיקה.',
+                                                    title: tr("הדיווח נשלח"),
+                                                    message: tr("תודה! הדיווח הועבר לצוות הטכני לבדיקה."),
                                                     canReport: false
                                                 });
                                                 setTimeout(() => setGeneralError(null), 2500);
                                             }}
                                             className="w-full py-3 bg-red-50 text-red-600 font-bold rounded-xl hover:bg-red-100 transition flex items-center justify-center gap-2"
                                         >
-                                            <Bug size={18} /> דווח על תקלה
+                                            <Bug size={18} />{" "}{tr("דווח על תקלה")}
                                         </button>
                                     )}
                                 </div>

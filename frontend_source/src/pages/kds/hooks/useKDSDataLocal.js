@@ -21,6 +21,7 @@ import { useKDSSms } from '@/pages/kds/hooks/useKDSSms';
 
 import { supabase } from '@/lib/supabase';
 import { v4 as uuidv4 } from 'uuid';
+import { tr, uiLocale } from '@/lib/i18n/tr';
 
 export const useKDSDataLocal = () => {
     const { currentUser } = useAuth();
@@ -225,10 +226,10 @@ export const useKDSDataLocal = () => {
                     p_business_id: currentUser.business_id,
                     p_device_id: deviceId,
                     p_device_type: 'kds',
-                    p_ip_address: ip || 'לא זמין',
+                    p_ip_address: ip || tr("לא זמין"),
                     p_user_agent: navigator.userAgent?.substring(0, 200) || 'Unknown',
                     p_screen_resolution: screenRes,
-                    p_user_name: currentUser.name || currentUser.employee_name || 'אורח',
+                    p_user_name: currentUser.name || currentUser.employee_name || tr("אורח"),
                     p_employee_id: currentUser.id || null
                 };
                 console.log('💓 Sending KDS heartbeat:', { deviceId, ip, screenRes, user: payload.p_user_name });
@@ -661,7 +662,7 @@ export const useKDSDataLocal = () => {
                     totalAmount: unpaidAmount > 0 ? unpaidAmount : totalAmount,
                     paidAmount,
                     fullTotalAmount: totalAmount,
-                    timestamp: new Date(order.created_at).toLocaleTimeString('he-IL', {
+                    timestamp: new Date(order.created_at).toLocaleTimeString(uiLocale(), {
                         hour: '2-digit',
                         minute: '2-digit'
                     }),
@@ -896,7 +897,7 @@ export const useKDSDataLocal = () => {
                 const phone = String(order.customer_phone || '').trim();
                 const digits = phone.replace(/\D/g, '');
                 if (phone && !phone.startsWith('GUEST') && phone !== '0500000000' && phone !== 'null' && digits.length >= 9) {
-                    const custName = order.customer_name || order.customerName || 'אורח';
+                    const custName = order.customer_name || order.customerName || tr("אורח");
                     handleSendSms(realId, custName, phone);
                 } else {
                     console.log('📵 Skipping SMS: No valid phone for order', realId);
@@ -1281,7 +1282,7 @@ export const useKDSDataLocal = () => {
                     totalAmount: order.totalAmount || order.total_amount,
                     created_at: order.created_at,
                     orderStatus: order.orderStatus || order.order_status,
-                    timestamp: new Date(order.created_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+                    timestamp: new Date(order.created_at).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' }),
                     duration: duration1,
                     duration2: duration2,
                     items: orderItems.map(item => {

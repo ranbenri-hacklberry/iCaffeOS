@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, Reorder, AnimatePresence } from 'framer-motion';
 import { List, GripVertical, X, Music, Play, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { useMusic } from '@/context/MusicContext';
+import { tr, trJsx } from '@/lib/i18n/tr';
 
 /**
  * Persistent Music Queue UI
@@ -95,11 +96,9 @@ const MusicQueue = ({ onReorder, onRemove }) => {
                 <div className="flex flex-col">
                     <h3 className="text-white text-xl font-black tracking-tight flex items-center gap-2">
                         <Sparkles className="w-5 h-5 text-purple-400" />
-                        תור הנגינה
+                        {tr("תור הנגינה")}
                     </h3>
-                    <p className="text-white/40 text-xs font-bold uppercase tracking-widest mt-0.5">
-                        {items.length} רצועות • {(items.reduce((acc, s) => acc + (s.duration || 0), 0) / 60).toFixed(0)} דקות
-                    </p>
+                    <p className="text-white/40 text-xs font-bold uppercase tracking-widest mt-0.5">{trJsx("{0} רצועות • {1} דקות", items.length, (items.reduce((acc, s) => acc + (s.duration || 0), 0) / 60).toFixed(0))}</p>
                 </div>
             </div>
 
@@ -114,7 +113,7 @@ const MusicQueue = ({ onReorder, onRemove }) => {
                             className="w-full flex items-center justify-between px-2 py-1 mb-1 text-white/20 hover:text-white/40 transition-colors rounded-lg hover:bg-white/5"
                         >
                             <p className="text-[10px] font-black uppercase tracking-[0.2em]">
-                                הושמעו לאחרונה ({historyItems.length})
+                                {tr("הושמעו לאחרונה (")}{historyItems.length})
                             </p>
                             {showHistory ? (
                                 <ChevronUp className="w-3 h-3" />
@@ -168,10 +167,7 @@ const MusicQueue = ({ onReorder, onRemove }) => {
                 {/* 2. Now Playing Section (Hero Card) */}
                 {currentSong && (
                     <div className="relative z-10 my-4 transform transition-all duration-300 hover:scale-[1.02]">
-                        <p className="text-purple-300 text-[10px] font-black uppercase tracking-[0.2em] mb-3 pr-2 flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
-                            מתנגן כעת
-                        </p>
+                        <p className="text-purple-300 text-[10px] font-black uppercase tracking-[0.2em] mb-3 pr-2 flex items-center gap-2">{trJsx("{0}מתנגן כעת", <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />)}</p>
                         <div className="p-5 rounded-[2.5rem] bg-gradient-to-br from-purple-500/20 to-indigo-500/10 border border-purple-500/30 shadow-xl flex items-center gap-5 relative overflow-hidden group">
                             {/* Animated background glow */}
                             <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/20 blur-[50px] -mr-10 -mt-10 animate-pulse" />
@@ -212,7 +208,7 @@ const MusicQueue = ({ onReorder, onRemove }) => {
                                     </p>
                                 )}
                                 <p className="text-purple-400 font-bold text-sm truncate opacity-80 mt-1">
-                                    {currentSong.artist?.name || 'אמן לא ידוע'}
+                                    {currentSong.artist?.name || tr("אמן לא ידוע")}
                                 </p>
                             </div>
                         </div>
@@ -221,7 +217,7 @@ const MusicQueue = ({ onReorder, onRemove }) => {
 
                 {/* 3. Up Next Section (Reorderable) */}
                 <div>
-                    <p className="text-white/20 text-[10px] font-black uppercase tracking-[0.2em] mb-3 pr-2">הבאים בתור</p>
+                    <p className="text-white/20 text-[10px] font-black uppercase tracking-[0.2em] mb-3 pr-2">{tr("הבאים בתור")}</p>
 
                     <Reorder.Group
                         axis="y"
@@ -273,7 +269,7 @@ const MusicQueue = ({ onReorder, onRemove }) => {
                                                 {parseTitle(song.title).main}
                                             </h4>
                                             <p className="text-xs text-white/40 group-hover:text-white/60 truncate font-medium leading-none">
-                                                {song.artist?.name || (typeof song.artist === 'string' ? song.artist : 'אמן לא ידוע')}
+                                                {song.artist?.name || (typeof song.artist === 'string' ? song.artist : tr("אמן לא ידוע"))}
                                             </p>
                                         </div>
                                     </div>

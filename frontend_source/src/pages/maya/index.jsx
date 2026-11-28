@@ -12,6 +12,7 @@ import remarkGfm from 'remark-gfm';
 import { searchCode, formatCodeContext } from '@/services/codeSearchService';
 import { askMaya } from '@/services/aiService';
 import { mcpClient } from '@/services/mcpClient';
+import { tr, uiLocale, uiDir } from '@/lib/i18n/tr';
 
 const MAYA_VERSION = "v2.0 - RAG Code Expert Mode";
 
@@ -29,7 +30,7 @@ const MayaAssistant = () => {
     // Context Data
     const [contextData, setContextData] = useState({
         menu: '', team: '', salesSummary: '', inventoryDetails: '', recentLogs: '',
-        lastUpdate: null, debugInfo: 'מחברת נתונים...',
+        lastUpdate: null, debugInfo: tr("מחברת נתונים..."),
         status: { sales: 'idle', menu: 'idle', team: 'idle', inventory: 'idle' }
     });
     const [isContextLoading, setIsContextLoading] = useState(false);
@@ -92,7 +93,7 @@ const MayaAssistant = () => {
 
         try {
             // Update in Supabase - add [תוקן] prefix to mark as corrected
-            const correctedContent = `✅ **[תשובה מתוקנת]**\n\n${editContent.trim()}`;
+            const correctedContent = tr("✅ **[תשובה מתוקנת]**\n\n{0}", editContent.trim());
 
             const { error } = await supabase
                 .from('maya_chat_history')
@@ -101,7 +102,7 @@ const MayaAssistant = () => {
 
             if (error) {
                 console.error('Error saving edit:', error);
-                alert('שגיאה בשמירת התיקון');
+                alert(tr("שגיאה בשמירת התיקון"));
                 return;
             }
 
@@ -237,7 +238,7 @@ const MayaAssistant = () => {
 
                     // Items
                     (order.order_items || []).forEach(item => {
-                        const name = item.menu_items?.name || 'פריט לא מזוהה';
+                        const name = item.menu_items?.name || tr("פריט לא מזוהה");
                         const qty = parseFloat(item.quantity) || 1;
                         dailyMap[date].items[name] = (dailyMap[date].items[name] || 0) + qty;
                         totalMap[name] = (totalMap[name] || 0) + qty;
@@ -245,15 +246,15 @@ const MayaAssistant = () => {
                 });
             }
 
-            const avgPrepTime = prepTimeCount > 0 ? (totalPrepTime / prepTimeCount).toFixed(1) : 'לא ידוע';
+            const avgPrepTime = prepTimeCount > 0 ? (totalPrepTime / prepTimeCount).toFixed(1) : tr("לא ידוע");
 
             const formatDay = (dateStr, label) => {
                 const dayData = dailyMap[dateStr];
-                if (!dayData) return `${label} (${dateStr}): ₪0 (0 הזמנות).`;
+                if (!dayData) return tr("{0} ({1}): ₪0 (0 הזמנות).", label, dateStr);
 
                 const topItems = Object.entries(dayData.items).sort((a, b) => b[1] - a[1]).slice(0, 5);
                 const itemStr = topItems.map(([n, q]) => `${n} (${q})`).join(', ');
-                return `${label} (${dateStr}): ₪${dayData.revenue.toLocaleString()} (${dayData.count} הזמנות). מובילים: ${itemStr}`;
+                return tr("{0} ({1}): ₪{2} ({3} הזמנות). מובילים: {4}", label, dateStr, dayData.revenue.toLocaleString(), dayData.count, itemStr);
             };
 
             // Generate list of last 7 days for the prompt context
@@ -262,7 +263,7 @@ const MayaAssistant = () => {
                 const d = new Date();
                 d.setDate(d.getDate() - i);
                 const dStr = d.toLocaleDateString('en-CA');
-                const dayName = d.toLocaleDateString('he-IL', { weekday: 'long' });
+                const dayName = d.toLocaleDateString(uiLocale(), { weekday: 'long' });
                 last7Days.push(formatDay(dStr, dayName));
             }
 
@@ -270,27 +271,17 @@ const MayaAssistant = () => {
             const topCustomers = Object.entries(customerMap)
                 .sort((a, b) => b[1].spend - a[1].spend)
                 .slice(0, 5)
-                .map(([phone, data]) => `${data.name} (${phone}): ${data.orders} הזמנות, ₪${data.spend.toLocaleString()}`)
+                .map(([phone, data]) => tr("{0} ({1}): {2} הזמנות, ₪{3}", data.name, phone, data.orders, data.spend.toLocaleString()))
                 .join('\n');
 
-            const finalSummary = `
-=== תקציר עסקי (7 ימים) ===
-${last7Days.join('\n')}
-
-=== מדדי ביצוע (KPIs) ===
-💰 הכנסות שבועיות: ₪${weeklyRevenue.toLocaleString()}
-⏱️ זמן הכנה ממוצע: ${avgPrepTime} דקות
-👥 לקוחות בולטים:
-${topCustomers}
-${topCustomers}
-`;
+            const finalSummary = tr("\n=== תקציר עסקי (7 ימים) ===\n{0}\n\n=== מדדי ביצוע (KPIs) ===\n💰 הכנסות שבועיות: ₪{1}\n⏱️ זמן הכנה ממוצע: {2} דקות\n👥 לקוחות בולטים:\n{3}\n{4}\n", last7Days.join('\n'), weeklyRevenue.toLocaleString(), avgPrepTime, topCustomers, topCustomers);
 
             // DETAILED TRANSACTION LOG (CSV) for Low-Cost/High-Context Analysis
             // Format: Date,Time,Amount,Items
             const detailedLog = salesRaw.slice(0, 50).map(o => { // Limit to 50 recent orders to fit standard context
                 const dateObj = new Date(o.created_at);
-                const date = dateObj.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit' });
-                const time = dateObj.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+                const date = dateObj.toLocaleDateString(uiLocale(), { day: '2-digit', month: '2-digit' });
+                const time = dateObj.toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' });
                 const items = (o.order_items || []).map(i => i.menu_items?.name).join('+');
                 return `${date} ${time}, ₪${o.total_amount}, [${items}]`;
             }).join('\n');
@@ -300,7 +291,7 @@ ${topCustomers}
                 salesSummary: finalSummary,
                 salesLog: detailedLog,
                 status: { ...prev.status, sales: 'success' },
-                debugInfo: `${totalOrders} הזמנות (₪${weeklyRevenue.toFixed(0)})`,
+                debugInfo: tr("{0} הזמנות (₪{1})", totalOrders, weeklyRevenue.toFixed(0)),
                 lastUpdate: new Date().toLocaleTimeString()
             }));
         } catch (e) {
@@ -321,22 +312,22 @@ ${topCustomers}
             (empRes.data || []).forEach(e => empMap[e.id] = e.name);
 
             const invLines = invRes.data?.map(i => {
-                const date = i.last_counted_at ? new Date(i.last_counted_at).toLocaleString('he-IL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'מזמן';
-                const user = i.last_counted_by ? empMap[i.last_counted_by] || 'מערכת' : 'לא ידוע';
-                return `* ${i.name}: ${i.current_stock} ${i.unit} (עודכן ב-${date} ע"י ${user})`;
-            }).join('\n') || 'אין מלאי רשום';
+                const date = i.last_counted_at ? new Date(i.last_counted_at).toLocaleString(uiLocale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : tr("מזמן");
+                const user = i.last_counted_by ? empMap[i.last_counted_by] || tr("מערכת") : tr("לא ידוע");
+                return tr("* {0}: {1} {2} (עודכן ב-{3} ע\"י {4})", i.name, i.current_stock, i.unit, date, user);
+            }).join('\n') || tr("אין מלאי רשום");
 
             const logLines = logsRes.data?.map(l => {
-                const date = new Date(l.created_at).toLocaleString('he-IL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-                const user = empMap[l.created_by] || 'מערכת';
-                const itemName = l.inventory_items?.name || 'פריט';
+                const date = new Date(l.created_at).toLocaleString(uiLocale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+                const user = empMap[l.created_by] || tr("מערכת");
+                const itemName = l.inventory_items?.name || tr("פריט");
                 if (l.reference_type === 'supplier_order' || l.reference_type === 'invoice_scan') {
-                    return `- [${date}] קבלת הזמנה: ${itemName}. כמות בהזמנה: ${l.expected_quantity}, התקבל: ${l.quantity}. עודכן ע"י: ${user}.`;
+                    return tr("- [{0}] קבלת הזמנה: {1}. כמות בהזמנה: {2}, התקבל: {3}. עודכן ע\"י: {4}.", date, itemName, l.expected_quantity, l.quantity, user);
                 }
-                return `- [${date}] עדכון ידני: ${itemName} שונה ל-${l.quantity}. בוצע ע"י: ${user}.`;
-            }).join('\n') || 'אין פעולות מלאי בתקופה האחרונה';
+                return tr("- [{0}] עדכון ידני: {1} שונה ל-{2}. בוצע ע\"י: {3}.", date, itemName, l.quantity, user);
+            }).join('\n') || tr("אין פעולות מלאי בתקופה האחרונה");
 
-            const custLines = custRes.data?.map(c => `- ${c.name} (${c.phone_number}): ☕️ ${c.loyalty_coffee_count}`).join('\n') || 'אין לקוחות רשומים';
+            const custLines = custRes.data?.map(c => `- ${c.name} (${c.phone_number}): ☕️ ${c.loyalty_coffee_count}`).join('\n') || tr("אין לקוחות רשומים");
 
             setContextData(prev => ({
                 ...prev,
@@ -372,21 +363,15 @@ ${topCustomers}
             completions?.forEach(c => {
                 if (taskMap[c.recurring_task_id]) {
                     taskMap[c.recurring_task_id].completed = true;
-                    taskMap[c.recurring_task_id].completed_by = c.completed_by_name || 'צוות';
-                    taskMap[c.recurring_task_id].time = new Date(c.completed_at).toLocaleTimeString('he-IL');
+                    taskMap[c.recurring_task_id].completed_by = c.completed_by_name || tr("צוות");
+                    taskMap[c.recurring_task_id].time = new Date(c.completed_at).toLocaleTimeString(uiLocale());
                 }
             });
 
             const pendingTasks = Object.values(taskMap).filter(t => !t.completed);
             const completedTasks = Object.values(taskMap).filter(t => t.completed);
 
-            const tasksSummary = `
-❌ **משימות פתוחות להיום (${pendingTasks.length}):**
-${pendingTasks.map(t => `- ${t.name} (${t.category || 'כללי'})`).join('\n') || 'אין משימות פתוחות! 🎉'}
-
-✅ **משימות שהושלמו (${completedTasks.length}):**
-${completedTasks.map(t => `-V ${t.name} (ע"י ${t.completed_by} ב-${t.time})`).join('\n')}
-`;
+            const tasksSummary = tr("\n❌ **משימות פתוחות להיום ({0}):**\n{1}\n\n✅ **משימות שהושלמו ({2}):**\n{3}\n", pendingTasks.length, pendingTasks.map(t => `- ${t.name} (${t.category || 'כללי'})`).join('\n') || 'אין משימות פתוחות! 🎉', completedTasks.length, completedTasks.map(t => `-V ${t.name} (ע"י ${t.completed_by} ב-${t.time})`).join('\n'));
             setContextData(prev => ({ ...prev, tasksSummary, status: { ...prev.status, tasks: 'success' } }));
 
         } catch (e) {
@@ -439,7 +424,7 @@ ${completedTasks.map(t => `-V ${t.name} (ע"י ${t.completed_by} ב-${t.time})`)
 
         // Language Detection: Check for Hebrew characters
         const isHebrew = /[\u0590-\u05FF]/.test(cleanText);
-        utterance.lang = isHebrew ? 'he-IL' : 'en-US';
+        utterance.lang = isHebrew ? uiLocale() : 'en-US';
 
         // Strict Voice Selection Strategy
         const voices = window.speechSynthesis.getVoices();
@@ -479,11 +464,11 @@ ${completedTasks.map(t => `-V ${t.name} (ע"י ${t.completed_by} ב-${t.time})`)
                     setMessages(sorted.map(m => ({ id: m.id, role: m.role, content: m.content, created_at: m.created_at })));
                 } else {
                     // AUTO WELCOME (If no history)
-                    const time = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+                    const time = new Date().toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' });
                     const welcomeMsg = {
                         id: 'welcome',
                         role: 'assistant',
-                        content: `היי, אני מאיה! 🌸 (${time})\nאני מחוברת למערכת.\n\nיש לי את הנתונים הבאים:\n📊 **מכירות:** פירוט מלא של השבוע וטבלת עסקאות היומית.\n📦 **מלאי:** כמויות ומעקב פריטים.\n✅ **משימות:** סטטוס ביצוע יומי.\n\nמה תרצה לבדוק? (נסה: "מה נמכר הכי הרבה היום?")`
+                        content: tr("היי, אני מאיה! 🌸 ({0})\nאני מחוברת למערכת.\n\nיש לי את הנתונים הבאים:\n📊 **מכירות:** פירוט מלא של השבוע וטבלת עסקאות היומית.\n📦 **מלאי:** כמויות ומעקב פריטים.\n✅ **משימות:** סטטוס ביצוע יומי.\n\nמה תרצה לבדוק? (נסה: \"מה נמכר הכי הרבה היום?\")", time)
                     };
                     setMessages([welcomeMsg]);
                 }
@@ -510,10 +495,7 @@ ${completedTasks.map(t => `-V ${t.name} (ע"י ${t.completed_by} ב-${t.time})`)
                 console.log('🔍 Maya: Searching codebase for:', userInput);
                 const codeResults = await searchCode(supabase, userInput, 3);
                 if (codeResults.length > 0) {
-                    codeContext = `
-=== 🔍 קוד רלוונטי שנמצא (RAG Search) ===
-${formatCodeContext(codeResults)}
-`;
+                    codeContext = tr("\n=== 🔍 קוד רלוונטי שנמצא (RAG Search) ===\n{0}\n", formatCodeContext(codeResults));
                     console.log('✅ Maya: Found', codeResults.length, 'relevant code chunks');
                 }
             }
@@ -669,7 +651,7 @@ ${codeContext}
                         console.log('🛠️ Maya Calling Tool:', toolCall);
 
                         // Notify UI
-                        setMessages(prev => [...prev, { id: 'tool-' + Date.now(), role: 'assistant', content: `🔧 מפעילה כלי: ${toolCall.tool}...` }]);
+                        setMessages(prev => [...prev, { id: 'tool-' + Date.now(), role: 'assistant', content: tr("🔧 מפעילה כלי: {0}...", toolCall.tool) }]);
 
                         const result = await mcpClient.callTool(toolCall.tool, toolCall.args);
                         const resultStr = JSON.stringify(result, null, 2).substring(0, 2000); // Limit context size
@@ -678,7 +660,7 @@ ${codeContext}
 
                         // Feed back to Maya
                         messagesPayload.push({ role: 'assistant', content: reply });
-                        messagesPayload.push({ role: 'user', content: `Tool Result (${toolCall.tool}):\n${resultStr}\n\nעכשיו עני למשתמש על סמך המידע הזה.` });
+                        messagesPayload.push({ role: 'user', content: tr("Tool Result ({0}):\n{1}\n\nעכשיו עני למשתמש על סמך המידע הזה.", toolCall.tool, resultStr) });
 
                         // Get final answer
                         reply = await askMaya(messagesPayload, apiKey);
@@ -730,30 +712,30 @@ ${codeContext}
             const errorMessage = e.message || 'Unknown error';
 
             // Maya gives a detailed, technical explanation as the system's expert
-            let detailedError = `🛠️ **אופס, נתקלתי בבעיה טכנית!**\n\n`;
+            let detailedError = tr("🛠️ **אופס, נתקלתי בבעיה טכנית!**\n\n");
 
             if (errorMessage.includes('API Key') || errorMessage.includes('MISSING')) {
-                detailedError += `**הבעיה:** חסר API Key לשירות xAI (Grok).\n\n`;
-                detailedError += `**פתרון:**\n`;
-                detailedError += `1. בדוק שקובץ \`.env.local\` קיים בתיקיית הפרויקט\n`;
-                detailedError += `2. ודא שיש שורה: \`VITE_XAI_API_KEY=xai-xxxxx\`\n`;
-                detailedError += `3. הפעל מחדש את שרת הפיתוח (\`npm run dev\`)\n`;
-                detailedError += `4. בפרודקשן: הוסף את המשתנה ב-Vercel Dashboard → Settings → Environment Variables`;
+                detailedError += tr("**הבעיה:** חסר API Key לשירות xAI (Grok).\n\n");
+                detailedError += tr("**פתרון:**\n");
+                detailedError += tr("1. בדוק שקובץ `.env.local` קיים בתיקיית הפרויקט\n");
+                detailedError += tr("2. ודא שיש שורה: `VITE_XAI_API_KEY=xai-xxxxx`\n");
+                detailedError += tr("3. הפעל מחדש את שרת הפיתוח (`npm run dev`)\n");
+                detailedError += tr("4. בפרודקשן: הוסף את המשתנה ב-Vercel Dashboard → Settings → Environment Variables");
             } else if (errorMessage.includes('401') || errorMessage.includes('Unauthorized')) {
-                detailedError += `**הבעיה:** API Key לא תקין או פג תוקף.\n\n`;
-                detailedError += `**פתרון:** צור API Key חדש ב-[console.x.ai](https://console.x.ai) והחלף אותו ב-\`.env.local\``;
+                detailedError += tr("**הבעיה:** API Key לא תקין או פג תוקף.\n\n");
+                detailedError += tr("**פתרון:** צור API Key חדש ב-[console.x.ai](https://console.x.ai) והחלף אותו ב-`.env.local`");
             } else if (errorMessage.includes('429') || errorMessage.includes('rate limit')) {
-                detailedError += `**הבעיה:** חריגה ממגבלת הבקשות (Rate Limit).\n\n`;
-                detailedError += `**פתרון:** המתן כדקה ונסה שוב. אם זה קורה הרבה, שדרג את התוכנית ב-xAI.`;
+                detailedError += tr("**הבעיה:** חריגה ממגבלת הבקשות (Rate Limit).\n\n");
+                detailedError += tr("**פתרון:** המתן כדקה ונסה שוב. אם זה קורה הרבה, שדרג את התוכנית ב-xAI.");
             } else if (errorMessage.includes('500') || errorMessage.includes('502') || errorMessage.includes('503')) {
-                detailedError += `**הבעיה:** שרתי xAI לא זמינים כרגע.\n\n`;
-                detailedError += `**פתרון:** זו בעיה בצד שלהם, נסה שוב בעוד כמה דקות.`;
+                detailedError += tr("**הבעיה:** שרתי xAI לא זמינים כרגע.\n\n");
+                detailedError += tr("**פתרון:** זו בעיה בצד שלהם, נסה שוב בעוד כמה דקות.");
             } else if (errorMessage.includes('Failed to fetch') || errorMessage.includes('NetworkError')) {
-                detailedError += `**הבעיה:** אין חיבור לאינטרנט או חסימת CORS.\n\n`;
-                detailedError += `**פתרון:** בדוק את החיבור לאינטרנט. אם עובד מ-localhost, ייתכן שצריך להפעיל דרך HTTPS.`;
+                detailedError += tr("**הבעיה:** אין חיבור לאינטרנט או חסימת CORS.\n\n");
+                detailedError += tr("**פתרון:** בדוק את החיבור לאינטרנט. אם עובד מ-localhost, ייתכן שצריך להפעיל דרך HTTPS.");
             } else {
-                detailedError += `**הבעיה:** ${errorMessage}\n\n`;
-                detailedError += `**מה לעשות:** פתח את Console (F12) ותראה לוגים מפורטים יותר. אם הבעיה נמשכת, פנה לתמיכה.`;
+                detailedError += tr("**הבעיה:** {0}\n\n", errorMessage);
+                detailedError += tr("**מה לעשות:** פתח את Console (F12) ותראה לוגים מפורטים יותר. אם הבעיה נמשכת, פנה לתמיכה.");
             }
 
             setMessages(prev => [...prev, { id: 'err-' + Date.now(), role: 'assistant', content: detailedError }]);
@@ -809,7 +791,7 @@ ${codeContext}
                 if (audioBlob.size < 1000) return; // ignore near-silence
 
                 setIsListening(false);
-                setInputText('🎙️ מעבד...');
+                setInputText(tr("🎙️ מעבד..."));
 
                 try {
                     const formData = new FormData();
@@ -824,7 +806,7 @@ ${codeContext}
                         setInputText('');
                         setMessages(prev => [...prev, {
                             id: 'asr-err-' + Date.now(), role: 'assistant',
-                            content: '⚠️ שירות Whisper לא פעיל (Service Unavailable). ייתכן שהשרת בעומס או נכבה.'
+                            content: tr("⚠️ שירות Whisper לא פעיל (Service Unavailable). ייתכן שהשרת בעומס או נכבה.")
                         }]);
                         return;
                     }
@@ -841,7 +823,7 @@ ${codeContext}
                     setInputText('');
                     setMessages(prev => [...prev, {
                         id: 'asr-err-' + Date.now(), role: 'assistant',
-                        content: '❌ שגיאה בזיהוי קולי. בדוק שה-Whisper רץ (port 9000).'
+                        content: tr("❌ שגיאה בזיהוי קולי. בדוק שה-Whisper רץ (port 9000).")
                     }]);
                 }
             };
@@ -855,14 +837,14 @@ ${codeContext}
             if (err.name === 'NotAllowedError') {
                 setMessages(prev => [...prev, {
                     id: 'asr-err-' + Date.now(), role: 'assistant',
-                    content: '🚫 גישה למיקרופון נחסמה. נא לאשר בדפדפן.'
+                    content: tr("🚫 גישה למיקרופון נחסמה. נא לאשר בדפדפן.")
                 }]);
             }
         }
     };
 
     return (
-        <div className="flex flex-col h-screen bg-[#F8FAFC] overflow-hidden" dir="rtl">
+        <div className="flex flex-col h-screen bg-[#F8FAFC] overflow-hidden" dir={uiDir()}>
             <ManagerHeader activeTab="maya" currentUser={currentUser} isImpersonating={isImpersonating} onLogout={handleLogout} />
 
             <div className="flex-1 flex flex-col max-w-5xl w-full mx-auto p-4 md:p-6 overflow-hidden relative">
@@ -875,10 +857,10 @@ ${codeContext}
                         </div>
                         <div className="flex flex-col">
                             <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest leading-none">
-                                {MAYA_VERSION} | {isContextLoading ? 'מעדכנת...' : `עודכן: ${contextData.lastUpdate || 'כעת'}`}
+                                {tr(MAYA_VERSION)} | {isContextLoading ? tr("מעדכנת...") : tr("עודכן: {0}", contextData.lastUpdate || 'כעת')}
                             </span>
                             <span className="text-[9px] text-slate-400 font-medium mt-0.5">
-                                {contextData.debugInfo} | {Object.entries(contextData.status).map(([k, v]) => `${k}: ${v === 'success' ? '✅' : '⏳'}`).join(' ')} | ☁️ ${isMcpConnected ? 'ONLINE' : 'OFFLINE'}
+                                {tr(contextData.debugInfo)} | {Object.entries(contextData.status).map(([k, v]) => `${k}: ${v === 'success' ? '✅' : '⏳'}`).join(' ')} | ☁️ ${isMcpConnected ? 'ONLINE' : 'OFFLINE'}
                             </span>
                         </div>
                     </div>
@@ -938,7 +920,7 @@ ${codeContext}
                                     <strong className="text-pink-400 block mb-1">Recent Thoughts (DeepSeek):</strong>
                                     {debugLogs.map((log, i) => (
                                         <div key={i} className="mb-2 p-2 bg-black/30 rounded border-l-2 border-pink-500">
-                                            {log}
+                                            {tr(log)}
                                         </div>
                                     ))}
                                 </div>
@@ -952,15 +934,15 @@ ${codeContext}
                     {!isLoading && messages.length === 0 && (
                         <div className="flex flex-col items-center justify-center min-h-[60vh] text-center pt-10">
                             <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center text-white text-3xl mb-4 shadow-xl">🌸</motion.div>
-                            <h1 className="text-2xl font-black text-slate-900 mb-1 tracking-tight">היי, אני מאיה</h1>
-                            <p className="text-slate-500 text-sm max-w-sm mb-6 font-medium px-4">המומחית שלך לעסק. בוא ננתח מלאי, מכירות ופעילות.</p>
+                            <h1 className="text-2xl font-black text-slate-900 mb-1 tracking-tight">{tr("היי, אני מאיה")}</h1>
+                            <p className="text-slate-500 text-sm max-w-sm mb-6 font-medium px-4">{tr("המומחית שלך לעסק. בוא ננתח מלאי, מכירות ופעילות.")}</p>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl px-2">
                                 {welcomeOptions.map(opt => (
                                     <button key={opt.title} onClick={() => setInputText(opt.q)} className="bg-white border border-slate-200/60 p-4 rounded-2xl text-right flex items-center gap-4 shadow-sm hover:shadow-md transition-all group">
                                         <div className="w-9 h-9 shrink-0 rounded-xl bg-slate-50 flex items-center justify-center text-xl group-hover:bg-white transition-all">{opt.icon}</div>
                                         <div className="overflow-hidden">
-                                            <h3 className="font-bold text-slate-800 text-xs truncate group-hover:text-indigo-600">{opt.title}</h3>
-                                            <p className="text-[10px] text-slate-400 truncate mt-0.5">{opt.desc}</p>
+                                            <h3 className="font-bold text-slate-800 text-xs truncate group-hover:text-indigo-600">{tr(opt.title)}</h3>
+                                            <p className="text-[10px] text-slate-400 truncate mt-0.5">{tr(opt.desc)}</p>
                                         </div>
                                     </button>
                                 ))}
@@ -981,28 +963,28 @@ ${codeContext}
                                                 onChange={(e) => setEditContent(e.target.value)}
                                                 className="w-full p-2 border rounded-xl text-sm text-right resize-none focus:outline-none focus:ring-2 focus:ring-indigo-300"
                                                 rows={4}
-                                                dir="rtl"
-                                                placeholder="תקן את התשובה..."
+                                                dir={uiDir()}
+                                                placeholder={tr("תקן את התשובה...")}
                                             />
                                             <div className="flex gap-2 justify-end">
                                                 <button
                                                     onClick={() => { setEditingMessageId(null); setEditContent(''); }}
                                                     className="px-3 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-600 flex items-center gap-1"
                                                 >
-                                                    <X size={12} /> ביטול
+                                                    <X size={12} />{" "}{tr("ביטול")}
                                                 </button>
                                                 <button
                                                     onClick={() => handleSaveEdit(msg.id)}
                                                     className="px-3 py-1 text-xs bg-green-500 hover:bg-green-600 text-white rounded-lg flex items-center gap-1"
                                                 >
-                                                    <Check size={12} /> שמור תיקון
+                                                    <Check size={12} />{" "}{tr("שמור תיקון")}
                                                 </button>
                                             </div>
                                         </div>
                                     ) : (
                                         <>
                                             {/* Normal View */}
-                                            <div className="markdown-content text-right" dir="rtl"><ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown></div>
+                                            <div className="markdown-content text-right" dir={uiDir()}><ReactMarkdown remarkPlugins={[remarkGfm]}>{tr(msg.content)}</ReactMarkdown></div>
 
                                             {/* Action Buttons for Assistant Messages - Below message, bigger for mobile */}
                                             {msg.role === 'assistant' && (
@@ -1011,13 +993,13 @@ ${codeContext}
                                                         onClick={() => navigator.clipboard.writeText(msg.content)}
                                                         className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-500 hover:text-indigo-600 text-xs font-medium transition-all"
                                                     >
-                                                        <CopyIcon size={14} /> העתק
+                                                        <CopyIcon size={14} />{" "}{tr("העתק")}
                                                     </button>
                                                     <button
                                                         onClick={() => { setEditingMessageId(msg.id); setEditContent(msg.content.replace(/^✅ \*\*\[תשובה מתוקנת\]\*\*\n\n/, '')); }}
                                                         className="flex items-center gap-1.5 px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 rounded-lg text-amber-600 hover:text-amber-700 text-xs font-medium transition-all"
                                                     >
-                                                        <Edit2 size={14} /> תקן
+                                                        <Edit2 size={14} />{" "}{tr("תקן")}
                                                     </button>
                                                 </div>
                                             )}
@@ -1031,7 +1013,7 @@ ${codeContext}
                     {isLoading && (
                         <div className="flex justify-end">
                             <div className="bg-white border border-indigo-50 p-3 rounded-2xl shadow-sm flex items-center gap-2">
-                                <span className="text-[11px] font-bold text-indigo-400 animate-pulse italic">מאיה מצליבה נתונים...</span>
+                                <span className="text-[11px] font-bold text-indigo-400 animate-pulse italic">{tr("מאיה מצליבה נתונים...")}</span>
                                 <div className="flex gap-1">{[0, 1, 2].map(i => <div key={i} className="w-1 h-1 bg-indigo-300 rounded-full animate-bounce" style={{ animationDelay: `${i * 0.1}s` }} />)}</div>
                             </div>
                         </div>
@@ -1053,9 +1035,9 @@ ${codeContext}
                         value={inputText}
                         onChange={e => setInputText(e.target.value)}
                         onKeyPress={e => e.key === 'Enter' && sendMessage()}
-                        placeholder={isListening ? "מקשיבה לך..." : "בואו נדבר על העסק..."}
+                        placeholder={isListening ? tr("מקשיבה לך...") : tr("בואו נדבר על העסק...")}
                         className={`flex-1 h-12 bg-transparent text-right text-slate-800 focus:outline-none text-sm px-4 font-bold ${isListening ? 'text-indigo-500 placeholder-indigo-300' : ''}`}
-                        dir="rtl"
+                        dir={uiDir()}
                     />
                     <motion.button whileTap={{ scale: 0.9 }} onClick={() => sendMessage()} disabled={!inputText.trim() || isLoading} className="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-lg hover:bg-indigo-600 transition-colors">
                         <Send size={18} className="rotate-180" />
@@ -1069,10 +1051,10 @@ ${codeContext}
 };
 
 const welcomeOptions = [
-    { icon: <ClipboardList className="text-blue-500" />, title: "פעולות אחרונות", desc: "מי עדכן מלאי לאחרונה?", q: "מי ביצע את עדכוני המלאי האחרונים ומה השתנה?" },
-    { icon: <Package className="text-amber-500" />, title: "בדיקת מלאי", desc: "כמה פולי קפה יש במלאי?", q: "כמה פולי קפה יש לנו במלאי?" },
-    { icon: <TrendingUp className="text-emerald-500" />, title: "מכירות אתמול", desc: "כמה אספרסו מכרנו אתמול?", q: "כמה אספרסו מכרנו אתמול?" },
-    { icon: <Calendar className="text-indigo-500" />, title: "סיכום שבועי", desc: "איך היו המכירות בשבוע?", q: "תני לי סיכום של המכירות בשבוע האחרון" }
+    { icon: <ClipboardList className="text-blue-500" />, title: tr("פעולות אחרונות"), desc: tr("מי עדכן מלאי לאחרונה?"), q: tr("מי ביצע את עדכוני המלאי האחרונים ומה השתנה?") },
+    { icon: <Package className="text-amber-500" />, title: tr("בדיקת מלאי"), desc: tr("כמה פולי קפה יש במלאי?"), q: tr("כמה פולי קפה יש לנו במלאי?") },
+    { icon: <TrendingUp className="text-emerald-500" />, title: tr("מכירות אתמול"), desc: tr("כמה אספרסו מכרנו אתמול?"), q: tr("כמה אספרסו מכרנו אתמול?") },
+    { icon: <Calendar className="text-indigo-500" />, title: tr("סיכום שבועי"), desc: tr("איך היו המכירות בשבוע?"), q: tr("תני לי סיכום של המכירות בשבוע האחרון") }
 ];
 
 export default MayaAssistant;

@@ -6,6 +6,7 @@ import { resolveUrl, CORTEX_CLOUD_URL, BACKEND_CLOUD_URL } from '../utils/apiUti
 import db from '../db/database';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
+import { uiLocale } from '@/lib/i18n/tr';
 
 /**
  * ConnectivityStatus Component
@@ -75,7 +76,7 @@ const ConnectivityStatus = ({ mode = 'fixed', invert = false, forceShow = false,
                 else if (diffMin < 60) setLastSyncLabel(t('pos.synced_ago', '{{count}}m ago', { count: diffMin }));
                 else {
                     const date = new Date(parseInt(lastSync));
-                    setLastSyncLabel(date.toLocaleTimeString(i18n.language === 'he' ? 'he-IL' : 'en-US', { hour: '2-digit', minute: '2-digit' }));
+                    setLastSyncLabel(date.toLocaleTimeString(i18n.language === 'he' ? uiLocale() : 'en-US', { hour: '2-digit', minute: '2-digit' }));
                 }
             }
         };
@@ -117,8 +118,10 @@ const ConnectivityStatus = ({ mode = 'fixed', invert = false, forceShow = false,
     return (
         <div
             className="fixed top-3 z-[9999] pointer-events-none select-none flex flex-col items-end"
-            style={{ left: 'calc(50% - 160px)', transform: 'translateX(-100%)' }}
-            dir={i18n.language === 'he' ? 'rtl' : 'ltr'}
+            style={['he', 'ar'].includes(i18n.language)
+                ? { left: 'calc(50% - 160px)', transform: 'translateX(-100%)' }
+                : { right: 'calc(50% - 160px)', transform: 'translateX(100%)' }}
+            dir={['he', 'ar'].includes(i18n.language) ? 'rtl' : 'ltr'}
         >
             <Content />
         </div>

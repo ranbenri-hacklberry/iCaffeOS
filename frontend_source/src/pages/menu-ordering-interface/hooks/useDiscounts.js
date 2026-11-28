@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { tr } from '@/lib/i18n/tr';
 
 export const useDiscounts = (businessId) => {
     const [discounts, setDiscounts] = useState([]);
@@ -43,13 +44,13 @@ export const useDiscounts = (businessId) => {
 
         if (type === 'PERCENTAGE') {
             const amount = cartTotal * (value / 100);
-            return { amount, details: `${value}% הנחה` };
+            return { amount, details: tr("{0}% הנחה", value) };
         }
 
         if (type === 'FIXED') {
             // Cannot exceed cart total
             const amount = Math.min(cartTotal, value);
-            return { amount, details: `₪${value} הנחה` };
+            return { amount, details: tr("₪{0} הנחה", value) };
         }
 
         if (type === 'FREE_ITEM') {
@@ -89,7 +90,7 @@ export const useDiscounts = (businessId) => {
             });
 
             if (eligibleItems.length === 0) {
-                return { amount: 0, details: 'אין פריטים מתאימים להנחה' };
+                return { amount: 0, details: tr("אין פריטים מתאימים להנחה") };
             }
 
             // Sort
@@ -105,7 +106,7 @@ export const useDiscounts = (businessId) => {
 
             return {
                 amount: totalDiscount,
-                details: `זיכוי ${itemsToDiscount.length} פריטים (${itemsToDiscount.map(i => i.name).join(', ')})`
+                details: tr("זיכוי {0} פריטים ({1})", itemsToDiscount.length, itemsToDiscount.map(i => i.name).join(', '))
             };
         }
 

@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import "./styles/tailwind.css";
 import "./styles/index.css";
+import "./styles/i18n-ltr.css";
 import "./styles/music.css";
 
 const container = document.getElementById("root");

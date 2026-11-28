@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { tr, trJsx } from '@/lib/i18n/tr';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -75,14 +76,11 @@ class ErrorBoundary extends React.Component {
 
               <h3 className={`text-4xl font-black mb-4 tracking-tight ${document.documentElement.classList.contains('dark') ? 'text-white' : 'text-slate-900'
                 }`}>
-                אופס! המנה נשרפה במטבח...
+                {tr("אופס! המנה נשרפה במטבח...")}
               </h3>
 
               <p className={`text-xl font-medium mb-10 leading-relaxed opacity-80 ${document.documentElement.classList.contains('dark') ? 'text-slate-300' : 'text-slate-600'
-                }`}>
-                משהו השתבש בבישול של הרכיב הזה. <br />
-                אל דאגה, השף כבר רץ לכיוון המטף! 👨‍🍳🔥
-              </p>
+                }`}>{trJsx("משהו השתבש בבישול של הרכיב הזה. {0}אל דאגה, השף כבר רץ לכיוון המטף! 👨‍🍳🔥", <br />)}</p>
 
               <div className="flex flex-col gap-4">
                 <motion.button
@@ -91,7 +89,7 @@ class ErrorBoundary extends React.Component {
                   onClick={this.handleRetry}
                   className="w-full py-5 rounded-3xl bg-gradient-to-r from-orange-500 via-pink-500 to-rose-500 text-white font-black text-xl shadow-[0_12px_24px_-6px_rgba(249,115,22,0.4)] transition-all"
                 >
-                  נסה להחזיר את האש
+                  {tr("נסה להחזיר את האש")}
                 </motion.button>
 
                 <motion.button
@@ -103,7 +101,7 @@ class ErrorBoundary extends React.Component {
                     : 'text-slate-500 hover:text-slate-800 bg-slate-100'
                     }`}
                 >
-                  ברח חזרה הביתה 🏠
+                  {tr("ברח חזרה הביתה 🏠")}
                 </motion.button>
               </div>
 
@@ -115,7 +113,7 @@ class ErrorBoundary extends React.Component {
                   className="mt-10 text-right bg-black/10 p-5 rounded-[2rem] text-[10px] opacity-40 hover:opacity-100 transition-opacity"
                 >
                   <summary className="cursor-pointer font-bold uppercase tracking-widest text-slate-400 list-none">
-                    פרטים טכניים לשפים מנוסים 🛠️
+                    {tr("פרטים טכניים לשפים מנוסים 🛠️")}
                   </summary>
                   <pre className="mt-4 whitespace-pre-wrap font-mono leading-tight overflow-x-auto text-left dir-ltr">
                     {this.state.error.toString()}

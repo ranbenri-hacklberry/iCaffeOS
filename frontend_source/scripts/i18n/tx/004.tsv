@@ -1,0 +1,246 @@
+750	Ready	جاهزة
+751	New task	مهمة جديدة
+752	Hebrew name	الاسم بالعبرية
+753	Emoji:	إيموجي:
+754	Hidden - tap to show	مخفي - اضغط للإظهار
+755	Visible - tap to hide	ظاهر - اضغط للإخفاء
+756	Shown on website - tap to hide	ظاهر في الموقع - اضغط للإخفاء
+757	Hidden on website - tap to show	مخفي في الموقع - اضغط للإظهار
+758	Category "{0}" created!	تم إنشاء الفئة "{0}" بنجاح!
+759	Error creating category	خطأ في إنشاء الفئة
+760	Category order saved!	تم حفظ ترتيب الفئات بنجاح!
+761	Error saving order	خطأ في حفظ الترتيب
+762	Category updated	تم تحديث الفئة
+763	Update error	خطأ في التحديث
+764	Delete category "{0}"?	حذف الفئة "{0}"؟
+765	Category deleted	تم حذف الفئة
+766	Can't delete the category: {0}	لا يمكن حذف الفئة: {0}
+767	Drag to reorder • tap to edit	اسحب لإعادة الترتيب • اضغط للتحرير
+768	You changed the order -	لقد غيّرت الترتيب -
+769	Save order	حفظ الترتيب
+770	New category name...	اسم الفئة الجديدة...
+771	No categories	لا توجد فئات
+772	Add a first category above	أضف أول فئة في الأعلى
+773	Employee added and an invite was sent to {0}	تمت إضافة الموظف وأُرسلت دعوة إلى {0}
+774	Enter initial details and invite the employee	أدخل البيانات الأولية وادعُ الموظف إلى النظام
+775	Role	الدور
+776	Send invite and add employee	إرسال الدعوة وإضافة الموظف
+777	Face ID completed!	اكتمل التعرّف على الوجه بنجاح!
+778	Employee added, but face ID wasn't saved	تمت إضافة الموظف لكن لم يُحفظ التعرّف على الوجه
+779	Employee {0} added and an invite was sent to {1}	تمت إضافة الموظف {0} وأُرسلت دعوة إلى {1}
+780	Architect	مهندس برمجيات
+781	Chef	شيف
+782	Face ID registered ✓	تم تسجيل الوجه ✓
+783	Biometric enrollment (optional)	التسجيل البيومتري (اختياري)
+784	System role	الدور في النظام
+785	Management roles	أدوار الإدارة
+786	Admin	مسؤول (Admin)
+787	Shift manager	مسؤول الوردية (Manager)
+788	Software Architect	مهندس برمجيات (Software Architect)
+789	Team roles	أدوار الفريق
+790	General worker	موظف عام (Worker)
+791	Chef	شيف (Chef)
+792	Barista	باريستا (Barista)
+793	Checker	مدقق (Checker)
+794	Skip face ID (can be added later)	تخطي التعرّف على الوجه (يمكن إضافته لاحقًا)
+795	Optional biometric enrollment	تسجيل بيومتري اختياري
+796	Scan the employee's face now for quick sign-in. You can also skip and add it later.	امسح وجه الموظف الآن لتمكين الدخول السريع. يمكنك أيضًا التخطي والإضافة لاحقًا.
+797	Save with face ID	حفظ مع التعرّف على الوجه
+798	Save without face ID	حفظ بدون التعرّف على الوجه
+799	Face ID completed (	اكتمل التعرّف على الوجه (
+800	% accuracy)	% دقة)
+801	Something went wrong	حدث خطأ ما
+802	An error occurred loading this component. Try again or contact support.	حدث خطأ أثناء تحميل المكوّن. حاول مجددًا أو تواصل مع الدعم.
+803	Technical details	تفاصيل تقنية
+804	File is too large. Maximum 5MB	الملف كبير جدًا. الحد الأقصى 5MB
+805	Please choose an image file only	يرجى اختيار ملف صورة فقط
+806	Upload	رفع
+807	Delete	حذف
+808	Display unit — conversion factor	وحدة العرض — معامل التحويل
+809	Manual count	جرد يدوي
+810	Goods received	استلام بضاعة
+811	Customer order (automatic)	طلب زبون (تلقائي)
+812	System update	تحديث النظام
+813	Update failed	فشل التحديث
+814	Double-tap to enter manually	اضغط مرتين للإدخال اليدوي
+815	Not counted yet	لم يُجرد بعد
+816	base)	أساس)
+817	Edit item:	تحرير الصنف:
+818	Item details	تفاصيل الصنف
+819	Item name in system	اسم الصنف في النظام
+820	Supplier's name (catalog)	الاسم لدى المورّد (الكتالوج)
+821	E.g.: crate, sack, bottle	مثال: صندوق، كيس، زجاجة
+822	E.g.: 1000 per sack of flour	مثال: 1000 لكيس الطحين
+823	· staff enter units, the system calculates	· يُدخل الطاقم الوحدات، والنظام يحسب
+824	automatically	تلقائيًا
+825	Count & order	الجرد والطلب
+826	Low stock alert (display units)	تنبيه انخفاض المخزون (وحدات العرض)
+827	Yield (%)	نسبة الاستفادة (%)
+828	Count step (display units)	خطوة الجرد (وحدات العرض)
+829	Minimum order	الحد الأدنى للطلب
+830	E.g.: storeroom, shelf 3	مثال: المخزن، الرف 3
+831	Internal notes about the item...	ملاحظات داخلية عن الصنف...
+832	Manager approval to delete item	موافقة المدير على حذف الصنف
+837	Error creating the order. Please try again.	خطأ في إنشاء الطلب. يرجى المحاولة مجددًا.
+838	Error: the update function is missing.\nPlease run CREATE_INVENTORY_UPDATE_RPC.sql in Supabase.	خطأ: دالة التحديث مفقودة.\nيرجى تشغيل الملف CREATE_INVENTORY_UPDATE_RPC.sql في Supabase.
+839	Error saving data:	خطأ في حفظ البيانات:
+840	Success!	تم بنجاح!
+841	Item details updated	تم تحديث تفاصيل الصنف بنجاح
+842	We couldn't update the item. Please try again.	لم نتمكن من تحديث تفاصيل الصنف. يرجى المحاولة مجددًا.
+843	Item deleted	تم حذف الصنف
+844	The item was permanently removed from inventory.	تمت إزالة الصنف من المخزون نهائيًا.
+845	Error deleting item	خطأ في حذف الصنف
+846	Copy the message:	انسخ الرسالة:
+847	Confirm goods received	تأكيد استلام البضاعة
+848	Are you sure all goods in this order arrived? This will update the order status.	هل أنت متأكد من استلام كل البضاعة في هذا الطلب؟ سيتم تحديث حالة الطلب.
+849	✅ Receipt confirmed! {0} items updated	✅ تم تأكيد الاستلام! تم تحديث {0} أصناف
+850	Error creating supplier	خطأ في إنشاء المورّد
+851	Error creating item:	خطأ في إنشاء الصنف:
+852	Error creating item	خطأ في إنشاء الصنف
+853	Cart	السلة
+854	Sent	المرسلة
+855	New supplier	مورّد جديد
+856	No suppliers found	لم يتم العثور على مورّدين
+857	Add new supplier	إضافة مورّد جديد
+858	No items found for this supplier	لم يتم العثور على أصناف لهذا المورّد
+859	Go to the "Count" tab and add items to the order	انتقل إلى تبويب "الجرد" وأضف أصنافًا إلى الطلب
+860	Finish order and create message	إنهاء الطلب وإنشاء الرسالة
+861	Back to orders	العودة للطلبات
+862	Receiving without invoice • check actual quantities	استلام بدون فاتورة • تحقق من الكميات الفعلية
+863	Done, add goods to inventory	انتهيت، أدخل البضاعة إلى المخزون
+864	Orders sent to suppliers and not yet received will appear here	ستظهر هنا الطلبات المرسلة للمورّد التي لم تُستلم بعد
+865	Sent • pending	أُرسل • بالانتظار
+866	Add new supplier	إضافة مورّد جديد
+867	Supplier name	اسم المورّد
+868	Business name...	اسم المصلحة...
+869	Regular delivery days	أيام التوزيع الثابتة
+870	Helps schedule order days	يساعد في تنظيم أيام الطلب
+871	Save and add supplier	حفظ وإضافة المورّد
+872	Add new item	إضافة صنف جديد
+873	Item name (choose from catalog or type)	اسم الصنف (اختر من الكتالوج أو اكتب)
+874	Search the global catalog...	ابحث في الكتالوج العام...
+875	Manufacturer / local brand	المصنّع / العلامة المحلية
+876	E.g.: Osem, Knorr...	مثال: أوسم، كنور...
+877	Selected supplier	المورّد المختار
+878	Units (pcs)	وحدات (وحدة)
+879	Minimum order	الحد الأدنى للطلب
+880	Count step	خطوة الجرد
+881	Low stock alert (pcs)	تنبيه انخفاض المخزون (وحدة)
+882	Crate, sack, bottle...	صندوق، كيس، زجاجة...
+883	E.g. 1000	مثال 1000
+884	· opening stock is calculated automatically	· يُحسب المخزون الافتتاحي تلقائيًا
+885	Opening stock (display units)	المخزون الافتتاحي (بوحدات العرض)
+886	Internal notes...	ملاحظات داخلية...
+887	Save and add to inventory	حفظ وإضافة إلى المخزون
+888	Order created!	تم إنشاء الطلب بنجاح!
+889	Send the message to the supplier on WhatsApp	أرسل الرسالة إلى المورّد عبر واتساب
+890	Copy and close	نسخ وإغلاق
+891	Close without copying	إغلاق بدون نسخ
+892	We found the item! 🚀	وجدنا الصنف! 🚀
+893	It's in the global catalog.	موجود في الكتالوج العام.
+894	Note	انتبه
+895	You can edit the price, opening stock and units here before saving.	يمكنك تعديل السعر والمخزون الافتتاحي والوحدات هنا قبل الحفظ.
+896	Got it, thanks!	فهمت، شكرًا!
+897	Error loading options	خطأ في تحميل الخيارات
+898	Status (available/unavailable)	الحالة (متوفر/غير متوفر)
+899	Category:	الفئة:
+900	Status:	الحالة:
+901	Custom options	خيارات مخصصة
+902	Loading options...	جارٍ تحميل الخيارات...
+903	No options set for this item.	لا توجد خيارات محددة لهذا الصنف.
+904	Realistic	واقعي
+905	Appetizing	فاتح للشهية
+906	Studio	استوديو
+907	Artistic	فني
+908	Error uploading source image	خطأ في رفع الصورة المصدر
+909	Regenerate	إنشاء من جديد
+910	Enhance existing photo	تحسين صورة موجودة
+911	Source image (AI uses it as a base)	الصورة المصدر (يستخدمها الذكاء الاصطناعي كأساس)
+912	Image selected	تم اختيار الصورة
+913	What should we make for you?	ماذا تريد أن نحضّر لك؟
+914	Enhancement instructions (optional)	تعليمات التحسين (اختياري)
+915	E.g.: Pizza or Margherita pizza...	مثال: Pizza أو بيتزا مارغريتا...
+916	E.g.: make it spicy, add cheese...	مثال: make it spicy, add cheese...
+917	Error loading image	خطأ في تحميل الصورة
+918	The magic is happening...	السحر يحدث...
+919	Oops!	عذرًا!
+920	Enhancing...	جارٍ التحسين...
+921	Enhance photo	تحسين الصورة
+922	Use photo	استخدام الصورة
+923	Reports	التقارير
+924	Manager cockpit	قمرة قيادة المدراء
+925	Manager impersonation mode	وضع انتحال المدير
+926	Business management	إدارة المصلحة
+927	Sync data from the cloud	مزامنة البيانات من السحابة
+928	Sync from cloud	مزامنة من السحابة
+929	Back to super admin	العودة إلى Super Admin
+930	Start prep	بدء التحضير
+931	Pending	بالانتظار
+932	Home	الرئيسية
+933	Soldier discount (-₪	خصم الجندي (-₪
+934	-- No drinks --	-- لا مشروبات --
+935	-- No food --	-- لا طعام --
+936	To pay (₪{0})	للدفع (₪{0})
+937	Error updating status:	خطأ في تحديث الحالة:
+938	Error confirming payment:	خطأ في تأكيد الدفع:
+939	Reject the payment and cancel the order?	رفض الدفع وإلغاء الطلب؟
+940	Error rejecting payment:	خطأ في رفض الدفع:
+941	View orders	عرض الطلبات
+942	Prep (	التحضير (
+943	Ready (	جاهز (
+944	Payment (	الدفع (
+945	No transfers awaiting approval	لا توجد تحويلات بانتظار الموافقة
+946	Unavailable items	أصناف غير متوفرة
+947	View screenshot	عرض لقطة الشاشة
+948	View-only mode - can't approve here	وضع العرض فقط - لا يمكن الموافقة هنا
+949	No orders with this status	لا توجد طلبات بهذه الحالة
+950	Error updating availability	خطأ في تحديث التوفر
+951	Search {0}...	ابحث في {0}...
+952	Add item	إضافة صنف
+953	Search results for:	نتائج البحث عن:
+954	" (found	" (تم العثور على
+955	No items found...	لم يتم العثور على أصناف...
+956	Note: this group name already exists	انتبه: اسم المجموعة هذا موجود مسبقًا
+957	Error loading ingredients	خطأ في تحميل المكونات
+958	Error deleting group:	خطأ في حذف المجموعة:
+959	Unexpected error	خطأ غير متوقع
+960	New group	مجموعة جديدة
+961	Personal code missing	الرمز الشخصي مفقود
+962	Please enter your personal code to confirm the deletion.	يرجى إدخال رمزك الشخصي لتأكيد الحذف.
+963	The personal code doesn't match. Try again.	الرمز الشخصي غير مطابق. حاول مجددًا.
+964	The system couldn't delete the item. Technical details: {0}	لم يتمكن النظام من حذف الصنف. تفاصيل تقنية: {0}
+965	A general error occurred while deleting. Please try again or contact support.	حدث خطأ عام أثناء الحذف. يرجى المحاولة مجددًا أو التواصل مع الدعم.
+966	Error creating recipe:	خطأ في إنشاء الوصفة:
+967	Error adding ingredient	خطأ في إضافة المكوّن
+968	Error uploading photo	خطأ في رفع الصورة
+969	Update error:	خطأ في التحديث:
+970	Create error:	خطأ في الإنشاء:
+971	Choose add-ons	اختيار الإضافات
+972	Choose add-ons	اختر الإضافات
+973	Edit dish	تحرير الطبق
+974	New dish	طبق جديد
+975	Select the add-ons shown for this dish	حدد الإضافات التي تظهر لهذا الطبق
+976	Choose existing add-ons or create new ones	اختر إضافات موجودة أو أنشئ جديدة
+977	Enter dish details	أدخل تفاصيل الطبق
+978	Save selection	حفظ الاختيار
+979	Undo last change	تراجع عن آخر تغيير
+980	Saved	تم الحفظ
+981	Confirm dish deletion	تأكيد حذف الطبق
+982	Please enter a personal code to confirm the deletion.	يرجى إدخال الرمز الشخصي لتأكيد الحذف.
+983	This action can't be undone.	لا يمكن التراجع عن هذا الإجراء.
+984	Personal code (PIN)	الرمز الشخصي (PIN)
+985	Unsaved changes	تغييرات غير محفوظة
+986	You have unsaved changes.	لديك تغييرات غير محفوظة.
+987	Save before leaving?	هل تريد الحفظ قبل الخروج؟
+988	Discard	تجاهل
+989	Ask cashier	اسأل الكاشير
+990	(tap to change)	(اضغط للتغيير)
+991	Category default	الافتراضي من الفئة
+992	⚙️ Manage categories	⚙️ إدارة الفئات
+993	+ Set promotion dates	+ تحديد تواريخ صلاحية العرض
+994	Allow free-text notes	السماح بملاحظات حرة
+995	Customers can write special requests	يمكن للزبائن كتابة طلبات خاصة
+996	No add-ons set	لا توجد إضافات محددة
+997	Tap the button below to add new add-ons	اضغط على الزر بالأسفل لإضافة إضافات جديدة
+998	Delete?	حذف؟
+999	Inventory link (deduct stock on sale)	ربط بالمخزون (للخصم من المخزون عند البيع)

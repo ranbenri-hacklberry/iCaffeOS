@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './SplashScreen.css';
+import { tr } from '@/lib/i18n/tr';
 
 const LOADING_MESSAGES = [
     'מכין את הקפה...',
@@ -10,7 +11,7 @@ const LOADING_MESSAGES = [
     'כמעט שם...'
 ];
 
-const LoadingFallback = ({ message = 'טוען אפליקציה...' }) => {
+const LoadingFallback = ({ message = tr("טוען אפליקציה...") }) => {
     const [currentMessage, setCurrentMessage] = useState(message);
     const [showReload, setShowReload] = useState(false);
 
@@ -66,17 +67,17 @@ const LoadingFallback = ({ message = 'טוען אפליקציה...' }) => {
                     </div>
 
                     <p className="text-white/60 text-[12px] font-mono animate-pulse uppercase tracking-widest min-h-[20px] text-center">
-                        {currentMessage}
+                        {tr(currentMessage)}
                     </p>
 
                     {showReload && (
                         <div className="mt-8 flex flex-col items-center gap-3 animate-fade-in opacity-80 hover:opacity-100 transition-opacity">
-                            <p className="text-red-300 text-[11px] font-bold">נראה שהטעינה מתעכבת...</p>
+                            <p className="text-red-300 text-[11px] font-bold">{tr("נראה שהטעינה מתעכבת...")}</p>
                             <button
                                 onClick={() => window.location.reload()}
                                 className="px-6 py-2 bg-red-500/10 hover:bg-red-500/30 text-red-200 text-xs rounded-full border border-red-500/30 transition-all active:scale-95 flex items-center gap-2"
                             >
-                                <span>רענן אפליקציה</span>
+                                <span>{tr("רענן אפליקציה")}</span>
                                 <span>↻</span>
                             </button>
                         </div>

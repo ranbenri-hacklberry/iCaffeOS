@@ -5,15 +5,16 @@ import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMenuItems } from '@/pages/menu-ordering-interface/hooks/useMenuItems';
 import MenuItemCard from '@/pages/menu-ordering-interface/components/MenuItemCard';
+import { tr } from '@/lib/i18n/tr';
 
 /**
  * PreviewPanel - Right side panel showing menu items grid
  */
 const MOCK_PLACEHOLDERS = [
-    { id: 'mock_1', name: 'הפוךגדול', price: 16, category: 'שתיה חמה', image: '/cafe-images/item_84_קפוצ׳ינו.png', description: 'קפה איכותי עם חלב מוקצף' },
-    { id: 'mock_2', name: 'אספרסו', price: 9, category: 'שתיה חמה', image: '/cafe-images/item_74_אספרסו_כפול.png', description: 'קצר וחזק' },
-    { id: 'mock_3', name: 'סלטיווני', price: 42, category: 'סלטים', image: '/cafe-images/item_3_סלט_חסלק.png', description: 'ירקות טריים עם גבינת פטה' },
-    { id: 'mock_4', name: 'כריךסלק', price: 38, category: 'טוסטים וכריכים', image: '/cafe-images/item_5_כריך_סלק.png', description: 'לחם מחמצת עם סלק וגבינה' }
+    { id: 'mock_1', name: 'הפוךגדול', price: 16, category: 'שתיה חמה', image: tr("/cafe-images/item_84_קפוצ׳ינו.png"), description: tr("קפה איכותי עם חלב מוקצף") },
+    { id: 'mock_2', name: 'אספרסו', price: 9, category: 'שתיה חמה', image: tr("/cafe-images/item_74_אספרסו_כפול.png"), description: tr("קצר וחזק") },
+    { id: 'mock_3', name: 'סלטיווני', price: 42, category: 'סלטים', image: tr("/cafe-images/item_3_סלט_חסלק.png"), description: tr("ירקות טריים עם גבינת פטה") },
+    { id: 'mock_4', name: 'כריךסלק', price: 38, category: 'טוסטים וכריכים', image: tr("/cafe-images/item_5_כריך_סלק.png"), description: tr("לחם מחמצת עם סלק וגבינה") }
 ];
 
 const DEFAULT_CATEGORIES = ['שתיה חמה', 'שתיה קרה', 'מאפים', 'סלטים', 'טוסטים וכריכים'];
@@ -77,7 +78,7 @@ const PreviewPanel = ({ onItemSelect, activeId, localItems }) => {
                                         : 'bg-white text-slate-500 border border-slate-100 hover:bg-slate-50'
                                     }`}
                             >
-                                {cat}
+                                {tr(cat)}
                             </motion.button>
                         ))}
                     </div>
@@ -91,15 +92,15 @@ const PreviewPanel = ({ onItemSelect, activeId, localItems }) => {
                             <Loader2 size={48} className="animate-spin text-orange-500 opacity-20" />
                         </div>
                         <div>
-                            <h3 className={`text-lg font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>אין פריטים להצגה</h3>
-                            <p className={`text-sm ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>העלה קובץ או הוסף פריט באופן ידני</p>
+                            <h3 className={`text-lg font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{tr("אין פריטים להצגה")}</h3>
+                            <p className={`text-sm ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{tr("העלה קובץ או הוסף פריט באופן ידני")}</p>
                         </div>
                         <motion.button
                             whileTap={{ scale: 0.95 }}
                             onClick={handleQuickAdd}
                             className="px-8 py-3 bg-orange-500 text-white rounded-2xl font-black shadow-lg shadow-orange-200"
                         >
-                            הוסף פריט ראשון
+                            {tr("הוסף פריט ראשון")}
                         </motion.button>
                     </div>
                 ) : (
@@ -131,7 +132,7 @@ const PreviewPanel = ({ onItemSelect, activeId, localItems }) => {
                             <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${isDarkMode ? 'bg-slate-700 group-hover:bg-orange-500/20' : 'bg-slate-50 group-hover:bg-orange-50'}`}>
                                 <Plus size={24} className={`transition-colors ${isDarkMode ? 'text-slate-500 group-hover:text-orange-500' : 'text-slate-400 group-hover:text-orange-400'}`} />
                             </div>
-                            <span className={`text-sm font-black ${isDarkMode ? 'text-slate-500 group-hover:text-orange-500' : 'text-slate-400 group-hover:text-orange-400'}`}>הוספה למקומי</span>
+                            <span className={`text-sm font-black ${isDarkMode ? 'text-slate-500 group-hover:text-orange-500' : 'text-slate-400 group-hover:text-orange-400'}`}>{tr("הוספה למקומי")}</span>
                         </motion.button>
                     </div>
                 )}

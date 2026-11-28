@@ -14,6 +14,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Database, RefreshCw, Trash2, Download, Wifi, WifiOff, CheckCircle, XCircle, Upload, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
+import { uiDir, uiLocale } from '@/lib/i18n/tr';
 
 // Local Hooks Definitions
 const useOrders = () => useLiveQuery(() => db.orders.orderBy('created_at').reverse().toArray()) || [];
@@ -782,7 +783,7 @@ const DexieTestPage = () => {
                             }}
                             placeholder="חפש לפי שם או טלפון..."
                             className="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none text-lg"
-                            dir="rtl"
+                            dir={uiDir()}
                         />
                         <button
                             onClick={() => {
@@ -894,7 +895,7 @@ const DexieTestPage = () => {
                                                     <span className="font-medium text-gray-800">{o.customer_name || 'אורח'}</span>
                                                 </div>
                                                 <div className="text-gray-500 flex gap-3">
-                                                    <span>🕒 {new Date(o.created_at).toLocaleString('he-IL')}</span>
+                                                    <span>🕒 {new Date(o.created_at).toLocaleString(uiLocale())}</span>
                                                     <span>📍 סטטוס: {o.order_status}</span>
                                                     <span className="font-mono text-[10px]">{o.id}</span>
                                                 </div>
@@ -1066,7 +1067,7 @@ const DexieTestPage = () => {
 
                         // Group by date
                         const groupedByDate = sortedOrders.reduce((groups, order) => {
-                            const date = new Date(order.created_at).toLocaleDateString('he-IL', {
+                            const date = new Date(order.created_at).toLocaleDateString(uiLocale(), {
                                 weekday: 'long',
                                 year: 'numeric',
                                 month: 'long',
@@ -1175,8 +1176,8 @@ const DexieTestPage = () => {
                                                             <div className="border-t border-gray-200 p-4 bg-gray-50">
                                                                 {/* Meta Info */}
                                                                 <div className="grid grid-cols-2 gap-2 text-xs text-gray-500 mb-3">
-                                                                    <div>🕐 נוצר: {new Date(order.created_at).toLocaleTimeString('he-IL')}</div>
-                                                                    <div>🔄 עודכן: {order.updated_at ? new Date(order.updated_at).toLocaleTimeString('he-IL') : '-'}</div>
+                                                                    <div>🕐 נוצר: {new Date(order.created_at).toLocaleTimeString(uiLocale())}</div>
+                                                                    <div>🔄 עודכן: {order.updated_at ? new Date(order.updated_at).toLocaleTimeString(uiLocale()) : '-'}</div>
                                                                     <div>🆔 {String(order.id).substring(0, 12)}...</div>
                                                                     {order.pending_sync && <div className="text-orange-600 font-bold">⏳ ממתין לסנכרון</div>}
                                                                 </div>

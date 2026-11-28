@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { loginEmployee, clockEvent, getShiftStatus } from '@/lib/employees/employeeService';
 import { X, Clock, LogOut, RefreshCw, UserCheck } from 'lucide-react';
+import { tr, uiDir, uiLocale } from '@/lib/i18n/tr';
 
 const StaffQuickAccessModal = ({ isOpen, onClose }) => {
     const navigate = useNavigate();
@@ -33,7 +34,7 @@ const StaffQuickAccessModal = ({ isOpen, onClose }) => {
 
     const handlePinSubmit = async () => {
         if (pin.length < 4) {
-            setMessage('קוד לא תקין');
+            setMessage(tr("קוד לא תקין"));
             return;
         }
 
@@ -48,12 +49,12 @@ const StaffQuickAccessModal = ({ isOpen, onClose }) => {
                 setShiftStatus(status);
                 setIsAuthenticated(true);
             } else {
-                setMessage(result.message || 'קוד שגוי');
+                setMessage(result.message || tr("קוד שגוי"));
                 setPin('');
             }
         } catch (err) {
             console.error('Login error:', err);
-            setMessage('שגיאה בתקשורת');
+            setMessage(tr("שגיאה בתקשורת"));
         } finally {
             setIsLoading(false);
         }
@@ -64,7 +65,7 @@ const StaffQuickAccessModal = ({ isOpen, onClose }) => {
         try {
             const result = await clockEvent(tempUser.id, action);
             if (result.success) {
-                setMessage(action === 'clock_in' ? 'נכנסת למשמרת בהצלחה! 👋' : 'יצאת מהמשמרת בהצלחה! 🙏');
+                setMessage(action === 'clock_in' ? tr("נכנסת למשמרת בהצלחה! 👋") : tr("יצאת מהמשמרת בהצלחה! 🙏"));
                 // Refresh status
                 const status = await getShiftStatus(tempUser.id);
                 setShiftStatus(status);
@@ -77,7 +78,7 @@ const StaffQuickAccessModal = ({ isOpen, onClose }) => {
                 setMessage(result.message);
             }
         } catch (err) {
-            setMessage('שגיאה בביצוע הפעולה');
+            setMessage(tr("שגיאה בביצוע הפעולה"));
         } finally {
             setIsLoading(false);
         }
@@ -97,7 +98,7 @@ const StaffQuickAccessModal = ({ isOpen, onClose }) => {
     };
 
     return (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 font-heebo" dir="rtl">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 font-heebo" dir={uiDir()}>
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden relative">
                 <button
                     onClick={handleClose}
@@ -107,20 +108,20 @@ const StaffQuickAccessModal = ({ isOpen, onClose }) => {
                 </button>
 
                 <div className="p-6 text-center">
-                    <h2 className="text-2xl font-black text-slate-900 mb-2">תפריט צוות</h2>
+                    <h2 className="text-2xl font-black text-slate-900 mb-2">{tr("תפריט צוות")}</h2>
 
                     {!isAuthenticated && (
-                        <p className="text-slate-500 mb-6">הזן קוד אישי</p>
+                        <p className="text-slate-500 mb-6">{tr("הזן קוד אישי")}</p>
                     )}
 
                     {isAuthenticated ? (
                         <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
                             <div className="bg-slate-50 p-4 rounded-xl mb-6">
-                                <h3 className="font-bold text-lg text-slate-900">היי, {tempUser?.name}</h3>
+                                <h3 className="font-bold text-lg text-slate-900">{tr("היי,")}{" "}{tempUser?.name}</h3>
                                 <p className={`text-sm font-medium ${shiftStatus?.is_clocked_in ? 'text-green-600' : 'text-slate-500'}`}>
                                     {shiftStatus?.is_clocked_in
-                                        ? `במשמרת משעה ${new Date(shiftStatus.clock_in_time).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}`
-                                        : 'לא במשמרת'
+                                        ? tr("במשמרת משעה {0}", new Date(shiftStatus.clock_in_time).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' }))
+                                        : tr("לא במשמרת")
                                     }
                                 </p>
                             </div>
@@ -138,7 +139,7 @@ const StaffQuickAccessModal = ({ isOpen, onClose }) => {
                                     className="p-4 bg-green-100 text-green-800 rounded-xl font-bold hover:bg-green-200 disabled:opacity-50 disabled:cursor-not-allowed flex flex-col items-center gap-2"
                                 >
                                     <Clock size={24} />
-                                    כניסה למשמרת
+                                    {tr("כניסה למשמרת")}
                                 </button>
                                 <button
                                     onClick={() => handleClockAction('clock_out')}
@@ -146,7 +147,7 @@ const StaffQuickAccessModal = ({ isOpen, onClose }) => {
                                     className="p-4 bg-red-100 text-red-800 rounded-xl font-bold hover:bg-red-200 disabled:opacity-50 disabled:cursor-not-allowed flex flex-col items-center gap-2"
                                 >
                                     <LogOut size={24} />
-                                    יציאה ממשמרת
+                                    {tr("יציאה ממשמרת")}
                                 </button>
                             </div>
 
@@ -156,7 +157,7 @@ const StaffQuickAccessModal = ({ isOpen, onClose }) => {
                                     className="w-full py-3 bg-slate-100 text-slate-700 rounded-xl font-bold hover:bg-slate-200 flex items-center justify-center gap-2"
                                 >
                                     <RefreshCw size={20} />
-                                    החלף מצב תצוגה
+                                    {tr("החלף מצב תצוגה")}
                                 </button>
 
                                 {/* Only show full logout if needed, usually switch mode is enough */}
@@ -168,7 +169,7 @@ const StaffQuickAccessModal = ({ isOpen, onClose }) => {
                                     }}
                                     className="w-full py-3 text-red-600 font-medium hover:bg-red-50 rounded-xl"
                                 >
-                                    יציאה מלאה מהמכשיר
+                                    {tr("יציאה מלאה מהמכשיר")}
                                 </button>
                             </div>
                         </div>
@@ -215,7 +216,7 @@ const StaffQuickAccessModal = ({ isOpen, onClose }) => {
                                     disabled={isLoading}
                                     className="h-14 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800 active:scale-95 transition-all flex items-center justify-center disabled:opacity-50"
                                 >
-                                    אישור
+                                    {tr("אישור")}
                                 </button>
                             </div>
 
@@ -228,7 +229,7 @@ const StaffQuickAccessModal = ({ isOpen, onClose }) => {
                                 }}
                                 className="w-full py-3 text-red-400 text-sm font-medium hover:text-red-600 hover:bg-red-50 rounded-xl mt-4"
                             >
-                                תקוע? יציאה מהמכשיר
+                                {tr("תקוע? יציאה מהמכשיר")}
                             </button>
                         </>
                     )}

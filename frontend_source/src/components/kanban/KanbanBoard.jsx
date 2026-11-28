@@ -19,6 +19,7 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import KanbanColumn from '@/components/kanban/KanbanColumn';
 import KanbanOrderCard from '@/components/kanban/KanbanOrderCard';
+import { uiDir } from '@/lib/i18n/tr';
 
 // Default column order - Unified with lifecycle: Incoming -> Prep -> Ready -> Shipped
 const DEFAULT_COLUMNS = ['new', 'in_prep', 'ready', 'shipped'];
@@ -152,7 +153,7 @@ export function KanbanBoard({
             onDragOver={handleDragOver}
             onDragEnd={handleDragEnd}
         >
-            <div className="flex gap-4 h-full overflow-x-auto p-4 pb-6" dir="rtl">
+            <div className="flex gap-4 h-full overflow-x-auto p-4 pb-6" dir={uiDir()}>
                 {columns.map(status => (
                     <KanbanColumn
                         key={status}

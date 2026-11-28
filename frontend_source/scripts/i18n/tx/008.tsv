@@ -1,0 +1,208 @@
+1750	Error saving changes	خطأ في حفظ التغييرات
+1751	Update your personal details	حدّث بياناتك الشخصية
+1752	Phone (optional)	الهاتف (اختياري)
+1753	Security & sign-in	الأمان وتسجيل الدخول
+1754	Current password (only if changing it)	كلمة المرور الحالية (فقط عند تغييرها)
+1755	New PIN (for quick sign-in)	رمز سري جديد (للدخول السريع)
+1756	Biometric face ID	التعرّف البيومتري على الوجه
+1757	Face registered	الوجه مسجّل
+1758	You can sign in with face ID on the POS screen	يمكنك الدخول بالتعرّف على الوجه في شاشة نقطة البيع
+1759	Update face ID	تحديث التعرّف على الوجه
+1760	Add face ID for fast, secure sign-in	أضف التعرّف على الوجه لدخول سريع وآمن إلى النظام
+1761	Start face enrollment	بدء تسجيل الوجه
+1762	Captured! Confidence:	تم الالتقاط! الموثوقية:
+1763	Customize home screen	تخصيص الشاشة الرئيسية
+1764	Unknown	غير معروف
+1765	System	النظام
+1766	🎙️ Processing...	🎙️ جارٍ المعالجة...
+1767	How many espressos did we sell yesterday?	كم إسبريسو بعنا أمس؟
+1768	Connecting data...	جارٍ ربط البيانات...
+1769	✅ **[Corrected answer]**\n\n{0}	✅ **[إجابة مصحّحة]**\n\n{0}
+1770	Error saving the correction	خطأ في حفظ التصحيح
+1771	Unrecognized item	صنف غير معروف
+1788	🛠️ **Oops, I ran into a technical problem!**\n\n	🛠️ **عذرًا، واجهت مشكلة تقنية!**\n\n
+1789	**Problem:** missing API key for xAI (Grok).\n\n	**المشكلة:** مفتاح API لخدمة xAI (Grok) مفقود.\n\n
+1790	**Fix:**\n	**الحل:**\n
+1791	1. Check that `.env.local` exists in the project folder\n	1. تأكد من وجود الملف `.env.local` في مجلد المشروع\n
+1792	2. Make sure it has the line: `VITE_XAI_API_KEY=xai-xxxxx`\n	2. تأكد من وجود السطر: `VITE_XAI_API_KEY=xai-xxxxx`\n
+1793	3. Restart the dev server (`npm run dev`)\n	3. أعد تشغيل خادم التطوير (`npm run dev`)\n
+1794	4. In production: add the variable in Vercel Dashboard → Settings → Environment Variables	4. في بيئة الإنتاج: أضف المتغير في Vercel Dashboard ← Settings ← Environment Variables
+1795	**Problem:** API key invalid or expired.\n\n	**المشكلة:** مفتاح API غير صالح أو منتهي الصلاحية.\n\n
+1796	**Fix:** create a new API key at [console.x.ai](https://console.x.ai) and replace it in `.env.local`	**الحل:** أنشئ مفتاح API جديدًا في [console.x.ai](https://console.x.ai) واستبدله في `.env.local`
+1797	**Problem:** rate limit exceeded.\n\n	**المشكلة:** تم تجاوز حد الطلبات (Rate Limit).\n\n
+1798	**Fix:** wait about a minute and try again. If it happens a lot, upgrade your xAI plan.	**الحل:** انتظر دقيقة تقريبًا وحاول مجددًا. إذا تكرر ذلك كثيرًا، قم بترقية الخطة في xAI.
+1799	**Problem:** xAI servers are currently unavailable.\n\n	**المشكلة:** خوادم xAI غير متاحة حاليًا.\n\n
+1800	**Fix:** this is on their side; try again in a few minutes.	**الحل:** هذه مشكلة من جهتهم، حاول مجددًا بعد بضع دقائق.
+1801	**Problem:** no internet connection or CORS blocked.\n\n	**المشكلة:** لا يوجد اتصال بالإنترنت أو حظر CORS.\n\n
+1802	**Fix:** check your internet connection. If running from localhost, you may need HTTPS.	**الحل:** تحقق من اتصال الإنترنت. إذا كنت تعمل من localhost، قد تحتاج إلى التشغيل عبر HTTPS.
+1803	**Problem:** {0}\n\n	**المشكلة:** {0}\n\n
+1804	**What to do:** open the Console (F12) for more detailed logs. If the problem continues, contact support.	**ما العمل:** افتح Console (F12) لعرض سجلات أكثر تفصيلًا. إذا استمرت المشكلة، تواصل مع الدعم.
+1805	⚠️ Whisper service is down (Service Unavailable). The server may be busy or off.	⚠️ خدمة Whisper غير فعّالة (Service Unavailable). قد يكون الخادم مشغولًا أو متوقفًا.
+1806	❌ Speech recognition error. Check that Whisper is running (port 9000).	❌ خطأ في التعرّف الصوتي. تأكد من تشغيل Whisper (port 9000).
+1807	🚫 Microphone access blocked. Please allow it in the browser.	🚫 تم حظر الوصول إلى الميكروفون. يرجى السماح به في المتصفح.
+1808	Updating...	جارٍ التحديث...
+1809	Updated: {0}	تم التحديث: {0}
+1810	Hi, I'm Maya	مرحبًا، أنا Maya
+1811	Your business expert. Let's analyze stock, sales and activity.	خبيرتك في إدارة المصلحة. لنحلل المخزون والمبيعات والنشاط.
+1812	Correct the answer...	صحّح الإجابة...
+1813	Save correction	حفظ التصحيح
+1814	Correct	تصحيح
+1815	Maya is cross-checking data...	Maya تطابق البيانات...
+1816	Listening...	أستمع إليك...
+1817	Let's talk business...	لنتحدث عن العمل...
+1818	Recent activity	آخر العمليات
+1819	Who updated stock last?	من حدّث المخزون مؤخرًا؟
+1820	Who made the latest stock updates and what changed?	من أجرى آخر تحديثات المخزون وما الذي تغيّر؟
+1821	Stock check	فحص المخزون
+1822	How many coffee beans are in stock?	كم لدينا من حبوب القهوة في المخزون؟
+1823	How many coffee beans do we have in stock?	كم لدينا من حبوب القهوة في المخزون؟
+1824	Yesterday's sales	مبيعات أمس
+1825	Weekly summary	ملخص أسبوعي
+1826	How were sales this week?	كيف كانت المبيعات هذا الأسبوع؟
+1827	Give me a summary of last week's sales	أعطني ملخصًا لمبيعات الأسبوع الماضي
+1828	Loading data...	جارٍ تحميل البيانات...
+1829	Verifying...	جارٍ التحقق...
+1830	Checking the system...	جارٍ الفحص في النظام...
+1831	Employees	الموظفون
+1832	Sent	تم الإرسال
+1833	Send message	إرسال رسالة
+1834	Cashier	كاشير
+1835	Last used	آخر استخدام
+1836	Clocking in...	جارٍ تسجيل الدوام...
+1837	Recognizing face...	جارٍ التعرّف على الوجه...
+1838	Team message	رسالة للفريق
+1839	Edit personal details	تعديل البيانات الشخصية
+1840	Create post	إنشاء منشور
+1841	Enter 4 digits	يجب إدخال 4 أرقام
+1842	Enter PIN	أدخل الرمز السري
+1843	Back to face ID	العودة إلى التعرّف على الوجه
+1844	System locked	النظام مقفل
+1845	Try again in 5 minutes	حاول مجددًا بعد 5 دقائق
+1846	4 digits	4 أرقام
+1847	Face ID	التعرّف على الوجه
+1848	Register & orders	إدارة الصندوق والطلبات
+1849	Kitchen & food prep	تحضير الأطباق والمطبخ
+1850	Drinks & coffee	تحضير المشروبات والقهوة
+1851	Quality & order check	فحص الجودة والترتيب
+1852	Choose your role for this shift	اختر دورك في هذه الوردية
+1853	You're already on shift! ⏰	أنت في الوردية بالفعل! ⏰
+1854	You've already clocked in. No need to do it again.	لقد سجّلت دخولك للدوام مسبقًا. لا حاجة لتكرار ذلك.
+1855	🚀 Continue to work	🚀 المتابعة إلى العمل
+1856	Clocked in!	تم التسجيل بنجاح!
+1857	🚀 Skip - go straight in	🚀 تخطٍّ - دخول مباشر
+1858	Or choose a role to test the system	أو اختر دورًا لاختبار النظام
+1859	Hello	مرحبًا
+1860	Choose your role for the shift	اختر دورك في الوردية
+1861	Loading models...	جارٍ تحميل النماذج...
+1862	Position yourself in front of the camera	قف أمام الكاميرا
+1863	Capture {0}/{1}...	التقاط {0}/{1}...
+1864	Looking for a face...	جارٍ البحث عن وجه...
+1865	Recognized! ✓	تم التعرّف بنجاح! ✓
+1866	% accuracy	% دقة
+1867	Can't load face ID	تعذّر تحميل التعرّف على الوجه
+1868	Or use a PIN	أو استخدم الرمز السري
+1869	Center your face in the frame and wait for automatic recognition	ضع وجهك في وسط الإطار وانتظر التعرّف التلقائي
+1870	Recognized!	تم التعرّف!
+1871	Please choose a role	يرجى اختيار دور
+1872	You need to clock in	يجب تسجيل الدخول للوردية
+1873	, choose your role today	، اختر دورك اليوم
+1874	Loading settings...	جارٍ تحميل الإعدادات...
+1875	Enter PIN	أدخل الرمز السري
+1876	Enter the IP address of the iCaffeOS server:	أدخل عنوان IP لخادم iCaffeOS:
+1877	Server setup (	إعداد الخادم (
+1878	⚠️ Face verification is required to skip clock-in	⚠️ يجب التحقق بالوجه لتخطي تسجيل الدوام
+1879	✨ I analyzed your request with DicTAlm and prepared the change in the "Prep Kitchen" (Claude). \n                The manifest is ready: **{0}**. \n                We entered sandbox mode automatically! Check the drawer on the right.	✨ حللت طلبك باستخدام DicTAlm وجهّزت التغيير في "Prep Kitchen" (Claude). \n                البيان جاهز: **{0}**. \n                دخلنا وضع الاختبار (Sandbox) تلقائيًا! تحقق من اللوحة الجانبية على اليمين.
+1880	🔍 Show changes	🔍 عرض التغييرات
+1881	The bridge to the prep kitchen dropped... maybe one of the AIs is busy? 😅	انقطع الاتصال بمطبخ التحضير... ربما أحد نماذج الذكاء الاصطناعي مشغول؟ 😅
+1882	⚠️ Whisper service is down (503). The server may be busy or off.	⚠️ خدمة Whisper غير فعّالة (503). قد يكون الخادم مشغولًا أو متوقفًا.
+1883	❌ Speech recognition error.	❌ خطأ في التعرّف الصوتي.
+1884	Looks like you're asking for a UI change. Want me to use the Abrakadabra Engine to prepare a sandbox version of this change?	يبدو أنك تطلب تغييرًا في الواجهة. هل تريد أن أستخدم Abrakadabra Engine لتجهيز نسخة اختبار (Sandbox) لهذا التغيير؟
+1885	🪄 Run the cosmic engine (Cast)	🪄 تشغيل المحرك الكوني (Cast)
+1886	Sorry, I didn't understand.	عذرًا، لم أفهم.
+1887	Sorry, there's a communication problem right now.	عذرًا، توجد مشكلة في الاتصال حاليًا.
+1888	Maya 🌸	Maya 🌸
+1889	Your digital manager	المديرة الرقمية
+1890	Choose model	اختيار النموذج
+1891	Maximize window	تكبير النافذة
+1892	Minimize window	تصغير النافذة
+1893	Close window	إغلاق النافذة
+1894	Hi! I'm Maya 🌸	أهلًا! أنا Maya 🌸
+1895	What can I do for you today?	كيف يمكنني مساعدتك اليوم؟
+1896	Time clock	ساعة الدوام
+1897	Switch to super admin	الانتقال إلى Super Admin
+1898	Page edit mode	وضع تحرير الصفحة
+1899	Are you sure you want to sign out?	هل أنت متأكد من تسجيل الخروج؟
+1900	Sign out	تسجيل الخروج
+1901	Marketing copy	نص تسويقي
+1902	Done	تم
+1903	Usage (tokens)	الاستخدام (tokens)
+1904	Listening...	أستمع...
+1905	Talk to me...	تحدث معي...
+1906	Stop recording	إيقاف التسجيل
+1907	Talk to Maya (Whisper)	تحدث إلى Maya (Whisper)
+1908	Server communication error	خطأ في الاتصال بالخادم
+1909	Too many attempts. The system is locked for 5 minutes.	محاولات كثيرة جدًا. النظام مقفل لمدة 5 دقائق.
+1910	Wrong PIN for business {0}. {1} attempts left	رمز سري خاطئ للمصلحة {0}. تبقّت {1} محاولات
+1911	Communication error. Try again.	خطأ في الاتصال. حاول مجددًا.
+1912	Enter 4 digits	أدخل 4 أرقام
+1913	Too many attempts	محاولات كثيرة جدًا
+1914	Wrong PIN ({0} left)	رمز سري خاطئ (تبقّى {0})
+1915	Communication error	خطأ في الاتصال
+1916	Welcome to Maya	مرحبًا بك في Maya
+1917	Choose a verification method	اختر طريقة التحقق
+1918	Fast and easy	سريع ومريح
+1919	Enter PIN	إدخال الرمز السري
+1920	Both verification methods are secure and encrypted	طريقتا التحقق آمنتان ومشفّرتان
+1921	Send an important update to everyone or to groups	أرسل تحديثًا مهمًا للجميع أو لمجموعات
+1922	Messages sent!	تم إرسال الرسائل!
+1923	Delivery summary for	ملخص الإرسال إلى
+1924	team members	أعضاء الفريق
+1925	Failed	فشل
+1926	Whole team	كل الفريق
+1927	Managers only	المدراء فقط
+1928	Loading employees...	جارٍ تحميل الموظفين...
+1929	No employees found in the list	لم يتم العثور على موظفين في القائمة
+1930	Write a message to the team here...	اكتب رسالة للفريق هنا...
+1931	Will be sent to	سيُرسل إلى
+1932	recipients	مستلمين
+1933	* The system tries WhatsApp first, and falls back to SMS	* سيحاول النظام الإرسال عبر واتساب، وإذا فشل سيرسل SMS
+1934	Invalid phone number	رقم الهاتف غير صالح
+1936	Verification code sent to	تم إرسال رمز التحقق إلى
+1937	Phone verified!	تم التحقق من الهاتف بنجاح!
+1938	You need to verify the new phone number	يجب التحقق من رقم الهاتف الجديد
+1939	Details saved	تم حفظ البيانات بنجاح
+1940	PIN must be at least 4 digits	يجب أن يتكون الرمز السري من 4 أرقام على الأقل
+1941	Security settings updated	تم تحديث إعدادات الأمان
+1942	Error updating security	خطأ في تحديث الأمان
+1943	Face ID updated! ({0}%)	تم تحديث التعرّف على الوجه بنجاح! ({0}%)
+1944	Error saving face:	خطأ في حفظ الوجه:
+1945	My details	بياناتي
+1946	Security & sign-in	الأمان والدخول
+1947	Account security	أمان الحساب
+1948	Manage biometric sign-in	إدارة الدخول البيومتري
+1949	Mobile phone	الهاتف المحمول
+1950	Change number	تغيير الرقم
+1951	Send code	إرسال الرمز
+1952	Verification code	رمز التحقق
+1953	Verify	تحقق
+1954	Change password	تغيير كلمة المرور
+1955	Confirm new password	تأكيد كلمة المرور الجديدة
+1956	Change PIN	تغيير الرمز السري
+1957	New PIN (4-6 digits)	رمز سري جديد (4-6 أرقام)
+1958	The code is used for quick sign-in and approving POS actions	يُستخدم الرمز للدخول السريع والموافقة على عمليات الصندوق
+1959	Update security settings	تحديث إعدادات الأمان
+1960	Update face ID	تحديث التعرّف على الوجه
+1961	If the system has trouble recognizing you, rescan your face in good lighting.	إذا واجه النظام صعوبة في التعرّف عليك، يُنصح بإعادة مسح الوجه في إضاءة جيدة.
+1962	Face data updated!	تم تحديث بيانات الوجه بنجاح!
+1963	Total due:	الإجمالي للدفع:
+1964	Inactive	غير نشط
+1965	Error clocking out. Please try again.	خطأ في تسجيل الخروج من الدوام. يرجى المحاولة مجددًا.
+1966	Do you want to exit and return to mode selection?	هل تريد الخروج والعودة إلى اختيار الوضع؟
+1967	My order	طلبي
+1968	Add items from the menu	أضف أصنافًا من القائمة
+1969	Continue to payment (	المتابعة إلى الدفع (
+1970	Current status	الحالة الحالية
+1971	Last event:	آخر حدث:
+1972	Clock in	دخول
+1973	Today's hours:	ساعات اليوم:
+1974	hours	ساعات

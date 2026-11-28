@@ -20,6 +20,7 @@ import MayaOverlay from './MayaOverlay';
 import { Loader2, ShieldAlert, Clock, UserCheck, Key, Camera } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { getBackendApiUrl } from '../../utils/apiUtils';
+import { tr } from '@/lib/i18n/tr';
 
 interface MayaGatewayProps {
   forceOpen?: boolean;
@@ -261,9 +262,9 @@ export const MayaGateway: React.FC<MayaGatewayProps> = ({
                     {mayaAuth.authState === 'PIN_FALLBACK' ? <Key size={18} className="text-orange-500" /> : <span className="text-xl sm:text-2xl">✨</span>}
                   </div>
                   <div>
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900">כניסה למערכת</h3>
+                    <h3 className="text-base sm:text-lg font-bold text-slate-900">{tr("כניסה למערכת")}</h3>
                     <p className="text-[10px] sm:text-xs text-slate-500">
-                      {config.loading ? 'טוען הגדרות...' : (mayaAuth.authState === 'SCANNING' ? 'מזהה פנים...' : 'הזן קוד PIN')}
+                      {config.loading ? tr("טוען הגדרות...") : (mayaAuth.authState === 'SCANNING' ? tr("מזהה פנים...") : tr("הזן קוד PIN"))}
                     </p>
                   </div>
                 </div>
@@ -271,7 +272,7 @@ export const MayaGateway: React.FC<MayaGatewayProps> = ({
                   <button
                     onClick={() => {
                       const currentIp = localStorage.getItem('kds_server_ip') || '192.168.1.10';
-                      const newIp = prompt('הזן את כתובת ה-IP של שרת ה-iCaffeOS:', currentIp);
+                      const newIp = prompt(tr("הזן את כתובת ה-IP של שרת ה-iCaffeOS:"), currentIp);
                       if (newIp !== null && newIp.trim() !== '') {
                         localStorage.setItem('kds_server_ip', newIp.trim());
                         window.location.reload();
@@ -279,7 +280,7 @@ export const MayaGateway: React.FC<MayaGatewayProps> = ({
                     }}
                     className="px-2.5 py-1 text-[10px] font-bold bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-lg border border-slate-200 transition-colors"
                   >
-                    הגדרת שרת ({localStorage.getItem('kds_server_ip') || '192.168.1.10'})
+                    {tr("הגדרת שרת (")}{localStorage.getItem('kds_server_ip') || '192.168.1.10'})
                   </button>
                   {!hideClose && (
                     <button onClick={() => { if (!forceOpen) { setIsOpen(false); mayaAuth.reset(); } }} className="p-2 hover:bg-slate-100 rounded-lg text-slate-700">×</button>
@@ -304,14 +305,14 @@ export const MayaGateway: React.FC<MayaGatewayProps> = ({
                   {mayaAuth.authState === 'MATCHING' && (
                     <div className="text-center">
                       <Loader2 className="w-12 h-12 text-orange-500 mx-auto mb-4 animate-spin" />
-                      <h3 className="text-lg font-bold text-slate-900">בודק במערכת...</h3>
+                      <h3 className="text-lg font-bold text-slate-900">{tr("בודק במערכת...")}</h3>
                     </div>
                   )}
 
                   {mayaAuth.authState === 'IDENTIFIED' && (
                     <div className="text-center">
                       <UserCheck className="w-16 h-16 text-green-400 mx-auto mb-4" />
-                      <h3 className="text-xl font-bold text-slate-900">היי {mayaAuth.employee?.name}! 👋</h3>
+                      <h3 className="text-xl font-bold text-slate-900">{tr("היי")}{" "}{mayaAuth.employee?.name}! 👋</h3>
                     </div>
                   )}
 
@@ -328,7 +329,7 @@ export const MayaGateway: React.FC<MayaGatewayProps> = ({
                         } : undefined}
                       />
                       {config.faceRequiredForClockin && !wasFaceAuthenticated && (
-                        <p className="text-amber-400 text-center text-xs mt-4">⚠️ חובה להזדהות עם פנים כדי לדלג על החתמת שעון</p>
+                        <p className="text-amber-400 text-center text-xs mt-4">{tr("⚠️ חובה להזדהות עם פנים כדי לדלג על החתמת שעון")}</p>
                       )}
                     </div>
                   )}
@@ -336,9 +337,9 @@ export const MayaGateway: React.FC<MayaGatewayProps> = ({
                   {mayaAuth.authState === 'ERROR' && (
                     <div className="text-center">
                       <ShieldAlert className="w-12 h-12 text-red-400 mx-auto mb-4" />
-                      <h3 className="text-lg font-bold text-white">שגיאה</h3>
+                      <h3 className="text-lg font-bold text-white">{tr("שגיאה")}</h3>
                       <p className="text-red-400 text-sm mb-6">{mayaAuth.error}</p>
-                      <button onClick={handleRetry} className="px-6 py-2 bg-purple-500 rounded-xl text-white">נסה שוב</button>
+                      <button onClick={handleRetry} className="px-6 py-2 bg-purple-500 rounded-xl text-white">{tr("נסה שוב")}</button>
                     </div>
                   )}
                 </AnimatePresence>

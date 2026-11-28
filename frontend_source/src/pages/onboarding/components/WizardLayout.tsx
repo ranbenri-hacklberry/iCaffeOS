@@ -8,6 +8,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { ChevronLeft, AlertTriangle, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const WizardLayout = () => {
     const { step, setStep, initSession, isLoading, error, setError } = useOnboardingStore();
@@ -103,21 +104,21 @@ const WizardLayout = () => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 50, scale: 0.9 }}
                         className="fixed bottom-6 left-6 right-6 md:left-auto md:right-6 md:w-96 bg-white rounded-2xl shadow-2xl border-l-4 border-l-red-500 border border-slate-100 p-4 z-[400] flex gap-4 items-start"
-                        dir="rtl"
+                        dir={uiDir()}
                     >
                         <div className="bg-red-50 p-2 rounded-full shrink-0">
                             <AlertTriangle className="text-red-500" size={24} />
                         </div>
                         <div className="flex-1">
-                            <h4 className="font-black text-slate-800 text-sm mb-1">אופס! קרתה תקלה 🍌</h4>
+                            <h4 className="font-black text-slate-800 text-sm mb-1">{tr("אופס! קרתה תקלה 🍌")}</h4>
                             <p className="text-xs text-slate-500 leading-relaxed font-medium mb-2">
-                                נראה שהמערכת החליקה על בננה (או סתם באג)...
+                                {tr("נראה שהמערכת החליקה על בננה (או סתם באג)...")}
                             </p>
                             <div className="bg-slate-50 p-2 rounded border border-slate-100 font-mono text-[10px] text-red-400 break-all">
                                 {error}
                             </div>
                             <button onClick={() => setError(null)} className="mt-2 text-[10px] font-bold text-slate-400 hover:text-slate-600 underline">
-                                סגור והתעלם (כאילו לא קרה כלום)
+                                {tr("סגור והתעלם (כאילו לא קרה כלום)")}
                             </button>
                         </div>
                         <button onClick={() => setError(null)} className="text-slate-300 hover:text-slate-500">

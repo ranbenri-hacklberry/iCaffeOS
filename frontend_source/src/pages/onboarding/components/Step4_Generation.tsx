@@ -3,6 +3,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChefHat, Sparkles, XCircle, CheckCircle, Loader2, ArrowRight } from 'lucide-react';
 import { useOnboardingStore } from '@/pages/onboarding/store/useOnboardingStore';
+import { tr } from '@/lib/i18n/tr';
 
 const TIPS = [
     "Did you know? Consistent lighting in photos increases sales by 20%.",
@@ -48,9 +49,9 @@ const Step4_Generation = () => {
             {/* Header Logic */}
             <div className="text-center space-y-2">
                 <h2 className="text-4xl font-black bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
-                    {isGenerating ? "המטבח הדיגיטלי עובד..." : (generationProgress === 100 ? "התפריט מוכן!" : "התהליך נעצר")}
+                    {isGenerating ? tr("המטבח הדיגיטלי עובד...") : (generationProgress === 100 ? tr("התפריט מוכן!") : tr("התהליך נעצר"))}
                 </h2>
-                <div className="text-slate-400">אנחנו יוצרים תמונות ריאליסטיות שמתאימות לאווירה שבחרת.</div>
+                <div className="text-slate-400">{tr("אנחנו יוצרים תמונות ריאליסטיות שמתאימות לאווירה שבחרת.")}</div>
             </div>
 
             {/* Main Stage: Live Preview & Progress */}
@@ -82,7 +83,7 @@ const Step4_Generation = () => {
                     <div className="text-center">
                         <div className="text-3xl font-mono font-bold">{generationProgress}%</div>
                         <p className="text-sm text-slate-400 mt-1">
-                            {currentItemName ? `עובדים על: ${currentItemName}` : 'ממתין לתור...'}
+                            {currentItemName ? tr("עובדים על: {0}", currentItemName) : tr("ממתין לתור...")}
                         </p>
                     </div>
 
@@ -92,7 +93,7 @@ const Step4_Generation = () => {
                             className="w-full py-3 rounded-xl border border-red-500/30 text-red-500 hover:bg-red-500/10 transition-colors flex items-center justify-center gap-2 font-bold"
                         >
                             <XCircle size={18} />
-                            עצור הפקה
+                            {tr("עצור הפקה")}
                         </button>
                     )}
 
@@ -101,7 +102,7 @@ const Step4_Generation = () => {
                             onClick={startLiveGeneration}
                             className="w-full py-3 rounded-xl bg-indigo-500 text-white hover:bg-indigo-600 transition-colors font-bold"
                         >
-                            המשך הפקה
+                            {tr("המשך הפקה")}
                         </button>
                     )}
 
@@ -116,7 +117,7 @@ const Step4_Generation = () => {
                 <div className="md:col-span-2 space-y-4">
                     <h3 className="text-lg font-bold flex items-center gap-2">
                         <Sparkles size={18} className="text-amber-400" />
-                        תוצרים אחרונים
+                        {tr("תוצרים אחרונים")}
                     </h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
                         <AnimatePresence>
@@ -141,7 +142,7 @@ const Step4_Generation = () => {
                                 >
                                     <div className={`aspect-square rounded-2xl border-2 border-dashed ${isDarkMode ? 'border-slate-700' : 'border-slate-200'} flex flex-col items-center justify-center gap-2 text-slate-500`}>
                                         <Loader2 size={24} className="animate-spin text-indigo-400" />
-                                        <span className="text-[10px]">מייצר...</span>
+                                        <span className="text-[10px]">{tr("מייצר...")}</span>
                                     </div>
                                 </motion.div>
                             )}
@@ -176,7 +177,7 @@ const Step4_Generation = () => {
                             onClick={() => setStep(5)}
                             className="px-8 py-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-black text-lg flex items-center gap-2 transition-all shadow-xl shadow-indigo-500/20 active:scale-95"
                         >
-                            המשך לסיכום והפעלה
+                            {tr("המשך לסיכום והפעלה")}
                             <ArrowRight size={20} />
                         </button>
                     </div>

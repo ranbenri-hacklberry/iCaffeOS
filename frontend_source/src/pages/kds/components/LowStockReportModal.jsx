@@ -4,6 +4,7 @@ import { X, Send, AlertTriangle, Check, Plus, Minus, MessageSquare } from 'lucid
 import { sendSms } from '@/services/smsService';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
+import { tr, uiLocale, trJsx } from '@/lib/i18n/tr';
 
 const LowStockReportModal = ({ isOpen, onClose, items, currentStocks, onUpdateStock }) => {
     const { currentUser } = useAuth();
@@ -37,7 +38,7 @@ const LowStockReportModal = ({ isOpen, onClose, items, currentStocks, onUpdateSt
             if (error) {
                 console.error('LowStockReport: Fetch error', error);
                 // If it's the demo business and fetch fails, we can at least set a better name if it's missing in DB
-                if (businessId.startsWith('22222')) setOwnerName('רן');
+                if (businessId.startsWith('22222')) setOwnerName(tr("רן"));
                 return;
             }
 
@@ -49,7 +50,7 @@ const LowStockReportModal = ({ isOpen, onClose, items, currentStocks, onUpdateSt
                 setOwnerName(data.owner_name);
             } else {
                 console.log('LowStockReport: owner_name is empty in database, using fallback');
-                setOwnerName(businessId.startsWith('22222') ? 'רן' : 'הבעלים');
+                setOwnerName(businessId.startsWith('22222') ? tr("רן") : tr("הבעלים"));
             }
         };
 
@@ -87,8 +88,8 @@ const LowStockReportModal = ({ isOpen, onClose, items, currentStocks, onUpdateSt
         const PHONE = targetPhone;
         const NAME = ownerName;
 
-        let message = `דוח חוסרים (${new Date().toLocaleDateString('he-IL')}) 📉\n`;
-        message += `היי ${NAME}, צריך להביא לבוקר:\n\n`;
+        let message = tr("דוח חוסרים ({0}) 📉\n", new Date().toLocaleDateString(uiLocale()));
+        message += tr("היי {0}, צריך להביא לבוקר:\n\n", NAME);
 
         lowStockItems.forEach(item => {
             const stock = currentStocks[item.id] !== undefined ? currentStocks[item.id] : (item.current_stock || 0);
@@ -96,20 +97,20 @@ const LowStockReportModal = ({ isOpen, onClose, items, currentStocks, onUpdateSt
             let quantityDisplay = `${stock}`;
             if (parseFloat(item.weight_per_unit) > 0) {
                 if (parseFloat(item.weight_per_unit) > 1) { // Pack
-                    quantityDisplay = `${stock.toFixed(2)} יח׳`;
+                    quantityDisplay = tr("{0} יח׳", stock.toFixed(2));
                 } else { // Bulk (KG)
-                    quantityDisplay = stock >= 1000 ? `${(stock / 1000).toFixed(2)} ק״ג` : `${stock} גרם`;
+                    quantityDisplay = stock >= 1000 ? tr("{0} ק״ג", (stock / 1000).toFixed(2)) : tr("{0} גרם", stock);
                 }
             } else if (item.unit === 'גרם' && stock >= 1000) {
-                quantityDisplay = `${(stock / 1000).toFixed(2)} ק״ג`;
+                quantityDisplay = tr("{0} ק״ג", (stock / 1000).toFixed(2));
             } else {
                 quantityDisplay += ` ${item.unit}`;
             }
 
-            message += `- ${item.name}: ${quantityDisplay} (מינ׳ ${item.low_stock_threshold_units})\n`;
+            message += tr("- {0}: {1} (מינ׳ {2})\n", item.name, quantityDisplay, item.low_stock_threshold_units);
         });
 
-        message += `\nתודה!`;
+        message += tr("\nתודה!");
 
         console.log(`LowStockReport: Sending SMS to ${PHONE} (${NAME}):\n`, message);
 
@@ -119,11 +120,11 @@ const LowStockReportModal = ({ isOpen, onClose, items, currentStocks, onUpdateSt
                 setShowSuccess(true);
                 // We'll auto-close after 3 seconds, or let user click 'Done'
             } else {
-                alert('שגיאה בשליחת SMS: ' + (res.error || 'Unknown error'));
+                alert(tr("שגיאה בשליחת SMS: ") + (res.error || 'Unknown error'));
             }
         } catch (e) {
             console.error('SMS Failed:', e);
-            alert('שגיאה בשליחה');
+            alert(tr("שגיאה בשליחה"));
         } finally {
             setSending(false);
         }
@@ -149,12 +150,12 @@ const LowStockReportModal = ({ isOpen, onClose, items, currentStocks, onUpdateSt
                         {/* Header */}
                         <div className="p-6 border-b border-gray-100 flex items-center justify-between shrink-0 bg-slate-900 text-white rounded-t-3xl relative overflow-hidden">
                             <div className="relative z-10">
-                                <h2 className="text-3xl font-black tracking-tight">דוח חוסרים (סוף יום)</h2>
-                                <p className="text-slate-400 text-sm font-bold mt-1">אנא ודא שהכמויות תואמות למציאות לפני השליחה</p>
+                                <h2 className="text-3xl font-black tracking-tight">{tr("דוח חוסרים (סוף יום)")}</h2>
+                                <p className="text-slate-400 text-sm font-bold mt-1">{tr("אנא ודא שהכמויות תואמות למציאות לפני השליחה")}</p>
                             </div>
                             <button
                                 onClick={onClose}
-                                title="סגור"
+                                title={tr("סגור")}
                                 className="z-10 w-12 h-12 flex items-center justify-center rounded-2xl bg-white/10 hover:bg-white/20 transition-colors"
                             >
                                 <X size={24} />
@@ -178,12 +179,8 @@ const LowStockReportModal = ({ isOpen, onClose, items, currentStocks, onUpdateSt
                                             <Check size={48} strokeWidth={4} />
                                         </motion.div>
                                     </div>
-                                    <h3 className="text-3xl font-black text-slate-800 mb-2">נשלח בהצלחה!</h3>
-                                    <p className="text-gray-500 text-lg max-w-sm">
-                                        דוח החוסרים נשלח ל<b>{ownerName}</b>.
-                                        <br />
-                                        הוא קיבל את הרשימה המעודכנת וידאג לכל מה שצריך.
-                                    </p>
+                                    <h3 className="text-3xl font-black text-slate-800 mb-2">{tr("נשלח בהצלחה!")}</h3>
+                                    <p className="text-gray-500 text-lg max-w-sm">{trJsx("דוח החוסרים נשלח ל{0}.{1}הוא קיבל את הרשימה המעודכנת וידאג לכל מה שצריך.", <b>{ownerName}</b>, <br />)}</p>
 
                                     <motion.button
                                         whileHover={{ scale: 1.05 }}
@@ -191,14 +188,14 @@ const LowStockReportModal = ({ isOpen, onClose, items, currentStocks, onUpdateSt
                                         onClick={onClose}
                                         className="mt-10 bg-slate-900 text-white px-10 py-3 rounded-xl font-bold text-lg shadow-xl"
                                     >
-                                        מעולה, תודה!
+                                        {tr("מעולה, תודה!")}
                                     </motion.button>
                                 </motion.div>
                             ) : lowStockItems.length === 0 ? (
                                 <div className="h-full flex flex-col items-center justify-center text-gray-400 py-20">
                                     <Check size={64} className="text-green-500 mb-4" />
-                                    <h3 className="text-xl font-bold text-gray-600">הכל נראה מצוין!</h3>
-                                    <p>אין פריטים מתחת למינימום כרגע.</p>
+                                    <h3 className="text-xl font-bold text-gray-600">{tr("הכל נראה מצוין!")}</h3>
+                                    <p>{tr("אין פריטים מתחת למינימום כרגע.")}</p>
                                 </div>
                             ) : (
                                 <div className="grid gap-3">
@@ -216,21 +213,21 @@ const LowStockReportModal = ({ isOpen, onClose, items, currentStocks, onUpdateSt
                                                     <h4 className="font-bold text-lg text-slate-800">{item.name}</h4>
                                                     <div className="flex items-center gap-4 mt-1 text-sm">
                                                         <span className="text-red-500 font-bold bg-red-50 px-2 py-0.5 rounded-md">
-                                                            מינימום: {item.low_stock_threshold_units}
+                                                            {tr("מינימום:")}{" "}{item.low_stock_threshold_units}
                                                         </span>
                                                         <span className="text-gray-400">
-                                                            ספק: {item.supplier_name || 'כללי'}
+                                                            {tr("ספק:")}{" "}{item.supplier_name || tr("כללי")}
                                                         </span>
                                                     </div>
                                                 </div>
 
                                                 {/* Stock Adjuster */}
                                                 <div className="flex items-center gap-3 bg-gray-50 p-2 rounded-xl border border-gray-200">
-                                                    <span className="text-xs font-bold text-gray-400 ml-1">בפועל:</span>
+                                                    <span className="text-xs font-bold text-gray-400 ml-1">{tr("בפועל:")}</span>
 
                                                     <button
                                                         onClick={() => onUpdateStock(item.id, -realStep)}
-                                                        aria-label={`הפחת מלאי עבור ${item.name}`}
+                                                        aria-label={tr("הפחת מלאי עבור {0}", item.name)}
                                                         className="w-10 h-10 bg-white border border-gray-200 rounded-lg flex items-center justify-center hover:bg-red-50 hover:border-red-200 hover:text-red-500 active:scale-95 transition-all"
                                                     >
                                                         <Minus size={18} strokeWidth={3} />
@@ -241,13 +238,13 @@ const LowStockReportModal = ({ isOpen, onClose, items, currentStocks, onUpdateSt
                                                             {wpu > 0 ? (stock / wpu).toFixed(2) : (item.unit === 'גרם' && stock >= 1000 ? (stock / 1000).toFixed(2) : stock)}
                                                         </span>
                                                         <span className="text-xs font-bold text-gray-400">
-                                                            {wpu > 0 ? 'יח׳' : (item.unit === 'גרם' && stock >= 1000 ? 'ק״ג' : item.unit)}
+                                                            {wpu > 0 ? tr("יח׳") : (item.unit === 'גרם' && stock >= 1000 ? tr("ק״ג") : item.unit)}
                                                         </span>
                                                     </div>
 
                                                     <button
                                                         onClick={() => onUpdateStock(item.id, realStep)}
-                                                        aria-label={`הוסף מלאי עבור ${item.name}`}
+                                                        aria-label={tr("הוסף מלאי עבור {0}", item.name)}
                                                         className="w-10 h-10 bg-white border border-gray-200 rounded-lg flex items-center justify-center hover:bg-green-50 hover:border-green-200 hover:text-green-600 active:scale-95 transition-all"
                                                     >
                                                         <Plus size={18} strokeWidth={3} />
@@ -263,16 +260,14 @@ const LowStockReportModal = ({ isOpen, onClose, items, currentStocks, onUpdateSt
                         {/* Footer (Hide on success) */}
                         {!showSuccess && (
                             <div className="p-6 bg-white border-t border-gray-100 flex items-center justify-between shrink-0">
-                                <div className="text-sm text-gray-500 font-medium">
-                                    סה״כ {lowStockItems.length} פריטים בחוסר
-                                </div>
+                                <div className="text-sm text-gray-500 font-medium">{trJsx("סה״כ {0} פריטים בחוסר", lowStockItems.length)}</div>
                                 <button
                                     onClick={handleSmsSend}
                                     disabled={lowStockItems.length === 0 || sending}
                                     className="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-8 py-3 rounded-xl font-black text-lg shadow-lg shadow-slate-200 disabled:opacity-50 disabled:shadow-none transition-all active:scale-[0.98]"
                                 >
                                     <MessageSquare size={20} />
-                                    {sending ? 'שולח...' : `אשר ושלח ל${ownerName} (SMS)`}
+                                    {sending ? tr("שולח...") : tr("אשר ושלח ל{0} (SMS)", ownerName)}
                                 </button>
                             </div>
                         )}

@@ -7,6 +7,7 @@ import {
     Scale, Trash2, Info, FlaskConical
 } from 'lucide-react';
 import ManagerAuthModal from '@/components/ManagerAuthModal';
+import { tr, uiDir, uiLocale, trJsx } from '@/lib/i18n/tr';
 
 /**
  * ─────────────────────────────────────────────────────────────
@@ -63,10 +64,10 @@ const ConversionTag = ({ displayUnit, conversionFactor, baseUnit }) => {
     return (
         <span
             className="inline-flex items-center gap-0.5 text-[9px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 px-1.5 py-0.5 rounded-full"
-            title="יחידת תצוגה — מקדם המרה"
+            title={tr("יחידת תצוגה — מקדם המרה")}
         >
             <Info size={8} />
-            1 {displayUnit} = {fmt(conversionFactor)} {baseUnit || 'גרם'}
+            1 {displayUnit} = {fmt(conversionFactor)} {baseUnit || tr("גרם")}
         </span>
     );
 };
@@ -91,7 +92,7 @@ const InventoryItemCard = ({
     // ── Dual-view config ──────────────────────────────────────
     const conversionFactor = useMemo(() => getConversionFactor(item), [item]);
     const displayUnit = useMemo(() => getDisplayUnit(item), [item]);
-    const baseUnit = item.base_unit || 'יח׳';
+    const baseUnit = item.base_unit || tr("יח׳");
     const hasDisplayUnit = !!displayUnit && conversionFactor > 1;
 
     // ── State ─────────────────────────────────────────────────
@@ -166,10 +167,10 @@ const InventoryItemCard = ({
     const lastCountDate = item.last_counted_at ? new Date(item.last_counted_at) : null;
 
     const sourceText = useMemo(() => {
-        let type = 'ספירה ידנית';
-        if (lastCountSource === 'order_receipt') type = 'קליטת סחורה';
-        else if (lastCountSource === 'order_deduction') type = 'הזמנת לקוח (אוטומטי)';
-        else if (lastCountSource === 'local_script_override') type = 'עדכון מערכת';
+        let type = tr("ספירה ידנית");
+        if (lastCountSource === 'order_receipt') type = tr("קליטת סחורה");
+        else if (lastCountSource === 'order_deduction') type = tr("הזמנת לקוח (אוטומטי)");
+        else if (lastCountSource === 'local_script_override') type = tr("עדכון מערכת");
         return lastCountedByName ? `${type} (${lastCountedByName})` : type;
     }, [lastCountSource, lastCountedByName]);
 
@@ -248,7 +249,7 @@ const InventoryItemCard = ({
             // Core columns
             name: item.name || '',
             catalog_item_name: item.catalog_item_name || '',
-            base_unit: item.base_unit || 'יח׳',
+            base_unit: item.base_unit || tr("יח׳"),
             display_unit: item.display_unit || '',
             cost_per_unit: item.cost_per_unit || 0,
             inventory_count_step: item.inventory_count_step || 1,
@@ -300,7 +301,7 @@ const InventoryItemCard = ({
             setShowEditModal(false);
         } catch (e) {
             console.error(e);
-            alert('עדכון נכשל');
+            alert(tr("עדכון נכשל"));
         } finally {
             setSaving(false);
         }
@@ -347,7 +348,7 @@ const InventoryItemCard = ({
                         ) : (
                             <span
                                 className={`font-mono text-sm font-black ${colorClass} ${isEditable ? 'hover:underline hover:underline-offset-2' : ''}`}
-                                title={isEditable ? 'לחץ פעמיים להזין ידנית' : undefined}
+                                title={isEditable ? tr("לחץ פעמיים להזין ידנית") : undefined}
                             >
                                 {value}
                             </span>
@@ -404,7 +405,7 @@ const InventoryItemCard = ({
                         ? 'bg-emerald-50/20 border-emerald-100'
                         : 'bg-white border-slate-100 shadow-sm'
                     }`}
-                dir="rtl"
+                dir={uiDir()}
             >
                 <div className="flex items-center gap-3">
 
@@ -442,15 +443,15 @@ const InventoryItemCard = ({
 
                             <div className="flex items-center gap-1.5 mt-0.5">
                                 {isCountedToday ? (
-                                    <span className="text-emerald-600 font-bold bg-emerald-50 px-1 rounded">היום</span>
+                                    <span className="text-emerald-600 font-bold bg-emerald-50 px-1 rounded">{tr("היום")}</span>
                                 ) : lastCountDate ? (
                                     <span>
                                         {String(lastCountDate.getDate()).padStart(2, '0')}/
                                         {String(lastCountDate.getMonth() + 1).padStart(2, '0')}/
-                                        {lastCountDate.getFullYear()} {lastCountDate.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}
+                                        {lastCountDate.getFullYear()} {lastCountDate.toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' })}
                                     </span>
                                 ) : (
-                                    <span>טרם נספר</span>
+                                    <span>{tr("טרם נספר")}</span>
                                 )}
                                 {isLowStock && <AlertTriangle size={10} className="text-red-500 animate-pulse" />}
                             </div>
@@ -463,7 +464,7 @@ const InventoryItemCard = ({
                             {/* Base-unit sub-label — so staff can always see the raw value too */}
                             {hasDisplayUnit && (
                                 <span className="text-[8px] text-slate-300 font-medium">
-                                    ({fmt(currentStockBase)} {baseUnit} בסיס)
+                                    ({fmt(currentStockBase)} {baseUnit}{" "}{tr("בסיס)")}
                                 </span>
                             )}
                         </div>
@@ -474,7 +475,7 @@ const InventoryItemCard = ({
                         {/* Stock Stepper */}
                         <div className="flex items-center gap-2">
                             <CompactStepper
-                                label="מלאי"
+                                label={tr("מלאי")}
                                 value={displayStockValue}
                                 unit={displayStockUnit}
                                 onChange={handleStockClick}
@@ -498,9 +499,9 @@ const InventoryItemCard = ({
                         {/* Order Stepper */}
                         <div className="flex items-center gap-2">
                             <CompactStepper
-                                label="הזמנה"
+                                label={tr("הזמנה")}
                                 value={fmt(orderQty)}
-                                unit="יח׳"
+                                unit={tr("יח׳")}
                                 onChange={handleOrderClick}
                                 colorClass={orderQty > 0 ? 'text-indigo-600' : 'text-slate-400'}
                                 isEditable={false}
@@ -539,7 +540,7 @@ const InventoryItemCard = ({
                     >
                         {/* Header */}
                         <div className="p-5 border-b border-slate-100 flex justify-between items-center shrink-0">
-                            <h3 className="text-xl font-black text-slate-800">ערוך פריט: {item.name}</h3>
+                            <h3 className="text-xl font-black text-slate-800">{tr("ערוך פריט:")}{" "}{item.name}</h3>
                             <button onClick={() => setShowEditModal(false)} className="w-10 h-10 flex items-center justify-center bg-slate-100 rounded-full text-slate-500 hover:bg-slate-200 transition-colors">
                                 <X size={20} />
                             </button>
@@ -550,28 +551,28 @@ const InventoryItemCard = ({
 
                             {/* ── Section: Core Fields ──────── */}
                             <div>
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-3">פרטי פריט</p>
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-3">{tr("פרטי פריט")}</p>
                                 <div className="grid grid-cols-2 gap-3">
                                     <div className="col-span-2">
-                                        <label className="text-xs font-bold text-slate-500 block mb-1">שם הפריט במערכת</label>
+                                        <label className="text-xs font-bold text-slate-500 block mb-1">{tr("שם הפריט במערכת")}</label>
                                         <input type="text" value={editData.name} onChange={e => setEditData({ ...editData, name: e.target.value })} className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-400 text-sm" />
                                     </div>
                                     <div className="col-span-2">
-                                        <label className="text-xs font-bold text-slate-500 block mb-1">שם אצל הספק (קטלוג)</label>
+                                        <label className="text-xs font-bold text-slate-500 block mb-1">{tr("שם אצל הספק (קטלוג)")}</label>
                                         <input type="text" value={editData.catalog_item_name} onChange={e => setEditData({ ...editData, catalog_item_name: e.target.value })} className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-400 text-sm" />
                                     </div>
                                     <div>
-                                        <label className="text-xs font-bold text-slate-500 block mb-1">יחידת בסיס</label>
+                                        <label className="text-xs font-bold text-slate-500 block mb-1">{tr("יחידת בסיס")}</label>
                                         <select value={editData.base_unit} onChange={e => setEditData({ ...editData, base_unit: e.target.value })} className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
-                                            <option value="יח׳">יח׳</option>
-                                            <option value="גרם">גרם</option>
-                                            <option value="ק״ג">ק״ג</option>
-                                            <option value="ליטר">ליטר</option>
-                                            <option value="מ״ל">מ״ל</option>
+                                            <option value="יח׳">{tr("יח׳")}</option>
+                                            <option value="גרם">{tr("גרם")}</option>
+                                            <option value="ק״ג">{tr("ק״ג")}</option>
+                                            <option value="ליטר">{tr("ליטר")}</option>
+                                            <option value="מ״ל">{tr("מ״ל")}</option>
                                         </select>
                                     </div>
                                     <div className="flex flex-col gap-1.5">
-                                        <label className="text-xs font-bold text-slate-500 block">עלות ליחידת בסיס (₪)</label>
+                                        <label className="text-xs font-bold text-slate-500 block">{tr("עלות ליחידת בסיס (₪)")}</label>
                                         <input
                                             type="number" inputMode="decimal"
                                             value={editData.cost_per_unit}
@@ -586,24 +587,24 @@ const InventoryItemCard = ({
                             <div className="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-4">
                                 <div className="flex items-center gap-2 mb-3">
                                     <FlaskConical size={14} className="text-indigo-600" />
-                                    <p className="text-[10px] font-black text-indigo-600 uppercase tracking-wider">יחידת תצוגה לצוות (Dual-View)</p>
+                                    <p className="text-[10px] font-black text-indigo-600 uppercase tracking-wider">{tr("יחידת תצוגה לצוות (Dual-View)")}</p>
                                 </div>
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="text-xs font-bold text-slate-500 block mb-1">שם יחידת תצוגה</label>
+                                        <label className="text-xs font-bold text-slate-500 block mb-1">{tr("שם יחידת תצוגה")}</label>
                                         <input
                                             type="text"
-                                            placeholder="למשל: ארגז, שק, בקבוק"
+                                            placeholder={tr("למשל: ארגז, שק, בקבוק")}
                                             value={editData.settings.display_unit}
                                             onChange={e => setEditData({ ...editData, settings: { ...editData.settings, display_unit: e.target.value } })}
                                             className="w-full px-4 py-2 bg-white border border-indigo-200 rounded-xl focus:outline-none focus:border-indigo-400 text-sm"
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-xs font-bold text-slate-500 block mb-1">מקדם המרה (1 יחידה = ?)</label>
+                                        <label className="text-xs font-bold text-slate-500 block mb-1">{tr("מקדם המרה (1 יחידה = ?)")}</label>
                                         <input
                                             type="number" inputMode="decimal"
-                                            placeholder="למשל: 1000 לשק קמח"
+                                            placeholder={tr("למשל: 1000 לשק קמח")}
                                             value={editData.settings.conversion_factor}
                                             onChange={e => setEditData({ ...editData, settings: { ...editData.settings, conversion_factor: e.target.value } })}
                                             className="w-full px-4 py-2 bg-white border border-indigo-200 rounded-xl focus:outline-none focus:border-indigo-400 text-sm [appearance:textfield]"
@@ -614,22 +615,19 @@ const InventoryItemCard = ({
                                 {editData.settings.display_unit && parseFloat(editData.settings.conversion_factor) > 1 && (
                                     <div className="mt-2 flex items-center gap-1.5 text-[10px] text-indigo-700 bg-white border border-indigo-100 rounded-xl px-3 py-2">
                                         <Info size={11} />
-                                        <span>
-                                            1 {editData.display_unit || editData.settings.display_unit} = {parseFloat(editData.settings.conversion_factor)} {editData.base_unit}
-                                            &nbsp;·&nbsp; הצוות יזין יחידות, המערכת תחשב {editData.base_unit} אוטומטית
-                                        </span>
+                                        <span>{trJsx("1 {0} = {1} {2}· הצוות יזין יחידות, המערכת תחשב {3} אוטומטית", editData.display_unit || editData.settings.display_unit, parseFloat(editData.settings.conversion_factor), editData.base_unit, editData.base_unit)}</span>
                                     </div>
                                 )}
                             </div>
 
                             {/* ── Section: Counting & Ordering ── */}
                             <div>
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-3">ספירה והזמנה</p>
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-3">{tr("ספירה והזמנה")}</p>
                                 <div className="grid grid-cols-2 gap-3">
-                                    <NumberStepper label="התראת מלאי נמוך (יח׳ תצוגה)" value={editData.low_stock_threshold_units} onChange={val => setEditData({ ...editData, low_stock_threshold_units: val })} />
-                                    <NumberStepper label="אחוז ניצול (%)" value={editData.yield_percentage} onChange={val => setEditData({ ...editData, yield_percentage: val })} step={5} min={1} />
+                                    <NumberStepper label={tr("התראת מלאי נמוך (יח׳ תצוגה)")} value={editData.low_stock_threshold_units} onChange={val => setEditData({ ...editData, low_stock_threshold_units: val })} />
+                                    <NumberStepper label={tr("אחוז ניצול (%)")} value={editData.yield_percentage} onChange={val => setEditData({ ...editData, yield_percentage: val })} step={5} min={1} />
                                     <div className="col-span-2">
-                                        <label className="text-xs font-bold text-slate-500 block mb-2">קפיצת ספירה (יח׳ תצוגה)</label>
+                                        <label className="text-xs font-bold text-slate-500 block mb-2">{tr("קפיצת ספירה (יח׳ תצוגה)")}</label>
                                         <div className="flex flex-wrap gap-1.5">
                                             {[0.1, 0.25, 0.5, 1, 5, 10].map(val => (
                                                 <button key={val} type="button" onClick={() => setEditData({ ...editData, inventory_count_step: val })}
@@ -641,13 +639,13 @@ const InventoryItemCard = ({
                                             <div className="flex-1 min-w-[60px]">
                                                 <input type="number" inputMode="decimal" value={editData.inventory_count_step}
                                                     onChange={e => setEditData({ ...editData, inventory_count_step: parseFloat(e.target.value) || 1 })}
-                                                    className="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-400 text-xs font-bold [appearance:textfield]" placeholder="אחר"
+                                                    className="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-400 text-xs font-bold [appearance:textfield]" placeholder={tr("אחר")}
                                                 />
                                             </div>
                                         </div>
                                     </div>
-                                    <NumberStepper label="קפיצת הזמנה" value={editData.order_step} onChange={val => setEditData({ ...editData, order_step: val, min_order: val })} min={1} />
-                                    <NumberStepper label="מינימום הזמנה" value={editData.min_order} onChange={val => setEditData({ ...editData, min_order: val })} />
+                                    <NumberStepper label={tr("קפיצת הזמנה")} value={editData.order_step} onChange={val => setEditData({ ...editData, order_step: val, min_order: val })} min={1} />
+                                    <NumberStepper label={tr("מינימום הזמנה")} value={editData.min_order} onChange={val => setEditData({ ...editData, min_order: val })} />
                                 </div>
                             </div>
 
@@ -655,24 +653,24 @@ const InventoryItemCard = ({
                             <div className="bg-amber-50/50 border border-amber-100 rounded-2xl p-4">
                                 <div className="flex items-center gap-2 mb-3">
                                     <MapPin size={14} className="text-amber-600" />
-                                    <p className="text-[10px] font-black text-amber-600 uppercase tracking-wider">מידע לוגיסטי</p>
+                                    <p className="text-[10px] font-black text-amber-600 uppercase tracking-wider">{tr("מידע לוגיסטי")}</p>
                                 </div>
                                 <div className="space-y-3">
                                     <div>
-                                        <label className="text-xs font-bold text-slate-500 block mb-1">מיקום במחסן / תצוגה</label>
+                                        <label className="text-xs font-bold text-slate-500 block mb-1">{tr("מיקום במחסן / תצוגה")}</label>
                                         <input
                                             type="text"
-                                            placeholder="למשל: מחסן, מדף 3"
+                                            placeholder={tr("למשל: מחסן, מדף 3")}
                                             value={editData.settings.location}
                                             onChange={e => setEditData({ ...editData, settings: { ...editData.settings, location: e.target.value } })}
                                             className="w-full px-4 py-2 bg-white border border-amber-200 rounded-xl focus:outline-none focus:border-amber-400 text-sm"
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-xs font-bold text-slate-500 block mb-1">הערות</label>
+                                        <label className="text-xs font-bold text-slate-500 block mb-1">{tr("הערות")}</label>
                                         <textarea
                                             rows={2}
-                                            placeholder="הערות פנימיות על הפריט..."
+                                            placeholder={tr("הערות פנימיות על הפריט...")}
                                             value={editData.settings.notes}
                                             onChange={e => setEditData({ ...editData, settings: { ...editData.settings, notes: e.target.value } })}
                                             className="w-full px-4 py-2 bg-white border border-amber-200 rounded-xl focus:outline-none focus:border-amber-400 text-sm resize-none"
@@ -696,7 +694,7 @@ const InventoryItemCard = ({
                                 disabled={saving}
                                 className="flex-1 py-3 bg-blue-600 text-white font-black rounded-2xl shadow-lg shadow-blue-200 hover:bg-blue-700 active:scale-95 transition-all disabled:opacity-50"
                             >
-                                {saving ? 'שומר...' : 'שמור שינויים'}
+                                {saving ? tr("שומר...") : tr("שמור שינויים")}
                             </button>
                         </div>
                     </motion.div>
@@ -709,7 +707,7 @@ const InventoryItemCard = ({
                     isOpen
                     onClose={() => setShowDeleteAuth(false)}
                     onSuccess={() => { setShowDeleteAuth(false); onDelete && onDelete(item.id); }}
-                    title="אישור מנהל למחיקת פריט"
+                    title={tr("אישור מנהל למחיקת פריט")}
                 />
             )}
         </>

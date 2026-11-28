@@ -1,0 +1,250 @@
+0	Close	إغلاق
+1	New	جديد
+2	Loading...	جارٍ التحميل...
+3	Back	رجوع
+4	Opening	فتح
+5	Hello,	مرحبًا،
+6	Prep	التحضيرات
+7	Closing	إغلاق
+8	Email	البريد الإلكتروني
+9	Inventory	إدارة المخزون
+10	Menu editor	تحرير القائمة
+11	Password	كلمة المرور
+12	Passwords don't match	كلمتا المرور غير متطابقتين
+13	Hi	أهلًا
+14	Profile settings	إعدادات الملف الشخصي
+15	Log out	تسجيل الخروج
+16	Back	رجوع
+17	Opening, closing and daily tasks	الفتح والإغلاق والمهام اليومية
+18	Exit	خروج
+19	AI video creator	إنشاء فيديو بالذكاء الاصطناعي
+20	Create amazing videos with Kling AI	أنشئ فيديوهات مذهلة مع Kling AI
+21	Incorrect email or password	البريد الإلكتروني أو كلمة المرور غير صحيحة
+22	Driver screen	شاشة السائق
+23	Orders board	لوحة الطلبات
+24	POS	نقطة البيع
+25	PIN must be at least 4 digits	يجب أن يتكون الرمز السري من 4 أرقام على الأقل
+26	Confirm password	تأكيد كلمة المرور
+27	Continue to face ID	المتابعة إلى التعرّف على الوجه
+28	Database sync	مزامنة قاعدة البيانات
+29	Settings	الإعدادات
+30	Sign in	تسجيل الدخول
+31	Employee	موظف
+32	Update items, prices and photos	تحديث الأصناف والأسعار والصور
+33	Manage orders and deliveries	إدارة الطلبات والتوصيل
+34	Invalid link. Please contact your manager.	الرابط غير صالح. يرجى التواصل مع المدير.
+35	Employee not found or the link has expired.	لم يتم العثور على الموظف أو انتهت صلاحية الرابط.
+36	Your account is already set up. Please sign in normally.	تم إعداد حسابك مسبقًا. يرجى تسجيل الدخول بالطريقة المعتادة.
+37	Error verifying details.	خطأ في التحقق من البيانات.
+38	Error saving details. The email may already be in use.	خطأ في حفظ البيانات. قد يكون البريد الإلكتروني مستخدمًا.
+39	Oops! Something went wrong	عذرًا! حدث خطأ ما
+40	Back to sign in	العودة لتسجيل الدخول
+41	Set up successfully!	تم الإعداد بنجاح!
+42	Your account is ready. Taking you to the sign-in screen...	حسابك جاهز. جارٍ نقلك إلى شاشة تسجيل الدخول...
+43	Let's finish setting up your account	لنكمل إعداد حسابك
+44	Set up quick biometric sign-in	إعداد دخول سريع بالبصمة الحيوية
+45	Sign-in email	البريد الإلكتروني للدخول
+46	PIN (for quick POS sign-in)	الرمز السري (للدخول السريع إلى نقطة البيع)
+47	You'll use this code to quickly open the sales screen and perform POS actions.	ستستخدم هذا الرمز للدخول السريع إلى شاشة البيع وتنفيذ عمليات الصندوق.
+48	Please fill in all fields	يرجى تعبئة جميع الحقول
+49	Face ID captured successfully!	تم تسجيل الوجه بنجاح!
+50	Finish with face ID	إنهاء مع التعرّف على الوجه
+51	Skip and finish sign-up	تخطٍّ وإنهاء التسجيل
+52	Network settings in the scanned link are missing or invalid.	إعدادات الشبكة في الرابط الممسوح مفقودة أو غير صالحة.
+53	Error saving settings on this device.	خطأ في حفظ الإعدادات على هذا الجهاز.
+54	Connecting and configuring network...	جارٍ الاتصال وإعداد الشبكة...
+55	Please wait while device settings are saved.	يرجى الانتظار أثناء حفظ إعدادات الجهاز.
+56	Connection set up successfully! ⚡	تم إعداد الاتصال بنجاح! ⚡
+57	Your device is now synced and ready to work with the business.	جهازك متزامن الآن وجاهز للعمل مع المصلحة.
+58	Registered business ID	معرّف المصلحة المسجّل
+59	Local network address	عنوان الشبكة المحلية
+60	Backup cloud address	عنوان السحابة الاحتياطي
+61	Continue to sign in	المتابعة إلى تسجيل الدخول
+62	Connection setup failed	فشل إعداد الاتصال
+63	Back to home	العودة للشاشة الرئيسية
+64	The Cockpit	قمرة القيادة
+65	Full management from your phone 🚀	إدارة كاملة من الهاتف 🚀
+66	Ordering and payment system	نظام الطلبات والدفع
+67	Kitchen display • {0} in progress	شاشة المطبخ • {0} قيد التحضير
+68	{0} active	{0} نشطة
+69	Ambience and playlists	إدارة الأجواء وقوائم التشغيل
+70	Prep/Tasks	التحضيرات/المهام
+71	Below minimum ⚠️	أقل من الحد الأدنى ⚠️
+72	Stock OK 👍	المخزون سليم 👍
+73	The Cockpit (advanced)	قمرة القيادة (متقدم)
+74	Advanced info	معلومات متقدمة
+75	Reports & stats 📊	التقارير والإحصائيات 📊
+76	Items & categories 🎨	الأصناف والفئات 🎨
+77	Network QR settings	إعدادات الشبكة عبر QR
+78	Network settings QR code	رمز QR لإعدادات الشبكة
+79	Hotel dashboard	لوحة تحكم الفندق
+80	Hotel management (managers)	إدارة الفندق (للمدراء)
+81	System settings	إعدادات النظام
+82	Device settings QR code	رمز QR لإعدادات الجهاز
+83	Scan the QR code with the tablet/phone app to set up the business network connection automatically.	امسح رمز QR بتطبيق الجهاز اللوحي/الهاتف لإعداد اتصال الشبكة بالمصلحة تلقائيًا.
+84	Timed out - check your internet connection	انتهت المهلة - تحقق من اتصال الإنترنت
+85	Connection problem - check the network	مشكلة في الاتصال - تحقق من الشبكة
+86	Error connecting to the service	خطأ في الاتصال بالخدمة
+87	Error completing sign-in	خطأ في إتمام تسجيل الدخول
+88	Enter your sign-in details	أدخل بيانات الدخول
+89	Choose a business to sign in to	اختر المصلحة لتسجيل الدخول
+90	Multiple linked accounts found	تم العثور على عدة حسابات مرتبطة
+91	Unknown business	مصلحة غير معروفة
+92	Sign in	دخول
+93	Open keyboard	فتح لوحة المفاتيح
+94	The Cockpit (Dashboard)	قمرة القيادة (لوحة التحكم)
+95	Sales, menu, inventory and tasks	المبيعات والقائمة والمخزون والمهام
+96	iMusic (player)	iMusic (المشغّل)
+97	Music and ambience	إدارة الموسيقى والأجواء
+98	Password, PIN, phone and face ID	كلمة المرور والرمز السري والهاتف والتعرّف على الوجه
+99	Order entry and sales	إدخال الطلبات والمبيعات
+100	Service (KDS)	الخدمة (KDS)
+101	Orders and tasks	إدارة الطلبات والمهام
+102	Prep & tasks	التحضيرات والمهام
+103	Stock counts and purchase orders	جرد المخزون وطلبات الشراء
+104	Business settings	إعدادات المصلحة
+105	Connections and main settings	إدارة الاتصالات والإعدادات الرئيسية
+106	Edit dishes and create AI images	تحرير الأطباق وإنشاء صور بالذكاء الاصطناعي
+107	Ad studio	استوديو الإعلانات
+108	Create museum-quality professional ads	أنشئ إعلانات احترافية بجودة عالية
+109	Deliveries ready for pickup	طلبات توصيل جاهزة للاستلام
+110	Advanced info (Cockpit)	معلومات متقدمة (قمرة القيادة)
+111	Sales reports, order list and settings	تقارير المبيعات وقائمة الطلبات والإعدادات
+112	Database	قاعدة البيانات
+113	View tables and SQL	عرض الجداول وSQL
+114	Back to main portal	العودة إلى البوابة الرئيسية
+115	Super Admin portal	بوابة Super Admin
+116	Sign in again	تسجيل الدخول مجددًا
+117	Action required: system errors	مطلوب إجراء: أخطاء في النظام
+118	Problems connecting to external services	توجد مشاكل في الاتصال بالخدمات الخارجية
+119	Connection error	خطأ في الاتصال
+120	Open dashboard	فتح لوحة التحكم
+121	Check again (Reload)	تحقق مجددًا (إعادة تحميل)
+122	Ignore and continue	تجاهل ومتابعة
+123	Cancel	إلغاء
+124	pcs	وحدة
+125	Items	أصناف
+126	Error	خطأ
+127	Try again	حاول مجددًا
+128	Add	إضافة
+129	Saving...	جارٍ الحفظ...
+130	Cash	نقدًا
+131	Liter	لتر
+132	To pay	للدفع
+133	Guest	ضيف
+134	Kitchen	المطبخ
+135	Save changes	حفظ التغييرات
+136	Processing...	جارٍ المعالجة...
+137	Credit	بطاقة ائتمان
+138	Regular	عادي
+139	Bit	Bit
+140	PayBox	PayBox
+141	Voucher	قسيمة
+142	Bar	البار
+143	Full name	الاسم الكامل
+144	Dish name	اسم الطبق
+145	Paid	مدفوع
+146	No items found	لم يتم العثور على أصناف
+147	Foam	رغوة
+148	Decaf	منزوع الكافيين
+149	Unavailable	غير متوفر
+150	Cart is empty	السلة فارغة
+151	Update order	تحديث الطلب
+152	Taking photo...	جارٍ التصوير...
+153	Espresso	إسبريسو
+154	Soy	صويا
+155	Oat	شوفان
+156	Almond	لوز
+157	Deconstructed	مفكك
+158	Needs prep	يتطلب تحضيرًا
+159	Edit item	تحرير الصنف
+160	Unknown error	خطأ غير معروف
+161	Category name...	اسم الفئة...
+162	New order	طلب جديد
+163	Total due	الإجمالي للدفع
+164	Payment method	طريقة الدفع
+165	Thawed:	تم إذابتها:
+166	Ready:	جاهزة:
+167	Credit card	بطاقة ائتمان
+168	Add items to the order	أضف أصنافًا إلى الطلب
+169	Extra charge	رسوم إضافية
+170	Name	الاسم
+171	(optional)	(اختياري)
+172	Default	افتراضي
+173	Recommended	موصى به
+174	New product	منتج جديد
+175	+ Add group	+ إضافة مجموعة
+176	Delete error:	خطأ في الحذف:
+177	Advanced	متقدم
+178	Popular	شائع
+179	Add to order	أضف إلى الطلب
+180	Continue to payment	المتابعة إلى الدفع
+181	Refund	استرداد
+182	💵 Cash	💵 نقدًا
+183	🎁 Loyalty discount	🎁 خصم الولاء
+184	Leave by the door	اتركه عند الباب
+185	Has elevator	يوجد مصعد
+186	Delivery	توصيل
+187	Phone	الهاتف
+188	Address	العنوان
+189	Phone number	رقم الهاتف
+190	Continue	متابعة
+191	Checker	المدقق
+192	Choose cashier	اختيار الكاشير
+193	Search inventory ingredient...	ابحث عن مكوّن في المخزون...
+194	No ingredients found	لم يتم العثور على مكونات
+195	Loading recipe...	جارٍ تحميل الوصفة...
+196	No ingredients in recipe	لا توجد مكونات في الوصفة
+197	Search and add ingredients from inventory	ابحث وأضف مكونات من المخزون
+198	Ingredients (	المكونات (
+199	Saved!	تم الحفظ!
+200	Recipe cost	تكلفة الوصفة
+201	(with {0})	(مع {0})
+202	Includes:	تشمل:
+203	Modifier difference:	فرق الإضافة:
+204	Base: ₪	الأساس: ₪
+205	Learned vectors	متجهات تم تعلّمها
+206	← Front (5)	← الأمام (5)
+207	Back (5) →	الخلف (5) →
+208	Full! Take a photo to replace	ممتلئ! صوّر للاستبدال
+209	Capture & learn (	صوّر وتعلّم (
+210	Learned! Keep capturing	تم التعلّم! تابع التصوير
+211	Custom note (up to 7 words)	ملاحظة مخصصة (حتى 7 كلمات)
+212	/7 words	/7 كلمات
+213	Confirm & add	تأكيد وإضافة
+214	Available	متوفر
+215	Extra hot	ساخن جدًا
+216	Base	الأساس
+217	Water	ماء
+218	Cappuccino	كابتشينو
+219	Removing background...	جارٍ إزالة الخلفية...
+220	Price:	السعر:
+221	Add-on	إضافة
+222	Set as default	تعيين كافتراضي
+223	Decaf	منزوع الكافيين
+224	Saved successfully!	تم الحفظ بنجاح!
+225	Confirm credit	تأكيد الاسترداد
+226	Payment	الدفع
+227	Vegetarian	نباتي
+228	Make now	حضّر الآن
+229	Order is empty	الطلب فارغ
+230	Refund to customer	إرجاع للزبون
+231	Error: invalid order ID. Try reopening the order.	خطأ: معرّف الطلب غير صالح. حاول فتح الطلب مجددًا.
+232	Credit	استرداد
+233	AI product scanner	ماسح المنتجات بالذكاء الاصطناعي
+234	✏️ Edit category	✏️ تحرير الفئة
+235	➕ Add new category	➕ إضافة فئة جديدة
+236	Minimum for delivery orders: ₪190	الحد الأدنى لطلبات التوصيل: 190 ₪
+237	Payment status	حالة الدفع
+238	💳 Credit card	💳 بطاقة ائتمان
+239	📱 Digital payment	📱 دفع رقمي
+240	Amount paid	المبلغ المدفوع
+241	↩️ Refund to customer	↩️ إرجاع للزبون
+242	💳 Balance due	💳 فرق للدفع
+243	Barking dog doesn't bite	الكلب ينبح لكنه لا يعض
+244	Leave with the neighbor	اتركه عند الجار
+245	Existing customer:	زبون حالي:
+246	Customer name	اسم الزبون
+247	Street and number, {0}	الشارع والرقم، {0}
+248	Delivery notes	ملاحظات التوصيل
+249	Delivery fee	رسوم التوصيل

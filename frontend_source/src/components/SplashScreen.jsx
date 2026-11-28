@@ -3,6 +3,7 @@ import './SplashScreen.css';
 import { supabase } from '../lib/supabase';
 import { initialLoad } from '../services/syncService';
 import { getBackendApiUrl } from '../utils/apiUtils';
+import { tr } from '@/lib/i18n/tr';
 const API_URL = getBackendApiUrl();
 
 const SplashScreen = ({ onFinish }) => {
@@ -10,7 +11,7 @@ const SplashScreen = ({ onFinish }) => {
     const [authChecked, setAuthChecked] = useState(false);
     const [imageLoaded, setImageLoaded] = useState(false);
     const [syncComplete, setSyncComplete] = useState(false);
-    const [statusText, setStatusText] = useState('מתניע מערכת...');
+    const [statusText, setStatusText] = useState(tr("מתניע מערכת..."));
     const [showSkipButton, setShowSkipButton] = useState(false);
     const [tapCount, setTapCount] = useState(0);
     const [containerStatus, setContainerStatus] = useState([]); // 🆕 Container visibility
@@ -75,7 +76,7 @@ const SplashScreen = ({ onFinish }) => {
 
         const validateIntegrations = async () => {
             // 🆕 INTELLIGENT PRE-FLIGHT CHECK
-            setStatusText('בודק קישוריות API...');
+            setStatusText(tr("בודק קישוריות API..."));
             try {
                 // Determine Business ID (Helper for backend context)
                 let tempBizId = localStorage.getItem('business_id');
@@ -137,7 +138,7 @@ const SplashScreen = ({ onFinish }) => {
                 } catch (e) { }
 
                 if (window.electron?.auth && !isImpersonating) {
-                    setStatusText('מאמת חומרה...');
+                    setStatusText(tr("מאמת חומרה..."));
                     try {
                         const machineId = await window.electron.auth.getMachineId();
                         if (machineId) {
@@ -152,7 +153,7 @@ const SplashScreen = ({ onFinish }) => {
                                 localStorage.setItem('kiosk_user', JSON.stringify({ ...data.user, is_device: true }));
                                 localStorage.setItem('kiosk_auth_time', Date.now().toString());
                                 setTargetProgress(60);
-                                setStatusText('התחברות אוטומטית...');
+                                setStatusText(tr("התחברות אוטומטית..."));
                             } else {
                                 console.warn('⚠️ Hardware ID Unregistered:', data?.reason);
                             }
@@ -168,7 +169,7 @@ const SplashScreen = ({ onFinish }) => {
                 setTargetProgress(40);
 
                 if (user) {
-                    setStatusText('מחבר פרופיל...');
+                    setStatusText(tr("מחבר פרופיל..."));
                     let businessId = user.user_metadata?.business_id;
 
                     if (!businessId) {
@@ -198,7 +199,7 @@ const SplashScreen = ({ onFinish }) => {
                             const localItemCount = await db.menu_items.count();
 
                             if (localItemCount > 20) {
-                                setStatusText('טוען נתונים...');
+                                setStatusText(tr("טוען נתונים..."));
                                 setTargetProgress(90);
                                 setTimeout(() => {
                                     setSyncComplete(true);
@@ -206,7 +207,7 @@ const SplashScreen = ({ onFinish }) => {
                                     setTargetProgress(100);
                                 }, 500); // reduced from 1000
                             } else {
-                                setStatusText('מכין סביבת עבודה...');
+                                setStatusText(tr("מכין סביבת עבודה..."));
                                 setTargetProgress(100);
                                 setSyncComplete(true);
                                 setAuthChecked(true);
@@ -224,7 +225,7 @@ const SplashScreen = ({ onFinish }) => {
                         setAuthChecked(true);
                     }
                 } else {
-                    setStatusText('מעבר למסך כניסה...');
+                    setStatusText(tr("מעבר למסך כניסה..."));
                     setTargetProgress(100);
                     // 🛡️ CRITICAL BUG FIX: Ensure splash can finish if no user found
                     setSyncComplete(true);
@@ -314,7 +315,7 @@ const SplashScreen = ({ onFinish }) => {
                             }}
                             className="mt-4 px-6 py-2 bg-white/10 hover:bg-white/20 text-white text-xs rounded-full border border-white/20 transition-all animate-bounce"
                         >
-                            דלג על סנכרון והכנס ➔ (Lite Mode)
+                            {tr("דלג על סנכרון והכנס ➔ (Lite Mode)")}
                         </button>
                     )}
 

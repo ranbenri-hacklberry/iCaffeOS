@@ -9,6 +9,7 @@ import MayaGateway from '@/components/maya/MayaGatewayComplete';
 import LoginScreen from '@/pages/login/LoginScreen';
 import { useAuth } from '@/context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 export const LoginGateway: React.FC = () => {
   const { currentUser, deviceMode } = useAuth();
@@ -44,7 +45,7 @@ export const LoginGateway: React.FC = () => {
   if ((isLocalNetwork || isElectronApp) && !useRemoteLogin) {
     // רשת מקומית → כניסה עם PIN (בלבד)
     return (
-      <div className="min-h-screen bg-[#F8FAFC] relative" dir="rtl">
+      <div className="min-h-screen bg-[#F8FAFC] relative" dir={uiDir()}>
         <MayaGateway forceOpen={true} hideClose={true} />
       </div>
     );
@@ -58,7 +59,7 @@ export const LoginGateway: React.FC = () => {
             onClick={() => setUseRemoteLogin(false)}
             className="fixed bottom-4 right-4 text-slate-500 hover:text-slate-900 text-[10px] transition-colors z-[10000]"
           >
-            חזור לכניסת PIN
+            {tr("חזור לכניסת PIN")}
           </button>
         )}
       </div>

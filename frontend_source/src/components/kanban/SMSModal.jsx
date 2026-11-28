@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, MessageSquare, Send, Phone, Check, Loader2 } from 'lucide-react';
 import { sendSms } from '@/services/smsService';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const SMSModal = ({ isOpen, onClose, order }) => {
     const [message, setMessage] = useState('');
@@ -9,7 +10,7 @@ const SMSModal = ({ isOpen, onClose, order }) => {
     const [status, setStatus] = useState(null); // 'success' | 'error'
     const inputRef = useRef(null);
 
-    const customerName = order?.customerName || order?.customer_name || 'אורח';
+    const customerName = order?.customerName || order?.customer_name || tr("אורח");
     const customerPhone = order?.customerPhone || order?.customer_phone || '';
 
     // Suggestions for quick messages
@@ -54,7 +55,7 @@ const SMSModal = ({ isOpen, onClose, order }) => {
     return (
         <div
             className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm font-heebo"
-            dir="rtl"
+            dir={uiDir()}
             onClick={onClose}
         >
             <div
@@ -66,8 +67,8 @@ const SMSModal = ({ isOpen, onClose, order }) => {
                     <div className="flex items-center gap-3">
                         <MessageSquare size={24} className="text-white" />
                         <div>
-                            <h2 className="text-lg font-black text-white leading-tight">שלח הודעה</h2>
-                            <p className="text-xs text-blue-100 font-bold">{customerName} • {customerPhone}</p>
+                            <h2 className="text-lg font-black text-white leading-tight">{tr("שלח הודעה")}</h2>
+                            <p className="text-xs text-blue-100 font-bold">{tr(customerName)} • {customerPhone}</p>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-xl transition-colors">
@@ -81,30 +82,30 @@ const SMSModal = ({ isOpen, onClose, order }) => {
                     {status === 'success' && (
                         <div className="bg-green-50 text-green-700 p-3 rounded-xl flex items-center gap-3 border border-green-100 animate-in fade-in zoom-in-95 duration-300">
                             <Check size={20} className="shrink-0" />
-                            <span className="font-bold">הודעה נשלחה בהצלחה!</span>
+                            <span className="font-bold">{tr("הודעה נשלחה בהצלחה!")}</span>
                         </div>
                     )}
 
                     {status === 'error' && (
                         <div className="bg-red-50 text-red-700 p-3 rounded-xl flex items-center gap-3 border border-red-100 font-bold text-sm">
-                            שגיאה בשליחת ההודעה. נסה שוב.
+                            {tr("שגיאה בשליחת ההודעה. נסה שוב.")}
                         </div>
                     )}
 
                     <div className="space-y-2">
-                        <label className="text-sm font-bold text-slate-500 px-1">תוכן ההודעה</label>
+                        <label className="text-sm font-bold text-slate-500 px-1">{tr("תוכן ההודעה")}</label>
                         <textarea
                             ref={inputRef}
                             value={message}
                             onChange={(e) => setMessage(e.target.value)}
-                            placeholder="הקלד כאן את ההודעה..."
+                            placeholder={tr("הקלד כאן את ההודעה...")}
                             className="w-full h-32 p-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-blue-500 focus:bg-white transition-all outline-none text-lg font-medium resize-none"
                         />
                     </div>
 
                     {/* Suggestions */}
                     <div className="space-y-2">
-                        <label className="text-xs font-bold text-slate-400 px-1 uppercase tracking-wider">הודעות מהירות</label>
+                        <label className="text-xs font-bold text-slate-400 px-1 uppercase tracking-wider">{tr("הודעות מהירות")}</label>
                         <div className="flex flex-col gap-2">
                             {SUGGESTIONS.map((s, idx) => (
                                 <button
@@ -112,7 +113,7 @@ const SMSModal = ({ isOpen, onClose, order }) => {
                                     onClick={() => setMessage(s)}
                                     className="text-right p-3 bg-white border border-slate-100 rounded-xl text-sm font-bold text-slate-600 hover:border-blue-400 hover:bg-blue-50 transition-all active:scale-[0.98]"
                                 >
-                                    {s}
+                                    {tr(s)}
                                 </button>
                             ))}
                         </div>
@@ -134,7 +135,7 @@ const SMSModal = ({ isOpen, onClose, order }) => {
                         ) : (
                             <Send size={24} />
                         )}
-                        <span>{isSending ? 'שולח...' : 'שלח עכשיו'}</span>
+                        <span>{isSending ? tr("שולח...") : tr("שלח עכשיו")}</span>
                     </button>
                 </div>
             </div>

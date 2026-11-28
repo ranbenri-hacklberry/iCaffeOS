@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MessageSquare } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
+import { tr } from '@/lib/i18n/tr';
 
 /**
  * MTOQuickNotesModal Component
@@ -65,7 +66,7 @@ const MTOQuickNotesModal = ({ selectedItem, onSubmitNotes, onClose }) => {
                     <div className="relative z-10 w-full">
                         <div className="flex items-center justify-between mb-1">
                             <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white/80 text-xs font-medium backdrop-blur-md border border-white/10">
-                                כריכים
+                                {tr("כריכים")}
                             </span>
                             <button
                                 onClick={onClose}
@@ -75,7 +76,7 @@ const MTOQuickNotesModal = ({ selectedItem, onSubmitNotes, onClose }) => {
                             </button>
                         </div>
                         <h2 className="text-2xl font-black text-white tracking-tight">{selectedItem?.name}</h2>
-                        <p className="text-white/60 text-sm font-medium">הערות להכנה</p>
+                        <p className="text-white/60 text-sm font-medium">{tr("הערות להכנה")}</p>
                     </div>
                 </div>
 
@@ -83,7 +84,7 @@ const MTOQuickNotesModal = ({ selectedItem, onSubmitNotes, onClose }) => {
                 <div className="flex-1 overflow-y-auto p-4 space-y-6">
                     <div>
                         <label className={`block text-sm font-bold mb-2 px-1 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
-                            הערה מותאמת (עד 7 מילים)
+                            {tr("הערה מותאמת (עד 7 מילים)")}
                         </label>
                         <div className={`relative rounded-xl border transition-all duration-200
               ${notes.trim().length > 0
@@ -95,25 +96,25 @@ const MTOQuickNotesModal = ({ selectedItem, onSubmitNotes, onClose }) => {
                                 value={notes}
                                 onChange={handleNotesChange}
                                 onKeyDown={handleKeyDown}
-                                placeholder="לדוגמה: בלי חסה תוספת עגבניות ללא בצל"
+                                placeholder={tr("לדוגמה: בלי חסה תוספת עגבניות ללא בצל")}
                                 rows={4}
                                 className={`w-full px-4 py-3 bg-transparent rounded-xl focus:outline-none resize-none text-base placeholder:text-slate-400 ${isDarkMode ? 'text-white' : 'text-slate-900'
                                     }`}
                             />
                             <div className="absolute bottom-2 left-2 text-[10px] font-medium text-slate-400">
-                                {wordCount}/7 מילים
+                                {wordCount}{tr("/7 מילים")}
                             </div>
                         </div>
                         <div className="flex justify-between items-center mt-2 px-1">
                             <div className="flex gap-2 items-center">
                                 {notes.trim() && (
                                     <div className="text-xs text-blue-600 font-medium">
-                                        * יוצג כמוד
+                                        {tr("* יוצג כמוד")}
                                     </div>
                                 )}
                             </div>
                             <div className="text-xs text-slate-400 font-medium">
-                                Ctrl+Enter לאישור
+                                {tr("Ctrl+Enter לאישור")}
                             </div>
                         </div>
                     </div>
@@ -127,14 +128,14 @@ const MTOQuickNotesModal = ({ selectedItem, onSubmitNotes, onClose }) => {
                             className={`w-1/3 h-12 rounded-2xl font-bold transition-colors active:scale-95 ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
                                 }`}
                         >
-                            ביטול
+                            {tr("ביטול")}
                         </button>
                         <button
                             onClick={handleSubmit}
                             className={`flex-1 h-12 rounded-2xl flex items-center justify-center px-6 text-base font-bold transition-colors active:scale-98 shadow-xl ${isDarkMode ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-900/20' : 'bg-slate-900 hover:bg-black text-white shadow-slate-300/50'
                                 }`}
                         >
-                            <span>אישור והוספה</span>
+                            <span>{tr("אישור והוספה")}</span>
                         </button>
                     </div>
                 </div>

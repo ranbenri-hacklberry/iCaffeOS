@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { isCategoryMatch, TASK_CATEGORIES } from '@/config/taskCategories';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
+import { tr } from '@/lib/i18n/tr';
 
 const containerVariants = {
     hidden: { opacity: 0 },
@@ -259,7 +260,7 @@ const TaskManagementView = ({ tasks, onComplete, title, tabType }) => {
             });
         } catch (err) {
             console.error('Error saving item:', err);
-            alert('שגיאה בשמירה');
+            alert(tr("שגיאה בשמירה"));
         } finally {
             setSavingItem(null);
         }
@@ -296,7 +297,7 @@ const TaskManagementView = ({ tasks, onComplete, title, tabType }) => {
 
         } catch (err) {
             console.error('Error saving all stock:', err);
-            alert('שגיאה בעדכון המלאי. אנא נסה שוב.');
+            alert(tr("שגיאה בעדכון המלאי. אנא נסה שוב."));
         } finally {
             setIsLoadingItems(false);
         }
@@ -339,7 +340,7 @@ const TaskManagementView = ({ tasks, onComplete, title, tabType }) => {
                         </h4>
                         {task.target_qty > 0 && (
                             <span className="text-[10px] text-slate-400 font-bold bg-slate-50 px-1.5 py-0.5 rounded-md shrink-0">
-                                יעד: {task.target_qty}
+                                {tr("יעד:")}{" "}{task.target_qty}
                             </span>
                         )}
                     </div>
@@ -422,7 +423,7 @@ const TaskManagementView = ({ tasks, onComplete, title, tabType }) => {
                             <div className="w-24 h-24 bg-emerald-50 rounded-full flex items-center justify-center mb-6 text-emerald-400">
                                 <Check size={48} />
                             </div>
-                            <p className="text-xl font-black text-slate-400 italic">הכל מוכן! עבודה מצוינת.</p>
+                            <p className="text-xl font-black text-slate-400 italic">{tr("הכל מוכן! עבודה מצוינת.")}</p>
                         </div>
                     )}
                 </motion.div>
@@ -486,7 +487,7 @@ const TaskManagementView = ({ tasks, onComplete, title, tabType }) => {
                                             if (stock === undefined || stock === null) return null;
                                             return (
                                                 <p className="text-emerald-600 font-black text-sm mb-4">
-                                                    במלאי כעת: {stock}
+                                                    {tr("במלאי כעת:")}{" "}{stock}
                                                 </p>
                                             );
                                         })()}
@@ -494,25 +495,25 @@ const TaskManagementView = ({ tasks, onComplete, title, tabType }) => {
                                         <div className="flex flex-wrap gap-3 mb-8">
                                             <div className="px-4 py-2 bg-blue-100/50 text-blue-700 rounded-xl text-xs font-black flex items-center gap-2">
                                                 <Clock size={14} />
-                                                ביצוע יומי
+                                                {tr("ביצוע יומי")}
                                             </div>
                                             <div className="px-4 py-2 bg-emerald-100/50 text-emerald-700 rounded-xl text-xs font-black flex items-center gap-2">
                                                 <Info size={14} />
-                                                מספר # {selectedTask.id}
+                                                {tr("מספר #")}{" "}{selectedTask.id}
                                             </div>
                                         </div>
 
                                         <p className="text-lg text-slate-500 font-medium leading-relaxed mb-6">
-                                            {selectedTask.description || 'אין תיאור מפורט למשימה זו.'}
+                                            {selectedTask.description || tr("אין תיאור מפורט למשימה זו.")}
                                         </p>
 
                                         {/* 🔢 Quantity Adjustment Control - Only for Prep Tasks */}
                                         {((tabType === 'prep' || tabType === 'pre_closing') || (selectedTask.category === 'prep') || (selectedTask.menu_item && selectedTask.menu_item.inventory_settings)) && Number(selectedTask.target_qty) > 0 && (
                                             <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                                                 <div className="flex justify-between items-center mb-4">
-                                                    <span className="text-sm font-black text-slate-400 uppercase tracking-widest">כמות להכנה</span>
+                                                    <span className="text-sm font-black text-slate-400 uppercase tracking-widest">{tr("כמות להכנה")}</span>
                                                     <span className="text-xs font-bold text-slate-300 bg-slate-100 px-2 py-1 rounded-lg">
-                                                        יעד: {selectedTask.target_qty}
+                                                        {tr("יעד:")}{" "}{selectedTask.target_qty}
                                                     </span>
                                                 </div>
 
@@ -528,7 +529,7 @@ const TaskManagementView = ({ tasks, onComplete, title, tabType }) => {
                                                         <span className="text-5xl font-black text-slate-800 font-mono tracking-tighter">
                                                             {actualQty}
                                                         </span>
-                                                        <span className="text-xs font-bold text-slate-400">יחידות מוכנות</span>
+                                                        <span className="text-xs font-bold text-slate-400">{tr("יחידות מוכנות")}</span>
                                                     </div>
 
                                                     <button
@@ -548,7 +549,7 @@ const TaskManagementView = ({ tasks, onComplete, title, tabType }) => {
                                     <div className="space-y-3 mb-6">
                                         {!selectedTask.is_supplier_task && (
                                             <h5 className="text-sm font-black text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-3">
-                                                <span>ספירת מלאי לפריטי ספק</span>
+                                                <span>{tr("ספירת מלאי לפריטי ספק")}</span>
                                                 <div className="flex-1 h-px bg-slate-100" />
                                             </h5>
                                         )}
@@ -556,11 +557,11 @@ const TaskManagementView = ({ tasks, onComplete, title, tabType }) => {
                                         {isLoadingItems ? (
                                             <div className="py-20 text-center">
                                                 <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-6" />
-                                                <p className="text-slate-400 font-black text-lg">מעדכן נתוני מלאי...</p>
+                                                <p className="text-slate-400 font-black text-lg">{tr("מעדכן נתוני מלאי...")}</p>
                                             </div>
                                         ) : supplierItems.length === 0 ? (
                                             <div className="py-12 text-center bg-slate-50 rounded-3xl border border-dashed border-slate-200">
-                                                <p className="text-slate-400 font-medium">לא נמצאו פריטים לספק זה.</p>
+                                                <p className="text-slate-400 font-medium">{tr("לא נמצאו פריטים לספק זה.")}</p>
                                             </div>
                                         ) : (
                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -579,15 +580,15 @@ const TaskManagementView = ({ tasks, onComplete, title, tabType }) => {
                                                     const wpu = parseFloat(item.weight_per_unit) || 0;
 
                                                     let displayValue = rawStock;
-                                                    let displayUnit = item.unit || 'יח׳';
+                                                    let displayUnit = item.unit || tr("יח׳");
 
                                                     if (wpu > 0) {
                                                         if (isWeight) {
                                                             displayValue = rawStock / 1000;
-                                                            displayUnit = 'ק״ג';
+                                                            displayUnit = tr("ק״ג");
                                                         } else {
                                                             displayValue = rawStock / wpu;
-                                                            displayUnit = 'יח׳';
+                                                            displayUnit = tr("יח׳");
                                                         }
                                                     }
 
@@ -608,7 +609,7 @@ const TaskManagementView = ({ tasks, onComplete, title, tabType }) => {
                                                                             className={`px-1.5 py-0.5 rounded-md text-[8px] font-black uppercase tracking-tight transition-all
                                                                             ${isWeight ? 'bg-orange-100 text-orange-600' : 'bg-slate-100 text-slate-500'}`}
                                                                         >
-                                                                            {isWeight ? 'עבור ליחידות' : 'עבור למשקל'}
+                                                                            {isWeight ? tr("עבור ליחידות") : tr("עבור למשקל")}
                                                                         </button>
                                                                     )}
                                                                 </div>
@@ -672,11 +673,11 @@ const TaskManagementView = ({ tasks, onComplete, title, tabType }) => {
                                     <div className="grid grid-cols-2 gap-4">
                                         <div className="aspect-square bg-slate-100 rounded-3xl flex flex-col items-center justify-center gap-2 text-slate-400 hover:bg-slate-200 transition-colors cursor-pointer border-2 border-dashed border-slate-200">
                                             <Image size={32} strokeWidth={1.5} />
-                                            <span className="text-[10px] font-black uppercase tracking-widest">תמונה</span>
+                                            <span className="text-[10px] font-black uppercase tracking-widest">{tr("תמונה")}</span>
                                         </div>
                                         <div className="aspect-square bg-slate-100 rounded-3xl flex flex-col items-center justify-center gap-2 text-slate-400 hover:bg-slate-200 transition-colors cursor-pointer border-2 border-dashed border-slate-200">
                                             <PlayCircle size={32} strokeWidth={1.5} />
-                                            <span className="text-[10px] font-black uppercase tracking-widest">וידאו</span>
+                                            <span className="text-[10px] font-black uppercase tracking-widest">{tr("וידאו")}</span>
                                         </div>
                                     </div>
                                 )}
@@ -697,11 +698,11 @@ const TaskManagementView = ({ tasks, onComplete, title, tabType }) => {
                                             ) : (
                                                 <Save size={28} strokeWidth={3} />
                                             )}
-                                            <span>סיים ספירה וסגור משימה</span>
+                                            <span>{tr("סיים ספירה וסגור משימה")}</span>
                                         </div>
                                         {!allCounted && (
                                             <span className="text-xs font-bold opacity-70">
-                                                {`נותרו עוד ${remainingToCount} פריטים לספירה`}
+                                                {tr("נותרו עוד {0} פריטים לספירה", remainingToCount)}
                                             </span>
                                         )}
                                     </button>
@@ -714,7 +715,7 @@ const TaskManagementView = ({ tasks, onComplete, title, tabType }) => {
                                                     'bg-purple-500 hover:bg-purple-600 text-white shadow-purple-200'}`}
                                     >
                                         <Check size={28} strokeWidth={4} />
-                                        סיימתי את המשימה
+                                        {tr("סיימתי את המשימה")}
                                     </button>
                                 )}
                             </div>

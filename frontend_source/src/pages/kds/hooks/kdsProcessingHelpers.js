@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '@/lib/i18n/tr';
 const MAX_ACTIVE_ORDER_AGE_MS = 2 * 24 * 60 * 60 * 1000; // 2 days (lean diet)
 const MAX_READY_ORDER_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days for ready items history 
 
@@ -375,14 +376,14 @@ export const buildBaseOrder = (order) => {
         id: order.id,
         orderNumber: orderNum,
         isLocal,
-        customerName: order.customer_name || 'אורח',
+        customerName: order.customer_name || tr("אורח"),
         customerPhone: order.customer_phone,
         customerId: order.customer_id,
         isPaid: order.is_paid,
         totalAmount: unpaidAmount > 0 ? unpaidAmount : totalOrderAmount,
         paidAmount: paidAmount,
         fullTotalAmount: totalOrderAmount,
-        timestamp: createdAtDate.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+        timestamp: createdAtDate.toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' }),
         created_at: createdAtDate.toISOString(), // 👈 ADDED FOR AGING LOGIC
         fired_at: order.fired_at,
         ready_at: order.ready_at,
@@ -489,43 +490,43 @@ export const mapStatusForView = (internalStatus, orderType = 'dine_in') => {
     const statusMap = {
         'pending': {
             status: 'pending',
-            displayText: 'ממתינה לאישור',
+            displayText: tr("ממתינה לאישור"),
             color: 'yellow'
         },
         'new': {
             status: 'preparing',
-            displayText: 'בהכנה',
+            displayText: tr("בהכנה"),
             color: 'blue'
         },
         'prep_started': {
             status: 'preparing',
-            displayText: 'בתהליך הכנה',
+            displayText: tr("בתהליך הכנה"),
             color: 'blue'
         },
         'in_progress': {
             status: 'preparing',
-            displayText: 'בהכנה',
+            displayText: tr("בהכנה"),
             color: 'blue'
         },
         'ready': {
             status: 'ready',
-            displayText: isDelivery ? 'מוכנה למשלוח' : 'מוכנה לאיסוף',
+            displayText: isDelivery ? tr("מוכנה למשלוח") : tr("מוכנה לאיסוף"),
             color: 'green'
         },
         'shipped': {
             status: 'shipped',
-            displayText: 'נשלחה',
+            displayText: tr("נשלחה"),
             color: 'purple'
         },
         'completed': {
             status: 'completed',
-            displayText: 'הושלמה',
+            displayText: tr("הושלמה"),
             color: 'gray'
         },
         // 'held' should not appear in Kanban but handle gracefully
         'held': {
             status: 'preparing',
-            displayText: 'בהכנה',
+            displayText: tr("בהכנה"),
             color: 'blue'
         }
     };

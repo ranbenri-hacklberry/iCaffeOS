@@ -1,6 +1,7 @@
 import React from 'react';
 import { Upload, Trash2, Sparkles, Image as ImageIcon } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { tr } from '@/lib/i18n/tr';
 
 const ImageUploader = ({
     imageUrl,
@@ -17,13 +18,13 @@ const ImageUploader = ({
 
         // Validate file size (max 5MB)
         if (file.size > 5 * 1024 * 1024) {
-            alert('הקובץ גדול מדי. מקסימום 5MB');
+            alert(tr("הקובץ גדול מדי. מקסימום 5MB"));
             return;
         }
 
         // Validate file type
         if (!file.type.startsWith('image/')) {
-            alert('יש לבחור קובץ תמונה בלבד');
+            alert(tr("יש לבחור קובץ תמונה בלבד"));
             return;
         }
 
@@ -44,7 +45,7 @@ const ImageUploader = ({
             onImageChange(publicUrl);
         } catch (error) {
             console.error('Error uploading image:', error);
-            alert('שגיאה בהעלאת תמונה: ' + error.message);
+            alert(tr("שגיאה בהעלאת תמונה: ") + error.message);
         } finally {
             setUploading?.(false);
         }
@@ -81,7 +82,7 @@ const ImageUploader = ({
             <div className="flex flex-col gap-2 flex-1">
                 <label className="flex items-center gap-2 px-3 py-2 bg-white text-gray-600 rounded-xl cursor-pointer hover:bg-gray-50 hover:text-blue-600 transition shadow-sm border border-gray-200 text-sm font-bold justify-center active:scale-95">
                     <Upload size={16} />
-                    <span>{uploading ? 'מעלה...' : 'העלאה'}</span>
+                    <span>{uploading ? tr("מעלה...") : tr("העלאה")}</span>
                     <input
                         type="file"
                         className="hidden"
@@ -109,7 +110,7 @@ const ImageUploader = ({
                         className="flex items-center gap-2 px-3 py-2 bg-white text-red-500 rounded-xl hover:bg-red-50 transition shadow-sm border border-gray-200 text-sm font-bold justify-center active:scale-95"
                     >
                         <Trash2 size={16} />
-                        <span>מחיקה</span>
+                        <span>{tr("מחיקה")}</span>
                     </button>
                 )}
             </div>

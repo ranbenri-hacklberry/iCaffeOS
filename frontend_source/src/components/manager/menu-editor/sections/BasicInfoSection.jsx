@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Camera, Images, Power, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { tr } from '@/lib/i18n/tr';
 
 const BasicInfoSection = ({
     formData,
@@ -28,7 +29,7 @@ const BasicInfoSection = ({
                             className="bg-white rounded-2xl shadow-xl w-full max-w-xs p-6"
                             onClick={e => e.stopPropagation()}
                         >
-                            <h3 className="text-lg font-black text-gray-800 text-center mb-6">בחר מקור תמונה</h3>
+                            <h3 className="text-lg font-black text-gray-800 text-center mb-6">{tr("בחר מקור תמונה")}</h3>
                             <div className="grid grid-cols-2 gap-4">
                                 <button
                                     type="button"
@@ -39,7 +40,7 @@ const BasicInfoSection = ({
                                     className="flex flex-col items-center justify-center gap-3 p-6 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-2xl border-2 border-blue-100 transition-all active:scale-95"
                                 >
                                     <Camera size={32} />
-                                    <span className="font-bold text-sm">מצלמה</span>
+                                    <span className="font-bold text-sm">{tr("מצלמה")}</span>
                                 </button>
                                 <button
                                     type="button"
@@ -50,7 +51,7 @@ const BasicInfoSection = ({
                                     className="flex flex-col items-center justify-center gap-3 p-6 bg-purple-50 hover:bg-purple-100 text-purple-600 rounded-2xl border-2 border-purple-100 transition-all active:scale-95"
                                 >
                                     <Images size={32} />
-                                    <span className="font-bold text-sm">גלריה</span>
+                                    <span className="font-bold text-sm">{tr("גלריה")}</span>
                                 </button>
                             </div>
                             <button
@@ -58,7 +59,7 @@ const BasicInfoSection = ({
                                 onClick={() => setShowImagePicker(false)}
                                 className="w-full mt-4 py-3 bg-gray-100 text-gray-600 font-bold rounded-xl hover:bg-gray-200 transition-all"
                             >
-                                ביטול
+                                {tr("ביטול")}
                             </button>
                         </motion.div>
                     </div>
@@ -101,7 +102,7 @@ const BasicInfoSection = ({
                             )}
                         </div>
                         <div className="px-4 flex items-center justify-center bg-gray-50 text-gray-600 font-bold text-xs hover:bg-gray-100 transition-all border-r border-gray-200">
-                            {formData.image_url ? 'החלף' : 'הוסף'}
+                            {formData.image_url ? tr("החלף") : tr("הוסף")}
                         </div>
                     </div>
 
@@ -114,28 +115,28 @@ const BasicInfoSection = ({
                         className={`w-16 h-16 rounded-xl flex flex-col items-center justify-center gap-1 font-bold text-xs transition-all shrink-0 ${formData.is_in_stock ? 'bg-green-100 text-green-700 hover:bg-green-200 border-2 border-green-200' : 'bg-red-100 text-red-700 hover:bg-red-200 border-2 border-red-200'}`}
                     >
                         <Power size={20} strokeWidth={2.5} />
-                        <span>{formData.is_in_stock ? 'במלאי' : 'חסר'}</span>
+                        <span>{formData.is_in_stock ? tr("במלאי") : tr("חסר")}</span>
                     </button>
                 </div>
 
                 {/* Row 2: Name + Category */}
                 <div className="grid grid-cols-2 gap-4 items-start">
                     <div>
-                        <label className="block text-xs font-bold text-slate-500 mb-1.5 mr-1">שם המנה</label>
+                        <label className="block text-xs font-bold text-slate-500 mb-1.5 mr-1">{tr("שם המנה")}</label>
                         <input
                             type="text"
                             value={formData.name}
                             onChange={e => setFormData({ ...formData, name: e.target.value })}
                             className="w-full text-lg font-bold px-4 py-3 bg-gray-50 border-2 border-transparent focus:bg-white focus:border-blue-500 rounded-xl outline-none transition-all placeholder-gray-300"
-                            placeholder="לדוגמה: קפוצ'ינו..."
+                            placeholder={tr("לדוגמה: קפוצ'ינו...")}
                             required
                         />
                     </div>
                     <div>
-                        <label className="block text-xs font-bold text-slate-500 mb-1.5 mr-1">קטגוריה</label>
+                        <label className="block text-xs font-bold text-slate-500 mb-1.5 mr-1">{tr("קטגוריה")}</label>
                         {isNewCategory ? (
                             <div className="flex gap-2">
-                                <input autoFocus value={formData.category} onChange={e => setFormData({ ...formData, category: e.target.value })} className="flex-1 px-4 py-3 bg-white border-2 border-blue-500 rounded-xl font-bold outline-none text-sm" placeholder="שם קטגוריה..." />
+                                <input autoFocus value={formData.category} onChange={e => setFormData({ ...formData, category: e.target.value })} className="flex-1 px-4 py-3 bg-white border-2 border-blue-500 rounded-xl font-bold outline-none text-sm" placeholder={tr("שם קטגוריה...")} />
                                 <button type="button" onClick={() => setIsNewCategory(false)} className="px-3 bg-gray-100 rounded-xl hover:bg-gray-200"><X size={18} /></button>
                             </div>
                         ) : (
@@ -144,9 +145,9 @@ const BasicInfoSection = ({
                                 onChange={(e) => e.target.value === '__NEW__' ? setIsNewCategory(true) : setFormData({ ...formData, category: e.target.value })}
                                 className="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl font-bold text-slate-700 outline-none focus:border-blue-500 text-sm appearance-none"
                             >
-                                <option value="">בחר...</option>
+                                <option value="">{tr("בחר...")}</option>
                                 {availableCategories.map(c => <option key={c} value={c}>{c}</option>)}
-                                <option value="__NEW__" className="font-black text-blue-600">+ קטגוריה חדשה</option>
+                                <option value="__NEW__" className="font-black text-blue-600">{tr("+ קטגוריה חדשה")}</option>
                             </select>
                         )}
                     </div>

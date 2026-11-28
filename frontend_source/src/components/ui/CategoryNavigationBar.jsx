@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Button from '@/components/ui/Button';
+import { uiDir, tr } from '@/lib/i18n/tr';
 
 
 const CategoryNavigationBar = ({ categories = [], onCategoryChange }) => {
@@ -27,7 +28,7 @@ const CategoryNavigationBar = ({ categories = [], onCategoryChange }) => {
     <div className="sticky top-0 z-10 bg-background border-b border-border shadow-sm">
       <div className="px-4 py-3">
         <div className="flex items-center space-x-2 overflow-x-auto scrollbar-hide">
-          <div className="flex space-x-2 min-w-max" dir="rtl">
+          <div className="flex space-x-2 min-w-max" dir={uiDir()}>
             {categoryList?.map((category) => (
               <Button
                 key={category?.id}
@@ -46,7 +47,7 @@ const CategoryNavigationBar = ({ categories = [], onCategoryChange }) => {
                 onClick={() => handleCategorySelect(category?.id)}
               >
                 <span className="font-medium text-sm px-2">
-                  {category?.name}
+                  {tr(category?.name)}
                 </span>
               </Button>
             ))}

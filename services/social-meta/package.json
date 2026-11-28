@@ -1,0 +1,11 @@
+{
+  "name": "icaffeos-social-meta",
+  "private": true,
+  "type": "module",
+  "description": "iCaffeOS social publishing service (local adapter around the vendored Meta core). Mock only in this build.",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs test/*.test.js",
+    "start:mock": "node server.mjs"
+  }
+}

@@ -16,6 +16,7 @@ import { db } from '@/db/database';
 import { fetchAISettings } from '@/services/aiSettingsService';
 import * as XLSX from 'xlsx';
 import { itemTranslationPayload } from '@/lib/menuTranslations';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 /**
  * iPad Menu Editor - Direct Editor Mode
@@ -199,10 +200,10 @@ const IPadMenuEditor = () => {
             });
 
             setSelectedItem(savedItem);
-            alert('שינויים נשמרו בהצלחה (כולל סנכרון לטבלאות ישנות)');
+            alert(tr("שינויים נשמרו בהצלחה (כולל סנכרון לטבלאות ישנות)"));
         } catch (err) {
             console.error('Save failed:', err);
-            alert(`שגיאה בשמירה: ${err.message}`);
+            alert(tr("שגיאה בשמירה: {0}", err.message));
         } finally {
             setIsSaving(false);
         }
@@ -235,9 +236,9 @@ const IPadMenuEditor = () => {
                 if (error) throw error;
 
                 setLocalItems(prev => [...prev, ...insertedData]);
-                alert(`בוצע! נוספו ${insertedData.length} פריטים.`);
+                alert(tr("בוצע! נוספו {0} פריטים.", insertedData.length));
             } catch (err) {
-                alert(`שגיאה בייבוא: ${err.message}`);
+                alert(tr("שגיאה בייבוא: {0}", err.message));
             } finally {
                 setIsImporting(false);
                 setImportProgress(0);
@@ -259,29 +260,29 @@ const IPadMenuEditor = () => {
 
     if (!isUnlocked) {
         return (
-            <div className={`fixed inset-0 z-50 flex items-center justify-center ${isDarkMode ? 'bg-slate-900' : 'bg-slate-100'}`} dir="rtl">
+            <div className={`fixed inset-0 z-50 flex items-center justify-center ${isDarkMode ? 'bg-slate-900' : 'bg-slate-100'}`} dir={uiDir()}>
                 <div className="text-center space-y-6 max-w-sm w-full p-8 bg-white opacity-1 shadow-2xl rounded-3xl" style={{ backgroundColor: isDarkMode ? '#1e293b' : 'white' }}>
                     <div className="w-20 h-20 bg-orange-500 rounded-2xl mx-auto flex items-center justify-center shadow-lg">
                         <Lock size={32} className="text-white" />
                     </div>
                     <div>
-                        <h2 className={`text-2xl font-bold mb-2 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>עורך תפריט</h2>
-                        <p className={`text-sm ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>הזן קוד מנהל</p>
+                        <h2 className={`text-2xl font-bold mb-2 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{tr("עורך תפריט")}</h2>
+                        <p className={`text-sm ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{tr("הזן קוד מנהל")}</p>
                     </div>
                     <PinEntry onVerify={async (pin) => {
                         const { data } = await supabase.rpc('verify_manager_pin', { p_pin: pin });
                         if (data?.valid) { setIsUnlocked(true); return true; }
                         return false;
                     }} />
-                    <button onClick={() => navigate('/mode-selection')} className="text-sm text-slate-400 underline">חזור</button>
+                    <button onClick={() => navigate('/mode-selection')} className="text-sm text-slate-400 underline">{tr("חזור")}</button>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className={`flex flex-col h-screen w-full overflow-hidden ${isDarkMode ? 'bg-slate-900 text-white' : 'bg-slate-50 text-slate-900'}`} dir="rtl">
-            <UnifiedHeader title={`עורך תפריט - ${currentUser?.business_name || 'טוען...'}`} subtitle={`פריטים: ${localItems?.length || 0}`} onHome={() => navigate('/mode-selection')}>
+        <div className={`flex flex-col h-screen w-full overflow-hidden ${isDarkMode ? 'bg-slate-900 text-white' : 'bg-slate-50 text-slate-900'}`} dir={uiDir()}>
+            <UnifiedHeader title={tr("עורך תפריט - {0}", currentUser?.business_name || 'טוען...')} subtitle={tr("פריטים: {0}", localItems?.length || 0)} onHome={() => navigate('/mode-selection')}>
                 <div className="flex items-center gap-2">
                     <button onClick={handleRefresh} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl">
                         <RefreshCw size={20} className={isSaving ? 'animate-spin' : ''} />
@@ -290,7 +291,7 @@ const IPadMenuEditor = () => {
                     <input type="file" ref={fileInputRef} onChange={handleExcelUpload} className="hidden" accept=".xlsx, .xls" />
                     <button onClick={() => fileInputRef.current?.click()} className="flex items-center gap-2 px-4 py-2 bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-lg">
                         {isImporting ? <Loader2 size={14} className="animate-spin" /> : <FileSpreadsheet size={14} />}
-                        {isImporting ? `מייבא (${importProgress}%)...` : 'ייבוא Excel'}
+                        {isImporting ? tr("מייבא ({0}%)...", importProgress) : tr("ייבוא Excel")}
                     </button>
                     <div className="w-px h-6 bg-slate-200 mx-2" />
                     <button onClick={toggleTheme} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl text-yellow-500">
@@ -338,7 +339,7 @@ const PinEntry = ({ onVerify }) => {
             <div className="grid grid-cols-3 gap-3 w-64" dir="ltr">
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0, 'del'].map((n, i) => (
                     <button key={i} onClick={() => n === 'C' ? setPin('') : n === 'del' ? setPin(p => p.slice(0, -1)) : handleNum(n)} disabled={loading} className={`h-14 rounded-xl font-bold bg-slate-100 dark:bg-slate-700`}>
-                        {n}
+                        {tr(n)}
                     </button>
                 ))}
             </div>

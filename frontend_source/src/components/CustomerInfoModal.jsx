@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import NumericKeypad from '@/components/NumericKeypad';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 /**
  * CustomerInfoModal - Unified modal for collecting/editing customer phone and name
@@ -85,7 +86,7 @@ const CustomerInfoModal = ({
 
             // Validation: Check if starts with 05
             if (newPhone.length >= 2 && !newPhone.startsWith('05')) {
-                setError('מספר נייד חייב להתחיל ב-05');
+                setError(tr("מספר נייד חייב להתחיל ב-05"));
             }
 
             setPhoneNumber(newPhone);
@@ -98,12 +99,12 @@ const CustomerInfoModal = ({
 
         // Validation
         if (cleanPhone.length !== 10) {
-            setError('אנא הכנס מספר נייד תקין בן 10 ספרות');
+            setError(tr("אנא הכנס מספר נייד תקין בן 10 ספרות"));
             return;
         }
 
         if (!cleanPhone.startsWith('05')) {
-            setError('מספר נייד חייב להתחיל ב-05');
+            setError(tr("מספר נייד חייב להתחיל ב-05"));
             return;
         }
 
@@ -268,7 +269,7 @@ const CustomerInfoModal = ({
             onClose();
         } catch (err) {
             console.error('Error switching customer:', err);
-            setError('שגיאה בהחלפת לקוח');
+            setError(tr("שגיאה בהחלפת לקוח"));
         }
     };
 
@@ -285,7 +286,7 @@ const CustomerInfoModal = ({
     // Handle name submission
     const handleNameSubmit = async () => {
         if (!customerName.trim()) {
-            setError('אנא הכנס שם');
+            setError(tr("אנא הכנס שם"));
             return;
         }
 
@@ -548,7 +549,7 @@ const CustomerInfoModal = ({
                             }`}>
                             <div className="flex items-center gap-2">
                                 <Phone size={18} className="text-blue-600" />
-                                <span className={`font-bold ${isDarkMode ? 'text-blue-400' : 'text-blue-800'}`}>טלפון קיים:</span>
+                                <span className={`font-bold ${isDarkMode ? 'text-blue-400' : 'text-blue-800'}`}>{tr("טלפון קיים:")}</span>
                                 <span className={`font-mono font-black text-lg ${isDarkMode ? 'text-blue-300' : 'text-blue-900'}`} dir="ltr">
                                     {formatPhoneDisplay(currentCustomer.phone)}
                                 </span>
@@ -557,7 +558,7 @@ const CustomerInfoModal = ({
                                 onClick={() => setPhoneNumber('')}
                                 className={`p-1 rounded-lg transition-colors ${isDarkMode ? 'text-blue-400 hover:bg-blue-900/40' : 'text-blue-600 hover:bg-blue-100'
                                     }`}
-                                title="ערוך טלפון"
+                                title={tr("ערוך טלפון")}
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
                             </button>
@@ -582,7 +583,7 @@ const CustomerInfoModal = ({
                             {error && (
                                 <div className="text-red-600 text-sm font-bold text-center flex items-center justify-center gap-1">
                                     <span>⚠️</span>
-                                    {error}
+                                    {tr(error)}
                                 </div>
                             )}
 
@@ -601,7 +602,7 @@ const CustomerInfoModal = ({
                         className={`flex-1 py-4 rounded-xl font-bold text-lg transition ${isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
                             }`}
                     >
-                        ביטול
+                        {tr("ביטול")}
                     </button>
                     <button
                         onClick={handlePhoneLookup}
@@ -614,10 +615,10 @@ const CustomerInfoModal = ({
                         {isLoading ? (
                             <>
                                 <Loader2 className="w-5 h-5 animate-spin" />
-                                בודק...
+                                {tr("בודק...")}
                             </>
                         ) : (
-                            'המשך'
+                            tr("המשך")
                         )}
                     </button>
                 </div>
@@ -639,7 +640,7 @@ const CustomerInfoModal = ({
                             }`}>
                             <div className="flex items-center gap-2">
                                 <User size={18} className="text-purple-600" />
-                                <span className={`font-bold ${isDarkMode ? 'text-purple-400' : 'text-purple-800'}`}>שם קיים:</span>
+                                <span className={`font-bold ${isDarkMode ? 'text-purple-400' : 'text-purple-800'}`}>{tr("שם קיים:")}</span>
                                 <span className={`font-black text-lg ${isDarkMode ? 'text-purple-300' : 'text-purple-900'}`}>
                                     {currentCustomer.name}
                                 </span>
@@ -651,7 +652,7 @@ const CustomerInfoModal = ({
                                 }}
                                 className={`p-1 rounded-lg transition-colors ${isDarkMode ? 'text-purple-400 hover:bg-purple-900/40' : 'text-purple-600 hover:bg-purple-100'
                                     }`}
-                                title="ערוך שם"
+                                title={tr("ערוך שם")}
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
                             </button>
@@ -672,19 +673,19 @@ const CustomerInfoModal = ({
                                 handleNameSubmit();
                             }
                         }}
-                        placeholder={hasExistingName ? 'לחץ לעריכת השם...' : 'הכנס שם...'}
+                        placeholder={hasExistingName ? tr("לחץ לעריכת השם...") : tr("הכנס שם...")}
                         className={`w-full h-14 rounded-xl border-2 px-4 text-xl font-bold text-center transition-colors outline-none ${error
                             ? (isDarkMode ? 'border-red-900 bg-red-900/20 text-red-400' : 'border-red-200 bg-red-50 text-red-900')
                             : (isDarkMode ? 'border-slate-800 bg-slate-800/50 text-white focus:border-purple-600' : 'border-gray-100 bg-gray-50 text-gray-800 focus:border-purple-400')
                             }`}
-                        dir="rtl"
+                        dir={uiDir()}
                     />
 
                     {/* Error Message */}
                     {error && (
                         <div className="text-red-600 text-sm font-bold text-center flex items-center justify-center gap-1">
                             <span>⚠️</span>
-                            {error}
+                            {tr(error)}
                         </div>
                     )}
                 </div>
@@ -696,7 +697,7 @@ const CustomerInfoModal = ({
                         className={`flex-1 py-4 rounded-xl font-bold text-lg transition ${isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
                             }`}
                     >
-                        ביטול
+                        {tr("ביטול")}
                     </button>
                     <button
                         onClick={handleNameSubmit}
@@ -709,12 +710,12 @@ const CustomerInfoModal = ({
                         {isLoading ? (
                             <>
                                 <Loader2 className="w-5 h-5 animate-spin" />
-                                שומר...
+                                {tr("שומר...")}
                             </>
                         ) : (
                             <>
                                 <Check className="w-5 h-5" />
-                                אישור
+                                {tr("אישור")}
                             </>
                         )}
                     </button>
@@ -727,7 +728,7 @@ const CustomerInfoModal = ({
         <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 font-heebo"
             onClick={onClose}
-            dir="rtl"
+            dir={uiDir()}
         >
             <div
                 className={`rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200 transition-colors duration-300 ${isDarkMode ? 'bg-slate-900 border border-slate-800' : 'bg-white'
@@ -754,16 +755,14 @@ const CustomerInfoModal = ({
                             <div className="mx-auto w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-3">
                                 <UserCheck size={32} className="text-blue-600" />
                             </div>
-                            <h2 className={`text-2xl font-black ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>לקוח קיים נמצא</h2>
-                            <p className={`font-medium mt-2 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
-                                הטלפון {pendingCustomer.phone} שייך ל-{pendingCustomer.name}
-                            </p>
+                            <h2 className={`text-2xl font-black ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{tr("לקוח קיים נמצא")}</h2>
+                            <p className={`font-medium mt-2 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>{trJsx("הטלפון {0} שייך ל-{1}", pendingCustomer.phone, pendingCustomer.name)}</p>
                         </div>
 
                         {/* Content */}
                         <div className="p-6">
                             <p className="text-center text-gray-600 font-medium">
-                                להשתמש בפרטי לקוח זה עבור ההזמנה?
+                                {tr("להשתמש בפרטי לקוח זה עבור ההזמנה?")}
                             </p>
                         </div>
 
@@ -774,13 +773,13 @@ const CustomerInfoModal = ({
                                 className={`flex-1 py-4 rounded-xl font-bold text-lg transition ${isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
                                     }`}
                             >
-                                לקוח חדש
+                                {tr("לקוח חדש")}
                             </button>
                             <button
                                 onClick={handleConfirmSwitch}
                                 className="flex-1 py-4 bg-blue-500 text-white rounded-xl font-bold text-lg hover:bg-blue-600 transition"
                             >
-                                ✅ כן, זהו הלקוח
+                                {tr("✅ כן, זהו הלקוח")}
                             </button>
                         </div>
                     </div>

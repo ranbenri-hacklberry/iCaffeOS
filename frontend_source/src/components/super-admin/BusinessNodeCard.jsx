@@ -16,6 +16,7 @@ import MatrixRain from '@/components/common/MatrixRain';
 
 
 import { supabase } from '@/lib/supabase';
+import { tr } from '@/lib/i18n/tr';
 
 /**
  * 🛰️ BusinessNodeCard
@@ -176,7 +177,7 @@ const BusinessNodeCard = ({ business, onClick, onDiagnostics }) => {
                             {lowStockCount > 0 && (
                                 <div className="mt-1 flex items-center gap-1.5 px-2 py-0.5 bg-red-500/10 border border-red-500/20 rounded text-[10px] font-bold text-red-400 animate-pulse">
                                     <div className="w-1.5 h-1.5 bg-red-500 rounded-full" />
-                                    <span>{lowStockCount} חסרים במלאי</span>
+                                    <span>{lowStockCount}{" "}{tr("חסרים במלאי")}</span>
                                 </div>
                             )}
                         </div>
@@ -205,7 +206,7 @@ const BusinessNodeCard = ({ business, onClick, onDiagnostics }) => {
                     </div>
 
                     <div className="flex items-center gap-1.5 text-blue-500 text-[11px] font-black">
-                        <span>ניהול עסק</span>
+                        <span>{tr("ניהול עסק")}</span>
                         <ChevronRight size={14} />
                     </div>
                 </div>

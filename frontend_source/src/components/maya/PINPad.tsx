@@ -25,6 +25,7 @@ import {
   Key
 } from 'lucide-react';
 import { supabase, cloudSupabase } from '../../lib/supabase';
+import { tr } from '@/lib/i18n/tr';
 
 interface PINPadProps {
   onSuccess: (employee: any, similarity: number) => void;
@@ -63,7 +64,7 @@ export const PINPad: React.FC<PINPadProps> = ({
   const handleSubmit = async (submittedPin?: string) => {
     const targetPin = submittedPin || pin;
     if (targetPin.length !== PIN_LENGTH) {
-      setError('יש להזין 4 ספרות');
+      setError(tr("יש להזין 4 ספרות"));
       return;
     }
 
@@ -113,7 +114,7 @@ export const PINPad: React.FC<PINPadProps> = ({
         console.error('❌ Supabase RPC error:', error);
         // Special handling for common errors
         if (error.message?.includes('fetch')) {
-          setError('שגיאת תקשורת עם השרת');
+          setError(tr("שגיאת תקשורת עם השרת"));
           setIsVerifying(false);
           return;
         }
@@ -160,10 +161,10 @@ export const PINPad: React.FC<PINPadProps> = ({
         setAttempts(newAttempts);
 
         if (newAttempts >= MAX_ATTEMPTS) {
-          setError('נסיונות רבים מדי. המערכת נעולה למשך 5 דקות.');
+          setError(tr("נסיונות רבים מדי. המערכת נעולה למשך 5 דקות."));
           onError?.('Too many failed attempts');
         } else {
-          setError(`PIN שגוי לביז ${bid.slice(0, 4)}. נותרו ${MAX_ATTEMPTS - newAttempts} ניסיונות`);
+          setError(tr("PIN שגוי לביז {0}. נותרו {1} ניסיונות", bid.slice(0, 4), MAX_ATTEMPTS - newAttempts));
         }
 
         // Clear PIN
@@ -171,7 +172,7 @@ export const PINPad: React.FC<PINPadProps> = ({
       }
     } catch (err) {
       console.error('❌ PIN verification error:', err);
-      setError('שגיאת תקשורת. נסה שוב.');
+      setError(tr("שגיאת תקשורת. נסה שוב."));
       onError?.('Network error');
     } finally {
       setIsVerifying(false);
@@ -238,9 +239,9 @@ export const PINPad: React.FC<PINPadProps> = ({
         <div className="inline-flex items-center justify-center w-12 h-12 bg-orange-50 border border-orange-200 rounded-2xl mb-2">
           <Lock className="w-6 h-6 text-orange-500" />
         </div>
-        <h3 className="text-xl font-bold text-slate-900 mb-1">הזן PIN</h3>
+        <h3 className="text-xl font-bold text-slate-900 mb-1">{tr("הזן PIN")}</h3>
         <p className="text-slate-500 text-xs">
-          {isVerifying ? 'מאמת...' : 'הזן 4 ספרות'}
+          {isVerifying ? tr("מאמת...") : tr("הזן 4 ספרות")}
         </p>
       </motion.div>
 
@@ -289,7 +290,7 @@ export const PINPad: React.FC<PINPadProps> = ({
               className="flex items-center gap-1.5 bg-red-50 border border-red-200 text-red-600 px-3 py-1 rounded-lg"
             >
               <AlertCircle size={14} />
-              <span className="text-xs font-medium">{error}</span>
+              <span className="text-xs font-medium">{tr(error)}</span>
             </motion.div>
           )}
         </AnimatePresence>
@@ -383,7 +384,7 @@ export const PINPad: React.FC<PINPadProps> = ({
                   "
               >
                 <span className="text-2xl font-bold text-slate-900 group-hover:text-orange-600 transition-colors">
-                  {item}
+                  {tr(item)}
                 </span>
               </motion.button>
             );
@@ -408,7 +409,7 @@ export const PINPad: React.FC<PINPadProps> = ({
             "
         >
           <Camera size={16} />
-          חזור לזיהוי פנים
+          {tr("חזור לזיהוי פנים")}
         </motion.button>
       )}
 
@@ -424,8 +425,8 @@ export const PINPad: React.FC<PINPadProps> = ({
           >
             <div className="text-center">
               <Key className="w-16 h-16 text-red-400 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-slate-900 mb-2">מערכת נעולה</h3>
-              <p className="text-slate-500 text-sm">נסה שוב בעוד 5 דקות</p>
+              <h3 className="text-xl font-bold text-slate-900 mb-2">{tr("מערכת נעולה")}</h3>
+              <p className="text-slate-500 text-sm">{tr("נסה שוב בעוד 5 דקות")}</p>
             </div>
           </motion.div>
         )}

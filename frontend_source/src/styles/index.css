@@ -299,3 +299,7 @@ body {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+
+/* i18n: the UI is designed RTL-first, where .text-right means "start".
+   In LTR (English) align those blocks to the start (left) instead. */
+html[dir="ltr"] .text-right { text-align: left; }

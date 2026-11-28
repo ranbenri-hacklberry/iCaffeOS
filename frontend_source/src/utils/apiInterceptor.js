@@ -18,7 +18,8 @@ export function setupApiInterceptor() {
         }
 
         // Only intercept requests to our backend (exclude external domains)
-        const isBackendRequest = url.includes('/api/') || url.includes('/edge-node/') || url.includes('/maya/');
+        // /api/menu-import is a separate local service (same-origin proxy), not the POS backend: never rewrite or gate it
+        const isBackendRequest = !url.startsWith('/api/menu-import') && (url.includes('/api/') || url.includes('/edge-node/') || url.includes('/maya/'));
 
         if (isBackendRequest) {
             const isRemote = isUsingRemoteEndpoint();

@@ -1,12 +1,15 @@
 import { useCallback, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useOnboardingStore } from '@/pages/onboarding/store/useOnboardingStore';
 import { useTheme } from '@/context/ThemeContext';
 import { useDropzone } from 'react-dropzone';
 import { FileSpreadsheet, CheckCircle, AlertTriangle, ArrowRight, Sparkles } from 'lucide-react';
 import * as XLSX from 'xlsx';
+import { tr, trJsx } from '@/lib/i18n/tr';
 
 const MenuDataImporter = () => {
     const { processExcelData, setStep, items } = useOnboardingStore();
+    const navigate = useNavigate();
     const { isDarkMode } = useTheme();
 
     const initialUploadState = items.length > 0 ? 'exists' : 'idle';
@@ -113,20 +116,25 @@ const MenuDataImporter = () => {
                         Don't have the file ready? <button onClick={handleDownloadTemplate} className="text-emerald-400 underline hover:text-emerald-300 font-bold">Download our template</button>.
                     </p>
 
+                    <button type="button" onClick={() => navigate('/menu-import')} data-testid="onboarding-open-menu-import"
+                        className="px-4 py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-black shadow-md active:scale-95 transition-all">
+                        {tr("ייבוא תפריט מקובץ")} · {tr("המודל המקומי מתאים את העמודות")}
+                    </button>
+
                     <div className={`p-4 rounded-2xl border flex items-center gap-4 text-right transform transition-all hover:scale-[1.02]
                         ${isDarkMode ? 'bg-indigo-500/10 border-indigo-500/30' : 'bg-indigo-50 border-indigo-200'}`}>
                         <div className="w-12 h-12 rounded-xl bg-indigo-500 flex items-center justify-center text-white shrink-0 shadow-lg shadow-indigo-500/20">
                             <Sparkles size={24} />
                         </div>
                         <div className="flex-1">
-                            <p className="text-sm font-bold text-slate-700 dark:text-slate-200">צריך עזרה בסידור הנתונים?</p>
-                            <p className="text-xs text-slate-500">העתק את הפרומפט לעוזר ה-AI לסידור אוטומטי של התפריט</p>
+                            <p className="text-sm font-bold text-slate-700 dark:text-slate-200">{tr("צריך עזרה בסידור הנתונים?")}</p>
+                            <p className="text-xs text-slate-500">{tr("העתק את הפרומפט לעוזר ה-AI לסידור אוטומטי של התפריט")}</p>
                         </div>
                         <button
                             onClick={copyPrompt}
                             className="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-black rounded-lg transition-colors shadow-md active:scale-95"
                         >
-                            העתק פרומפט
+                            {tr("העתק פרומפט")}
                         </button>
                     </div>
                 </div>
@@ -182,13 +190,13 @@ const MenuDataImporter = () => {
                         <div className="p-4 rounded-full bg-emerald-500/10 text-emerald-500 mx-auto w-fit">
                             <FileSpreadsheet size={40} />
                         </div>
-                        <h3 className="text-xl font-bold text-emerald-400">תפריט קיים נמצא</h3>
-                        <p className="text-slate-400">מצאנו את התפריט שהעלית קודם ({items.length} פריטים).</p>
+                        <h3 className="text-xl font-bold text-emerald-400">{tr("תפריט קיים נמצא")}</h3>
+                        <p className="text-slate-400">{trJsx("מצאנו את התפריט שהעלית קודם ({0} פריטים).", items.length)}</p>
                         <button
                             onClick={() => setUploadState('idle')}
                             className="text-xs text-indigo-400 underline hover:text-indigo-300"
                         >
-                            העלה קובץ חדש במקום
+                            {tr("העלה קובץ חדש במקום")}
                         </button>
                     </div>
                 )}
@@ -207,7 +215,7 @@ const MenuDataImporter = () => {
                     onClick={() => setStep(3)}
                     className="flex items-center gap-2 px-10 py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-lg rounded-2xl shadow-xl shadow-emerald-500/20 transition-all animate-in slide-in-from-bottom-4 active:scale-95"
                 >
-                    המשך לבדיקת פריטים
+                    {tr("המשך לבדיקת פריטים")}
                     <ArrowRight size={18} />
                 </button>
             )}

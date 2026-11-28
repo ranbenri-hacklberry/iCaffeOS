@@ -19,6 +19,7 @@ import {
   Star,
   TrendingUp
 } from 'lucide-react';
+import { tr } from '@/lib/i18n/tr';
 
 interface Employee {
   id: string;
@@ -36,25 +37,25 @@ interface ClockInModalInlineProps {
 const ROLES = [
   {
     id: 'Cashier',
-    label: 'קופאי',
+    label: tr("קופאי"),
     icon: Banknote,
     gradient: 'from-cyan-500 to-blue-500',
   },
   {
     id: 'Kitchen',
-    label: 'מטבח',
+    label: tr("מטבח"),
     icon: Utensils,
     gradient: 'from-orange-500 to-red-500',
   },
   {
     id: 'Barista',
-    label: 'בריסטה',
+    label: tr("בריסטה"),
     icon: Coffee,
     gradient: 'from-purple-500 to-pink-500',
   },
   {
     id: 'Checker',
-    label: 'צ׳קר',
+    label: tr("צ׳קר"),
     icon: ClipboardCheck,
     gradient: 'from-green-500 to-emerald-500',
   }
@@ -140,7 +141,7 @@ export const ClockInModalInline: React.FC<ClockInModalInlineProps> = ({
     return (
       <div className="flex flex-col items-center justify-center py-8">
         <Loader2 className="w-8 h-8 text-cyan-400 animate-spin mb-2" />
-        <p className="text-white/60 text-sm">טוען...</p>
+        <p className="text-white/60 text-sm">{tr("טוען...")}</p>
       </div>
     );
   }
@@ -153,7 +154,7 @@ export const ClockInModalInline: React.FC<ClockInModalInlineProps> = ({
           transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
           className="w-12 h-12 border-4 border-cyan-400/30 border-t-cyan-400 rounded-full mb-3"
         />
-        <p className="text-white font-medium">נרשם למשמרת...</p>
+        <p className="text-white font-medium">{tr("נרשם למשמרת...")}</p>
         <p className="text-white/60 text-sm">
           {ROLES.find(r => r.id === selectedRole)?.label}
         </p>
@@ -166,9 +167,9 @@ export const ClockInModalInline: React.FC<ClockInModalInlineProps> = ({
       {/* Compact Header */}
       <div className="text-center">
         <h3 className="text-base font-bold text-white mb-1">
-          שלום {employee.name}! 👋
+          {tr("שלום")}{" "}{employee.name}! 👋
         </h3>
-        <p className="text-xs text-white/60">בחר את התפקיד שלך למשמרת</p>
+        <p className="text-xs text-white/60">{tr("בחר את התפקיד שלך למשמרת")}</p>
       </div>
 
       {/* 2x2 Grid */}
@@ -202,7 +203,7 @@ export const ClockInModalInline: React.FC<ClockInModalInlineProps> = ({
               {isRecommended && (
                 <div className="absolute top-1 right-1 flex items-center gap-0.5 bg-gradient-to-r from-amber-500 to-orange-500 px-1.5 py-0.5 rounded-md">
                   <Star size={8} className="text-white fill-white" />
-                  <span className="text-[8px] font-bold text-white">מומלץ</span>
+                  <span className="text-[8px] font-bold text-white">{tr("מומלץ")}</span>
                 </div>
               )}
 
@@ -228,7 +229,7 @@ export const ClockInModalInline: React.FC<ClockInModalInlineProps> = ({
               {isRecommended && (
                 <div className="flex items-center justify-center gap-0.5 mt-1">
                   <TrendingUp size={8} className="text-white/30" />
-                  <span className="text-[9px] text-white/30">שימוש אחרון</span>
+                  <span className="text-[9px] text-white/30">{tr("שימוש אחרון")}</span>
                 </div>
               )}
             </motion.button>

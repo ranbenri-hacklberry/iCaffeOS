@@ -29,6 +29,7 @@ import ConnectPage from "./pages/login/ConnectPage";
 import MenuOrderingInterface from './pages/menu-ordering-interface';
 import KdsScreen from './pages/kds';
 import DataManagerInterface from './pages/data-manager-interface';
+import SocialPublishing from './pages/social';
 import SuperAdminDashboard from './pages/super-admin';
 import SuperAdminPortal from './pages/super-admin/SuperAdminPortal';
 import DatabaseExplorer from './pages/super-admin/DatabaseExplorer';
@@ -52,6 +53,7 @@ import IPadMenuEditor from './pages/ipad-menu-editor';
 import WizardLayout from './pages/onboarding/components/WizardLayout';
 import MenuReviewDashboard from './pages/onboarding/components/MenuReviewDashboard';
 import MobileMenuEditor from './pages/mobile-menu-editor';
+import MenuImportPage, { MenuImportSandbox } from './pages/menu-import';
 import IPadInventoryPage from './pages/ipad_inventory/IPadInventoryPage';
 import FaceScannerTest from './pages/FaceScannerTest';
 import EnrollFace from './pages/EnrollFace';
@@ -142,6 +144,7 @@ const ProtectedRoute = ({ children }) => {
     '/owner-settings',
     '/hotel',
     '/data-manager-interface',
+    '/social',
     '/dexie-admin',
     '/kiosk', // customer self-order kiosk (logged-in business device)
   ];
@@ -358,6 +361,14 @@ const AppRoutes = () => {
       {/* Admin Utility - Fix Super Admin */}
       <Route path="/admin-fix-superadmin" element={<AdminFixSuperAdmin />} />
 
+      <Route path="/social" element={
+        <ProtectedRoute>
+          <ErrorBoundary>
+            <SocialPublishing />
+          </ErrorBoundary>
+        </ProtectedRoute>
+      } />
+
       <Route path="/data-manager-interface" element={
         <ProtectedRoute>
           <ErrorBoundary>
@@ -395,6 +406,15 @@ const AppRoutes = () => {
           <WizardLayout />
         </ProtectedRoute>
       } />
+
+      <Route path="/menu-import" element={
+        <ProtectedRoute>
+          <ErrorBoundary>
+            <MenuImportPage />
+          </ErrorBoundary>
+        </ProtectedRoute>
+      } />
+      {import.meta.env.VITE_MENU_IMPORT_SANDBOX === '1' && <Route path="/menu-import-sandbox" element={<MenuImportSandbox />} />}
 
       <Route path="/menu-editor" element={
         <ProtectedRoute>

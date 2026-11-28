@@ -6,6 +6,7 @@ import LiteMenuGrid from '@/pages/lite/components/LiteMenuGrid';
 import LiteSmartCart from '@/pages/lite/components/LiteSmartCart';
 import LiteModifierModal from '@/pages/lite/components/LiteModifierModal';
 import LitePaymentModal from '@/pages/lite/components/LitePaymentModal';
+import { tr } from '@/lib/i18n/tr';
 
 const LiteOrdering = () => {
     const { menuItems, fetchMenu, cart, addToCart, removeFromCart, submitOrder, currentUser, logout } = useStore();
@@ -56,20 +57,20 @@ const LiteOrdering = () => {
         if (result.success) {
             // Optional: Customize success message if SMS was sent
             if (result.smsResult) {
-                alert(`הזמנה בוצעה בהצלחה! ${result.smsResult}`);
+                alert(tr("הזמנה בוצעה בהצלחה! {0}", result.smsResult));
             } else {
                 // Simple toast or just clear
             }
         } else {
-            alert('שגיאה ביצירת הזמנה: ' + result.error);
+            alert(tr("שגיאה ביצירת הזמנה: ") + result.error);
         }
     };
 
-    if (!currentUser) return <div className="h-screen flex items-center justify-center text-white bg-slate-900">נא להתחבר...</div>;
+    if (!currentUser) return <div className="h-screen flex items-center justify-center text-white bg-slate-900">{tr("נא להתחבר...")}</div>;
 
     return (
         <div className="flex flex-col h-screen bg-slate-900 overflow-hidden font-sans">
-            <LiteHeader title="קופה ראשית" />
+            <LiteHeader title={tr("קופה ראשית")} />
 
             <div className="flex-1 flex overflow-hidden">
                 {/* Right: Menu Grid (2/3) */}

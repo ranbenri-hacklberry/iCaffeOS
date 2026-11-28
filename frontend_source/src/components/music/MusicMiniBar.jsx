@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useMusic } from '@/context/MusicContext';
 import '@/styles/music.css';
+import { tr } from '@/lib/i18n/tr';
 
 /**
  * Mini music bar for KDS screen - compact player controls
@@ -40,7 +41,7 @@ const MusicMiniBar = ({ onExpandClick }) => {
         return (
             <div className="music-mini-bar justify-center py-2">
                 <Music className="w-4 h-4 text-white/30" />
-                <span className="text-white/30 text-sm">אין שיר מתנגן</span>
+                <span className="text-white/30 text-sm">{tr("אין שיר מתנגן")}</span>
             </div>
         );
     }

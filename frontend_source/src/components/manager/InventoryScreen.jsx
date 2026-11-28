@@ -7,6 +7,7 @@ import TripleCheckCard from '@/components/manager/TripleCheckCard';
 import { Search, Truck, Plus, X, ArrowRight, Package, ShoppingCart, Check, ChevronLeft, ChevronRight, Settings, PlusCircle, Save, AlertTriangle } from 'lucide-react';
 import ConfirmationModal from '@/components/ui/ConfirmationModal';
 import { logInventoryAction } from '@/lib/inventoryLog';
+import { tr, uiLocale, uiDir, trJsx } from '@/lib/i18n/tr';
 
 
 /**
@@ -53,7 +54,7 @@ const InventoryScreen = () => {
   const [newSupplierDays, setNewSupplierDays] = useState([]); // Array of integers 0-6 (Sun-Fri)
   const EMPTY_NEW_ITEM = {
     name: '',
-    base_unit: 'גרם',       
+    base_unit: tr("גרם"),       
     category: 'כללי',
     cost_per_unit: 0,
     weight_per_unit: 0,   
@@ -164,7 +165,7 @@ const InventoryScreen = () => {
         }).map(item => ({
           id: `prep-${item.id}`, // Virtual ID to distinguish
           name: item.name,
-          base_unit: (Array.isArray(item.prepared_items_inventory) ? item.prepared_items_inventory[0]?.unit : item.prepared_items_inventory?.unit) ?? 'יח׳',
+          base_unit: (Array.isArray(item.prepared_items_inventory) ? item.prepared_items_inventory[0]?.unit : item.prepared_items_inventory?.unit) ?? tr("יח׳"),
           current_stock: (Array.isArray(item.prepared_items_inventory) ? item.prepared_items_inventory[0]?.current_stock : item.prepared_items_inventory?.current_stock) ?? 0,
           supplier_id: 'uncategorized', // Or a new virtual 'prepared' group
           category: item.category,
@@ -222,7 +223,7 @@ const InventoryScreen = () => {
         .map(order => ({
           id: order.id,
           created_at: order.created_at,
-          supplier_name: order.supplier_name || 'ספק כללי',
+          supplier_name: order.supplier_name || tr("ספק כללי"),
           items: order.items || []
         }));
       setSentOrders(formatted);
@@ -376,7 +377,7 @@ const InventoryScreen = () => {
       } : i));
     } catch (error) {
       console.error('Error updating stock:', error);
-      alert('שגיאה בעדכון המלאי: ' + error.message);
+      alert(tr("שגיאה בעדכון המלאי: ") + error.message);
     }
   };
 
@@ -398,19 +399,19 @@ const InventoryScreen = () => {
       if (orderError) throw orderError;
 
       // 3. Generate Message Text
-      const orderText = `*הזמנה חדשה - ${currentUser.business_name || 'שפת מדבר'}*\n` +
-        `ספק: ${group.supplierName}\n` +
-        `תאריך: ${new Date().toLocaleDateString('he-IL')}\n` +
+      const orderText = tr("*הזמנה חדשה - {0}*\n", currentUser.business_name || 'שפת מדבר') +
+        tr("ספק: {0}\n", group.supplierName) +
+        tr("תאריך: {0}\n", new Date().toLocaleDateString(uiLocale())) +
         `----------------\n` +
         group.items.map(i => {
           // Rule: If item has weight per unit > 1 (e.g. 1kg bag), show as 'units' but calculate in base unit
           const invItem = items.find(inv => inv.id === i.itemId);
           const isPackage = invItem && invItem.weight_per_unit > 1;
-          const displayUnit = isPackage || i.unit === 'גרם' || i.unit === 'מ״ל' ? 'יחידות' : i.unit;
+          const displayUnit = isPackage || i.unit === 'גרם' || i.unit === 'מ״ל' ? tr("יחידות") : i.unit;
 
           return `- ${i.itemName}: ${i.qty} ${displayUnit}`;
         }).join('\n') +
-        `\n----------------\nתודה!`;
+        tr("\n----------------\nתודה!");
 
       // 4. Open Success Modal (to allow manual copy with user gesture)
       setSuccessData({
@@ -436,7 +437,7 @@ const InventoryScreen = () => {
       // We will leave error alert for safety, or log it. 
       // Let's use a console error and maybe a minimal inline error if we had one.
       // For now, I'll keep the alert ONLY on error because silent failure is worse.
-      alert('תקלה ביצירת ההזמנה. אנא נסה שוב.');
+      alert(tr("תקלה ביצירת ההזמנה. אנא נסה שוב."));
     } finally {
       setLoading(false);
     }
@@ -469,9 +470,9 @@ const InventoryScreen = () => {
         console.error('RPC Error:', error);
         // If RPC fails (e.g. doesn't exist), show specific alert
         if (error.message.includes('function') && error.message.includes('does not exist')) {
-          alert('שגיאה: פונקציית העדכון חסרה.\nאנא הרץ את הקובץ CREATE_INVENTORY_UPDATE_RPC.sql ב-Supabase.');
+          alert(tr("שגיאה: פונקציית העדכון חסרה.\nאנא הרץ את הקובץ CREATE_INVENTORY_UPDATE_RPC.sql ב-Supabase."));
         } else {
-          alert('שגיאה בשמירת הנתונים: ' + error.message);
+          alert(tr("שגיאה בשמירת הנתונים: ") + error.message);
         }
         setLoading(false);
         return;
@@ -496,10 +497,10 @@ const InventoryScreen = () => {
       // Show success message
       setConfirmModal({
         isOpen: true,
-        title: 'הצלחה!',
-        message: 'פרטי הפריט עודכנו בהצלחה',
+        title: tr("הצלחה!"),
+        message: tr("פרטי הפריט עודכנו בהצלחה"),
         variant: 'success',
-        confirmText: 'אישור',
+        confirmText: tr("אישור"),
         onConfirm: () => setConfirmModal(prev => ({ ...prev, isOpen: false }))
       });
 
@@ -507,10 +508,10 @@ const InventoryScreen = () => {
       console.error('Error updating item:', err);
       setConfirmModal({
         isOpen: true,
-        title: 'שגיאה',
-        message: 'לא הצלחנו לעדכן את פרטי הפריט. אנא נסה שוב.',
+        title: tr("שגיאה"),
+        message: tr("לא הצלחנו לעדכן את פרטי הפריט. אנא נסה שוב."),
         variant: 'danger',
-        confirmText: 'אישור',
+        confirmText: tr("אישור"),
         onConfirm: () => setConfirmModal(prev => ({ ...prev, isOpen: false }))
       });
     } finally {
@@ -534,15 +535,15 @@ const InventoryScreen = () => {
       // Show success message
       setConfirmModal({
         isOpen: true,
-        title: 'הפריט נמחק',
-        message: 'הפריט הוסר מהמלאי לצמיתות.',
+        title: tr("הפריט נמחק"),
+        message: tr("הפריט הוסר מהמלאי לצמיתות."),
         variant: 'success',
-        confirmText: 'סגור',
+        confirmText: tr("סגור"),
         onConfirm: () => setConfirmModal(prev => ({ ...prev, isOpen: false }))
       });
     } catch (err) {
       console.error('Error deleting item:', err);
-      alert('שגיאה במחיקת הפריט');
+      alert(tr("שגיאה במחיקת הפריט"));
     } finally {
       setLoading(false);
     }
@@ -560,7 +561,7 @@ const InventoryScreen = () => {
       }, 1500);
     } catch (err) {
       console.error(err);
-      prompt("העתק את ההודעה:", successData.text);
+      prompt(tr("העתק את ההודעה:"), successData.text);
       setSuccessData(null);
       setActiveTab('sent_orders');
     }
@@ -569,10 +570,10 @@ const InventoryScreen = () => {
   const markOrderReceived = (orderId) => {
     setConfirmModal({
       isOpen: true,
-      title: 'אישור קבלת סחורה',
-      message: 'האם אתה בטוח שכל הסחורה בהזמנה זו התקבלה? הפעולה תעדכן את סטטוס ההזמנה.',
+      title: tr("אישור קבלת סחורה"),
+      message: tr("האם אתה בטוח שכל הסחורה בהזמנה זו התקבלה? הפעולה תעדכן את סטטוס ההזמנה."),
       variant: 'success',
-      confirmText: 'אשר קבלה',
+      confirmText: tr("אשר קבלה"),
       onConfirm: () => executeMarkOrderReceived(orderId)
     });
   };
@@ -589,7 +590,7 @@ const InventoryScreen = () => {
       await fetchData();
     } catch (err) {
       console.error('Error receiving order:', err);
-      alert('שגיאה בעדכון ההזמנה');
+      alert(tr("שגיאה בעדכון ההזמנה"));
     }
   };
 
@@ -598,7 +599,7 @@ const InventoryScreen = () => {
     if (!ocrData?.items) return;
 
     const sessionItems = ocrData.items.map(ocrItem => {
-      const name = ocrItem.name || ocrItem.description || 'פריט ללא שם';
+      const name = ocrItem.name || ocrItem.description || tr("פריט ללא שם");
       const invoicedQty = ocrItem.quantity || ocrItem.amount || 0;
       const unitPrice = ocrItem.price || ocrItem.cost_per_unit || 0;
 
@@ -722,13 +723,13 @@ const InventoryScreen = () => {
         // --- LOGGING END ---
 
         await fetchData();
-        alert(`✅ קבלה אושרה! ${data.items_processed} פריטים עודכנו`);
+        alert(tr("✅ קבלה אושרה! {0} פריטים עודכנו", data.items_processed));
       } else {
         throw new Error(data?.error || 'Unknown error');
       }
     } catch (err) {
       console.error('Error confirming receipt:', err);
-      alert('שגיאה באישור הקבלה: ' + err.message);
+      alert(tr("שגיאה באישור הקבלה: ") + err.message);
     } finally {
       setIsConfirmingReceipt(false);
     }
@@ -737,7 +738,7 @@ const InventoryScreen = () => {
   // 🆕 Initialize Receiving Session from Order (NO INVOICE)
   const initializeReceivingFromOrder = useCallback((order) => {
     if (!order?.items || order.items.length === 0) {
-      alert('אין פריטים בהזמנה');
+      alert(tr("אין פריטים בהזמנה"));
       return;
     }
 
@@ -834,7 +835,7 @@ const InventoryScreen = () => {
 
   const activeSupplierName = useMemo(() => {
     if (!selectedSupplier) return '';
-    if (selectedSupplier === 'uncategorized') return 'כללי / ללא ספק';
+    if (selectedSupplier === 'uncategorized') return tr("כללי / ללא ספק");
     const s = suppliers.find(s => s.id === selectedSupplier);
     return s ? s.name : '';
   }, [selectedSupplier, suppliers]);
@@ -852,7 +853,7 @@ const InventoryScreen = () => {
       setNewSupplierName('');
       setNewSupplierDays([]);
       fetchData();
-    } catch (e) { console.error(e); alert('שגיאה ביצירת ספק'); }
+    } catch (e) { console.error(e); alert(tr("שגיאה ביצירת ספק")); }
   };
 
   const handleAddItem = async () => {
@@ -905,13 +906,13 @@ const InventoryScreen = () => {
 
       if (error) {
         console.error('Error inserting new item:', error);
-        alert('שגיאה ביצירת פריט: ' + error.message);
+        alert(tr("שגיאה ביצירת פריט: ") + error.message);
       } else {
         setShowItemModal(false);
         setNewItemData(EMPTY_NEW_ITEM);
         fetchData();
       }
-    } catch (e) { console.error(e); alert('שגיאה ביצירת פריט'); }
+    } catch (e) { console.error(e); alert(tr("שגיאה ביצירת פריט")); }
   };
 
 
@@ -924,7 +925,7 @@ const InventoryScreen = () => {
   const DAYS = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
 
   return (
-    <div className="h-full flex flex-col bg-gray-50 font-heebo pt-4" dir="rtl">
+    <div className="h-full flex flex-col bg-gray-50 font-heebo pt-4" dir={uiDir()}>
 
       {/* --- HEADER (Light, Blue Buttons, Centered Tabs) --- */}
       <div className="bg-white shrink-0 z-20 shadow-sm border-b border-gray-100 mt-0 pb-2">
@@ -936,14 +937,14 @@ const InventoryScreen = () => {
           {/* Centered Tabs - Match SalesDashboard Style */}
           <div className="absolute left-1/2 -translate-x-1/2 flex bg-gray-100 p-1 rounded-xl w-full max-w-sm">
             <button onClick={() => setActiveTab('counts')} className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === 'counts' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
-              ספירה
+              {tr("ספירה")}
             </button>
             <button onClick={() => setActiveTab('cart')} className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === 'cart' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
-              עגלה
+              {tr("עגלה")}
               {Object.keys(draftOrders).length > 0 && <span className={`text-[10px] px-1.5 rounded-full ${activeTab === 'cart' ? 'bg-blue-100 text-blue-600' : 'bg-gray-300 text-gray-600'}`}>{Object.keys(draftOrders).length}</span>}
             </button>
             <button onClick={() => setActiveTab('sent_orders')} className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === 'sent_orders' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
-              נשלחו
+              {tr("נשלחו")}
             </button>
           </div>
 
@@ -965,7 +966,7 @@ const InventoryScreen = () => {
               className="bg-blue-600 text-white rounded-xl px-4 py-2 font-bold shadow-md shadow-blue-200 hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
               <PlusCircle size={20} />
-              <span>ספק חדש</span>
+              <span>{tr("ספק חדש")}</span>
             </button>
           </div>
         )}
@@ -975,11 +976,11 @@ const InventoryScreen = () => {
           <div className="px-4 py-2 flex items-center justify-between max-w-4xl mx-auto w-full">
             <button onClick={goBackToSuppliers} className="flex items-center gap-2 text-blue-600 font-bold hover:text-blue-800 transition-colors">
               <ChevronRight size={20} />
-              <span>{activeSupplierName}</span>
+              <span>{tr(activeSupplierName)}</span>
             </button>
             <button onClick={() => setShowItemModal(true)} className="bg-blue-600 text-white rounded-xl px-4 py-2 font-bold shadow-md shadow-blue-200 hover:bg-blue-700 transition-colors flex items-center gap-2">
               <PlusCircle size={20} />
-              <span>פריט חדש</span>
+              <span>{tr("פריט חדש")}</span>
             </button>
           </div>
         )}
@@ -1005,12 +1006,12 @@ const InventoryScreen = () => {
                   {supplierGroups.length === 0 && !loading ? (
                     <div className="flex flex-col items-center justify-center py-20 text-gray-400">
                       <Truck size={48} className="mb-4 opacity-20" />
-                      <p className="font-bold">לא נמצאו ספקים</p>
+                      <p className="font-bold">{tr("לא נמצאו ספקים")}</p>
                       <button
                         onClick={() => setShowSupplierModal(true)}
                         className="mt-4 text-blue-600 font-bold hover:underline"
                       >
-                        הוסף ספק חדש
+                        {tr("הוסף ספק חדש")}
                       </button>
                     </div>
                   ) : supplierGroups.map(group => (
@@ -1024,7 +1025,7 @@ const InventoryScreen = () => {
                         <Truck size={24} className="opacity-80" />
                         {group.isToday && (
                           <div className="absolute top-0 right-0 bg-green-500 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-bl-lg shadow-sm">
-                            היום
+                            {tr("היום")}
                           </div>
                         )}
                       </div>
@@ -1032,11 +1033,11 @@ const InventoryScreen = () => {
                       {/* Content Section */}
                       <div className="flex-1 flex flex-col justify-center min-w-0 h-full py-1">
                         <h3 className="font-bold text-gray-800 text-base leading-tight truncate mb-1 group-hover:text-blue-700 transition-colors">
-                          {group.supplier.name}
+                          {tr(group.supplier.name)}
                         </h3>
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-medium text-slate-500 bg-gray-50 px-2 py-0.5 rounded-md border border-gray-100">
-                            {group.count} פריטים
+                            {group.count}{" "}{tr("פריטים")}
                           </span>
                         </div>
                       </div>
@@ -1072,7 +1073,7 @@ const InventoryScreen = () => {
                           ? 'bg-blue-600 text-white shadow-lg'
                           : 'bg-white text-gray-400 border border-gray-100 hover:border-gray-300'}`}
                     >
-                      {cat}
+                      {tr(cat)}
                     </button>
                   ))}
                 </div>
@@ -1081,8 +1082,8 @@ const InventoryScreen = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 pb-20 max-w-7xl mx-auto">
                     {itemsForSelectedSupplier.length === 0 ? (
                       <div className="col-span-full text-center py-20 text-gray-400">
-                        <p>לא נמצאו פריטים עבור ספק זה</p>
-                        <button onClick={() => setShowItemModal(true)} className="mt-4 text-blue-600 font-bold hover:underline">הוסף פריט ראשון</button>
+                        <p>{tr("לא נמצאו פריטים עבור ספק זה")}</p>
+                        <button onClick={() => setShowItemModal(true)} className="mt-4 text-blue-600 font-bold hover:underline">{tr("הוסף פריט ראשון")}</button>
                       </div>
                     ) : (
                       itemsForSelectedSupplier.map(item => (
@@ -1111,8 +1112,8 @@ const InventoryScreen = () => {
                 {Object.keys(draftOrders).length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-64 text-gray-400">
                     <ShoppingCart size={48} className="mb-4 text-gray-200" />
-                    <h3 className="text-lg font-bold text-gray-500">העגלה ריקה</h3>
-                    <p className="text-sm">עבור ללשונית "ספירה" והוסף פריטים להזמנה</p>
+                    <h3 className="text-lg font-bold text-gray-500">{tr("העגלה ריקה")}</h3>
+                    <p className="text-sm">{tr("עבור ללשונית \"ספירה\" והוסף פריטים להזמנה")}</p>
                   </div>
                 ) : (
                   (() => {
@@ -1128,20 +1129,20 @@ const InventoryScreen = () => {
                       <div className="bg-gray-50 px-4 py-3 border-b border-gray-100 flex justify-between items-center">
                         <h3 className="font-black text-gray-800 flex items-center gap-2">
                           <Truck size={18} className="text-blue-500" />
-                          {group.supplierName}
+                          {tr(group.supplierName)}
                         </h3>
                         <span className="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-0.5 rounded-full">
-                          {group.items.length} פריטים
+                          {group.items.length}{" "}{tr("פריטים")}
                         </span>
                       </div>
                       <div className="p-4">
                         <div className="space-y-3 mb-4">
                           {group.items.map((item, idx) => (
                             <div key={idx} className="flex justify-between items-center text-sm border-b border-dashed border-gray-100 pb-2 last:border-0">
-                              <span className="text-gray-800 font-medium">{item.itemName}</span>
+                              <span className="text-gray-800 font-medium">{tr(item.itemName)}</span>
                               <div className="flex items-center gap-3">
                                 <span className="font-mono bg-gray-100 px-2 rounded text-gray-600">
-                                  {item.qty} {item.unit === 'גרם' ? 'יחידות' : item.unit}
+                                  {item.qty} {item.unit === 'גרם' ? tr("יחידות") : item.unit}
                                 </span>
                                 <button onClick={() => handleOrderChange(item.itemId, 0)} className="text-red-400 hover:text-red-600">
                                   <X size={14} />
@@ -1154,7 +1155,7 @@ const InventoryScreen = () => {
                           onClick={() => handleFinishOrder(group)}
                           className="w-full py-3 bg-slate-900 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-slate-800 active:scale-[0.98]"
                         >
-                          <Check size={18} /> סיום הזמנה ויצירת הודעה
+                          <Check size={18} />{" "}{tr("סיום הזמנה ויצירת הודעה")}
                         </button>
                       </div>
                     </div>
@@ -1178,11 +1179,11 @@ const InventoryScreen = () => {
                         className="flex items-center gap-2 text-slate-500 font-bold hover:text-slate-800 transition-colors"
                       >
                         <ArrowRight size={20} />
-                        <span>חזור להזמנות</span>
+                        <span>{tr("חזור להזמנות")}</span>
                       </button>
                       <div className="text-right">
-                        <h3 className="font-black text-slate-800">{receivingSession.supplierName}</h3>
-                        <p className="text-[10px] text-slate-400 font-bold">קבלה ללא חשבונית • וודא כמויות בפועל</p>
+                        <h3 className="font-black text-slate-800">{tr(receivingSession.supplierName)}</h3>
+                        <p className="text-[10px] text-slate-400 font-bold">{tr("קבלה ללא חשבונית • וודא כמויות בפועל")}</p>
                       </div>
                     </div>
 
@@ -1214,7 +1215,7 @@ const InventoryScreen = () => {
                         ) : (
                           <>
                             <Check size={24} strokeWidth={3} />
-                            <span>סיימתי, קלוט סחורה למלאי</span>
+                            <span>{tr("סיימתי, קלוט סחורה למלאי")}</span>
                           </>
                         )}
                       </button>
@@ -1223,8 +1224,8 @@ const InventoryScreen = () => {
                 ) : sentOrders.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-64 text-gray-400">
                     <Truck size={48} className="mb-4 text-gray-200" />
-                    <h3 className="text-lg font-bold text-gray-500">אין הזמנות פתוחות</h3>
-                    <p className="text-sm">הזמנות שנשלחו לספק וטרם התקבלו יופיעו כאן</p>
+                    <h3 className="text-lg font-bold text-gray-500">{tr("אין הזמנות פתוחות")}</h3>
+                    <p className="text-sm">{tr("הזמנות שנשלחו לספק וטרם התקבלו יופיעו כאן")}</p>
                   </div>
                 ) : (
                   sentOrders.map(order => (
@@ -1232,16 +1233,16 @@ const InventoryScreen = () => {
                       <div className="bg-amber-50 px-4 py-3 border-b border-amber-100 flex justify-between items-center">
                         <div>
                           <h3 className="font-black text-gray-800 text-sm">{order.supplier_name}</h3>
-                          <span className="text-xs text-gray-500">{new Date(order.created_at).toLocaleDateString('he-IL')}</span>
+                          <span className="text-xs text-gray-500">{new Date(order.created_at).toLocaleDateString(uiLocale())}</span>
                         </div>
-                        <span className="bg-amber-100 text-amber-700 text-[10px] font-black px-2 py-1 rounded-lg">נשלח • ממתין</span>
+                        <span className="bg-amber-100 text-amber-700 text-[10px] font-black px-2 py-1 rounded-lg">{tr("נשלח • ממתין")}</span>
                       </div>
                       <div className="p-4">
                         <ul className="space-y-2 mb-4">
                           {order.items.map((it, idx) => (
                             <li key={idx} className="text-sm flex justify-between text-gray-700 border-b border-gray-50 pb-1 last:border-0">
                               <span className="font-medium">{it.name}</span>
-                              <span className="font-black text-slate-800">{it.qty} {it.unit}</span>
+                              <span className="font-black text-slate-800">{it.qty} {tr(it.unit)}</span>
                             </li>
                           ))}
                         </ul>
@@ -1251,7 +1252,7 @@ const InventoryScreen = () => {
                           className="w-full py-3 bg-blue-600 text-white rounded-xl font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-100 hover:bg-blue-700 active:scale-95 transition-all"
                         >
                           <Package size={18} />
-                          קבלת סחורה
+                          {tr("קבלת סחורה")}
                         </button>
                       </div>
                     </div>
@@ -1270,15 +1271,15 @@ const InventoryScreen = () => {
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => setShowSupplierModal(false)} className="fixed inset-0 bg-black z-40" />
             <motion.div initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', damping: 25, stiffness: 200 }} className="fixed bottom-0 left-0 right-0 bg-white z-50 rounded-t-3xl shadow-2xl p-6 min-h-[50vh]">
               <div className="w-12 h-1 bg-gray-200 rounded-full mx-auto mb-6" />
-              <h3 className="text-xl font-black text-slate-800 mb-6">הוספת ספק חדש</h3>
+              <h3 className="text-xl font-black text-slate-800 mb-6">{tr("הוספת ספק חדש")}</h3>
               <div className="space-y-6 max-w-lg mx-auto">
                 <div>
-                  <label className="text-sm font-bold text-slate-500 mb-1 block">שם הספק</label>
-                  <input type="text" value={newSupplierName} onChange={e => setNewSupplierName(e.target.value)} className="w-full p-4 bg-gray-50 rounded-xl border border-gray-200 focus:border-blue-500 outline-none font-bold text-lg" placeholder="שם העסק..." />
+                  <label className="text-sm font-bold text-slate-500 mb-1 block">{tr("שם הספק")}</label>
+                  <input type="text" value={newSupplierName} onChange={e => setNewSupplierName(e.target.value)} className="w-full p-4 bg-gray-50 rounded-xl border border-gray-200 focus:border-blue-500 outline-none font-bold text-lg" placeholder={tr("שם העסק...")} />
                 </div>
 
                 <div>
-                  <label className="text-sm font-bold text-slate-500 mb-2 block">ימי חלוקה קבועים</label>
+                  <label className="text-sm font-bold text-slate-500 mb-2 block">{tr("ימי חלוקה קבועים")}</label>
                   <div className="flex justify-between gap-2">
                     {DAYS.map((day, idx) => {
                       const isSelected = newSupplierDays.includes(idx);
@@ -1288,15 +1289,15 @@ const InventoryScreen = () => {
                           onClick={() => toggleDay(idx)}
                           className={`flex-1 aspect-square rounded-xl font-black text-lg transition-all flex items-center justify-center border-2 ${isSelected ? 'bg-blue-600 border-blue-600 text-white shadow-lg shadow-blue-200' : 'bg-white border-gray-100 text-gray-400 hover:border-blue-200'}`}
                         >
-                          {day}
+                          {tr(day)}
                         </button>
                       );
                     })}
                   </div>
-                  <p className="text-xs text-gray-400 mt-2 text-center">מסייע בסידור ימי ההזמנה</p>
+                  <p className="text-xs text-gray-400 mt-2 text-center">{tr("מסייע בסידור ימי ההזמנה")}</p>
                 </div>
 
-                <button onClick={handleAddSupplier} className="w-full py-4 bg-slate-900 text-white rounded-xl font-bold text-lg mt-4 hover:bg-slate-800 shadow-xl">שמור והוסף ספק</button>
+                <button onClick={handleAddSupplier} className="w-full py-4 bg-slate-900 text-white rounded-xl font-bold text-lg mt-4 hover:bg-slate-800 shadow-xl">{tr("שמור והוסף ספק")}</button>
               </div>
             </motion.div>
           </>
@@ -1320,8 +1321,8 @@ const InventoryScreen = () => {
                 </button>
 
                 <div className="w-12 h-1 bg-gray-200 rounded-full mx-auto mb-4" />
-                <h3 className="text-2xl font-black text-slate-800 text-center">הוספת פריט חדש</h3>
-                <p className="text-sm text-gray-400 text-center font-bold mt-1">{activeSupplierName || 'ללא ספק משויך'}</p>
+                <h3 className="text-2xl font-black text-slate-800 text-center">{tr("הוספת פריט חדש")}</h3>
+                <p className="text-sm text-gray-400 text-center font-bold mt-1">{activeSupplierName || tr("ללא ספק משויך")}</p>
               </div>
 
               {/* Scrollable Form Content */}
@@ -1330,13 +1331,13 @@ const InventoryScreen = () => {
                 {/* ── CORE DETAILS & CATALOG Datalist ─────────────── */}
                 <datalist id="catalog-list">
                   {globalCatalog.map(c => (
-                    <option key={c.id} value={c.name}>{c.category}</option>
+                    <option key={c.id} value={c.name}>{tr(c.category)}</option>
                   ))}
                 </datalist>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="col-span-2">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">שם הפריט (בחר מהקטלוג או הקלד)</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">{tr("שם הפריט (בחר מהקטלוג או הקלד)")}</label>
                     <input 
                       type="text" 
                       list="catalog-list"
@@ -1359,97 +1360,97 @@ const InventoryScreen = () => {
                         }
 
                       }} 
-                      placeholder="חפש בקטלוג הגלובלי..."
+                      placeholder={tr("חפש בקטלוג הגלובלי...")}
                       className="w-full h-10 px-4 bg-slate-50 border border-slate-200 rounded-xl font-black text-slate-700 focus:outline-none focus:border-blue-400 text-sm" 
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">יצרן / מותג מקומי</label>
-                    <input type="text" placeholder="למשל: אסם, קנור..." value={newItemData.manufacturer_name || ''} onChange={e => setNewItemData({ ...newItemData, manufacturer_name: e.target.value })} className="w-full h-10 px-4 bg-slate-50 border border-slate-200 rounded-xl font-black text-slate-700 focus:outline-none focus:border-blue-400 text-sm" />
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">{tr("יצרן / מותג מקומי")}</label>
+                    <input type="text" placeholder={tr("למשל: אסם, קנור...")} value={newItemData.manufacturer_name || ''} onChange={e => setNewItemData({ ...newItemData, manufacturer_name: e.target.value })} className="w-full h-10 px-4 bg-slate-50 border border-slate-200 rounded-xl font-black text-slate-700 focus:outline-none focus:border-blue-400 text-sm" />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">ספק נבחר</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">{tr("ספק נבחר")}</label>
                     <select 
                       value={newItemData.supplier_id || (selectedSupplier === 'uncategorized' ? '' : selectedSupplier)}
                       onChange={e => setNewItemData({ ...newItemData, supplier_id: e.target.value })}
                       className="w-full h-10 px-4 bg-slate-50 border border-slate-200 rounded-xl font-black text-slate-700 focus:outline-none focus:border-blue-400 text-sm appearance-none"
                     >
-                      <option value="">ללא ספק משויך</option>
+                      <option value="">{tr("ללא ספק משויך")}</option>
                       {suppliers.map(s => (
                         <option key={s.id} value={s.id}>{s.name}</option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">יחידת בסיס</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">{tr("יחידת בסיס")}</label>
                     <select value={newItemData.base_unit} onChange={e => setNewItemData({ ...newItemData, base_unit: e.target.value })} className="w-full h-10 px-4 bg-slate-50 border border-slate-200 rounded-xl font-black text-slate-700 focus:outline-none focus:border-blue-400 text-sm appearance-none">
-                      <option value="גרם">גרם</option>
-                      <option value="מ״ל">מ״ל</option>
-                      <option value="יח׳">יחידות (יח׳)</option>
-                      <option value="ק״ג">ק״ג</option>
-                      <option value="ליטר">ליטר</option>
+                      <option value="גרם">{tr("גרם")}</option>
+                      <option value="מ״ל">{tr("מ״ל")}</option>
+                      <option value="יח׳">{tr("יחידות (יח׳)")}</option>
+                      <option value="ק״ג">{tr("ק״ג")}</option>
+                      <option value="ליטר">{tr("ליטר")}</option>
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">קטגוריה</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">{tr("קטגוריה")}</label>
                     <input type="text" value={newItemData.category} onChange={e => setNewItemData({ ...newItemData, category: e.target.value })} className="w-full h-10 px-4 bg-slate-50 border border-slate-200 rounded-xl font-black text-slate-700 focus:outline-none focus:border-blue-400 text-sm" />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">עלות ליחידת בסיס (₪)</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">{tr("עלות ליחידת בסיס (₪)")}</label>
                     <input type="number" inputMode="decimal" value={newItemData.cost_per_unit} onChange={e => setNewItemData({ ...newItemData, cost_per_unit: parseFloat(e.target.value) || 0 })} className="w-full h-10 px-4 bg-slate-50 border border-slate-200 rounded-xl font-black text-slate-700 focus:outline-none focus:border-blue-400 text-sm [appearance:textfield]" />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">מינימום להזמנה</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">{tr("מינימום להזמנה")}</label>
                     <input type="number" value={newItemData.min_order} onChange={e => setNewItemData({ ...newItemData, min_order: parseFloat(e.target.value) || 0 })} className="w-full h-10 px-4 bg-slate-50 border border-slate-200 rounded-xl font-black text-slate-700 focus:outline-none focus:border-blue-400 text-sm [appearance:textfield]" />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">קפיצת הזמנה</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">{tr("קפיצת הזמנה")}</label>
                     <input type="number" value={newItemData.order_step} onChange={e => setNewItemData({ ...newItemData, order_step: parseFloat(e.target.value) || 0 })} className="w-full h-10 px-4 bg-slate-50 border border-slate-200 rounded-xl font-black text-slate-700 focus:outline-none focus:border-blue-400 text-sm [appearance:textfield]" />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">קפיצת ספירה</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">{tr("קפיצת ספירה")}</label>
                     <input type="number" step="0.1" value={newItemData.count_step} onChange={e => setNewItemData({ ...newItemData, count_step: parseFloat(e.target.value) || 0 })} className="w-full h-10 px-4 bg-slate-50 border border-slate-200 rounded-xl font-black text-slate-700 focus:outline-none focus:border-blue-400 text-sm [appearance:textfield]" />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">התראת מלאי נמוך (יח׳)</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">{tr("התראת מלאי נמוך (יח׳)")}</label>
                     <input type="number" value={newItemData.low_stock_threshold_units} onChange={e => setNewItemData({ ...newItemData, low_stock_threshold_units: parseFloat(e.target.value) || 0 })} className="w-full h-10 px-4 bg-slate-50 border border-slate-200 rounded-xl font-black text-slate-700 focus:outline-none focus:border-blue-400 text-sm [appearance:textfield]" />
                   </div>
                 </div>
 
                 {/* ── Dual-View Section ─────────── */}
                 <div className="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-4 space-y-3">
-                  <p className="text-[10px] font-black text-indigo-600 uppercase tracking-wider">יחידת תצוגה לצוות (Dual-View)</p>
+                  <p className="text-[10px] font-black text-indigo-600 uppercase tracking-wider">{tr("יחידת תצוגה לצוות (Dual-View)")}</p>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">שם יחידת תצוגה</label>
-                      <input type="text" placeholder="ארגז, שק, בקבוק..." value={newItemData.display_unit} onChange={e => setNewItemData({ ...newItemData, display_unit: e.target.value })} className="w-full h-10 px-4 bg-white border border-indigo-200 rounded-xl font-bold text-slate-700 focus:outline-none focus:border-indigo-400 text-sm" />
+                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">{tr("שם יחידת תצוגה")}</label>
+                      <input type="text" placeholder={tr("ארגז, שק, בקבוק...")} value={newItemData.display_unit} onChange={e => setNewItemData({ ...newItemData, display_unit: e.target.value })} className="w-full h-10 px-4 bg-white border border-indigo-200 rounded-xl font-bold text-slate-700 focus:outline-none focus:border-indigo-400 text-sm" />
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">מקדם המרה (1 יחידה = ?)</label>
-                      <input type="number" inputMode="decimal" placeholder="למשל 1000" value={newItemData.conversion_factor} onChange={e => setNewItemData({ ...newItemData, conversion_factor: e.target.value })} className="w-full h-10 px-4 bg-white border border-indigo-200 rounded-xl font-bold text-slate-700 focus:outline-none focus:border-indigo-400 text-sm [appearance:textfield]" />
+                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">{tr("מקדם המרה (1 יחידה = ?)")}</label>
+                      <input type="number" inputMode="decimal" placeholder={tr("למשל 1000")} value={newItemData.conversion_factor} onChange={e => setNewItemData({ ...newItemData, conversion_factor: e.target.value })} className="w-full h-10 px-4 bg-white border border-indigo-200 rounded-xl font-bold text-slate-700 focus:outline-none focus:border-indigo-400 text-sm [appearance:textfield]" />
                     </div>
                   </div>
                   {newItemData.display_unit && parseFloat(newItemData.conversion_factor) > 1 && (
                     <p className="text-[10px] text-indigo-700 bg-white border border-indigo-100 rounded-xl px-3 py-2">
-                      ✅ 1 {newItemData.display_unit} = {parseFloat(newItemData.conversion_factor)} {newItemData.base_unit} · המלאי ההתחלתי יחושב אוטומטית
+                      ✅ 1 {tr(newItemData.display_unit)} = {parseFloat(newItemData.conversion_factor)} {tr(newItemData.base_unit)}{" "}{tr("· המלאי ההתחלתי יחושב אוטומטית")}
                     </p>
                   )}
                   <div>
-                    <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider block mb-1">מלאי התחלתי (ביחידות תצוגה)</label>
+                    <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider block mb-1">{tr("מלאי התחלתי (ביחידות תצוגה)")}</label>
                     <input type="number" value={newItemData.initial_stock_units} onChange={e => setNewItemData({ ...newItemData, initial_stock_units: parseFloat(e.target.value) || 0 })} className="w-full h-10 px-4 bg-blue-50/50 border border-blue-100 rounded-xl font-black text-blue-700 focus:outline-none focus:border-blue-400 text-sm [appearance:textfield]" />
                   </div>
                 </div>
 
                 {/* ── Location / Notes (JSONB) ─── */}
                 <div className="bg-amber-50/50 border border-amber-100 rounded-2xl p-4 space-y-3">
-                  <p className="text-[10px] font-black text-amber-600 uppercase tracking-wider">מידע לוגיסטי</p>
+                  <p className="text-[10px] font-black text-amber-600 uppercase tracking-wider">{tr("מידע לוגיסטי")}</p>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">מיקום במחסן / תצוגה</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">{tr("מיקום במחסן / תצוגה")}</label>
                     <input type="text" value={newItemData.location} onChange={e => setNewItemData({ ...newItemData, location: e.target.value })} className="w-full h-10 px-4 bg-white border border-amber-200 rounded-xl font-bold text-slate-700 focus:outline-none focus:border-amber-400 text-sm" />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">הערות</label>
-                    <textarea rows={2} placeholder="הערות פנימיות..." value={newItemData.notes} onChange={e => setNewItemData({ ...newItemData, notes: e.target.value })} className="w-full px-4 py-2 bg-white border border-amber-200 rounded-xl font-medium text-slate-700 focus:outline-none focus:border-amber-400 text-sm resize-none" />
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">{tr("הערות")}</label>
+                    <textarea rows={2} placeholder={tr("הערות פנימיות...")} value={newItemData.notes} onChange={e => setNewItemData({ ...newItemData, notes: e.target.value })} className="w-full px-4 py-2 bg-white border border-amber-200 rounded-xl font-medium text-slate-700 focus:outline-none focus:border-amber-400 text-sm resize-none" />
                   </div>
                 </div>
 
@@ -1458,7 +1459,7 @@ const InventoryScreen = () => {
               {/* Fixed Footer Action */}
               <div className="p-4 border-t border-gray-100 bg-white shrink-0">
                 <button onClick={handleAddItem} className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black text-xl shadow-xl shadow-slate-200 active:scale-[0.98] transition-all">
-                  שמור והוסף למלאי
+                  {tr("שמור והוסף למלאי")}
                 </button>
               </div>
             </motion.div>
@@ -1477,8 +1478,8 @@ const InventoryScreen = () => {
                   <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
                     <Check size={32} strokeWidth={3} />
                   </div>
-                  <h3 className="text-2xl font-black text-slate-800">ההזמנה נוצרה בהצלחה!</h3>
-                  <p className="text-sm text-gray-500 font-bold mt-1">שלח את ההודעה לספק בוואטסאפ</p>
+                  <h3 className="text-2xl font-black text-slate-800">{tr("ההזמנה נוצרה בהצלחה!")}</h3>
+                  <p className="text-sm text-gray-500 font-bold mt-1">{tr("שלח את ההודעה לספק בוואטסאפ")}</p>
                 </div>
 
                 <div className="p-4 bg-slate-50 overflow-hidden flex-1 relative group">
@@ -1494,14 +1495,14 @@ const InventoryScreen = () => {
                     {isCopied ? (
                       <>
                         <Check size={24} />
-                        <span>הועתק!</span>
+                        <span>{tr("הועתק!")}</span>
                       </>
                     ) : (
-                      <span>העתק וסגור</span>
+                      <span>{tr("העתק וסגור")}</span>
                     )}
                   </button>
                   <button onClick={() => setSuccessData(null)} className="py-4 text-gray-400 font-bold text-sm hover:text-gray-600">
-                    סגור ללא העתקה
+                    {tr("סגור ללא העתקה")}
                   </button>
                 </div>
               </div>
@@ -1539,24 +1540,22 @@ const InventoryScreen = () => {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
               className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-sm bg-white rounded-[2.5rem] p-8 z-[101] shadow-2xl border border-blue-100 text-center font-heebo"
-              dir="rtl"
+              dir={uiDir()}
             >
               <div className="w-20 h-20 bg-gradient-to-br from-blue-400 to-indigo-600 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-xl shadow-blue-200 rotate-3">
                 <Package size={40} className="text-white" />
               </div>
               
-              <h4 className="text-2xl font-black text-slate-800 mb-2">מצאנו את הפריט! 🚀</h4>
-              <p className="text-lg font-bold text-slate-600 mb-6">
-                הפריט <span className="text-blue-600">"{catalogAlert.itemName}"</span> קיים בקטלוג הגלובלי.
-              </p>
+              <h4 className="text-2xl font-black text-slate-800 mb-2">{tr("מצאנו את הפריט! 🚀")}</h4>
+              <p className="text-lg font-bold text-slate-600 mb-6">{trJsx("הפריט {0} קיים בקטלוג הגלובלי.", <span className="text-blue-600">"{tr(catalogAlert.itemName)}"</span>)}</p>
 
               <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-8">
                 <div className="flex items-center gap-2 justify-center mb-1">
                   <AlertTriangle size={16} className="text-amber-600" />
-                  <span className="text-sm font-black text-amber-700">שימו לב</span>
+                  <span className="text-sm font-black text-amber-700">{tr("שימו לב")}</span>
                 </div>
                 <p className="text-sm text-amber-600 font-bold leading-relaxed">
-                  ניתן לערוך את המחיר, המלאי הראשוני והיחידות במסך זה לפני השמירה.
+                  {tr("ניתן לערוך את המחיר, המלאי הראשוני והיחידות במסך זה לפני השמירה.")}
                 </p>
               </div>
 
@@ -1564,7 +1563,7 @@ const InventoryScreen = () => {
                 onClick={() => setCatalogAlert({ ...catalogAlert, isOpen: false })}
                 className="w-full h-14 bg-slate-900 text-white font-black rounded-2xl shadow-lg active:scale-95 transition-transform"
               >
-                הבנתי, תודה!
+                {tr("הבנתי, תודה!")}
               </button>
             </motion.div>
           </>
@@ -1587,7 +1586,7 @@ const NumberPicker = ({ value, onChange, label, unit = '', stepSmall = 1, stepLa
     <div className="bg-white rounded-xl border border-gray-100 p-2 shadow-sm flex items-center justify-between gap-2 h-16">
       {/* Label */}
       <label className="text-xs font-black text-gray-500 shrink-0 w-20 leading-3 whitespace-normal text-right pl-1 flex items-center h-full">
-        {label}
+        {tr(label)}
       </label>
 
       <div className="flex items-center gap-2 flex-1 justify-end h-full">
@@ -1600,7 +1599,7 @@ const NumberPicker = ({ value, onChange, label, unit = '', stepSmall = 1, stepLa
         {/* Value */}
         <div className="min-w-[4rem] text-center flex flex-col justify-center">
           <div className="text-xl font-black text-slate-800 tracking-tight leading-none">{format(value)}</div>
-          {unit && <div className="text-[10px] font-bold text-gray-400 mt-0.5">{unit}</div>}
+          {unit && <div className="text-[10px] font-bold text-gray-400 mt-0.5">{tr(unit)}</div>}
         </div>
 
         {/* Increase (Horizontal Row) */}

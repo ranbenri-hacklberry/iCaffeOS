@@ -1,14 +1,15 @@
 import React from 'react';
 import MenuOptionsEditor from '@/components/manager/MenuOptionsEditor';
+import { tr } from '@/lib/i18n/tr';
 
 const LABEL_MAP = {
   name: 'שם פריט',
-  description: 'תיאור',
-  price: 'מחיר',
+  description: tr("תיאור"),
+  price: tr("מחיר"),
   category: 'קטגוריה',
   status: 'סטטוס',
   sku: 'מק״ט',
-  availability: 'זמינות',
+  availability: tr("זמינות"),
 };
 
 const HIDDEN_KEYS = ['id', 'created_at', 'updated_at', 'image_url', 'addons', 'add_ons', 'modifiers'];
@@ -30,7 +31,7 @@ const parseAddons = (raw) => {
 const formatValue = (key, value) => {
   if (value === null || value === undefined || value === '') return '—';
   if (key === 'price') return `${value}₪`;
-  if (typeof value === 'boolean') return value ? 'כן' : 'לא';
+  if (typeof value === 'boolean') return value ? tr("כן") : tr("לא");
   return value;
 };
 
@@ -59,13 +60,13 @@ const ProductDetailMobile = ({
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold">{item.name}</h2>
-          <p className="text-xs text-gray-400">מזהה #{item.id}</p>
+          <p className="text-xs text-gray-400">{tr("מזהה #")}{item.id}</p>
         </div>
         <button
           onClick={onBack}
           className="text-sm text-blue-600 border border-blue-200 px-3 py-1 rounded"
         >
-          ← חזרה
+          {tr("← חזרה")}
         </button>
       </div>
 
@@ -76,13 +77,13 @@ const ProductDetailMobile = ({
               onClick={onSaveEdit}
               className="px-3 py-1 bg-green-500 text-white rounded"
             >
-              שמור
+              {tr("שמור")}
             </button>
             <button
               onClick={onCancelEdit}
               className="px-3 py-1 bg-gray-200 text-gray-700 rounded"
             >
-              בטל
+              {tr("בטל")}
             </button>
           </div>
         ) : (
@@ -90,7 +91,7 @@ const ProductDetailMobile = ({
             onClick={onStartEdit}
             className="px-3 py-1 bg-blue-500 text-white rounded text-sm"
           >
-            עריכה מהירה
+            {tr("עריכה מהירה")}
           </button>
         )}
       </div>
@@ -109,26 +110,26 @@ const ProductDetailMobile = ({
             value={editForm?.name || ''}
             onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
             className="w-full border border-gray-200 rounded-lg px-3 py-2 text-right text-sm"
-            placeholder="שם פריט"
+            placeholder={tr("שם פריט")}
           />
           <input
             type="number"
             value={editForm?.price || ''}
             onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
             className="w-full border border-gray-200 rounded-lg px-3 py-2 text-right text-sm"
-            placeholder="מחיר"
+            placeholder={tr("מחיר")}
           />
           <input
             value={editForm?.category || ''}
             onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
             className="w-full border border-gray-200 rounded-lg px-3 py-2 text-right text-sm"
-            placeholder="קטגוריה"
+            placeholder={tr("קטגוריה")}
           />
           <input
             value={editForm?.status || ''}
             onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
             className="w-full border border-gray-200 rounded-lg px-3 py-2 text-right text-sm"
-            placeholder="סטטוס/זמינות"
+            placeholder={tr("סטטוס/זמינות")}
           />
           <MenuOptionsEditor value={editForm} onChange={setEditForm} />
         </div>
@@ -150,7 +151,7 @@ const ProductDetailMobile = ({
 
       {addonList.length > 0 && (
         <div className="border border-blue-100 rounded-lg p-3">
-          <h3 className="text-sm font-bold text-blue-700 mb-2">תוספות זמינות</h3>
+          <h3 className="text-sm font-bold text-blue-700 mb-2">{tr("תוספות זמינות")}</h3>
           <ul className="space-y-1 text-sm text-gray-700 list-disc pr-4">
             {addonList.map((addon, idx) => (
               <li key={idx}>{addon.name || addon.title || addon}</li>

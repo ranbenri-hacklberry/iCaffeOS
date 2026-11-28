@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { PartyPopper, Sparkles, Coffee } from 'lucide-react';
+import { tr, uiLocale, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
   useEffect(() => {
@@ -17,7 +18,7 @@ const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
   if (!isOpen || !orderDetails) return null;
 
   const {
-    customerName = 'אורח',
+    customerName = tr("אורח"),
     orderNumber,
     total = 0,
     subtotal,
@@ -42,7 +43,7 @@ const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
   const formatPrice = (price) => {
     const num = Number(price);
     const hasDecimals = num % 1 !== 0;
-    return new Intl.NumberFormat('he-IL', {
+    return new Intl.NumberFormat(uiLocale(), {
       style: 'currency',
       currency: 'ILS',
       minimumFractionDigits: hasDecimals ? 2 : 0,
@@ -54,7 +55,7 @@ const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
   const formattedTotal = formatPrice(finalDisplayTotal);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" dir="rtl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" dir={uiDir()}>
       <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col animate-in fade-in zoom-in duration-300">
 
         {/* Header Section - Happy & Celebratory */}
@@ -75,14 +76,14 @@ const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
 
           <div className="space-y-2">
             <h2 className="text-3xl font-black text-slate-800">
-              {isRefund ? 'זיכוי בוצע! 💰' : isEdit ? 'עודכן בהצלחה! ✨' : 'מעולה! 🎉'}
+              {isRefund ? tr("זיכוי בוצע! 💰") : isEdit ? tr("עודכן בהצלחה! ✨") : tr("מעולה! 🎉")}
             </h2>
             <p className="text-lg text-slate-500 font-medium">
               {isRefund
-                ? 'הזיכוי בוצע בהצלחה'
+                ? tr("הזיכוי בוצע בהצלחה")
                 : isEdit
-                  ? 'ההזמנה עודכנה והועברה למטבח'
-                  : 'ההזמנה התקבלה ומועברת למסך השירות'}
+                  ? tr("ההזמנה עודכנה והועברה למטבח")
+                  : tr("ההזמנה התקבלה ומועברת למסך השירות")}
             </p>
           </div>
         </div>
@@ -94,7 +95,7 @@ const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
           <div className="bg-slate-50 rounded-2xl p-5 border border-slate-100 space-y-3">
             {orderNumber && (
               <div className="flex justify-between items-center border-b border-slate-200 pb-3">
-                <span className="text-slate-500 font-bold">מספר הזמנה</span>
+                <span className="text-slate-500 font-bold">{tr("מספר הזמנה")}</span>
                 <span className="text-2xl font-black text-slate-800">#{orderNumber}</span>
               </div>
             )}
@@ -103,18 +104,18 @@ const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
             {hasDiscounts && subtotal && (
               <div className="space-y-1 text-sm border-b border-slate-200 pb-3">
                 <div className="flex justify-between items-center text-slate-500">
-                  <span>סה"כ לפני הנחות</span>
+                  <span>{tr("סה\"כ לפני הנחות")}</span>
                   <span>{formatPrice(subtotal)}</span>
                 </div>
                 {soldierDiscountAmount > 0 && (
                   <div className="flex justify-between items-center text-blue-600">
-                    <span>🎖️ הנחת חייל (10%)</span>
+                    <span>{tr("🎖️ הנחת חייל (10%)")}</span>
                     <span>-{formatPrice(soldierDiscountAmount)}</span>
                   </div>
                 )}
                 {loyaltyDiscount > 0 && (
                   <div className="flex justify-between items-center text-green-600">
-                    <span>🎁 הנחת נאמנות</span>
+                    <span>{tr("🎁 הנחת נאמנות")}</span>
                     <span>-{formatPrice(loyaltyDiscount)}</span>
                   </div>
                 )}
@@ -123,11 +124,11 @@ const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
 
             <div className="flex flex-col items-center pt-1">
               {!isPaid && !isRefund && (
-                <span className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-1.5 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">יתרה לתשלום</span>
+                <span className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-1.5 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">{tr("יתרה לתשלום")}</span>
               )}
               <div className="flex justify-between items-center w-full">
                 <span className="text-slate-500 font-bold">
-                  {isRefund ? 'סכום לזיכוי' : (isPaid ? 'סה"כ שולם' : 'סה"כ')}
+                  {isRefund ? tr("סכום לזיכוי") : (isPaid ? tr("סה\"כ שולם") : tr("סה\"כ"))}
                 </span>
                 <span className={`text-3xl font-black ${isRefund ? 'text-red-600' : (isPaid ? 'text-green-600' : 'text-blue-600')}`}>
                   {isRefund ? `${formatPrice(refundAmount)}-` : formattedTotal}
@@ -141,10 +142,8 @@ const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
             <div className="bg-blue-50 border-2 border-blue-200 rounded-2xl p-4 flex items-start gap-3 animate-pulse">
               <span className="text-2xl">📢</span>
               <div className="flex-1">
-                <p className="text-blue-800 font-black text-sm mb-1">הזמנה לא שולמה!</p>
-                <p className="text-blue-700 text-xs font-bold leading-relaxed">
-                  ניתן לחזור להזמנה בכל זמן כדי לסיים את התשלום דרך <span className="underline decoration-2 underline-offset-2">מסך השירות</span>.
-                </p>
+                <p className="text-blue-800 font-black text-sm mb-1">{tr("הזמנה לא שולמה!")}</p>
+                <p className="text-blue-700 text-xs font-bold leading-relaxed">{trJsx("ניתן לחזור להזמנה בכל זמן כדי לסיים את התשלום דרך {0}.", <span className="underline decoration-2 underline-offset-2">{tr("מסך השירות")}</span>)}</p>
               </div>
             </div>
           )}
@@ -154,11 +153,11 @@ const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
             <div className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5 flex flex-col items-center gap-2 text-center shadow-sm">
               <span className="text-3xl">📱</span>
               <div className="space-y-1">
-                <p className="text-emerald-900 font-black text-lg">פרטי תשלום</p>
-                <p className="text-emerald-800 font-bold text-sm">נא להעביר תשלום בביט או פייבוקס</p>
+                <p className="text-emerald-900 font-black text-lg">{tr("פרטי תשלום")}</p>
+                <p className="text-emerald-800 font-bold text-sm">{tr("נא להעביר תשלום בביט או פייבוקס")}</p>
                 <div className="bg-white px-4 py-2 rounded-xl border border-emerald-100 mt-2">
                   <p className="text-emerald-900 font-black text-xl tracking-wider">055-6822072</p>
-                  <p className="text-emerald-600 text-xs font-bold uppercase tracking-widest mt-0.5">נתנאל - שפת המדבר</p>
+                  <p className="text-emerald-600 text-xs font-bold uppercase tracking-widest mt-0.5">{tr("נתנאל - שפת המדבר")}</p>
                 </div>
               </div>
             </div>
@@ -173,8 +172,8 @@ const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
               <p className={`text-base font-bold mb-2 ${loyaltyRewardEarned ? 'text-green-700' : 'text-amber-700'
                 }`}>
                 {loyaltyRewardEarned
-                  ? '🎉 איזה כיף! הקפה הבא עלינו!'
-                  : 'הכרטיסייה מתקדמת!'}
+                  ? tr("🎉 איזה כיף! הקפה הבא עלינו!")
+                  : tr("הכרטיסייה מתקדמת!")}
               </p>
 
               <div className="flex justify-center items-end gap-2">
@@ -187,9 +186,7 @@ const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
               </div>
 
               {!loyaltyRewardEarned && (
-                <p className="text-xs font-medium text-amber-600/80 mt-1">
-                  עוד {Math.max(0, 10 - Math.min(loyaltyCoffeeCount, 10))} לקפה מתנה ☕
-                </p>
+                <p className="text-xs font-medium text-amber-600/80 mt-1">{trJsx("עוד {0} לקפה מתנה ☕", Math.max(0, 10 - Math.min(loyaltyCoffeeCount, 10)))}</p>
               )}
             </div>
           )}
@@ -201,12 +198,9 @@ const OrderConfirmationModal = ({ isOpen, orderDetails, onStartNewOrder }) => {
             onClick={() => onStartNewOrder?.()}
             className="w-full py-4 bg-slate-900 text-white rounded-2xl font-bold text-xl hover:bg-slate-800 transition shadow-lg active:scale-[0.98]"
           >
-            הזמנה חדשה
+            {tr("הזמנה חדשה")}
           </button>
-          <p className="text-sm font-bold text-slate-400 flex items-center justify-center gap-2">
-            <span className="animate-spin inline-block">⏳</span>
-            חוזרים למסך הראשי...
-          </p>
+          <p className="text-sm font-bold text-slate-400 flex items-center justify-center gap-2">{trJsx("{0}חוזרים למסך הראשי...", <span className="animate-spin inline-block">⏳</span>)}</p>
         </div>
       </div>
     </div>

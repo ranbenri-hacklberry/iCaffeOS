@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import FaceScannerReusable from '@/components/maya/FaceScannerReusable';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const CompleteProfile = () => {
     const [searchParams] = useSearchParams();
@@ -49,7 +50,7 @@ const CompleteProfile = () => {
     useEffect(() => {
         const verifyEmployee = async () => {
             if (!employeeId) {
-                setError('קישור לא תקין. אנא פנה למנהל שלך.');
+                setError(tr("קישור לא תקין. אנא פנה למנהל שלך."));
                 setLoading(false);
                 return;
             }
@@ -63,15 +64,15 @@ const CompleteProfile = () => {
                     .single();
 
                 if (fetchError || !data) {
-                    setError('העובד לא נמצא או שהקישור פג תוקף.');
+                    setError(tr("העובד לא נמצא או שהקישור פג תוקף."));
                 } else if (data.password_hash) {
-                    setError('החשבון שלך כבר הוגדר. אנא התחבר רגיל.');
+                    setError(tr("החשבון שלך כבר הוגדר. אנא התחבר רגיל."));
                 } else {
                     setEmployee(data);
                 }
             } catch (err) {
                 console.error('Verification error:', err);
-                setError('שגיאה באימות הפרטים.');
+                setError(tr("שגיאה באימות הפרטים."));
             } finally {
                 setLoading(false);
             }
@@ -88,11 +89,11 @@ const CompleteProfile = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (form.password !== form.confirmPassword) {
-            alert('הסיסמאות לא תואמות');
+            alert(tr("הסיסמאות לא תואמות"));
             return;
         }
         if (form.pinCode.length < 4) {
-            alert('קוד פין חייב להכיל לפחות 4 ספרות');
+            alert(tr("קוד פין חייב להכיל לפחות 4 ספרות"));
             return;
         }
 
@@ -138,7 +139,7 @@ const CompleteProfile = () => {
             }
         } catch (err) {
             console.error('Submission error:', err);
-            alert('שגיאה בשמירת הפרטים. ייתכן והמייל כבר בשימוש.');
+            alert(tr("שגיאה בשמירת הפרטים. ייתכן והמייל כבר בשימוש."));
         } finally {
             setIsSubmitting(false);
         }
@@ -154,16 +155,16 @@ const CompleteProfile = () => {
 
     if (error) {
         return (
-            <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 font-heebo" dir="rtl">
+            <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 font-heebo" dir={uiDir()}>
                 <div className="bg-white rounded-3xl p-8 max-w-md w-full text-center">
                     <AlertTriangle className="text-amber-500 mx-auto mb-4" size={56} />
-                    <h2 className="text-2xl font-black text-slate-800 mb-2">אופס! משהו לא תקין</h2>
+                    <h2 className="text-2xl font-black text-slate-800 mb-2">{tr("אופס! משהו לא תקין")}</h2>
                     <p className="text-slate-600 mb-6 font-medium">{error}</p>
                     <button
                         onClick={() => navigate('/login')}
                         className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black text-lg transition-all shadow-xl shadow-slate-200"
                     >
-                        חזור להתחברות
+                        {tr("חזור להתחברות")}
                     </button>
                 </div>
             </div>
@@ -172,7 +173,7 @@ const CompleteProfile = () => {
 
     if (success) {
         return (
-            <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 font-heebo" dir="rtl">
+            <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 font-heebo" dir={uiDir()}>
                 <motion.div
                     initial={{ scale: 0.9, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
@@ -181,8 +182,8 @@ const CompleteProfile = () => {
                     <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
                         <Check size={48} strokeWidth={3} />
                     </div>
-                    <h2 className="text-3xl font-black text-slate-800 mb-2">הוגדר בהצלחה!</h2>
-                    <p className="text-slate-600 mb-8 font-medium">החשבון שלך מוכן לפעולה. מעביר אותך למסך ההתחברות...</p>
+                    <h2 className="text-3xl font-black text-slate-800 mb-2">{tr("הוגדר בהצלחה!")}</h2>
+                    <p className="text-slate-600 mb-8 font-medium">{tr("החשבון שלך מוכן לפעולה. מעביר אותך למסך ההתחברות...")}</p>
                     <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                         <motion.div
                             initial={{ width: 0 }}
@@ -197,7 +198,7 @@ const CompleteProfile = () => {
     }
 
     return (
-        <div className="min-h-screen bg-slate-900 py-12 px-4 font-heebo flex items-center justify-center" dir="rtl">
+        <div className="min-h-screen bg-slate-900 py-12 px-4 font-heebo flex items-center justify-center" dir={uiDir()}>
             <div className="bg-white rounded-[40px] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col pt-12 pb-8 px-8 sm:px-12 relative">
                 {/* Step Indicator */}
                 <div className="absolute top-0 left-0 right-0 h-2 flex">
@@ -209,9 +210,9 @@ const CompleteProfile = () => {
                     <div className="w-20 h-20 bg-indigo-50 text-indigo-600 rounded-[24px] flex items-center justify-center mx-auto mb-6 shadow-sm">
                         {currentStep === 1 ? <User size={40} /> : <Scan size={40} />}
                     </div>
-                    <h1 className="text-3xl font-black text-slate-900 leading-none">היי {employee?.name}!</h1>
+                    <h1 className="text-3xl font-black text-slate-900 leading-none">{tr("היי")}{" "}{employee?.name}!</h1>
                     <p className="text-slate-500 font-bold mt-3 text-lg">
-                        {currentStep === 1 ? 'בוא נשלים את הקמת החשבון שלך' : 'הגדר כניסה ביומטרית מהירה'}
+                        {currentStep === 1 ? tr("בוא נשלים את הקמת החשבון שלך") : tr("הגדר כניסה ביומטרית מהירה")}
                     </p>
                 </div>
 
@@ -228,7 +229,7 @@ const CompleteProfile = () => {
                                 <div className="space-y-2">
                                     <label className="text-sm font-black text-slate-700 mr-1 flex items-center gap-1.5">
                                         <Mail size={14} className="text-indigo-500" />
-                                        אימייל להתחברות
+                                        {tr("אימייל להתחברות")}
                                     </label>
                                     <input
                                         required
@@ -245,7 +246,7 @@ const CompleteProfile = () => {
                                     <div className="space-y-2">
                                         <label className="text-sm font-black text-slate-700 mr-1 flex items-center gap-1.5">
                                             <Lock size={14} className="text-indigo-500" />
-                                            סיסמה
+                                            {tr("סיסמה")}
                                         </label>
                                         <div className="relative">
                                             <input
@@ -270,7 +271,7 @@ const CompleteProfile = () => {
                                     <div className="space-y-2">
                                         <label className="text-sm font-black text-slate-700 mr-1 flex items-center gap-1.5">
                                             <CheckCircle size={14} className="text-indigo-500" />
-                                            אימות סיסמה
+                                            {tr("אימות סיסמה")}
                                         </label>
                                         <input
                                             required
@@ -287,7 +288,7 @@ const CompleteProfile = () => {
                                 <div className="space-y-2">
                                     <label className="text-sm font-black text-slate-700 mr-1 flex items-center gap-1.5">
                                         <Key size={14} className="text-indigo-500" />
-                                        קוד פין (לכניסה מהירה בקופה)
+                                        {tr("קוד פין (לכניסה מהירה בקופה)")}
                                     </label>
                                     <input
                                         required
@@ -300,29 +301,29 @@ const CompleteProfile = () => {
                                         className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all font-black text-2xl tracking-[0.5em] text-center"
                                         placeholder="0000"
                                     />
-                                    <p className="text-[11px] text-slate-400 font-bold px-2 text-center">קוד זה ישמש אותך לכניסה מהירה למסך המכירה ולביצוע פעולות בקופה.</p>
+                                    <p className="text-[11px] text-slate-400 font-bold px-2 text-center">{tr("קוד זה ישמש אותך לכניסה מהירה למסך המכירה ולביצוע פעולות בקופה.")}</p>
                                 </div>
 
                                 <button
                                     type="button"
                                     onClick={() => {
                                         if (form.password !== form.confirmPassword) {
-                                            alert('הסיסמאות לא תואמות');
+                                            alert(tr("הסיסמאות לא תואמות"));
                                             return;
                                         }
                                         if (form.pinCode.length < 4) {
-                                            alert('קוד פין חייב להכיל לפחות 4 ספרות');
+                                            alert(tr("קוד פין חייב להכיל לפחות 4 ספרות"));
                                             return;
                                         }
                                         if (!form.email || !form.password) {
-                                            alert('יש למלא את כל השדות');
+                                            alert(tr("יש למלא את כל השדות"));
                                             return;
                                         }
                                         setCurrentStep(2);
                                     }}
                                     className="w-full py-5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black text-xl transition-all shadow-2xl shadow-indigo-100 flex items-center justify-center gap-3 mt-4 active:scale-[0.98]"
                                 >
-                                    המשך לזיהוי פנים <ChevronLeft size={24} />
+                                    {tr("המשך לזיהוי פנים")}{" "}<ChevronLeft size={24} />
                                 </button>
                             </motion.div>
                         )}
@@ -349,7 +350,7 @@ const CompleteProfile = () => {
                                     <div className="flex items-center justify-center gap-2 text-green-600 bg-green-50 px-4 py-3 rounded-xl border border-green-200 animate-in fade-in zoom-in">
                                         <CheckCircle size={20} />
                                         <span className="font-bold">
-                                            זיהוי פנים נקלט בהצלחה! {(faceConfidence * 100).toFixed(0)}%
+                                            {tr("זיהוי פנים נקלט בהצלחה!")}{" "}{(faceConfidence * 100).toFixed(0)}%
                                         </span>
                                     </div>
                                 )}
@@ -361,7 +362,7 @@ const CompleteProfile = () => {
                                         className="px-6 py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-bold transition-all flex items-center gap-2"
                                     >
                                         <ChevronRight size={20} />
-                                        חזור
+                                        {tr("חזור")}
                                     </button>
 
                                     <button
@@ -373,7 +374,7 @@ const CompleteProfile = () => {
                                             <Loader2 className="animate-spin" size={24} />
                                         ) : (
                                             <>
-                                                {faceEmbedding ? 'סיים עם זיהוי פנים' : 'דלג וסיים הרשמה'}
+                                                {faceEmbedding ? tr("סיים עם זיהוי פנים") : tr("דלג וסיים הרשמה")}
                                                 {!faceEmbedding && <ChevronLeft size={20} />}
                                                 {faceEmbedding && <Share2 size={20} />}
                                             </>

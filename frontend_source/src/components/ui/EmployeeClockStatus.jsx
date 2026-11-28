@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Icon from '@/components/AppIcon';
 import { getEmployeeClockStatus, calculateWorkHours } from '@/services/timeClockService';
 import { formatDateTime } from '@/utils';
+import { tr } from '@/lib/i18n/tr';
 
 const EmployeeClockStatus = ({ employeeId, className = '' }) => {
   const [clockStatus, setClockStatus] = useState(null);
@@ -83,13 +84,13 @@ const EmployeeClockStatus = ({ employeeId, className = '' }) => {
               clockStatus?.isClockedIn ? 'bg-green-500' : 'bg-red-500'
             }`} />
             <span className="font-medium text-gray-900">
-              סטטוס נוכחי
+              {tr("סטטוס נוכחי")}
             </span>
           </div>
           <span className={`text-sm font-medium ${
             clockStatus?.isClockedIn ? 'text-green-600' : 'text-red-600'
           }`}>
-            {clockStatus?.isClockedIn ? 'פעיל' : 'לא פעיל'}
+            {clockStatus?.isClockedIn ? tr("פעיל") : tr("לא פעיל")}
           </span>
         </div>
 
@@ -97,9 +98,9 @@ const EmployeeClockStatus = ({ employeeId, className = '' }) => {
         {clockStatus?.lastEvent && (
           <div className="text-sm text-gray-600">
             <div className="flex items-center justify-between">
-              <span>אירוע אחרון:</span>
+              <span>{tr("אירוע אחרון:")}</span>
               <span className="font-medium">
-                {clockStatus?.lastEvent?.event_type === 'clock_in' ? 'כניסה' : 'יציאה'}
+                {clockStatus?.lastEvent?.event_type === 'clock_in' ? tr("כניסה") : tr("יציאה")}
               </span>
             </div>
             <div className="text-xs text-gray-500 mt-1">
@@ -112,14 +113,14 @@ const EmployeeClockStatus = ({ employeeId, className = '' }) => {
         {workHours && (
           <div className="border-t pt-3">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-gray-900">שעות היום:</span>
+              <span className="text-sm font-medium text-gray-900">{tr("שעות היום:")}</span>
               <span className="text-sm font-bold text-blue-600">
-                {workHours?.totalHours?.toFixed(1)} שעות
+                {workHours?.totalHours?.toFixed(1)}{" "}{tr("שעות")}
               </span>
             </div>
             {workHours?.shifts?.length > 0 && (
               <div className="text-xs text-gray-500 mt-1">
-                {workHours?.shifts?.length} משמרות
+                {workHours?.shifts?.length}{" "}{tr("משמרות")}
               </div>
             )}
           </div>

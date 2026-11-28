@@ -26,6 +26,7 @@ import ScanModeOverlay from '../../components/ScanModeOverlay';
 // Custom hooks
 import { useMenuItems, useLoyalty, useCart } from './hooks';
 import { useProductRecognition } from '../../hooks/useProductRecognition';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const ORDER_ORIGIN_STORAGE_KEY = 'order_origin';
 const NURSERY_BIZ_ID = '8e4e05da-2d99-4bd9-aedf-8e54cbde930a';
@@ -441,7 +442,7 @@ const MenuOrderingInterface = () => {
 
       if (!orderId || typeof orderId !== 'string') {
         console.error('❌ Invalid orderId:', orderId);
-        throw new Error('מזהה הזמנה לא תקין');
+        throw new Error(tr("מזהה הזמנה לא תקין"));
       }
 
       // Clean orderId - remove any KDS suffix like "-ready" or "-stage-2"
@@ -479,7 +480,7 @@ const MenuOrderingInterface = () => {
 
       if (!order) {
         console.error('❌ Order not found for ID:', cleanOrderId, '(original:', orderId, ')');
-        throw new Error(`הזמנה ${cleanOrderId} לא נמצאה`);
+        throw new Error(tr("הזמנה {0} לא נמצאה", cleanOrderId));
       }
 
       // [CLEANED] console.log('✅ Order fetched successfully:', order.id);
@@ -841,7 +842,7 @@ const MenuOrderingInterface = () => {
 
     } catch (err) {
       console.error('Error fetching order for editing:', err);
-      alert('שגיאה בטעינת ההזמנה לעריכה');
+      alert(tr("שגיאה בטעינת ההזמנה לעריכה"));
       const origin = sessionStorage.getItem(ORDER_ORIGIN_STORAGE_KEY);
       const editDataRaw = sessionStorage.getItem('editOrderData');
       const editData = editDataRaw ? JSON.parse(editDataRaw) : null;
@@ -1036,7 +1037,7 @@ const MenuOrderingInterface = () => {
         price: item.price,
         selected_options: Array.isArray(item.selectedOptions)
           ? item.selectedOptions
-            .filter(opt => opt?.valueId && !opt.valueName?.includes('רגיל'))
+            .filter(opt => opt?.valueId && !opt.valueName?.includes(tr("רגיל")))
             .map(opt => Number(opt.valueId))
           : [],
         notes: item.notes || null,
@@ -1178,7 +1179,7 @@ const MenuOrderingInterface = () => {
       fetchCategories();
     } catch (err) {
       console.error('❌ [AddCategory] Failed:', err);
-      alert('שגיאה ביצירת קטגוריה: ' + (err.message || ''));
+      alert(tr("שגיאה ביצירת קטגוריה: ") + (err.message || ''));
     }
   }, [currentUser?.business_id, categories, fetchCategories]);
 
@@ -1195,7 +1196,7 @@ const MenuOrderingInterface = () => {
       fetchCategories();
     } catch (err) {
       console.error('❌ [UpdateCategory] Failed:', err);
-      alert('שגיאה בעדכון קטגוריה: ' + (err.message || ''));
+      alert(tr("שגיאה בעדכון קטגוריה: ") + (err.message || ''));
     }
   }, [fetchCategories]);
 
@@ -1848,14 +1849,14 @@ const MenuOrderingInterface = () => {
       const orderId = editingOrderData?.orderId;
       if (!orderId || orderId === 'undefined' || orderId === 'null') {
         console.error('❌ Cannot cancel order: Invalid ID', orderId);
-        alert('שגיאה: מספר הזמנה לא תקין. אנא חזור למסך המטבח.');
+        alert(tr("שגיאה: מספר הזמנה לא תקין. אנא חזור למסך המטבח."));
         const editDataRaw = sessionStorage.getItem('editOrderData');
         const editData = editDataRaw ? JSON.parse(editDataRaw) : null;
         navigate('/kds', { state: { viewMode: editData?.viewMode || 'active' } });
         return;
       }
 
-      if (window.confirm('האם אתה בטוח שברצונך לבטל את ההזמנה? פעולה זו תמחק את ההזמנה לצמיתות.')) {
+      if (window.confirm(tr("האם אתה בטוח שברצונך לבטל את ההזמנה? פעולה זו תמחק את ההזמנה לצמיתות."))) {
         try {
           setIsProcessingOrder(true);
 
@@ -1877,7 +1878,7 @@ const MenuOrderingInterface = () => {
           handleCloseConfirmation(); // Clears cart and navigates back
         } catch (err) {
           console.error('❌ Failed to cancel order:', err);
-          alert('שגיאה בביטול ההזמנה: ' + (err.message || 'Unknown error'));
+          alert(tr("שגיאה בביטול ההזמנה: ") + (err.message || 'Unknown error'));
           setIsProcessingOrder(false);
         }
       }
@@ -1954,10 +1955,10 @@ const MenuOrderingInterface = () => {
       // Display notes as mods
       selectedOptions: (deliveryData.selectedNotes || []).map(noteId => ({
         groupId: 'delivery-notes',
-        groupName: 'הערות משלוח',
+        groupName: tr("הערות משלוח"),
         valueId: noteId,
         valueName: ['door', 'dog', 'neighbor', 'elevator'].includes(noteId)
-          ? { door: 'להניח ליד הדלת', dog: 'כלב נובח', neighbor: 'אצל שכן', elevator: 'יש מעלית' }[noteId]
+          ? { door: tr("להניח ליד הדלת"), dog: tr("כלב נובח"), neighbor: tr("אצל שכן"), elevator: tr("יש מעלית") }[noteId]
           : noteId,
         priceAdjustment: 0
       }))
@@ -2030,7 +2031,7 @@ const MenuOrderingInterface = () => {
       // Only allow empty cart in edit mode when cancelling an order
       if (!isEditMode) {
         console.error('❌ BLOCKED: Attempted to create order with empty cart!');
-        alert('לא ניתן ליצור הזמנה ריקה');
+        alert(tr("לא ניתן ליצור הזמנה ריקה"));
         return;
       }
       // In edit mode with empty cart - this is a cancel operation, handled separately
@@ -2090,7 +2091,7 @@ const MenuOrderingInterface = () => {
       const popupPhone = realPhone;
 
       if (!customerNameForOrder && realPhone) {
-        customerNameForOrder = `אורח(${realPhone})`;
+        customerNameForOrder = tr("אורח({0})", realPhone);
       } else if (!customerNameForOrder) {
         customerNameForOrder = null;
       }
@@ -2105,7 +2106,7 @@ const MenuOrderingInterface = () => {
           ? item.selectedOptions
             .filter(opt => {
               if (typeof opt === 'string') return opt.trim().length > 0;
-              return opt?.valueId && !opt.valueName?.includes('רגיל');
+              return opt?.valueId && !opt.valueName?.includes(tr("רגיל"));
             })
             .map(opt => (typeof opt === 'string' ? opt : (opt.valueName || opt.name || '')))
             .filter(Boolean)
@@ -2116,7 +2117,7 @@ const MenuOrderingInterface = () => {
           ? item.selectedOptions
             .filter(opt => {
               if (typeof opt === 'string') return opt.trim().length > 0;
-              return opt?.valueId && !opt.valueName?.includes('רגיל');
+              return opt?.valueId && !opt.valueName?.includes(tr("רגיל"));
             })
             .map(opt => {
               if (typeof opt === 'string') return opt;
@@ -2268,7 +2269,7 @@ const MenuOrderingInterface = () => {
       const client = supabase;
       const orderPayload = {
         p_customer_phone: guestPhone,
-        p_customer_name: customerNameForOrder || 'אורח אנונימי',
+        p_customer_name: customerNameForOrder || tr("אורח אנונימי"),
         p_items: preparedItems,
         p_is_paid: !!orderData?.is_paid,
         p_customer_id: (finalCustomerId && finalCustomerId !== 'null') ? finalCustomerId : null,
@@ -2342,13 +2343,13 @@ const MenuOrderingInterface = () => {
             if (editingOrderData) editingOrderData.orderId = lookedUp.id;
           } else {
             console.error('❌ Could not resolve order_number to UUID:', orderPayload.p_order_id);
-            alert('שגיאה: מזהה הזמנה לא תקין. נסה לפתוח את ההזמנה מחדש.');
+            alert(tr("שגיאה: מזהה הזמנה לא תקין. נסה לפתוח את ההזמנה מחדש."));
             setIsProcessingOrder(false);
             return;
           }
         } catch (lookupErr) {
           console.error('❌ UUID lookup failed:', lookupErr);
-          alert('שגיאה: מזהה הזמנה לא תקין. נסה לפתוח את ההזמנה מחדש.');
+          alert(tr("שגיאה: מזהה הזמנה לא תקין. נסה לפתוח את ההזמנה מחדש."));
           setIsProcessingOrder(false);
           return;
         }
@@ -2526,13 +2527,13 @@ const MenuOrderingInterface = () => {
         // Note: We don't cache to Dexie here - the sync service will handle it
         // This prevents duplicate items when editing orders
       } else {
-        orderError = { message: 'המערכת אינה מחוברת לשרת. לא ניתן לבצע הזמנות במצב לא מקוון.' };
+        orderError = { message: tr("המערכת אינה מחוברת לשרת. לא ניתן לבצע הזמנות במצב לא מקוון.") };
       }
 
       if (orderError) {
         console.error('❌ Error creating/updating order:', orderError);
         console.error('❌ Error Details:', JSON.stringify(orderError, null, 2));
-        alert(`שגיאה ביצירת ההזמנה: ${orderError.message || orderError.details || 'שגיאה לא ידועה (400 - בדוק נתוני קלט)'}`);
+        alert(tr("שגיאה ביצירת ההזמנה: {0}", orderError.message || orderError.details || 'שגיאה לא ידועה (400 - בדוק נתוני קלט)'));
         setIsProcessingOrder(false);
         return;
       }
@@ -2596,7 +2597,7 @@ const MenuOrderingInterface = () => {
       let loyaltyRewardEarned = false;
 
       // Calculate payment status for confirmation modal
-      const paymentStatus = isRefund ? 'זיכוי' : (orderData?.is_paid ? 'שולם' : 'טרם שולם');
+      const paymentStatus = isRefund ? tr("זיכוי") : (orderData?.is_paid ? tr("שולם") : tr("טרם שולם"));
       const refundAmount = isRefund ? Math.abs(cartTotal - originalTotalForRefund) : 0;
 
       // [CLEANED] console.log('📋 Confirmation Modal Data:');
@@ -2686,10 +2687,10 @@ const MenuOrderingInterface = () => {
       setShowConfirmationModal({
         orderId,
         orderNumber: orderNumber || (typeof orderId === 'string' ? orderId.slice(0, 8) : ''),
-        customerName: customerNameForOrder || 'אורח',
+        customerName: customerNameForOrder || tr("אורח"),
         loyaltyCoffeeCount: loyaltyPointsForConfirmation,
         loyaltyRewardEarned: false,
-        paymentStatus: isAdditionalCharge ? 'תוספת לתשלום' : (isRefund ? 'זיכוי' : paymentStatus),
+        paymentStatus: isAdditionalCharge ? tr("תוספת לתשלום") : (isRefund ? tr("זיכוי") : paymentStatus),
         paymentMethod: orderData?.payment_method,
         total: displayTotal,
         subtotal: cartTotal,
@@ -2776,7 +2777,7 @@ const MenuOrderingInterface = () => {
       setIsProcessingOrder(false);
     } catch (err) {
       console.error('❌ Error in handlePaymentSelect:', err);
-      alert(`שגיאה בעיבוד ההזמנה: ${err.message}`);
+      alert(tr("שגיאה בעיבוד ההזמנה: {0}", err.message));
       isSubmittingRef.current = false;
       setIsProcessingOrder(false);
     }
@@ -2787,7 +2788,7 @@ const MenuOrderingInterface = () => {
   // 🚀 CRITICAL: Block UI until hydrated to prevent "Ghost" categories/items
   if (menuLoading || !isHydrated) {
     return (
-      <div className={`min-h-screen flex flex-col items-center justify-center ${isDarkMode ? 'bg-slate-900' : 'bg-slate-50'} gap-8 px-6 transition-all duration-500`} dir="rtl">
+      <div className={`min-h-screen flex flex-col items-center justify-center ${isDarkMode ? 'bg-slate-900' : 'bg-slate-50'} gap-8 px-6 transition-all duration-500`} dir={uiDir()}>
         <div className="relative w-32 h-32 md:w-40 md:h-40">
           {/* Outer ripples */}
           <div className="absolute inset-0 bg-orange-500/10 rounded-full animate-[ping_3s_infinite]" />
@@ -2805,7 +2806,7 @@ const MenuOrderingInterface = () => {
 
         <div className="text-center space-y-3 max-w-xs scale-90 md:scale-100">
           <h2 className={`text-2xl md:text-3xl font-black tracking-tighter uppercase ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-            מכינים את התפריט...
+            {tr("מכינים את התפריט...")}
           </h2>
           <div className="flex items-center justify-center gap-2">
             <div className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-bounce [animation-delay:-0.3s]" />
@@ -2823,15 +2824,15 @@ const MenuOrderingInterface = () => {
   // Show error state
   if (error) {
     return (
-      <div className={`min-h-screen font-heebo transition-colors duration-300 ${isDarkMode ? 'bg-slate-900' : 'bg-gray-50'}`} dir="rtl">
+      <div className={`min-h-screen font-heebo transition-colors duration-300 ${isDarkMode ? 'bg-slate-900' : 'bg-gray-50'}`} dir={uiDir()}>
         <div className="flex items-center justify-center min-h-screen">
           <div className="text-center">
-            <p className={`text-lg font-medium mb-4 ${isDarkMode ? 'text-red-400' : 'text-red-600'}`}>{error}</p>
+            <p className={`text-lg font-medium mb-4 ${isDarkMode ? 'text-red-400' : 'text-red-600'}`}>{tr(error)}</p>
             <button
               onClick={fetchMenuItems}
               className="px-4 py-2 bg-orange-500 text-white rounded-xl hover:bg-orange-600 transition-colors font-bold shadow-lg"
             >
-              נסה שוב
+              {tr("נסה שוב")}
             </button>
           </div>
         </div>
@@ -2840,7 +2841,7 @@ const MenuOrderingInterface = () => {
   }
 
   return (
-    <div className={`min-h-screen ${isDarkMode ? 'bg-slate-900' : 'bg-gray-50'} font-heebo`} dir="rtl">
+    <div className={`min-h-screen ${isDarkMode ? 'bg-slate-900' : 'bg-gray-50'} font-heebo`} dir={uiDir()}>
 
       {/* Top Navigation Bar */}
       {/* Top Navigation Bar - UnifiedHeader */}
@@ -2858,17 +2859,17 @@ const MenuOrderingInterface = () => {
                   console.log('📥 Starting sync...');
                   const { initialLoad } = await import('@/services/syncService');
                   const result = await initialLoad(currentUser?.business_id);
-                  alert('✅ סנכרון הושלם! רענן את הדף.');
+                  alert(tr("✅ סנכרון הושלם! רענן את הדף."));
                 } catch (err) {
                   console.error('❌ Sync error:', err);
-                  alert('❌ שגיאה בסנכרון: ' + err.message);
+                  alert(tr("❌ שגיאה בסנכרון: ") + err.message);
                 } finally {
                   btn.classList.remove('animate-spin');
                   btn.disabled = false;
                 }
               }}
               className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all disabled:opacity-50 ${isDarkMode ? 'text-blue-400 hover:text-blue-300 hover:bg-slate-700' : 'text-blue-600 hover:text-blue-700 hover:bg-blue-50'}`}
-              title="סנכרון נתונים"
+              title={tr("סנכרון נתונים")}
             >
               <Icon name="RefreshCw" size={18} />
             </button>
@@ -2877,7 +2878,7 @@ const MenuOrderingInterface = () => {
             <button
               onClick={toggleTheme}
               className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all ${isDarkMode ? 'text-yellow-400 hover:bg-slate-700' : 'text-slate-600 hover:bg-gray-100'}`}
-              title={isDarkMode ? "מעבר למצב יום" : "מעבר למצב לילה"}
+              title={isDarkMode ? tr("מעבר למצב יום") : tr("מעבר למצב לילה")}
             >
               <Icon name={isDarkMode ? "Sun" : "Moon"} size={18} />
             </button>
@@ -2886,7 +2887,7 @@ const MenuOrderingInterface = () => {
             <button
               onClick={() => setCameraActive(prev => !prev)}
               className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all ${cameraActive ? 'text-cyan-400 bg-cyan-400/20 ring-1 ring-cyan-400/50' : isDarkMode ? 'text-slate-400 hover:bg-slate-700' : 'text-slate-600 hover:bg-gray-100'}`}
-              title="סורק מוצרים AI"
+              title={tr("סורק מוצרים AI")}
             >
               <Icon name="Camera" size={18} />
             </button>
@@ -2895,7 +2896,7 @@ const MenuOrderingInterface = () => {
             <button
               onClick={() => setScanMode(true)}
               className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all ${isDarkMode ? 'text-orange-400 hover:bg-slate-700' : 'text-slate-600 hover:bg-gray-100'}`}
-              title="סריקת שולחן"
+              title={tr("סריקת שולחן")}
             >
               <Icon name="ScanLine" size={18} />
             </button>
@@ -2995,10 +2996,10 @@ const MenuOrderingInterface = () => {
                     : 'border-slate-300 text-slate-500 bg-white/90 hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50 backdrop-blur-sm'
                   }
                 `}
-                title="הוסף קטגוריה חדשה"
+                title={tr("הוסף קטגוריה חדשה")}
               >
                 <span className="text-lg leading-none">+</span>
-                <span>קטגוריה חדשה</span>
+                <span>{tr("קטגוריה חדשה")}</span>
               </button>
 
               {/* Add Product Button */}
@@ -3010,10 +3011,10 @@ const MenuOrderingInterface = () => {
                     : 'border-slate-300 text-slate-500 bg-white/90 hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50 backdrop-blur-sm'
                   }
                 `}
-                title="הוסף מוצר חדש לקטגוריה"
+                title={tr("הוסף מוצר חדש לקטגוריה")}
               >
                 <span className="text-lg leading-none">+</span>
-                <span>מוצר חדש</span>
+                <span>{tr("מוצר חדש")}</span>
               </button>
             </div>
           )}
@@ -3169,14 +3170,14 @@ const MenuOrderingInterface = () => {
         onSuccess={handlePinSuccess}
         featureName={
           pinAction === 'add-product'
-            ? 'הוספת מוצר חדש'
+            ? tr("הוספת מוצר חדש")
             : pinAction === 'add-category'
-            ? 'הוספת קטגוריה חדשה'
+            ? tr("הוספת קטגוריה חדשה")
             : pinAction === 'edit-categories'
-            ? 'עריכת קטגוריות'
+            ? tr("עריכת קטגוריות")
             : pinAction === 'edit-category-item'
-            ? 'עריכת קטגוריה'
-            : 'ניהול תפריט'
+            ? tr("עריכת קטגוריה")
+            : tr("ניהול תפריט")
         }
       />
 
@@ -3185,7 +3186,7 @@ const MenuOrderingInterface = () => {
         <div
           className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 font-heebo"
           onClick={() => setShowExitConfirmModal(false)}
-          dir="rtl"
+          dir={uiDir()}
         >
           <div
             className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200"
@@ -3196,16 +3197,16 @@ const MenuOrderingInterface = () => {
               <div className="mx-auto w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mb-3">
                 <Icon name="AlertCircle" size={32} className="text-orange-600" />
               </div>
-              <h2 className="text-2xl font-black text-gray-900">יציאה ללא שמירה?</h2>
+              <h2 className="text-2xl font-black text-gray-900">{tr("יציאה ללא שמירה?")}</h2>
               <p className="text-gray-500 font-medium mt-2">
-                ישנם שינויים שלא נשמרו בהזמנה
+                {tr("ישנם שינויים שלא נשמרו בהזמנה")}
               </p>
             </div>
 
             {/* Content */}
             <div className="p-6">
               <p className="text-center text-gray-600 font-medium">
-                האם לצאת ולבטל את השינויים שבוצעו?
+                {tr("האם לצאת ולבטל את השינויים שבוצעו?")}
               </p>
             </div>
 
@@ -3215,7 +3216,7 @@ const MenuOrderingInterface = () => {
                 onClick={() => setShowExitConfirmModal(false)}
                 className="flex-1 py-4 bg-gray-200 text-gray-800 rounded-xl font-bold text-lg hover:bg-gray-300 transition"
               >
-                המשך בעבודה
+                {tr("המשך בעבודה")}
               </button>
               <button
                 onClick={() => {
@@ -3235,7 +3236,7 @@ const MenuOrderingInterface = () => {
                 }}
                 className="flex-1 py-4 bg-orange-500 text-white rounded-xl font-bold text-lg hover:bg-orange-600 transition"
               >
-                צא ללא שמירה
+                {tr("צא ללא שמירה")}
               </button>
             </div>
           </div>
@@ -3246,7 +3247,7 @@ const MenuOrderingInterface = () => {
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={() => { setShowNewCategoryModal(false); setNewCategoryName(''); setEditingCategory(null); }}>
           <div className={`rounded-2xl shadow-2xl p-6 w-[340px] ${isDarkMode ? 'bg-slate-800 text-white' : 'bg-white text-gray-800'}`} onClick={e => e.stopPropagation()}>
             <h3 className="text-lg font-bold mb-4 text-center">
-              {editingCategory ? '✏️ עריכת קטגוריה' : '➕ הוספת קטגוריה חדשה'}
+              {editingCategory ? tr("✏️ עריכת קטגוריה") : tr("➕ הוספת קטגוריה חדשה")}
             </h3>
             <input
               autoFocus
@@ -3265,8 +3266,8 @@ const MenuOrderingInterface = () => {
                   setEditingCategory(null);
                 }
               }}
-              placeholder="שם הקטגוריה..."
-              dir="rtl"
+              placeholder={tr("שם הקטגוריה...")}
+              dir={uiDir()}
               className={`w-full px-4 py-3 rounded-xl border text-base mb-4 outline-none focus:ring-2 focus:ring-orange-500 ${isDarkMode ? 'bg-slate-700 border-slate-600 text-white placeholder-slate-400' : 'bg-gray-50 border-gray-300 text-gray-800 placeholder-gray-400'}`}
             />
             <div className="flex gap-3">
@@ -3274,7 +3275,7 @@ const MenuOrderingInterface = () => {
                 onClick={() => { setShowNewCategoryModal(false); setNewCategoryName(''); setEditingCategory(null); }}
                 className={`flex-1 py-3 rounded-xl font-bold transition ${isDarkMode ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-gray-200 text-gray-600 hover:bg-gray-300'}`}
               >
-                ביטול
+                {tr("ביטול")}
               </button>
               <button
                 onClick={() => {
@@ -3292,7 +3293,7 @@ const MenuOrderingInterface = () => {
                 disabled={!newCategoryName.trim()}
                 className="flex-1 py-3 rounded-xl font-bold bg-orange-600 text-white hover:bg-orange-700 transition disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                {editingCategory ? 'עדכן' : 'צור קטגוריה'}
+                {editingCategory ? tr("עדכן") : tr("צור קטגוריה")}
               </button>
             </div>
           </div>
@@ -3301,7 +3302,7 @@ const MenuOrderingInterface = () => {
 
       {/* Version Number */}
       <div className="fixed bottom-1 left-2 text-[10px] text-gray-400 font-mono z-50 pointer-events-none opacity-50">
-        {APP_VERSION}
+        {tr(APP_VERSION)}
       </div>
 
 

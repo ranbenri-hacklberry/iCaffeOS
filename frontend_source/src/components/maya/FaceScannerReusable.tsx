@@ -7,6 +7,7 @@
 
 import React from 'react';
 import FaceScanner from './FaceScanner';
+import { tr } from '@/lib/i18n/tr';
 
 interface FaceScannerReusableProps {
   onScanComplete?: (embedding: Float32Array, confidence: number) => void;
@@ -28,7 +29,7 @@ const FaceScannerReusable: React.FC<FaceScannerReusableProps> = ({
       {showInstructions && (
         <div className="mb-4 p-3 bg-indigo-50 border border-indigo-200 rounded-xl">
           <p className="text-sm font-bold text-indigo-900 text-center">
-            מרכז את הפנים שלך במסגרת וחכה לזיהוי אוטומטי
+            {tr("מרכז את הפנים שלך במסגרת וחכה לזיהוי אוטומטי")}
           </p>
         </div>
       )}

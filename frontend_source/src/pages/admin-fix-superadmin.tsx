@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { uiDir } from '@/lib/i18n/tr';
 
 const AdminFixSuperAdmin: React.FC = () => {
   const [status, setStatus] = useState<string>('');
@@ -83,7 +84,7 @@ const AdminFixSuperAdmin: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-8" dir="rtl">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-8" dir={uiDir()}>
       <div className="max-w-2xl mx-auto">
         <div className="bg-white/10 backdrop-blur-md rounded-2xl p-8 border border-white/20">
           <h1 className="text-3xl font-black text-white mb-2">

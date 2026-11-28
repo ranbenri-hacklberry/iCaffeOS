@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { useAlbums } from '@/hooks/useAlbums';
 import { useMusic } from '@/context/MusicContext';
 import '@/styles/music.css';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 /**
  * Playlist builder modal - create smart playlists based on preferences
@@ -12,7 +13,7 @@ const PlaylistBuilder = ({ onClose, onSuccess }) => {
     const { artists, generateSmartPlaylist, isLoading } = useAlbums();
     const { playSong } = useMusic();
 
-    const [playlistName, setPlaylistName] = useState('פלייליסט חדש');
+    const [playlistName, setPlaylistName] = useState(tr("פלייליסט חדש"));
     const [selectedArtists, setSelectedArtists] = useState([]);
     const [maxSongs, setMaxSongs] = useState(100);
     const [result, setResult] = useState(null);
@@ -53,7 +54,7 @@ const PlaylistBuilder = ({ onClose, onSuccess }) => {
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.9, opacity: 0 }}
                 className="bg-[#1a1a2e] rounded-2xl w-full max-w-lg max-h-[80vh] overflow-hidden"
-                dir="rtl"
+                dir={uiDir()}
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
@@ -62,7 +63,7 @@ const PlaylistBuilder = ({ onClose, onSuccess }) => {
                         <div className="w-10 h-10 rounded-xl music-gradient-purple flex items-center justify-center">
                             <Sparkles className="w-5 h-5 text-white" />
                         </div>
-                        <h2 className="text-white text-xl font-bold">בונה פלייליסט</h2>
+                        <h2 className="text-white text-xl font-bold">{tr("בונה פלייליסט")}</h2>
                     </div>
 
                     <button
@@ -77,23 +78,21 @@ const PlaylistBuilder = ({ onClose, onSuccess }) => {
                 <div className="p-4 overflow-y-auto max-h-[60vh] music-scrollbar">
                     {/* Playlist name */}
                     <div className="mb-6">
-                        <label className="text-white/60 text-sm block mb-2">שם הפלייליסט</label>
+                        <label className="text-white/60 text-sm block mb-2">{tr("שם הפלייליסט")}</label>
                         <input
                             type="text"
                             value={playlistName}
                             onChange={(e) => setPlaylistName(e.target.value)}
                             className="w-full bg-white/10 border border-white/10 rounded-xl py-3 px-4
                        text-white placeholder-white/40 focus:outline-none focus:border-purple-500"
-                            placeholder="לדוגמה: מיקס בוקר"
+                            placeholder={tr("לדוגמה: מיקס בוקר")}
                         />
                     </div>
 
 
                     {/* Max songs */}
                     <div className="mb-6">
-                        <label className="text-white/60 text-sm block mb-2">
-                            מספר שירים מקסימלי: <span className="text-purple-400 font-bold">{maxSongs}</span>
-                        </label>
+                        <label className="text-white/60 text-sm block mb-2">{trJsx("מספר שירים מקסימלי: {0}", <span className="text-purple-400 font-bold">{maxSongs}</span>)}</label>
                         <input
                             type="range"
                             min="10"
@@ -112,7 +111,7 @@ const PlaylistBuilder = ({ onClose, onSuccess }) => {
                     {/* Artist filter */}
                     <div className="mb-6">
                         <label className="text-white/60 text-sm block mb-3">
-                            בחר אמנים (רשות - השאר ריק לכל האמנים)
+                            {tr("בחר אמנים (רשות - השאר ריק לכל האמנים)")}
                         </label>
                         <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto music-scrollbar">
                             {artists.map(artist => (
@@ -131,7 +130,7 @@ const PlaylistBuilder = ({ onClose, onSuccess }) => {
                                 </button>
                             ))}
                             {artists.length === 0 && (
-                                <p className="text-white/30 text-sm">אין אמנים להציג</p>
+                                <p className="text-white/30 text-sm">{tr("אין אמנים להציג")}</p>
                             )}
                         </div>
                     </div>
@@ -159,7 +158,7 @@ const PlaylistBuilder = ({ onClose, onSuccess }) => {
                         ) : (
                             <>
                                 <Sparkles className="w-5 h-5" />
-                                צור פלייליסט
+                                {tr("צור פלייליסט")}
                             </>
                         )}
                     </button>

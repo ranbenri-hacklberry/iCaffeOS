@@ -29,6 +29,8 @@ import {
 import { useNavigate } from 'react-router-dom';
 import FaceScannerReusable from '@/components/maya/FaceScannerReusable';
 import AppVisibilitySettings from './AppVisibilitySettings';
+import LanguageSwitcher from '@/components/settings/LanguageSwitcher';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 interface ProfileFormData {
   name: string;
@@ -72,7 +74,7 @@ const ProfileSettings: React.FC = () => {
 
   const loadUserProfile = async () => {
     if (!currentUser?.id) {
-      setErrorMessage('לא נמצא משתמש מחובר');
+      setErrorMessage(tr("לא נמצא משתמש מחובר"));
       setIsLoading(false);
       return;
     }
@@ -96,7 +98,7 @@ const ProfileSettings: React.FC = () => {
       setHasFaceEnrolled(!!data.face_embedding);
     } catch (err) {
       console.error('Error loading profile:', err);
-      setErrorMessage('שגיאה בטעינת הפרופיל');
+      setErrorMessage(tr("שגיאה בטעינת הפרופיל"));
     } finally {
       setIsLoading(false);
     }
@@ -109,7 +111,7 @@ const ProfileSettings: React.FC = () => {
 
   const handleSaveFaceEmbedding = async () => {
     if (!faceEmbedding) {
-      setErrorMessage('לא נלכד זיהוי פנים');
+      setErrorMessage(tr("לא נלכד זיהוי פנים"));
       return;
     }
 
@@ -125,7 +127,7 @@ const ProfileSettings: React.FC = () => {
       if (error) throw error;
 
       if (data?.success) {
-        setSuccessMessage('זיהוי פנים עודכן בהצלחה! 👤');
+        setSuccessMessage(tr("זיהוי פנים עודכן בהצלחה! 👤"));
         setHasFaceEnrolled(true);
         setShowFaceEnrollment(false);
         setTimeout(() => setSuccessMessage(''), 3000);
@@ -134,7 +136,7 @@ const ProfileSettings: React.FC = () => {
       }
     } catch (err) {
       console.error('Face enrollment error:', err);
-      setErrorMessage('שגיאה בשמירת זיהוי הפנים');
+      setErrorMessage(tr("שגיאה בשמירת זיהוי הפנים"));
     } finally {
       setIsSaving(false);
     }
@@ -165,11 +167,11 @@ const ProfileSettings: React.FC = () => {
       // Update password if provided
       if (form.newPassword) {
         if (form.newPassword !== form.confirmPassword) {
-          throw new Error('הסיסמאות החדשות לא תואמות');
+          throw new Error(tr("הסיסמאות החדשות לא תואמות"));
         }
 
         if (!form.currentPassword) {
-          throw new Error('יש להזין את הסיסמה הנוכחית');
+          throw new Error(tr("יש להזין את הסיסמה הנוכחית"));
         }
 
         // Call RPC to update password
@@ -204,7 +206,7 @@ const ProfileSettings: React.FC = () => {
         if (updateError) throw updateError;
       }
 
-      setSuccessMessage('הפרופיל עודכן בהצלחה! ✅');
+      setSuccessMessage(tr("הפרופיל עודכן בהצלחה! ✅"));
 
       // Refresh user data in context
       await login({ ...currentUser, ...updates });
@@ -221,7 +223,7 @@ const ProfileSettings: React.FC = () => {
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err: any) {
       console.error('Error saving profile:', err);
-      setErrorMessage(err.message || 'שגיאה בשמירת השינויים');
+      setErrorMessage(err.message || tr("שגיאה בשמירת השינויים"));
     } finally {
       setIsSaving(false);
     }
@@ -236,7 +238,7 @@ const ProfileSettings: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4" dir="rtl">
+    <div className="min-h-screen bg-slate-50 py-8 px-4" dir={uiDir()}>
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
@@ -247,8 +249,8 @@ const ProfileSettings: React.FC = () => {
             <Home className="w-6 h-6 text-slate-600 group-hover:text-orange-600" />
           </button>
           <div>
-            <h1 className="text-3xl font-black text-slate-900">הגדרות פרופיל</h1>
-            <p className="text-slate-600 font-medium mt-1">עדכן את הפרטים האישיים שלך</p>
+            <h1 className="text-3xl font-black text-slate-900">{tr("הגדרות פרופיל")}</h1>
+            <p className="text-slate-600 font-medium mt-1">{tr("עדכן את הפרטים האישיים שלך")}</p>
           </div>
         </div>
 
@@ -287,25 +289,25 @@ const ProfileSettings: React.FC = () => {
               <div>
                 <h3 className="text-lg font-black text-slate-900 mb-4 flex items-center gap-2">
                   <User className="w-5 h-5 text-orange-600" />
-                  פרטים בסיסיים
+                  {tr("פרטים בסיסיים")}
                 </h3>
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-bold text-slate-700 mb-2">שם מלא</label>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">{tr("שם מלא")}</label>
                     <input
                       type="text"
                       value={form.name}
                       onChange={e => setForm({ ...form, name: e.target.value })}
                       className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all font-medium"
-                      placeholder="שם מלא"
+                      placeholder={tr("שם מלא")}
                     />
                   </div>
 
                   <div>
                     <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
                       <Mail className="w-4 h-4 text-orange-500" />
-                      אימייל
+                      {tr("אימייל")}
                     </label>
                     <input
                       type="email"
@@ -320,7 +322,7 @@ const ProfileSettings: React.FC = () => {
                   <div>
                     <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
                       <Phone className="w-4 h-4 text-orange-500" />
-                      טלפון (אופציונלי)
+                      {tr("טלפון (אופציונלי)")}
                     </label>
                     <input
                       type="tel"
@@ -338,14 +340,14 @@ const ProfileSettings: React.FC = () => {
               <div className="pt-6 border-t border-slate-200">
                 <h3 className="text-lg font-black text-slate-900 mb-4 flex items-center gap-2">
                   <Shield className="w-5 h-5 text-orange-600" />
-                  אבטחה והתחברות
+                  {tr("אבטחה והתחברות")}
                 </h3>
 
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
                       <Lock className="w-4 h-4 text-orange-500" />
-                      סיסמה נוכחית (רק אם משנים סיסמה)
+                      {tr("סיסמה נוכחית (רק אם משנים סיסמה)")}
                     </label>
                     <div className="relative">
                       <input
@@ -368,7 +370,7 @@ const ProfileSettings: React.FC = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-2">סיסמה חדשה</label>
+                      <label className="block text-sm font-bold text-slate-700 mb-2">{tr("סיסמה חדשה")}</label>
                       <input
                         type={showPasswords ? "text" : "password"}
                         value={form.newPassword}
@@ -380,7 +382,7 @@ const ProfileSettings: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-2">אימות סיסמה</label>
+                      <label className="block text-sm font-bold text-slate-700 mb-2">{tr("אימות סיסמה")}</label>
                       <input
                         type={showPasswords ? "text" : "password"}
                         value={form.confirmPassword}
@@ -395,7 +397,7 @@ const ProfileSettings: React.FC = () => {
                   <div>
                     <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
                       <Key className="w-4 h-4 text-orange-500" />
-                      קוד PIN חדש (לכניסה מהירה)
+                      {tr("קוד PIN חדש (לכניסה מהירה)")}
                     </label>
                     <input
                       type="text"
@@ -422,7 +424,7 @@ const ProfileSettings: React.FC = () => {
                 ) : (
                   <>
                     <Save className="w-5 h-5" />
-                    שמור שינויים
+                    {tr("שמור שינויים")}
                   </>
                 )}
               </button>
@@ -434,7 +436,7 @@ const ProfileSettings: React.FC = () => {
             <div className="bg-white rounded-2xl shadow-sm p-6 sticky top-8">
               <h3 className="text-lg font-black text-slate-900 mb-4 flex items-center gap-2">
                 <Camera className="w-5 h-5 text-orange-600" />
-                זיהוי פנים ביומטרי
+                {tr("זיהוי פנים ביומטרי")}
               </h3>
 
               {hasFaceEnrolled && !showFaceEnrollment && (
@@ -442,10 +444,10 @@ const ProfileSettings: React.FC = () => {
                   <div className="p-4 bg-green-50 border border-green-200 rounded-xl">
                     <div className="flex items-center gap-2 text-green-700 font-bold mb-2">
                       <CheckCircle className="w-5 h-5" />
-                      פנים רשומות
+                      {tr("פנים רשומות")}
                     </div>
                     <p className="text-sm text-green-600">
-                      ניתן להתחבר עם זיהוי פנים במסך הקופה
+                      {tr("ניתן להתחבר עם זיהוי פנים במסך הקופה")}
                     </p>
                   </div>
 
@@ -455,7 +457,7 @@ const ProfileSettings: React.FC = () => {
                     className="w-full py-3 bg-orange-100 hover:bg-orange-200 text-orange-700 rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
                   >
                     <Scan className="w-5 h-5" />
-                    עדכן זיהוי פנים
+                    {tr("עדכן זיהוי פנים")}
                   </button>
                 </div>
               )}
@@ -465,7 +467,7 @@ const ProfileSettings: React.FC = () => {
                   {!showFaceEnrollment ? (
                     <>
                       <p className="text-sm text-slate-600 mb-4">
-                        הוסף זיהוי פנים לכניסה מהירה ובטוחה למערכת
+                        {tr("הוסף זיהוי פנים לכניסה מהירה ובטוחה למערכת")}
                       </p>
                       <button
                         type="button"
@@ -473,7 +475,7 @@ const ProfileSettings: React.FC = () => {
                         className="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
                       >
                         <Camera className="w-5 h-5" />
-                        התחל רישום פנים
+                        {tr("התחל רישום פנים")}
                       </button>
                     </>
                   ) : (
@@ -492,7 +494,7 @@ const ProfileSettings: React.FC = () => {
                         <div className="p-3 bg-green-50 border border-green-200 rounded-xl flex items-center gap-2">
                           <CheckCircle className="w-5 h-5 text-green-600" />
                           <span className="text-sm font-bold text-green-700">
-                            נלכד! אמינות: {(faceConfidence * 100).toFixed(0)}%
+                            {tr("נלכד! אמינות:")}{" "}{(faceConfidence * 100).toFixed(0)}%
                           </span>
                         </div>
                       )}
@@ -506,7 +508,7 @@ const ProfileSettings: React.FC = () => {
                           }}
                           className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition-colors"
                         >
-                          ביטול
+                          {tr("ביטול")}
                         </button>
 
                         <button
@@ -520,7 +522,7 @@ const ProfileSettings: React.FC = () => {
                           ) : (
                             <>
                               <Save className="w-4 h-4" />
-                              שמור
+                              {tr("שמור")}
                             </>
                           )}
                         </button>
@@ -533,11 +535,14 @@ const ProfileSettings: React.FC = () => {
           </div>
         </div>
 
+        {/* Interface language (per device) */}
+        <LanguageSwitcher className="mt-6" />
+
         {/* App Visibility Settings - Full Width Section */}
         <div className="bg-white rounded-2xl shadow-sm p-6 mt-6">
           <div className="flex items-center gap-2 mb-6">
             <LayoutGrid className="w-5 h-5 text-orange-600" />
-            <h2 className="text-xl font-black text-slate-900">התאמה אישית של מסך ראשי</h2>
+            <h2 className="text-xl font-black text-slate-900">{tr("התאמה אישית של מסך ראשי")}</h2>
           </div>
           <AppVisibilitySettings
             userId={currentUser?.id || ''}

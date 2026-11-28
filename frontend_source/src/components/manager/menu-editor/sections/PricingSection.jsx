@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { DollarSign, ChevronDown } from 'lucide-react';
 import AnimatedSection from '@/components/manager/menu-editor/AnimatedSection';
+import { tr, uiLocale } from '@/lib/i18n/tr';
 
 const PricingSection = ({
     formData,
@@ -23,9 +24,9 @@ const PricingSection = ({
             const diffMs = startDate - now;
             const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
             const diffDays = Math.floor(diffHours / 24);
-            if (diffDays > 0) saleStartLabel = `מתחיל בעוד ${diffDays} ימים`;
-            else if (diffHours > 0) saleStartLabel = `מתחיל בעוד ${diffHours} שעות`;
-            else saleStartLabel = 'מתחיל בקרוב';
+            if (diffDays > 0) saleStartLabel = tr("מתחיל בעוד {0} ימים", diffDays);
+            else if (diffHours > 0) saleStartLabel = tr("מתחיל בעוד {0} שעות", diffHours);
+            else saleStartLabel = tr("מתחיל בקרוב");
         }
     }
 
@@ -44,16 +45,16 @@ const PricingSection = ({
                         <DollarSign size={24} strokeWidth={1.5} />
                     </div>
                     <div className="flex flex-col min-w-0">
-                        <h3 className="font-black text-gray-800 text-base truncate leading-tight">מחיר ומבצעים</h3>
+                        <h3 className="font-black text-gray-800 text-base truncate leading-tight">{tr("מחיר ומבצעים")}</h3>
                         {!isOpen && (
                             <div className="flex items-center gap-2 mt-0.5">
                                 {isSaleActive ? (
                                     <>
-                                        <span className="text-xs font-bold text-red-500">מבצע פעיל: ₪{formData.sale_price}</span>
+                                        <span className="text-xs font-bold text-red-500">{tr("מבצע פעיל: ₪")}{formData.sale_price}</span>
                                         <span className="text-[10px] text-gray-400 font-bold line-through">₪{formData.price}</span>
                                     </>
                                 ) : (
-                                    <span className="text-xs font-bold text-gray-500">הגדרת מחיר, הנחות ותוקף</span>
+                                    <span className="text-xs font-bold text-gray-500">{tr("הגדרת מחיר, הנחות ותוקף")}</span>
                                 )}
                             </div>
                         )}
@@ -63,7 +64,7 @@ const PricingSection = ({
                 <div className="flex items-center gap-3 pl-1">
                     {!isOpen && (
                         <div className="flex flex-col items-center justify-center px-3 py-1.5 rounded-xl border min-w-[3.5rem] bg-gray-50 border-gray-100 text-gray-700">
-                            <span className="text-[9px] font-bold text-gray-400 leading-none mb-0.5 uppercase tracking-wide">מחיר</span>
+                            <span className="text-[9px] font-bold text-gray-400 leading-none mb-0.5 uppercase tracking-wide">{tr("מחיר")}</span>
                             <span className="font-black text-lg leading-none">₪{formData.price || 0}</span>
                         </div>
                     )}
@@ -111,11 +112,11 @@ const PricingSection = ({
                                     <div className="flex items-center justify-between mb-3">
                                         <div className="flex flex-col">
                                             <span className={`text-sm font-black flex items-center gap-1.5 ${isSaleModified ? 'text-red-800' : 'text-gray-500'}`}>
-                                                מחיר מבצע
+                                                {tr("מחיר מבצע")}
                                             </span>
-                                            <span className="text-[11px] text-gray-400 font-bold">המחיר שיוצג ללקוח</span>
+                                            <span className="text-[11px] text-gray-400 font-bold">{tr("המחיר שיוצג ללקוח")}</span>
                                         </div>
-                                        {isSaleModified && <span className="text-xs font-bold text-red-600 bg-red-100 px-2 py-0.5 rounded-md">פעיל</span>}
+                                        {isSaleModified && <span className="text-xs font-bold text-red-600 bg-red-100 px-2 py-0.5 rounded-md">{tr("פעיל")}</span>}
                                     </div>
 
                                     <div className="flex items-center gap-3">
@@ -152,7 +153,7 @@ const PricingSection = ({
                             const formatDate = (dateStr) => {
                                 if (!dateStr) return '';
                                 const d = new Date(dateStr);
-                                return d.toLocaleDateString('he-IL', { day: 'numeric', month: 'short', year: '2-digit' });
+                                return d.toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short', year: '2-digit' });
                             };
 
                             return (
@@ -163,8 +164,8 @@ const PricingSection = ({
                                                 {formatDate(formData.sale_start_date)} {formData.sale_start_time} - {formatDate(formData.sale_end_date)} {formData.sale_end_time}
                                             </div>
                                             <div className="flex gap-2">
-                                                <button type="button" onClick={() => setShowSaleDates(true)} className="text-xs font-bold text-amber-600 hover:text-amber-800 px-2 py-1 hover:bg-amber-100 rounded-lg">ערוך</button>
-                                                <button type="button" onClick={() => setFormData(p => ({ ...p, sale_price: '', sale_start_date: '', sale_start_time: '', sale_end_date: '', sale_end_time: '' }))} className="text-xs font-bold text-red-500 hover:text-red-700 px-2 py-1 hover:bg-red-50 rounded-lg">בטל מבצע</button>
+                                                <button type="button" onClick={() => setShowSaleDates(true)} className="text-xs font-bold text-amber-600 hover:text-amber-800 px-2 py-1 hover:bg-amber-100 rounded-lg">{tr("ערוך")}</button>
+                                                <button type="button" onClick={() => setFormData(p => ({ ...p, sale_price: '', sale_start_date: '', sale_start_time: '', sale_end_date: '', sale_end_time: '' }))} className="text-xs font-bold text-red-500 hover:text-red-700 px-2 py-1 hover:bg-red-50 rounded-lg">{tr("בטל מבצע")}</button>
                                             </div>
                                         </div>
                                     ) : !showSaleDates ? (
@@ -174,28 +175,28 @@ const PricingSection = ({
                                         null
                                     ) : (
                                         <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 animate-in slide-in-from-top-2">
-                                            <div className="text-xs font-bold text-gray-500 mb-3">תקופת המבצע</div>
+                                            <div className="text-xs font-bold text-gray-500 mb-3">{tr("תקופת המבצע")}</div>
                                             <div className="grid grid-cols-2 gap-4 mb-4">
                                                 <div>
-                                                    <div className="text-[10px] font-bold text-gray-400 mb-2">התחלה</div>
+                                                    <div className="text-[10px] font-bold text-gray-400 mb-2">{tr("התחלה")}</div>
                                                     <input type="date" value={formData.sale_start_date || ''} min={new Date().toLocaleDateString('en-CA')} onChange={e => setFormData({ ...formData, sale_start_date: e.target.value })} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm font-bold outline-none mb-2" />
                                                     <select value={formData.sale_start_time || ''} onChange={e => setFormData({ ...formData, sale_start_time: e.target.value })} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm font-bold outline-none">
-                                                        <option value="">שעה...</option>
+                                                        <option value="">{tr("שעה...")}</option>
                                                         {[...Array(24)].map((_, h) => <option key={h} value={`${String(h).padStart(2, '0')}:00`}>{`${String(h).padStart(2, '0')}:00`}</option>)}
                                                     </select>
                                                 </div>
                                                 <div>
-                                                    <div className="text-[10px] font-bold text-gray-400 mb-2">סיום</div>
+                                                    <div className="text-[10px] font-bold text-gray-400 mb-2">{tr("סיום")}</div>
                                                     <input type="date" value={formData.sale_end_date || ''} min={formData.sale_start_date} onChange={e => setFormData({ ...formData, sale_end_date: e.target.value })} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm font-bold outline-none mb-2" />
                                                     <select value={formData.sale_end_time || ''} onChange={e => setFormData({ ...formData, sale_end_time: e.target.value })} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm font-bold outline-none">
-                                                        <option value="">שעה...</option>
+                                                        <option value="">{tr("שעה...")}</option>
                                                         {[...Array(24)].map((_, h) => <option key={h} value={`${String(h).padStart(2, '0')}:00`}>{`${String(h).padStart(2, '0')}:00`}</option>)}
                                                     </select>
                                                 </div>
                                             </div>
                                             <div className="flex gap-2">
-                                                <button type="button" onClick={() => setShowSaleDates(false)} className="flex-1 py-2 bg-blue-600 text-white font-bold text-sm rounded-xl hover:bg-blue-700">שמור תאריכים</button>
-                                                <button type="button" onClick={() => { setShowSaleDates(false); setFormData(p => ({ ...p, sale_start_date: '', sale_end_date: '' })); }} className="px-4 py-2 bg-gray-100 text-gray-600 font-bold rounded-xl">ביטול</button>
+                                                <button type="button" onClick={() => setShowSaleDates(false)} className="flex-1 py-2 bg-blue-600 text-white font-bold text-sm rounded-xl hover:bg-blue-700">{tr("שמור תאריכים")}</button>
+                                                <button type="button" onClick={() => { setShowSaleDates(false); setFormData(p => ({ ...p, sale_start_date: '', sale_end_date: '' })); }} className="px-4 py-2 bg-gray-100 text-gray-600 font-bold rounded-xl">{tr("ביטול")}</button>
                                             </div>
                                         </div>
                                     )}

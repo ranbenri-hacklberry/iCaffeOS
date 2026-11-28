@@ -9,6 +9,7 @@ import { supabase } from '../../lib/supabase';
 // @ts-ignore
 import { sendSms } from '../../services/smsService';
 import FaceScannerReusable from './FaceScannerReusable';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 // Interface
 interface UserSettingsModalProps {
@@ -49,7 +50,7 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
     // Handlers
     const handleSendOtp = async () => {
         if (!formData.phone || formData.phone.length < 10) {
-            setMessage({ type: 'error', text: 'מספר טלפון לא תקין' });
+            setMessage({ type: 'error', text: tr("מספר טלפון לא תקין") });
             return;
         }
 
@@ -58,15 +59,15 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
         setOtpCode(code);
 
         try {
-            const res = await sendSms(formData.phone, `קוד האימות שלך הוא: ${code}`);
+            const res = await sendSms(formData.phone, tr("קוד האימות שלך הוא: {0}", code));
             if (res.success) {
                 setOtpSent(true);
-                setMessage({ type: 'success', text: 'קוד אימות נשלח ל-' + formData.phone });
+                setMessage({ type: 'success', text: tr("קוד אימות נשלח ל-") + formData.phone });
             } else {
-                setMessage({ type: 'error', text: 'שגיאה בשליחת SMS: ' + res.error });
+                setMessage({ type: 'error', text: tr("שגיאה בשליחת SMS: ") + res.error });
             }
         } catch (err) {
-            setMessage({ type: 'error', text: 'שגיאה בשליחה' });
+            setMessage({ type: 'error', text: tr("שגיאה בשליחה") });
         } finally {
             setIsLoading(false);
         }
@@ -77,15 +78,15 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
             setIsPhoneVerified(true);
             setOtpSent(false);
             setPhoneEditMode(false);
-            setMessage({ type: 'success', text: 'הטלפון אומת בהצלחה!' });
+            setMessage({ type: 'success', text: tr("הטלפון אומת בהצלחה!") });
         } else {
-            setMessage({ type: 'error', text: 'קוד שגוי' });
+            setMessage({ type: 'error', text: tr("קוד שגוי") });
         }
     };
 
     const handleSaveDetails = async () => {
         if (phoneEditMode && !isPhoneVerified) {
-            setMessage({ type: 'error', text: 'יש לאמת את מספר הטלפון החדש' });
+            setMessage({ type: 'error', text: tr("יש לאמת את מספר הטלפון החדש") });
             return;
         }
 
@@ -108,11 +109,11 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
 
             if (error) throw error;
 
-            setMessage({ type: 'success', text: 'הפרטים נשמרו בהצלחה' });
+            setMessage({ type: 'success', text: tr("הפרטים נשמרו בהצלחה") });
             if (onUpdate) onUpdate({ ...employee, ...updates });
 
         } catch (err: any) {
-            setMessage({ type: 'error', text: 'שגיאה בשמירה: ' + err.message });
+            setMessage({ type: 'error', text: tr("שגיאה בשמירה: ") + err.message });
         } finally {
             setIsLoading(false);
         }
@@ -124,7 +125,7 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
             // Update Password if provided
             if (formData.password) {
                 if (formData.password !== formData.confirmPassword) {
-                    throw new Error('הסיסמאות לא תואמות');
+                    throw new Error(tr("הסיסמאות לא תואמות"));
                 }
                 const { error: pwError } = await supabase.auth.updateUser({
                     password: formData.password
@@ -134,7 +135,7 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
 
             // Update PIN if provided
             if (formData.pin) {
-                if (formData.pin.length < 4) throw new Error('קוד פין חייב להכיל 4 ספרות לפחות');
+                if (formData.pin.length < 4) throw new Error(tr("קוד פין חייב להכיל 4 ספרות לפחות"));
 
                 // We need to use RPC or backend API to hash PIN properly
                 // Since this is a client-side update, we might rely on an RPC `update_employee_pin`
@@ -164,11 +165,11 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                 }
             }
 
-            setMessage({ type: 'success', text: 'הגדרות האבטחה עודכנו' });
+            setMessage({ type: 'success', text: tr("הגדרות האבטחה עודכנו") });
             setFormData(prev => ({ ...prev, password: '', confirmPassword: '', pin: '' }));
 
         } catch (err: any) {
-            setMessage({ type: 'error', text: err.message || 'שגיאה בעדכון אבטחה' });
+            setMessage({ type: 'error', text: err.message || tr("שגיאה בעדכון אבטחה") });
         } finally {
             setIsLoading(false);
         }
@@ -190,17 +191,17 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
 
             if (!response.ok) throw new Error('Failed to save face data');
 
-            setMessage({ type: 'success', text: `זיהוי פנים עודכן בהצלחה! (${(confidence * 100).toFixed(0)}%)` });
+            setMessage({ type: 'success', text: tr("זיהוי פנים עודכן בהצלחה! ({0}%)", (confidence * 100).toFixed(0)) });
 
         } catch (err: any) {
-            setMessage({ type: 'error', text: 'שגיאה בשמירת פנים: ' + err.message });
+            setMessage({ type: 'error', text: tr("שגיאה בשמירת פנים: ") + err.message });
         } finally {
             setIsLoading(false);
         }
     };
 
     return (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" dir="rtl">
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" dir={uiDir()}>
             {/* @ts-ignore */}
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
@@ -225,21 +226,21 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                         className={`p-3 rounded-xl flex items-center gap-3 transition-all ${activeTab === 'details' ? 'bg-purple-600 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'
                             }`}
                     >
-                        <User size={18} /> הפרטים שלי
+                        <User size={18} />{" "}{tr("הפרטים שלי")}
                     </button>
                     <button
                         onClick={() => setActiveTab('security')}
                         className={`p-3 rounded-xl flex items-center gap-3 transition-all ${activeTab === 'security' ? 'bg-purple-600 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'
                             }`}
                     >
-                        <Shield size={18} /> אבטחה וכניסה
+                        <Shield size={18} />{" "}{tr("אבטחה וכניסה")}
                     </button>
                     <button
                         onClick={() => setActiveTab('biometric')}
                         className={`p-3 rounded-xl flex items-center gap-3 transition-all ${activeTab === 'biometric' ? 'bg-purple-600 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'
                             }`}
                     >
-                        <Scan size={18} /> זיהוי פנים
+                        <Scan size={18} />{" "}{tr("זיהוי פנים")}
                     </button>
                 </div>
 
@@ -247,9 +248,9 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                 <div className="flex-1 flex flex-col text-slate-200">
                     <div className="h-16 border-b border-white/10 flex items-center justify-between px-6 bg-slate-800/30">
                         <h2 className="text-xl font-bold text-white">
-                            {activeTab === 'details' && 'עריכת פרטים אישיים'}
-                            {activeTab === 'security' && 'אבטחת חשבון'}
-                            {activeTab === 'biometric' && 'ניהול כניסה ביומטרית'}
+                            {activeTab === 'details' && tr("עריכת פרטים אישיים")}
+                            {activeTab === 'security' && tr("אבטחת חשבון")}
+                            {activeTab === 'biometric' && tr("ניהול כניסה ביומטרית")}
                         </h2>
                         <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors">
                             <X size={20} />
@@ -275,7 +276,7 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                         {activeTab === 'details' && (
                             <div className="space-y-6 max-w-lg">
                                 <div className="space-y-2">
-                                    <label className="text-sm text-white/60 font-medium">שם מלא</label>
+                                    <label className="text-sm text-white/60 font-medium">{tr("שם מלא")}</label>
                                     <input
                                         type="text"
                                         value={formData.name}
@@ -284,7 +285,7 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-sm text-white/60 font-medium">אימייל</label>
+                                    <label className="text-sm text-white/60 font-medium">{tr("אימייל")}</label>
                                     <input
                                         type="email"
                                         value={formData.email}
@@ -295,13 +296,13 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-sm text-white/60 font-medium flex justify-between">
-                                        <span>טלפון נייד</span>
+                                        <span>{tr("טלפון נייד")}</span>
                                         {!phoneEditMode && (
                                             <button
                                                 onClick={() => { setPhoneEditMode(true); setIsPhoneVerified(false); }}
                                                 className="text-purple-400 text-xs hover:underline"
                                             >
-                                                שנה מספר
+                                                {tr("שנה מספר")}
                                             </button>
                                         )}
                                     </label>
@@ -321,7 +322,7 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                                                 disabled={isLoading}
                                                 className="bg-purple-600 hover:bg-purple-500 px-4 rounded-xl text-white text-sm font-bold whitespace-nowrap"
                                             >
-                                                {isLoading ? 'שולח...' : 'שלח קוד'}
+                                                {isLoading ? tr("שולח...") : tr("שלח קוד")}
                                             </button>
                                         )}
                                     </div>
@@ -329,7 +330,7 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                                         <div className="flex gap-2 mt-2 animate-in fade-in slide-in-from-top-2">
                                             <input
                                                 type="text"
-                                                placeholder="קוד אימות"
+                                                placeholder={tr("קוד אימות")}
                                                 value={userOtpInput}
                                                 onChange={e => setUserOtpInput(e.target.value)}
                                                 className="w-32 bg-slate-800 border border-white/20 rounded-xl px-4 py-2 text-center tracking-widest text-white"
@@ -338,7 +339,7 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                                                 onClick={handleVerifyOtp}
                                                 className="bg-green-600 hover:bg-green-500 px-4 rounded-xl text-white text-sm font-bold"
                                             >
-                                                אמת
+                                                {tr("אמת")}
                                             </button>
                                         </div>
                                     )}
@@ -351,7 +352,7 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                                         className="w-full py-4 bg-white text-slate-900 rounded-xl font-bold hover:bg-slate-200 transition flex items-center justify-center gap-2"
                                     >
                                         {isLoading && <Loader2 className="animate-spin" />}
-                                        <Save size={18} /> שמור שינויים
+                                        <Save size={18} />{" "}{tr("שמור שינויים")}
                                     </button>
                                 </div>
                             </div>
@@ -362,12 +363,12 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                             <div className="space-y-6 max-w-lg">
                                 <div className="p-4 bg-purple-500/10 border border-purple-500/20 rounded-2xl mb-6">
                                     <h4 className="flex items-center gap-2 text-purple-400 font-bold mb-2">
-                                        <Lock size={16} /> שינוי סיסמה
+                                        <Lock size={16} />{" "}{tr("שינוי סיסמה")}
                                     </h4>
                                     <div className="space-y-3">
                                         <input
                                             type="password"
-                                            placeholder="סיסמה חדשה"
+                                            placeholder={tr("סיסמה חדשה")}
                                             value={formData.password}
                                             onChange={e => setFormData({ ...formData, password: e.target.value })}
                                             className="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500"
@@ -375,7 +376,7 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                                         />
                                         <input
                                             type="password"
-                                            placeholder="אימות סיסמה חדשה"
+                                            placeholder={tr("אימות סיסמה חדשה")}
                                             value={formData.confirmPassword}
                                             onChange={e => setFormData({ ...formData, confirmPassword: e.target.value })}
                                             className="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500"
@@ -386,19 +387,19 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
 
                                 <div className="p-4 bg-cyan-500/10 border border-cyan-500/20 rounded-2xl">
                                     <h4 className="flex items-center gap-2 text-cyan-400 font-bold mb-2">
-                                        <Key size={16} /> שינוי קוד PIN
+                                        <Key size={16} />{" "}{tr("שינוי קוד PIN")}
                                     </h4>
                                     <div className="space-y-3">
                                         <input
                                             type="text"
                                             inputMode="numeric"
                                             maxLength={6}
-                                            placeholder="קוד PIN חדש (4-6 ספרות)"
+                                            placeholder={tr("קוד PIN חדש (4-6 ספרות)")}
                                             value={formData.pin}
                                             onChange={e => setFormData({ ...formData, pin: e.target.value.replace(/\D/g, '') })}
                                             className="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-white tracking-[0.5em] text-center text-xl focus:outline-none focus:border-cyan-500"
                                         />
-                                        <p className="text-xs text-white/40">הקוד משמש לכניסה מהירה ואישור פעולות בקופה</p>
+                                        <p className="text-xs text-white/40">{tr("הקוד משמש לכניסה מהירה ואישור פעולות בקופה")}</p>
                                     </div>
                                 </div>
 
@@ -409,7 +410,7 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                                         className="w-full py-4 bg-white text-slate-900 rounded-xl font-bold hover:bg-slate-200 transition flex items-center justify-center gap-2 disabled:opacity-50"
                                     >
                                         {isLoading && <Loader2 className="animate-spin" />}
-                                        <Save size={18} /> עדכן הגדרות אבטחה
+                                        <Save size={18} />{" "}{tr("עדכן הגדרות אבטחה")}
                                     </button>
                                 </div>
                             </div>
@@ -419,9 +420,9 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                         {activeTab === 'biometric' && (
                             <div className="space-y-6">
                                 <div className="bg-slate-900/50 p-6 rounded-2xl border border-white/10 flex flex-col items-center">
-                                    <h3 className="text-xl font-bold text-white mb-4">עדכון זיהוי פנים</h3>
+                                    <h3 className="text-xl font-bold text-white mb-4">{tr("עדכון זיהוי פנים")}</h3>
                                     <p className="text-white/60 text-center max-w-md mb-8">
-                                        אם המערכת מתקשה לזהות אותך, מומלץ לסרוק את הפנים מחדש בתאורה טובה.
+                                        {tr("אם המערכת מתקשה לזהות אותך, מומלץ לסרוק את הפנים מחדש בתאורה טובה.")}
                                     </p>
 
                                     <div className="w-full max-w-md bg-black/40 p-4 rounded-3xl border border-white/10">
@@ -437,7 +438,7 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                                     {faceEmbedding && (
                                         <div className="mt-6 flex items-center justify-center gap-2 text-green-400 bg-green-500/10 px-6 py-3 rounded-xl border border-green-500/20">
                                             <CheckCircle size={20} />
-                                            <span>נתוני הפנים עודכנו בהצלחה!</span>
+                                            <span>{tr("נתוני הפנים עודכנו בהצלחה!")}</span>
                                         </div>
                                     )}
                                 </div>

@@ -4,6 +4,7 @@ import { X, Check, Phone, User, Edit3 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import CustomerInfoModal from '@/components/CustomerInfoModal';
 import { getShortName, getModColorClass } from '@/config/modifierShortNames';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 /**
  * OrderEditModal - Simple modal for viewing order items and marking early delivery
@@ -214,10 +215,10 @@ const OrderEditModal = ({
 
     return (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={handleCloseAndRefresh}>
-            <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden" onClick={e => e.stopPropagation()} dir="rtl">
+            <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden" onClick={e => e.stopPropagation()} dir={uiDir()}>
                 <div className="bg-white p-4 flex items-center justify-between border-b">
                     <div>
-                        <h2 className="text-xl font-bold text-slate-800 leading-tight">פרטי הזמנה #{orderData?.order_number}</h2>
+                        <h2 className="text-xl font-bold text-slate-800 leading-tight">{tr("פרטי הזמנה #")}{orderData?.order_number}</h2>
                         {!isHistoryMode && (
                             <button
                                 onClick={() => {
@@ -225,7 +226,7 @@ const OrderEditModal = ({
                                     const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(editId);
                                     if (!isUUID) {
                                         console.error('❌ Invalid order ID for edit (not a UUID):', editId);
-                                        alert(`שגיאה: מזהה הזמנה לא תקין (${editId}). נסה לרענן את הדף.`);
+                                        alert(tr("שגיאה: מזהה הזמנה לא תקין ({0}). נסה לרענן את הדף.", editId));
                                         return;
                                     }
                                     navigate(`/?editOrderId=${editId}&from=kds`);
@@ -233,7 +234,7 @@ const OrderEditModal = ({
                                 className="text-blue-600 font-bold text-xs flex items-center gap-1 mt-0.5 hover:text-blue-700 transition-colors"
                             >
                                 <Edit3 size={12} />
-                                <span>עריכה מלאה (שינוי פריטים)</span>
+                                <span>{tr("עריכה מלאה (שינוי פריטים)")}</span>
                             </button>
                         )}
                     </div>
@@ -242,7 +243,7 @@ const OrderEditModal = ({
 
                 <div className="px-4 py-4 space-y-2 max-h-[50vh] overflow-y-auto">
                     {items.length === 0 ? (
-                        <div className="py-10 text-center text-slate-400 font-medium">אין פריטים להצגה</div>
+                        <div className="py-10 text-center text-slate-400 font-medium">{tr("אין פריטים להצגה")}</div>
                     ) : items.map((item) => {
                         // Get visible modifiers with short names
                         const visibleMods = (item.modifiers || [])
@@ -274,7 +275,7 @@ const OrderEditModal = ({
                                         <div className="flex flex-wrap gap-1">
                                             {visibleMods.map((mod, i) => (
                                                 <span key={i} className={`mod-label text-xs ${getModColorClass(mod.resolvedName, mod.shortName)} ${item.is_early_delivered ? 'opacity-50' : ''}`}>
-                                                    {mod.shortName}
+                                                    {tr(mod.shortName)}
                                                 </span>
                                             ))}
                                         </div>
@@ -295,7 +296,7 @@ const OrderEditModal = ({
                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
                                 </>
                             ) : (
-                                <span>הוסף טלפון</span>
+                                <span>{tr("הוסף טלפון")}</span>
                             )}
                         </button>
                         <button onClick={() => { setCustomerInfoModalMode('name'); setShowCustomerInfoModal(true); }} className={`flex-1 px-4 py-3 rounded-full font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-95 shadow-sm ${currentCustomerData.name ? 'bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100' : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'}`}>
@@ -306,7 +307,7 @@ const OrderEditModal = ({
                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
                                 </>
                             ) : (
-                                <span>הוסף שם</span>
+                                <span>{tr("הוסף שם")}</span>
                             )}
                         </button>
                     </div>
@@ -317,7 +318,7 @@ const OrderEditModal = ({
                         onClick={handleCloseAndRefresh} 
                         className="w-full py-4 bg-slate-900 text-white font-bold text-lg rounded-2xl shadow-lg active:scale-[0.98] transition-all"
                     >
-                        סגור
+                        {tr("סגור")}
                     </button>
                 </div>
             </div>

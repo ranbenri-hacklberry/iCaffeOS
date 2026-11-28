@@ -1,6 +1,7 @@
 import React, { useRef, useState, useCallback, useEffect } from 'react';
 import { useTheme } from '../../../context/ThemeContext';
 import { FolderPlus, Pencil, X, GripVertical } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const DRAG_THRESHOLD = 10; // px of movement before drag activates
 
@@ -124,13 +125,13 @@ const MenuCategoryFilter = ({
   return (
     <div className={`sticky top-0 z-20 ${isDarkMode ? 'bg-slate-900/95 border-slate-800' : 'bg-white/95 border-gray-100'} backdrop-blur-sm border-b shadow-sm font-heebo transition-colors duration-300`}>
       <div className="px-1.5 sm:px-4 py-2 sm:py-3">
-        <div className="flex items-center gap-2 sm:gap-3" dir="rtl">
+        <div className="flex items-center gap-2 sm:gap-3" dir={uiDir()}>
 
           {/* Edit Mode Toggle — right side (first in RTL) */}
           {onToggleEditMode && (
             <button
               onClick={onToggleEditMode}
-              title={isEditMode ? 'סיים עריכה' : 'ערוך קטגוריות'}
+              title={isEditMode ? tr("סיים עריכה") : tr("ערוך קטגוריות")}
               className={`shrink-0 flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-200 text-xs font-bold whitespace-nowrap
                 ${isEditMode
                   ? (isDarkMode

@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import Button from '@/components/ui/Button';
 import Icon from '@/components/AppIcon';
 import { useTheme } from '@/context/ThemeContext';
+import { tr, uiLocale, uiDir } from '@/lib/i18n/tr';
 
 const CheckoutButton = ({
   cartTotal = 0,
@@ -22,7 +23,7 @@ const CheckoutButton = ({
   const formatPrice = (price) => {
     const num = Number(price);
     const hasDecimals = num % 1 !== 0;
-    return new Intl.NumberFormat('he-IL', {
+    return new Intl.NumberFormat(uiLocale(), {
       style: 'currency',
       currency: 'ILS',
       minimumFractionDigits: hasDecimals ? 2 : 0,
@@ -76,20 +77,20 @@ const CheckoutButton = ({
   // Text displayed on the button
   const buttonText = useMemo(() => {
     if (isNursery && cartTotal > 0 && cartTotal < MIN_ORDER_TOTAL && !isEditMode) {
-      return 'מינימום להזמנה ומשלוח: 190 ₪';
+      return tr("מינימום להזמנה ומשלוח: 190 ₪");
     }
 
-    if (isDisabled) return 'הוסף פריטים להזמנה';
+    if (isDisabled) return tr("הוסף פריטים להזמנה");
 
-    if (!isEditMode) return 'המשך לתשלום';
+    if (!isEditMode) return tr("המשך לתשלום");
 
     // --- Edit Mode States ---
-    if (isRefund) return 'החזר כספי';
-    if (isAdditionalCharge) return 'חיוב נוסף';
-    if (isFinalizingOrder) return 'לתשלום';
-    if (isNoChangeUpdate) return 'עדכן הזמנה';
+    if (isRefund) return tr("החזר כספי");
+    if (isAdditionalCharge) return tr("חיוב נוסף");
+    if (isFinalizingOrder) return tr("לתשלום");
+    if (isNoChangeUpdate) return tr("עדכן הזמנה");
 
-    return 'עדכן הזמנה'; // Default for edit mode if cartTotal > 0
+    return tr("עדכן הזמנה"); // Default for edit mode if cartTotal > 0
   }, [isDisabled, isEditMode, isRefund, isAdditionalCharge, isFinalizingOrder, isNoChangeUpdate]);
 
   // Amount displayed on the button
@@ -123,29 +124,29 @@ const CheckoutButton = ({
 
   return (
     <div className={`fixed bottom-0 left-0 right-0 p-4 z-40 lg:static lg:z-auto transition-colors duration-300 ${isDarkMode ? 'bg-slate-900 border-t border-slate-800' : 'bg-white border-t border-gray-200'
-      } ${className}`} dir="rtl">
+      } ${className}`} dir={uiDir()}>
 
       {/* Payment Information for Paid Orders */}
       {isEditMode && originalIsPaid && (
         <div className={`flex flex-col gap-2 mb-3 border rounded-xl p-3 shadow-sm transition-colors ${isDarkMode ? 'bg-blue-900/20 border-blue-900/30' : 'bg-blue-50 border-blue-100'
           }`}>
           <div className="flex justify-between items-center">
-            <span className={`text-xs font-bold uppercase tracking-wider ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>סטטוס תשלום</span>
+            <span className={`text-xs font-bold uppercase tracking-wider ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>{tr("סטטוס תשלום")}</span>
             <span className="flex items-center gap-1.5 px-2 py-0.5 bg-green-500 text-white text-[10px] font-black rounded-full">
-              <Icon name="CheckCircle" size={10} /> שולם
+              <Icon name="CheckCircle" size={10} />{" "}{tr("שולם")}
             </span>
           </div>
           <div className="flex justify-between items-end">
             <div>
-              <p className={`text-xs font-medium opacity-70 ${isDarkMode ? 'text-blue-300' : 'text-blue-700'}`}>אמצעי תשלום</p>
+              <p className={`text-xs font-medium opacity-70 ${isDarkMode ? 'text-blue-300' : 'text-blue-700'}`}>{tr("אמצעי תשלום")}</p>
               <p className={`text-sm font-black ${isDarkMode ? 'text-blue-100' : 'text-blue-900'}`}>
-                {editingOrderData?.paymentMethod === 'cash' ? '💵 מזומן' :
-                  editingOrderData?.paymentMethod === 'credit_card' ? '💳 כרטיס אשראי' :
-                    '📱 תשלום דיגיטלי'}
+                {editingOrderData?.paymentMethod === 'cash' ? tr("💵 מזומן") :
+                  editingOrderData?.paymentMethod === 'credit_card' ? tr("💳 כרטיס אשראי") :
+                    tr("📱 תשלום דיגיטלי")}
               </p>
             </div>
             <div className="text-right">
-              <p className={`text-xs font-medium opacity-70 ${isDarkMode ? 'text-blue-300' : 'text-blue-700'}`}>סכום ששולם</p>
+              <p className={`text-xs font-medium opacity-70 ${isDarkMode ? 'text-blue-300' : 'text-blue-700'}`}>{tr("סכום ששולם")}</p>
               <p className={`text-xl font-mono font-black ${isDarkMode ? 'text-white' : 'text-blue-900'}`}>{formatPrice(originalTotalAmount)}</p>
             </div>
           </div>
@@ -156,7 +157,7 @@ const CheckoutButton = ({
       {isRefund && (
         <div className={`flex justify-between items-center mb-3 px-3 py-2 text-sm font-bold border rounded-xl shadow-sm animate-pulse transition-colors ${isDarkMode ? 'bg-red-900/20 border-red-900/30 text-red-400' : 'bg-red-50 border-red-100 text-red-700'
           }`}>
-          <span className="flex items-center gap-2">↩️ החזר ללקוח</span>
+          <span className="flex items-center gap-2">{tr("↩️ החזר ללקוח")}</span>
           <span className={`px-2 py-0.5 rounded dir-ltr ${isDarkMode ? 'bg-slate-800 text-red-400' : 'bg-white text-red-800'}`}>{formatPrice(Math.abs(priceDifference))}</span>
         </div>
       )}
@@ -165,7 +166,7 @@ const CheckoutButton = ({
       {isAdditionalCharge && (
         <div className={`flex justify-between items-center mb-3 px-3 py-2 text-sm font-bold border rounded-xl shadow-sm transition-colors ${isDarkMode ? 'bg-orange-900/20 border-orange-900/30 text-orange-400' : 'bg-orange-50 border-orange-100 text-orange-700'
           }`}>
-          <span className="flex items-center gap-2">💳 הפרש לתשלום נוסף</span>
+          <span className="flex items-center gap-2">{tr("💳 הפרש לתשלום נוסף")}</span>
           <span className={`px-2 py-0.5 rounded dir-ltr ${isDarkMode ? 'bg-slate-800 text-orange-400' : 'bg-white text-orange-800'}`}>+{formatPrice(priceDifference)}</span>
         </div>
       )}
@@ -174,7 +175,7 @@ const CheckoutButton = ({
       {loyaltyDiscount > 0 && (
         <div className={`flex justify-between items-center mb-3 px-3 py-2 text-sm font-bold border rounded-xl shadow-sm transition-colors ${isDarkMode ? 'bg-green-900/20 border-green-900/30 text-green-400' : 'bg-green-50 border-green-100 text-green-700'
           }`}>
-          <span className="flex items-center gap-2">🎁 הנחת נאמנות</span>
+          <span className="flex items-center gap-2">{tr("🎁 הנחת נאמנות")}</span>
           <span className={`px-2 py-0.5 rounded dir-ltr ${isDarkMode ? 'bg-slate-800 text-green-400' : 'bg-white text-green-800'}`}>-{formatPrice(loyaltyDiscount)}</span>
         </div>
       )}
@@ -211,7 +212,7 @@ const CheckoutButton = ({
           }`}>
           <div className="flex items-center space-x-1">
             <Icon name="CreditCard" size={14} />
-            <span>כרטיס אשראי</span>
+            <span>{tr("כרטיס אשראי")}</span>
           </div>
           <div className="flex items-center space-x-1">
             <Icon name="Smartphone" size={14} />
@@ -219,7 +220,7 @@ const CheckoutButton = ({
           </div>
           <div className="flex items-center space-x-1">
             <Icon name="Banknote" size={14} />
-            <span>מזומן</span>
+            <span>{tr("מזומן")}</span>
           </div>
         </div>
       )}

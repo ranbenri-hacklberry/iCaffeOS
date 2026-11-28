@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { X, Check, CheckSquare, Square, AlertTriangle, Plus, Minus, PackageCheck } from 'lucide-react';
 import { ReceivingSession, ReceivingSessionItem, InventoryItem } from '@/pages/ipad_inventory/types';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const MotionDiv = motion.div as any;
 const MotionButton = motion.button as any;
@@ -69,7 +70,7 @@ export const TripleCheckSession: React.FC<TripleCheckSessionProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-0 md:p-6"
-            dir="rtl"
+            dir={uiDir()}
         >
             <MotionDiv
                 initial={{ scale: 0.96, y: 15 }}
@@ -84,15 +85,15 @@ export const TripleCheckSession: React.FC<TripleCheckSessionProps> = ({
                         </div>
                         <div>
                             <div className="flex items-center gap-2.5 flex-wrap">
-                                <h2 className="text-xl md:text-2xl font-black text-slate-900">קבלת סחורה ובדיקת משלוח</h2>
+                                <h2 className="text-xl md:text-2xl font-black text-slate-900">{tr("קבלת סחורה ובדיקת משלוח")}</h2>
                                 {session.supplierName && (
                                     <span className="text-xs bg-orange-50 text-orange-700 font-bold px-3 py-0.5 rounded-full border border-orange-100">
-                                        ספק: {session.supplierName}
+                                        {tr("ספק:")}{" "}{session.supplierName}
                                     </span>
                                 )}
                             </div>
                             <p className="text-xs md:text-sm text-slate-500 font-bold mt-0.5">
-                                בדיקת התאמה בין הכמות שהוזמנה, מה שהגיע בפועל והחשבונית
+                                {tr("בדיקת התאמה בין הכמות שהוזמנה, מה שהגיע בפועל והחשבונית")}
                             </p>
                         </div>
                     </div>
@@ -109,7 +110,7 @@ export const TripleCheckSession: React.FC<TripleCheckSessionProps> = ({
                             }`}
                         >
                             {allChecked ? <CheckSquare size={16} className="text-emerald-600" /> : <Square size={16} />}
-                            <span>{allChecked ? 'בטל סימון הכל' : 'סמן הכל כהתקבל'}</span>
+                            <span>{allChecked ? tr("בטל סימון הכל") : tr("סמן הכל כהתקבל")}</span>
                         </button>
 
                         <button
@@ -124,16 +125,16 @@ export const TripleCheckSession: React.FC<TripleCheckSessionProps> = ({
                 {/* Table Column Headers on Desktop */}
                 <div className="hidden lg:grid grid-cols-12 gap-3 px-8 py-2.5 bg-slate-100/80 text-xs font-black text-slate-500 border-b border-slate-200/60 uppercase tracking-wider shrink-0">
                     <div className="col-span-5 flex items-center gap-2">
-                        <span>צ'קליסט ופריט</span>
+                        <span>{tr("צ'קליסט ופריט")}</span>
                     </div>
                     <div className="col-span-2 text-center text-blue-700">
-                        <span>1. כמה הוזמן</span>
+                        <span>{tr("1. כמה הוזמן")}</span>
                     </div>
                     <div className="col-span-3 text-center text-emerald-700">
-                        <span>2. כמה יש בפועל</span>
+                        <span>{tr("2. כמה יש בפועל")}</span>
                     </div>
                     <div className="col-span-2 text-center text-orange-700">
-                        <span>3. כמה בחשבונית</span>
+                        <span>{tr("3. כמה בחשבונית")}</span>
                     </div>
                 </div>
 
@@ -159,16 +160,14 @@ export const TripleCheckSession: React.FC<TripleCheckSessionProps> = ({
                     {/* Summary Counters */}
                     <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-start flex-wrap">
                         <div className="flex items-center gap-2">
-                            <span className="text-xs text-slate-400 font-bold uppercase">פריטים מסומנים:</span>
+                            <span className="text-xs text-slate-400 font-bold uppercase">{tr("פריטים מסומנים:")}</span>
                             <span className="text-lg md:text-xl font-black text-slate-800 tabular-nums">
                                 {checkedCount} / {totalItems}
                             </span>
                         </div>
 
                         {estimatedTotal > 0 && (
-                            <div className="text-xs text-slate-500 font-bold bg-slate-100 px-3 py-1.5 rounded-xl">
-                                סה"כ משוער: <b className="text-slate-900">₪{estimatedTotal.toFixed(2)}</b>
-                            </div>
+                            <div className="text-xs text-slate-500 font-bold bg-slate-100 px-3 py-1.5 rounded-xl">{trJsx("סה\"כ משוער: {0}", <b className="text-slate-900">₪{estimatedTotal.toFixed(2)}</b>)}</div>
                         )}
                     </div>
 
@@ -178,7 +177,7 @@ export const TripleCheckSession: React.FC<TripleCheckSessionProps> = ({
                             onClick={onCancel}
                             className="px-5 py-3 text-slate-500 font-bold text-sm md:text-base hover:text-slate-800 hover:bg-slate-100 rounded-xl transition"
                         >
-                            ביטול
+                            {tr("ביטול")}
                         </button>
 
                         <MotionButton
@@ -195,7 +194,7 @@ export const TripleCheckSession: React.FC<TripleCheckSessionProps> = ({
                             ) : (
                                 <Check size={18} strokeWidth={3} />
                             )}
-                            <span>אישור ועדכון מלאי ({checkedCount} פריטים)</span>
+                            <span>{trJsx("אישור ועדכון מלאי ({0} פריטים)", checkedCount)}</span>
                         </MotionButton>
                     </div>
                 </div>
@@ -270,7 +269,7 @@ const ReceivingRow: React.FC<ReceivingRowProps> = ({
                                 ? 'bg-emerald-500 text-white shadow-emerald-500/20 active:scale-95'
                                 : 'bg-slate-100 text-slate-400 border border-slate-300 hover:bg-slate-200'
                         }`}
-                        title={isChecked ? 'סומן כהתקבל (לחץ לביטול)' : 'לא התקבל (לחץ לסימון)'}
+                        title={isChecked ? tr("סומן כהתקבל (לחץ לביטול)") : tr("לא התקבל (לחץ לסימון)")}
                     >
                         <Check size={20} strokeWidth={isChecked ? 3.5 : 2} className={isChecked ? 'text-white' : 'opacity-40'} />
                     </button>
@@ -292,12 +291,12 @@ const ReceivingRow: React.FC<ReceivingRowProps> = ({
                                 {hasOrderedDiff && (
                                     <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md flex items-center gap-1">
                                         <AlertTriangle size={11} />
-                                        הפרש מהזמנה: {actualQty > orderedQty ? `+${actualQty - orderedQty}` : actualQty - orderedQty}
+                                        {tr("הפרש מהזמנה:")}{" "}{actualQty > orderedQty ? `+${actualQty - orderedQty}` : actualQty - orderedQty}
                                     </span>
                                 )}
                                 {hasInvoicedDiff && (
                                     <span className="bg-orange-100 text-orange-800 px-2 py-0.5 rounded-md">
-                                        הפרש מחשבונית: {actualQty > invoicedQty ? `+${actualQty - invoicedQty}` : actualQty - invoicedQty}
+                                        {tr("הפרש מחשבונית:")}{" "}{actualQty > invoicedQty ? `+${actualQty - invoicedQty}` : actualQty - invoicedQty}
                                     </span>
                                 )}
                             </div>
@@ -324,14 +323,14 @@ const ReceivingRow: React.FC<ReceivingRowProps> = ({
                                     }}
                                     className="text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-2.5 py-1 font-bold focus:outline-none flex-1"
                                 >
-                                    <option value="" disabled>שייך לפריט במלאי...</option>
+                                    <option value="" disabled>{tr("שייך לפריט במלאי...")}</option>
                                     {sortedInventoryItems.map((invItem) => (
                                         <option key={invItem.id} value={invItem.id}>
                                             {invItem.name} ({invItem.unit})
                                         </option>
                                     ))}
                                     <option value="CREATE_NEW" style={{ fontWeight: 'bold', color: '#4f46e5' }}>
-                                        + צור מוצר חדש במלאי: "{item.name}"
+                                        {tr("+ צור מוצר חדש במלאי: \"")}{item.name}"
                                     </option>
                                 </select>
                             </div>
@@ -343,7 +342,7 @@ const ReceivingRow: React.FC<ReceivingRowProps> = ({
                 <div className="col-span-1 lg:col-span-7 grid grid-cols-3 gap-2 md:gap-3 items-center pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
                     {/* Column 1: כמה הוזמן (Ordered) */}
                     <div className="flex flex-col items-center justify-center p-2 bg-blue-50/70 border border-blue-100 rounded-2xl text-center">
-                        <span className="text-[10px] font-black text-blue-700 uppercase mb-0.5">כמה הוזמן</span>
+                        <span className="text-[10px] font-black text-blue-700 uppercase mb-0.5">{tr("כמה הוזמן")}</span>
                         <span className="text-base md:text-xl font-black text-blue-900 tabular-nums">
                             {orderedQty} <span className="text-xs font-bold text-blue-600">{item.unit}</span>
                         </span>
@@ -351,7 +350,7 @@ const ReceivingRow: React.FC<ReceivingRowProps> = ({
 
                     {/* Column 2: כמה יש בפועל (Actual / Delivered) */}
                     <div className="flex flex-col items-center p-1.5 bg-emerald-50/50 border border-emerald-200 rounded-2xl">
-                        <span className="text-[10px] font-black text-emerald-700 uppercase mb-1">כמה בפועל</span>
+                        <span className="text-[10px] font-black text-emerald-700 uppercase mb-1">{tr("כמה בפועל")}</span>
                         <div className="flex items-center justify-center gap-1 w-full">
                             <button
                                 type="button"
@@ -385,7 +384,7 @@ const ReceivingRow: React.FC<ReceivingRowProps> = ({
 
                     {/* Column 3: כמה מופיע בחשבונית (Invoiced) */}
                     <div className="flex flex-col items-center justify-center p-1.5 bg-orange-50/70 border border-orange-200 rounded-2xl text-center">
-                        <span className="text-[10px] font-black text-orange-700 uppercase mb-1">בחשבונית</span>
+                        <span className="text-[10px] font-black text-orange-700 uppercase mb-1">{tr("בחשבונית")}</span>
                         <div className="flex items-center justify-center gap-1 w-full">
                             <input
                                 type="number"

@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useStore } from '@/core/store';
 import { useNavigate } from 'react-router-dom';
 import { Delete } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const LiteModeSelection = () => {
     const { login, currentUser } = useStore();
@@ -78,18 +79,18 @@ const LiteModeSelection = () => {
     }
 
     return (
-        <div className="h-screen flex flex-col items-center justify-center bg-slate-900 gap-8 font-sans p-4" dir="rtl">
-            <h1 className="text-white text-3xl font-black mb-4">שלום, {currentUser.name}</h1>
+        <div className="h-screen flex flex-col items-center justify-center bg-slate-900 gap-8 font-sans p-4" dir={uiDir()}>
+            <h1 className="text-white text-3xl font-black mb-4">{tr("שלום,")}{" "}{currentUser.name}</h1>
 
             <div className="flex flex-col md:flex-row gap-6 w-full max-w-4xl">
                 <button onClick={() => navigate('/')} className="flex-1 bg-white hover:bg-orange-50 p-8 rounded-3xl shadow-xl flex flex-col items-center justify-center gap-4 transition-transform hover:scale-105">
                     <span className="text-6xl">☕</span>
-                    <span className="text-3xl font-bold text-slate-800">עמדת קופה</span>
+                    <span className="text-3xl font-bold text-slate-800">{tr("עמדת קופה")}</span>
                 </button>
 
                 <button onClick={() => navigate('/kds')} className="flex-1 bg-white hover:bg-blue-50 p-8 rounded-3xl shadow-xl flex flex-col items-center justify-center gap-4 transition-transform hover:scale-105">
                     <span className="text-6xl">🍳</span>
-                    <span className="text-3xl font-bold text-slate-800">מסך מטבח</span>
+                    <span className="text-3xl font-bold text-slate-800">{tr("מסך מטבח")}</span>
                 </button>
             </div>
 

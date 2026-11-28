@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Flame, Sparkles } from 'lucide-react';
 import { useCachedImage } from '@/hooks/useCachedImage';
 import { useTheme } from '@/context/ThemeContext';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const MenuItemCard = ({ item, onAddToCart, enhancingStatus }) => {
   const { isDarkMode } = useTheme();
@@ -79,7 +80,7 @@ const MenuItemCard = ({ item, onAddToCart, enhancingStatus }) => {
       onKeyDown={handleKeyDown}
       tabIndex={0}
       role="button"
-      aria-label={`${item?.name} - ${(item?.available !== false && item?.is_in_stock !== false) ? 'זמין' : 'לא זמין (לחץ לעריכה)'}`}
+      aria-label={`${item?.name} - ${(item?.available !== false && item?.is_in_stock !== false) ? tr("זמין") : tr("לא זמין (לחץ לעריכה)")}`}
     >
       <div className={`absolute inset-0 z-0 ${isDarkMode ? 'bg-slate-900' : 'bg-slate-100'}`}>
         {!imageLoaded && (
@@ -103,14 +104,14 @@ const MenuItemCard = ({ item, onAddToCart, enhancingStatus }) => {
             {/* Badge */}
             <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-600/90 text-white text-[10px] font-bold shadow-lg backdrop-blur-sm border border-orange-400/30">
               <Sparkles size={10} className="animate-pulse" />
-              <span>משדרג תמונה...</span>
+              <span>{tr("משדרג תמונה...")}</span>
             </div>
           </div>
         )}
         {enhancingStatus === 'done' && (
           <div className="absolute top-3 left-3 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-500/90 text-white text-[10px] font-bold shadow-lg backdrop-blur-sm border border-green-400/30 animate-bounce">
             <Sparkles size={10} />
-            <span>תמונה שודרגה!</span>
+            <span>{tr("תמונה שודרגה!")}</span>
           </div>
         )}
       </div>
@@ -118,7 +119,7 @@ const MenuItemCard = ({ item, onAddToCart, enhancingStatus }) => {
       {(item?.available === false || item?.is_in_stock === false) && (
         <div className="absolute inset-0 z-20 bg-black/60 backdrop-blur-[2px] flex items-center justify-center">
           <div className="bg-red-500/90 text-white px-4 py-2 rounded-xl font-bold shadow-lg border border-red-400/30">
-            לא זמין
+            {tr("לא זמין")}
           </div>
         </div>
       )}
@@ -133,12 +134,12 @@ const MenuItemCard = ({ item, onAddToCart, enhancingStatus }) => {
                 className="px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 text-white text-xs font-bold shadow-lg flex items-center gap-1 backdrop-blur-md border border-white/20"
               >
                 <Flame size={12} className="fill-white" />
-                פופולרי
+                {tr("פופולרי")}
               </motion.div>
             )}
             {item?.isNew && (
               <div className="px-3 py-1 rounded-full bg-blue-600/90 text-white text-xs font-bold backdrop-blur-md border border-blue-400/30 shadow-lg">
-                חדש
+                {tr("חדש")}
               </div>
             )}
           </div>
@@ -149,14 +150,14 @@ const MenuItemCard = ({ item, onAddToCart, enhancingStatus }) => {
             <div className="mb-2">
               <div className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-white text-[10px] font-black backdrop-blur-md border shadow-lg ${item.current_stock === 0 ? 'bg-rose-500/90 border-rose-400/30' : 'bg-emerald-500/90 border-emerald-400/30'}`}>
                 <span className="opacity-80">
-                  {item.inventory_settings?.prepType === 'defrost' ? 'מופשרים:' : 'מוכנים:'}
+                  {item.inventory_settings?.prepType === 'defrost' ? tr("מופשרים:") : tr("מוכנים:")}
                 </span>
                 <span className="font-mono text-xs">{item.current_stock}</span>
               </div>
             </div>
           )}
 
-          <div className="flex items-start justify-between gap-2" dir="rtl">
+          <div className="flex items-start justify-between gap-2" dir={uiDir()}>
             <h3 className="dish-name flex-1 text-white drop-shadow-lg">
               {item?.name}
             </h3>

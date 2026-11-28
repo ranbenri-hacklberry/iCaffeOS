@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Truck, Calendar, Package, ArrowRight } from 'lucide-react';
 import { IncomingOrder } from '@/pages/ipad_inventory/types';
+import { tr, uiLocale } from '@/lib/i18n/tr';
 
 const MotionDiv = motion.div as any;
 const MotionButton = motion.button as any;
@@ -25,9 +26,9 @@ const IncomingOrdersList: React.FC<IncomingOrdersListProps> = ({
                 <div className="flex flex-col">
                     <h2 className="text-3xl font-black text-slate-900 mb-2 flex items-center gap-3">
                         <Truck size={32} className="text-orange-600" />
-                        <span>משלוחים בדרך</span>
+                        <span>{tr("משלוחים בדרך")}</span>
                     </h2>
-                    <p className="text-slate-500 font-bold">הזמנות שנשלחו לספקים וממתינות לקבלה</p>
+                    <p className="text-slate-500 font-bold">{tr("הזמנות שנשלחו לספקים וממתינות לקבלה")}</p>
                 </div>
 
                 <MotionButton
@@ -37,7 +38,7 @@ const IncomingOrdersList: React.FC<IncomingOrdersListProps> = ({
                     className="flex items-center gap-3 px-8 py-5 bg-orange-600 text-white rounded-3xl font-bold text-lg shadow-xl shadow-orange-100 hover:bg-orange-700 transition-all"
                 >
                     <Package size={24} />
-                    <span>סרוק חשבונית חדשה</span>
+                    <span>{tr("סרוק חשבונית חדשה")}</span>
                 </MotionButton>
             </div>
 
@@ -52,8 +53,8 @@ const IncomingOrdersList: React.FC<IncomingOrdersListProps> = ({
                             <Truck size={64} />
                         </div>
                         <div className="text-center">
-                            <span className="text-2xl font-black text-slate-400 block mb-2">אין משלוחים פעילים</span>
-                            <span className="text-slate-400 font-bold">כל ההזמנות התקבלו או שטרם הוזמן מלאי חדש</span>
+                            <span className="text-2xl font-black text-slate-400 block mb-2">{tr("אין משלוחים פעילים")}</span>
+                            <span className="text-slate-400 font-bold">{tr("כל ההזמנות התקבלו או שטרם הוזמן מלאי חדש")}</span>
                         </div>
                     </div>
                 ) : (
@@ -76,7 +77,7 @@ const IncomingOrdersList: React.FC<IncomingOrdersListProps> = ({
                                             </span>
                                             <div className="flex items-center gap-2 text-slate-400 font-bold text-xs uppercase tracking-wider">
                                                 <Calendar size={14} />
-                                                <span>נשלח בתאריך {new Date(order.created_at).toLocaleDateString('he-IL')}</span>
+                                                <span>{tr("נשלח בתאריך")}{" "}{new Date(order.created_at).toLocaleDateString(uiLocale())}</span>
                                             </div>
                                         </div>
                                         <div className="bg-orange-50 text-orange-600 p-3 rounded-2xl group-hover:bg-orange-600 group-hover:text-white transition-colors">
@@ -93,14 +94,14 @@ const IncomingOrdersList: React.FC<IncomingOrdersListProps> = ({
                                         ))}
                                         {order.items.length > 3 && (
                                             <span className="text-xs text-orange-500 font-black pt-2 block">
-                                                +{order.items.length - 3} פריטים נוספים...
+                                                +{order.items.length - 3}{" "}{tr("פריטים נוספים...")}
                                             </span>
                                         )}
                                     </div>
 
                                     <div className="mt-8 pt-6 border-t border-slate-50 flex justify-between items-center">
                                         <span className="bg-amber-100 text-amber-700 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-tighter shadow-sm">
-                                            ממתין לקבלה
+                                            {tr("ממתין לקבלה")}
                                         </span>
                                         <div className="flex items-center gap-1 text-slate-400 font-bold text-xs">
                                             <Package size={14} />

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Monitor, RefreshCw, Clock, AlertTriangle, CheckCircle, Maximize2, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { tr } from '@/lib/i18n/tr';
 
 const KDSObservability = ({ isEmbedded = false }) => {
     const [screenshot, setScreenshot] = useState(null);
@@ -46,22 +47,22 @@ const KDSObservability = ({ isEmbedded = false }) => {
         const statusConfig = {
             online: {
                 icon: <CheckCircle size={16} className="text-emerald-400" />,
-                text: 'פעיל',
+                text: tr("פעיל"),
                 color: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
             },
             offline: {
                 icon: <AlertTriangle size={16} className="text-amber-400" />,
-                text: 'לא מחובר',
+                text: tr("לא מחובר"),
                 color: 'bg-amber-500/20 text-amber-400 border-amber-500/30'
             },
             error: {
                 icon: <AlertTriangle size={16} className="text-red-400" />,
-                text: 'שגיאה',
+                text: tr("שגיאה"),
                 color: 'bg-red-500/20 text-red-400 border-red-500/30'
             },
             loading: {
                 icon: <RefreshCw size={16} className="text-blue-400 animate-spin" />,
-                text: 'טוען...',
+                text: tr("טוען..."),
                 color: 'bg-blue-500/20 text-blue-400 border-blue-500/30'
             }
         };
@@ -122,7 +123,7 @@ const KDSObservability = ({ isEmbedded = false }) => {
                         </div>
                         <div>
                             <h3 className="text-md font-bold text-slate-200">KDS Live Monitor</h3>
-                            <p className="text-[10px] text-slate-500">צפייה בזמן אמת במסך המטבח</p>
+                            <p className="text-[10px] text-slate-500">{tr("צפייה בזמן אמת במסך המטבח")}</p>
                         </div>
                     </div>
 
@@ -179,12 +180,12 @@ const KDSObservability = ({ isEmbedded = false }) => {
                                 </div>
                                 <div>
                                     <h4 className="text-slate-200 font-bold mb-2">
-                                        {status === 'loading' ? 'מתחבר למסך המטבח...' : 'לא נמצא צילום מסך'}
+                                        {status === 'loading' ? tr("מתחבר למסך המטבח...") : tr("לא נמצא צילום מסך")}
                                     </h4>
                                     <p className="text-slate-500 text-xs max-w-xs mx-auto leading-relaxed">
                                         {status === 'loading'
-                                            ? 'אנחנו בודקים אם יש צילום מסך עדכני בשרת. זה עשוי לקחת כמה שניות.'
-                                            : 'יתכן שסקריפט הניטור בשרת כבוי או שיש בעיית תקשורת.'}
+                                            ? tr("אנחנו בודקים אם יש צילום מסך עדכני בשרת. זה עשוי לקחת כמה שניות.")
+                                            : tr("יתכן שסקריפט הניטור בשרת כבוי או שיש בעיית תקשורת.")}
                                     </p>
                                 </div>
                                 {status === 'offline' && (
@@ -192,7 +193,7 @@ const KDSObservability = ({ isEmbedded = false }) => {
                                         onClick={fetchScreenshot}
                                         className="px-6 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl border border-slate-700 transition-all font-bold text-sm"
                                     >
-                                        נסה להתחבר שוב
+                                        {tr("נסה להתחבר שוב")}
                                     </button>
                                 )}
                             </div>
@@ -202,11 +203,11 @@ const KDSObservability = ({ isEmbedded = false }) => {
                     {/* RIGHT SIDE: Details & Stats */}
                     <div className="flex-1 flex flex-col gap-4 min-w-[300px]">
                         <div className="bg-slate-950/40 rounded-2xl border border-slate-800/50 p-5 flex flex-col gap-4">
-                            <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 mb-1">נתוני ניטור</h4>
+                            <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 mb-1">{tr("נתוני ניטור")}</h4>
 
                             {/* Status Item */}
                             <div className="flex items-center justify-between p-3 bg-slate-900/50 rounded-xl border border-slate-800 shadow-inner">
-                                <span className="text-xs text-slate-400 font-medium">סטטוס חיבור</span>
+                                <span className="text-xs text-slate-400 font-medium">{tr("סטטוס חיבור")}</span>
                                 <StatusIndicator />
                             </div>
 
@@ -214,7 +215,7 @@ const KDSObservability = ({ isEmbedded = false }) => {
                             <div className="flex items-center justify-between p-3 bg-slate-900/50 rounded-xl border border-slate-800 shadow-inner">
                                 <div className="flex items-center gap-2">
                                     <Clock size={14} className="text-slate-500" />
-                                    <span className="text-xs text-slate-400 font-medium">עדכון אחרון</span>
+                                    <span className="text-xs text-slate-400 font-medium">{tr("עדכון אחרון")}</span>
                                 </div>
                                 <span className="text-xs font-bold text-slate-200 font-mono">
                                     {lastUpdate ? lastUpdate.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '--:--:--'}
@@ -223,7 +224,7 @@ const KDSObservability = ({ isEmbedded = false }) => {
 
                             {/* Network Item */}
                             <div className="flex items-center justify-between p-3 bg-slate-900/50 rounded-xl border border-slate-800 shadow-inner">
-                                <span className="text-xs text-slate-400 font-medium">כתובת IP יעד</span>
+                                <span className="text-xs text-slate-400 font-medium">{tr("כתובת IP יעד")}</span>
                                 <span className="text-xs font-bold text-blue-400 font-mono tracking-tighter">100.97.166.104</span>
                             </div>
 
@@ -232,7 +233,7 @@ const KDSObservability = ({ isEmbedded = false }) => {
                             {/* Controls */}
                             <div className="flex flex-col gap-3">
                                 <div className="flex items-center justify-between px-1">
-                                    <span className="text-xs text-slate-400 font-medium">רענון אוטומטי (30ש')</span>
+                                    <span className="text-xs text-slate-400 font-medium">{tr("רענון אוטומטי (30ש')")}</span>
                                     <label className="relative inline-flex items-center cursor-pointer">
                                         <input
                                             type="checkbox"
@@ -250,7 +251,7 @@ const KDSObservability = ({ isEmbedded = false }) => {
                                     className="w-full flex items-center justify-center gap-2 py-3 bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 border border-blue-500/20 rounded-xl font-bold text-xs transition-all active:scale-95 disabled:opacity-50"
                                 >
                                     <RefreshCw size={14} className={status === 'loading' ? 'animate-spin' : ''} />
-                                    דרוש צילום מסך עכשיו
+                                    {tr("דרוש צילום מסך עכשיו")}
                                 </button>
                             </div>
                         </div>
@@ -260,9 +261,9 @@ const KDSObservability = ({ isEmbedded = false }) => {
                             <div className="flex items-start gap-3">
                                 <CheckCircle size={14} className="text-emerald-500 mt-0.5" />
                                 <div>
-                                    <h5 className="text-[11px] font-bold text-emerald-400 mb-1">תקינות מערכת KDS-UI</h5>
+                                    <h5 className="text-[11px] font-bold text-emerald-400 mb-1">{tr("תקינות מערכת KDS-UI")}</h5>
                                     <p className="text-[10px] text-slate-500 leading-relaxed">
-                                        סנכרון Dexie/Supabase פועל כסדרו. לא זוהו חסימות (UI_HALT) ב-12 השעות האחרונות.
+                                        {tr("סנכרון Dexie/Supabase פועל כסדרו. לא זוהו חסימות (UI_HALT) ב-12 השעות האחרונות.")}
                                     </p>
                                 </div>
                             </div>

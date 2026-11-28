@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { LogIn, UserPlus, Mail, Lock, Loader2, Music, CheckCircle2, AlertCircle } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const Login = () => {
     const navigate = useNavigate();
@@ -43,20 +44,20 @@ const Login = () => {
                 if (error) throw error;
                 
                 if (data?.user?.identities?.length === 0) {
-                    setMessage({ type: 'error', text: 'אימייל זה כבר רשום במערכת' });
+                    setMessage({ type: 'error', text: tr("אימייל זה כבר רשום במערכת") });
                 } else {
-                    setMessage({ type: 'success', text: 'הרשמה בוצעה בהצלחה! שלחנו אימייל לאימות החשבון.' });
+                    setMessage({ type: 'success', text: tr("הרשמה בוצעה בהצלחה! שלחנו אימייל לאימות החשבון.") });
                 }
             }
         } catch (err) {
             console.error('Auth error:', err);
-            let errMsg = 'אירעה שגיאה בתהליך האימות';
+            let errMsg = tr("אירעה שגיאה בתהליך האימות");
             if (err.message.includes('Invalid login credentials')) {
-                errMsg = 'אימייל או סיסמה שגויים';
+                errMsg = tr("אימייל או סיסמה שגויים");
             } else if (err.message.includes('Signup requires a valid email')) {
-                errMsg = 'נא להזין כתובת אימייל תקינה';
+                errMsg = tr("נא להזין כתובת אימייל תקינה");
             } else if (err.message.includes('Password should be at least 6 characters')) {
-                errMsg = 'הסיסמה חייבת להכיל לפחות 6 תווים';
+                errMsg = tr("הסיסמה חייבת להכיל לפחות 6 תווים");
             } else {
                 errMsg = err.message;
             }
@@ -82,7 +83,7 @@ const Login = () => {
                         RanTunes Standalone
                     </h1>
                     <p className="text-sm text-zinc-500 mt-2">
-                        {isLogin ? 'התחבר לחשבון המוזיקה שלך' : 'צור חשבון חדש בשרת המוזיקה'}
+                        {isLogin ? tr("התחבר לחשבון המוזיקה שלך") : tr("צור חשבון חדש בשרת המוזיקה")}
                     </p>
                 </div>
 
@@ -96,7 +97,7 @@ const Login = () => {
                         }`}
                     >
                         <LogIn className="w-4 h-4" />
-                        התחברות
+                        {tr("התחברות")}
                     </button>
                     <button
                         type="button"
@@ -106,7 +107,7 @@ const Login = () => {
                         }`}
                     >
                         <UserPlus className="w-4 h-4" />
-                        הרשמה
+                        {tr("הרשמה")}
                     </button>
                 </div>
 
@@ -129,8 +130,8 @@ const Login = () => {
                 {/* Form */}
                 <form onSubmit={handleAuth} className="space-y-4">
                     <div>
-                        <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5 mr-1" dir="rtl">
-                            אימייל
+                        <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5 mr-1" dir={uiDir()}>
+                            {tr("אימייל")}
                         </label>
                         <div className="relative">
                             <input
@@ -146,8 +147,8 @@ const Login = () => {
                     </div>
 
                     <div>
-                        <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5 mr-1" dir="rtl">
-                            סיסמה
+                        <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5 mr-1" dir={uiDir()}>
+                            {tr("סיסמה")}
                         </label>
                         <div className="relative">
                             <input
@@ -170,11 +171,11 @@ const Login = () => {
                         {isLoading ? (
                             <>
                                 <Loader2 className="w-5 h-5 animate-spin" />
-                                {isLogin ? 'מתחבר...' : 'נרשם...'}
+                                {isLogin ? tr("מתחבר...") : tr("נרשם...")}
                             </>
                         ) : (
                             <>
-                                {isLogin ? 'התחבר לחשבון' : 'צור חשבון חדש'}
+                                {isLogin ? tr("התחבר לחשבון") : tr("צור חשבון חדש")}
                             </>
                         )}
                     </button>

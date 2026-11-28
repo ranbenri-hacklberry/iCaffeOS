@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Trash2, ChevronDown, Star, HelpCircle } from 'lucide-react';
 import { OnboardingItem, ModifierGroup, ModifierRequirement, ModifierLogic } from '@/pages/onboarding/types/onboardingTypes';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 interface TabModifiersProps {
     localItem: OnboardingItem;
@@ -20,8 +21,8 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
         setExpandedGroups(prev => ({ ...prev, [idx]: !prev[idx] }));
     };
 
-    const isMilkGroup = (name: string) => name?.includes('חלב');
-    const isBottomGroup = (name: string) => name?.includes('נטול') || name?.includes('מפורק');
+    const isMilkGroup = (name: string) => name?.includes(tr("חלב"));
+    const isBottomGroup = (name: string) => name?.includes(tr("נטול")) || name?.includes(tr("מפורק"));
 
     const moveGroup = (idx: number, direction: 'up' | 'down') => {
         const updated = [...(localItem.modifiers || [])];
@@ -49,14 +50,14 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
     };
 
     return (
-        <div className="space-y-6" dir="rtl">
+        <div className="space-y-6" dir={uiDir()}>
             {/* Header / Add Group */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-indigo-50/50 p-5 rounded-2xl border border-indigo-100 gap-4">
                 <div>
                     <h4 className="font-black text-indigo-900 text-base md:text-lg flex items-center gap-2">
-                        <Plus className="text-indigo-600" size={20} /> תוספות ומודיפיירים
+                        <Plus className="text-indigo-600" size={20} />{" "}{tr("תוספות ומודיפיירים")}
                     </h4>
-                    <p className="text-xs text-indigo-600/70 font-bold mt-0.5">ניהול סדר ההופעה בעמדת הקופה והשפעה על המלאי</p>
+                    <p className="text-xs text-indigo-600/70 font-bold mt-0.5">{tr("ניהול סדר ההופעה בעמדת הקופה והשפעה על המלאי")}</p>
                 </div>
                 <button
                     onClick={() => {
@@ -74,7 +75,7 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
                     }}
                     className="w-full sm:w-auto px-6 py-3 bg-indigo-600 text-white text-xs font-black rounded-xl shadow-[0_4px_12px_rgba(79,70,229,0.3)] hover:bg-slate-900 transition-all uppercase flex items-center justify-center gap-2"
                 >
-                    <Plus size={18} /> הוסף קבוצת תוספות
+                    <Plus size={18} />{" "}{tr("הוסף קבוצת תוספות")}
                 </button>
             </div>
 
@@ -101,11 +102,11 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
                                             setLocalItem({ ...localItem, modifiers: updated });
                                         }}
                                         onClick={e => e.stopPropagation()}
-                                        placeholder="שם הקבוצה (למשל: בחירת רוטב)"
+                                        placeholder={tr("שם הקבוצה (למשל: בחירת רוטב)")}
                                         className="w-full bg-transparent font-black text-slate-800 text-sm md:text-base outline-none focus:text-indigo-600 transition-colors placeholder:text-slate-300 placeholder:font-normal"
                                     />
-                                    {isMilkGroup(group.name) && <span className="text-[9px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-black mr-2 whitespace-nowrap">נעוץ למעלה</span>}
-                                    {isBottomGroup(group.name) && <span className="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-black mr-2 whitespace-nowrap">נעוץ למטה</span>}
+                                    {isMilkGroup(group.name) && <span className="text-[9px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-black mr-2 whitespace-nowrap">{tr("נעוץ למעלה")}</span>}
+                                    {isBottomGroup(group.name) && <span className="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-black mr-2 whitespace-nowrap">{tr("נעוץ למטה")}</span>}
                                 </div>
 
                                 <div className="flex items-center gap-1 md:gap-2" onClick={e => e.stopPropagation()}>
@@ -114,14 +115,14 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
                                             <button
                                                 onClick={() => moveGroup(gIdx, 'up')}
                                                 className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all"
-                                                title="הזז למעלה"
+                                                title={tr("הזז למעלה")}
                                             >
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m18 15-6-6-6 6" /></svg>
                                             </button>
                                             <button
                                                 onClick={() => moveGroup(gIdx, 'down')}
                                                 className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all"
-                                                title="הזז למטה"
+                                                title={tr("הזז למטה")}
                                             >
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
                                             </button>
@@ -134,7 +135,7 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
                                             setLocalItem({ ...localItem, modifiers: updated });
                                         }}
                                         className="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
-                                        title="מחק קבוצה"
+                                        title={tr("מחק קבוצה")}
                                     >
                                         <Trash2 size={18} />
                                     </button>
@@ -156,7 +157,7 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
                                             {/* Requirement Toggle */}
                                             <div className="space-y-2">
                                                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
-                                                    <Star size={10} className="text-amber-500" /> סוג בחירה
+                                                    <Star size={10} className="text-amber-500" />{" "}{tr("סוג בחירה")}
                                                 </label>
                                                 <div className="flex p-1 bg-white border border-slate-200 rounded-xl shadow-sm gap-1">
                                                     <button
@@ -167,7 +168,7 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
                                                         }}
                                                         className={`flex-1 py-2 rounded-lg text-[10px] md:text-xs font-black transition-all ${group.requirement === ModifierRequirement.MANDATORY ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200' : 'text-slate-400 hover:text-slate-600'}`}
                                                     >
-                                                        חובה
+                                                        {tr("חובה")}
                                                     </button>
                                                     <button
                                                         onClick={() => {
@@ -177,7 +178,7 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
                                                         }}
                                                         className={`flex-1 py-2 rounded-lg text-[10px] md:text-xs font-black transition-all ${group.requirement === ModifierRequirement.OPTIONAL ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200' : 'text-slate-400 hover:text-slate-600'}`}
                                                     >
-                                                        רשות
+                                                        {tr("רשות")}
                                                     </button>
                                                 </div>
                                             </div>
@@ -185,7 +186,7 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
                                             {/* Logic Toggle */}
                                             <div className="space-y-2">
                                                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
-                                                    <HelpCircle size={10} className="text-indigo-400" /> לוגיקה
+                                                    <HelpCircle size={10} className="text-indigo-400" />{" "}{tr("לוגיקה")}
                                                 </label>
                                                 <div className="flex p-1 bg-white border border-slate-200 rounded-xl shadow-sm gap-1">
                                                     <button
@@ -196,7 +197,7 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
                                                         }}
                                                         className={`flex-1 py-2 rounded-lg text-[10px] md:text-xs font-black transition-all ${group.logic === ModifierLogic.ADD ? 'bg-slate-900 text-white shadow-md' : 'text-slate-400 hover:text-slate-600'}`}
                                                     >
-                                                        תוספת
+                                                        {tr("תוספת")}
                                                     </button>
                                                     <button
                                                         onClick={() => {
@@ -206,7 +207,7 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
                                                         }}
                                                         className={`flex-1 py-2 rounded-lg text-[10px] md:text-xs font-black transition-all ${group.logic === ModifierLogic.REPLACE ? 'bg-slate-900 text-white shadow-md' : 'text-slate-400 hover:text-slate-600'}`}
                                                     >
-                                                        החלפה
+                                                        {tr("החלפה")}
                                                     </button>
                                                 </div>
                                             </div>
@@ -215,13 +216,13 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
                                         {/* Dynamic Explanation Text */}
                                         <div className="bg-indigo-50/50 rounded-xl p-3 border border-indigo-100/50">
                                             <p className="text-[11px] leading-relaxed text-indigo-900/80 font-medium">
-                                                <span className="font-black text-indigo-600">משמעות: </span>
+                                                <span className="font-black text-indigo-600">{tr("משמעות:")}{" "}</span>
                                                 {group.requirement === ModifierRequirement.MANDATORY
-                                                    ? 'הקופאי חייב לבחור אופציה כדי להמשיך. '
-                                                    : 'הקופאי יכול לדלג על הבחירה הזו. '}
+                                                    ? tr("הקופאי חייב לבחור אופציה כדי להמשיך. ")
+                                                    : tr("הקופאי יכול לדלג על הבחירה הזו. ")}
                                                 {group.logic === ModifierLogic.ADD
-                                                    ? 'האופציות יתווספו למנה ולמלאי כשורה נפרדת.'
-                                                    : 'האופציה תחליף רכיב בסיס ותעדכן את מלאי הרכיב המקורי.'}
+                                                    ? tr("האופציות יתווספו למנה ולמלאי כשורה נפרדת.")
+                                                    : tr("האופציה תחליף רכיב בסיס ותעדכן את מלאי הרכיב המקורי.")}
                                             </p>
                                         </div>
                                     </div>
@@ -250,7 +251,7 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
                                                             setLocalItem({ ...localItem, modifiers: updated });
                                                         }}
                                                         className={`w-10 h-10 flex items-center justify-center rounded-xl transition-all ${opt.isDefault ? 'bg-amber-100 text-amber-500 shadow-sm' : 'text-slate-200 hover:text-amber-400 hover:bg-amber-50'}`}
-                                                        title="הגדר כברירת מחדל"
+                                                        title={tr("הגדר כברירת מחדל")}
                                                     >
                                                         <Star size={18} fill={opt.isDefault ? "currentColor" : "none"} />
                                                     </button>
@@ -264,7 +265,7 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
                                                             updated[gIdx].items[oIdx].name = e.target.value;
                                                             setLocalItem({ ...localItem, modifiers: updated });
                                                         }}
-                                                        placeholder="שם האופציה (לדוגמה: עם סוכר)"
+                                                        placeholder={tr("שם האופציה (לדוגמה: עם סוכר)")}
                                                         className="flex-1 min-w-0 bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-black text-slate-800 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-100 placeholder:font-normal placeholder:text-slate-300 shadow-sm"
                                                     />
 
@@ -322,7 +323,7 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
                                             <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
                                                 <Plus size={16} />
                                             </div>
-                                            הוסף אופציה לרשימה
+                                            {tr("הוסף אופציה לרשימה")}
                                         </button>
                                     </div>
                                 </div>
@@ -336,7 +337,7 @@ const TabModifiers = ({ localItem, setLocalItem }: TabModifiersProps) => {
                         <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto shadow-sm">
                             <Plus size={24} className="text-slate-300" />
                         </div>
-                        <p className="font-black text-slate-400 tracking-tight text-lg">אין תוספות עדיין</p>
+                        <p className="font-black text-slate-400 tracking-tight text-lg">{tr("אין תוספות עדיין")}</p>
                     </div>
                 )}
             </div>

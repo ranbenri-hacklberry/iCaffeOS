@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Trash2, Search, BookOpen, Loader2, Plus, Minus, X, CheckCircle2, AlertCircle } from 'lucide-react';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 /**
  * EditRecipePanel — Inline recipe tab for edit mode.
@@ -55,7 +56,7 @@ const EditRecipePanel = ({
   if (!isActive) return null;
 
   return (
-    <section className="min-h-[350px]" dir="rtl" onClick={e => e.stopPropagation()}>
+    <section className="min-h-[350px]" dir={uiDir()} onClick={e => e.stopPropagation()}>
 
       {/* Search & Add Ingredient — OUTSIDE scroll container so dropdown isn't clipped */}
       <div className="relative pb-2">
@@ -63,7 +64,7 @@ const EditRecipePanel = ({
           <Search size={16} className="text-amber-400 flex-shrink-0" />
           <input
             type="text"
-            placeholder="חפש רכיב מהמלאי..."
+            placeholder={tr("חפש רכיב מהמלאי...")}
             value={ingredientSearch}
             onChange={(e) => {
               setIngredientSearch(e.target.value);
@@ -112,7 +113,7 @@ const EditRecipePanel = ({
               ))
             }
             {inventoryOptions.filter(opt => opt.name?.toLowerCase().includes(ingredientSearch.toLowerCase())).length === 0 && (
-              <div className="px-4 py-3 text-sm text-slate-400 text-center">לא נמצאו רכיבים</div>
+              <div className="px-4 py-3 text-sm text-slate-400 text-center">{tr("לא נמצאו רכיבים")}</div>
             )}
           </div>
         )}
@@ -121,7 +122,7 @@ const EditRecipePanel = ({
       {/* Size selector tabs (only if size groups exist) */}
       {sizeGroups.length > 0 && (
         <div className="mb-4 bg-slate-50 border border-slate-200/60 p-2 rounded-2xl flex flex-col gap-1.5 shadow-sm">
-          <span className="text-[10px] font-bold text-slate-500 pr-1">📏 בחר גודל מנה לחישוב עלות ומתכון:</span>
+          <span className="text-[10px] font-bold text-slate-500 pr-1">{tr("📏 בחר גודל מנה לחישוב עלות ומתכון:")}</span>
           <div className="flex gap-1.5 overflow-x-auto pb-0.5">
             {sizeGroups[0].items.map(item => {
               const isDefault = !!(item.isDefault || item.is_default);
@@ -153,7 +154,7 @@ const EditRecipePanel = ({
         {recipeLoading && (
           <div className="flex items-center justify-center py-8 gap-2 text-amber-500">
             <Loader2 size={20} className="animate-spin" />
-            <span className="text-sm font-medium">טוען מתכון...</span>
+            <span className="text-sm font-medium">{tr("טוען מתכון...")}</span>
           </div>
         )}
 
@@ -166,8 +167,8 @@ const EditRecipePanel = ({
               <div className="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center">
                 <BookOpen size={24} className="text-amber-300" />
               </div>
-              <p className="text-sm font-medium">אין רכיבים במתכון</p>
-              <p className="text-[11px] text-slate-300">חפש והוסף רכיבים מהמלאי</p>
+              <p className="text-sm font-medium">{tr("אין רכיבים במתכון")}</p>
+              <p className="text-[11px] text-slate-300">{tr("חפש והוסף רכיבים מהמלאי")}</p>
             </div>
           );
         })()}
@@ -262,7 +263,7 @@ const EditRecipePanel = ({
                         <div className="flex-1 min-w-0">
                           <span className="text-sm font-semibold text-slate-700 block truncate">{finalActiveItem.name}</span>
                           <span className="text-[10px] text-slate-400">
-                            {finalActiveItem.unit} | ₪{(finalActiveItem.price * 1000).toFixed(2)}/{finalActiveItem.unit === 'יח׳' ? 'יח׳' : 'ליטר'}
+                            {finalActiveItem.unit} | ₪{(finalActiveItem.price * 1000).toFixed(2)}/{finalActiveItem.unit === 'יח׳' ? tr("יח׳") : tr("ליטר")}
                           </span>
                         </div>
                         <div className="flex items-center gap-1.5 bg-amber-50 rounded-lg px-1.5 py-1">
@@ -332,7 +333,7 @@ const EditRecipePanel = ({
                   <div key={`additive-${group.id || groupIdx}`} className="space-y-2">
                     <div className="flex items-center px-1 mb-1">
                       <span className="text-[12px] font-bold text-emerald-500 uppercase tracking-wide">
-                        {group.icon || '➕'} {group.name} (אופציונלי)
+                        {group.icon || '➕'} {group.name}{" "}{tr("(אופציונלי)")}
                       </span>
                     </div>
                     {groupItems.map(item => {
@@ -344,7 +345,7 @@ const EditRecipePanel = ({
                         <div key={item.id} className="flex items-center gap-2 bg-emerald-50/50 rounded-xl border border-emerald-100/60 px-3 py-2 shadow-sm">
                           <div className="flex-1 min-w-0">
                             <span className="text-sm font-semibold text-slate-700 block truncate">{invOpt.name || item.name}</span>
-                            <span className="text-[10px] text-slate-400">{invOpt.unit || ''} | ₪{(invOpt.cost_per_unit || 0).toFixed(2)}/{invOpt.unit || 'יח׳'}</span>
+                            <span className="text-[10px] text-slate-400">{invOpt.unit || ''} | ₪{(invOpt.cost_per_unit || 0).toFixed(2)}/{invOpt.unit || tr("יח׳")}</span>
                           </div>
                           <span className="text-[11px] font-bold text-emerald-600">+₪{cost.toFixed(2)}</span>
                         </div>
@@ -376,10 +377,10 @@ const EditRecipePanel = ({
           return (
             <div className="space-y-2">
               <div className="flex items-center justify-between px-1 mb-2">
-                <span className="text-[12px] font-bold text-slate-500 uppercase tracking-wide">רכיבים ({filteredIngredients.length})</span>
-                {recipeSaveStatus === 'saving' && <span className="text-[11px] text-amber-500 flex items-center gap-1"><Loader2 size={12} className="animate-spin" /> שומר...</span>}
-                {recipeSaveStatus === 'saved' && <span className="text-[11px] text-emerald-500 flex items-center gap-1"><CheckCircle2 size={12} /> נשמר!</span>}
-                {recipeSaveStatus === 'error' && <span className="text-[11px] text-red-500 flex items-center gap-1"><AlertCircle size={12} /> שגיאה</span>}
+                <span className="text-[12px] font-bold text-slate-500 uppercase tracking-wide">{tr("רכיבים (")}{filteredIngredients.length})</span>
+                {recipeSaveStatus === 'saving' && <span className="text-[11px] text-amber-500 flex items-center gap-1"><Loader2 size={12} className="animate-spin" />{" "}{tr("שומר...")}</span>}
+                {recipeSaveStatus === 'saved' && <span className="text-[11px] text-emerald-500 flex items-center gap-1"><CheckCircle2 size={12} />{" "}{tr("נשמר!")}</span>}
+                {recipeSaveStatus === 'error' && <span className="text-[11px] text-red-500 flex items-center gap-1"><AlertCircle size={12} />{" "}{tr("שגיאה")}</span>}
               </div>
               
               {filteredIngredients.map((ing) => {
@@ -479,15 +480,15 @@ const EditRecipePanel = ({
           <div className="mt-3 pt-3 border-t border-amber-100/50">
             <div className="flex flex-col gap-1 px-1">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-600">עלות מתכון{variantItem ? ` (עם ${variantItem.name || ''})` : ''} כוללת:</span>
+                <span className="text-xs font-bold text-slate-600">{trJsx("עלות מתכון{0} כוללת:", variantItem ? tr(" (עם {0})", variantItem.name || '') : '')}</span>
                 <span className="text-base font-black text-amber-700">
                   ₪{totalCost.toFixed(2)}
                 </span>
               </div>
               {modifierCost !== 0 && (
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-slate-400">הפרש מודיפייר: {modifierCost > 0 ? '+' : ''}₪{modifierCost.toFixed(2)}</span>
-                  <span className="text-slate-400">בסיס: ₪{baseCost.toFixed(2)}</span>
+                  <span className="text-slate-400">{tr("הפרש מודיפייר:")}{" "}{modifierCost > 0 ? '+' : ''}₪{modifierCost.toFixed(2)}</span>
+                  <span className="text-slate-400">{tr("בסיס: ₪")}{baseCost.toFixed(2)}</span>
                 </div>
               )}
             </div>

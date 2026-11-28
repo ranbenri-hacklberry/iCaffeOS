@@ -1,7 +1,7 @@
 import React from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, ImageIcon } from 'lucide-react';
 
-const EditorItemRow = ({ item, onOpen, onToggleStock, isDarkMode = false }) => {
+const EditorItemRow = ({ item, onOpen, onToggleStock, onEditImage, isDarkMode = false }) => {
   const inStock = item?.is_in_stock !== false;
   const imageUrl = item?.image_url || item?.image;
   const price = Number(item?.price || 0);
@@ -33,6 +33,18 @@ const EditorItemRow = ({ item, onOpen, onToggleStock, isDarkMode = false }) => {
           </div>
         </div>
       </button>
+
+      {onEditImage && (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); onEditImage(item); }}
+          className={`w-9 h-9 shrink-0 rounded-full border flex items-center justify-center ${isDarkMode ? 'border-slate-600 bg-slate-700 text-slate-200' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`}
+          aria-label="עריכת תמונה"
+          data-testid="item-image-edit"
+        >
+          <ImageIcon size={14} />
+        </button>
+      )}
 
       <button
         type="button"

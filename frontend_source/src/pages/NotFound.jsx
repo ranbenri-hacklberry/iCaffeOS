@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Coffee, Home, Compass, Cpu, Server, Terminal } from 'lucide-react';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const NotFound = () => {
   const navigate = useNavigate();
@@ -22,7 +23,7 @@ const NotFound = () => {
   const randomJoke = jokes[Math.floor(Math.random() * jokes.length)];
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-right overflow-hidden relative font-heebo" dir="rtl">
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-right overflow-hidden relative font-heebo" dir={uiDir()}>
       {/* Soft Background Decorations */}
       <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-30">
         <motion.div
@@ -87,7 +88,7 @@ const NotFound = () => {
           404
         </motion.h1>
 
-        <h2 className="text-3xl md:text-4xl font-black text-slate-900 mb-8">אופס! הדף הלך לאיבוד במטבח...</h2>
+        <h2 className="text-3xl md:text-4xl font-black text-slate-900 mb-8">{tr("אופס! הדף הלך לאיבוד במטבח...")}</h2>
 
         {/* Short Story Section */}
         <div className="bg-slate-50 border border-slate-100 p-8 rounded-[2.5rem] mb-12 text-right relative overflow-hidden group">
@@ -117,7 +118,7 @@ const NotFound = () => {
             className="flex items-center justify-center gap-3 bg-slate-900 text-white py-5 rounded-3xl font-black text-xl shadow-xl shadow-slate-200 transition-all active:scale-95"
           >
             <Home size={22} />
-            ברח חזרה הביתה
+            {tr("ברח חזרה הביתה")}
           </motion.button>
 
           <motion.button
@@ -127,7 +128,7 @@ const NotFound = () => {
             className="flex items-center justify-center gap-3 bg-white border border-slate-200 text-slate-600 py-5 rounded-3xl font-black text-xl hover:bg-slate-50 transition-all active:scale-95"
           >
             <Compass size={22} />
-            קח אותי חזרה
+            {tr("קח אותי חזרה")}
           </motion.button>
         </div>
 

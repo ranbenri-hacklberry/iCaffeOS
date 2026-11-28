@@ -15,6 +15,7 @@ import TabModifiers from '@/pages/onboarding/components/menu-editor/editor/tabs/
 import TabRecipe from '@/pages/onboarding/components/menu-editor/editor/tabs/TabRecipe';
 import TabPrep from '@/pages/onboarding/components/menu-editor/editor/tabs/TabPrep';
 import ManagerAuthModal from '@/components/ManagerAuthModal';
+import { tr, uiLocale, uiDir, trJsx } from '@/lib/i18n/tr';
 
 interface MenuItemEditModalProps {
     item: OnboardingItem;
@@ -135,7 +136,7 @@ const MenuItemEditModal = ({ item, onClose }: MenuItemEditModalProps) => {
             if (autoGenerate) await regenerateSingleItem(item.id);
         } catch (e) {
             console.error("Save failed", e);
-            alert("שגיאה בשמירה. אנא וודא חיבור לאינטרנט.");
+            alert(tr("שגיאה בשמירה. אנא וודא חיבור לאינטרנט."));
         }
         setIsSaving(false);
     };
@@ -152,7 +153,7 @@ const MenuItemEditModal = ({ item, onClose }: MenuItemEditModalProps) => {
             onClose();
         } catch (e) {
             console.error("Delete failed", e);
-            alert("שגיאה במחיקת פריט");
+            alert(tr("שגיאה במחיקת פריט"));
         }
     };
 
@@ -163,14 +164,14 @@ const MenuItemEditModal = ({ item, onClose }: MenuItemEditModalProps) => {
             </span>
             {localItem.saleEndDate && (
                 <span className="text-[9px] font-bold text-rose-500 flex items-center gap-1 bg-rose-50 px-2 py-0.5 rounded border border-rose-100 animate-pulse">
-                    <Clock size={8} /> מבצע עד {new Date(localItem.saleEndDate).toLocaleDateString('he-IL')}
+                    <Clock size={8} />{" "}{tr("מבצע עד")}{" "}{new Date(localItem.saleEndDate).toLocaleDateString(uiLocale())}
                 </span>
             )}
         </div>
     );
 
     return (
-        <div className="fixed inset-0 z-[300] flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300" dir="rtl">
+        <div className="fixed inset-0 z-[300] flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300" dir={uiDir()}>
             <div className="w-full max-w-4xl h-[100dvh] sm:h-[90vh] bg-white sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom sm:zoom-in-95 duration-300">
                 {/* Header */}
                 <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col gap-4 shrink-0 bg-white/80 backdrop-blur sticky top-0 z-50">
@@ -189,8 +190,8 @@ const MenuItemEditModal = ({ item, onClose }: MenuItemEditModalProps) => {
                                             <Check size={28} className="text-white" />
                                         </div>
                                         <div className="flex flex-col">
-                                            <span className="text-xl font-black">נשמר בהצלחה!</span>
-                                            <span className="text-xs font-bold opacity-80">כל השינויים עודכנו בענן.</span>
+                                            <span className="text-xl font-black">{tr("נשמר בהצלחה!")}</span>
+                                            <span className="text-xs font-bold opacity-80">{tr("כל השינויים עודכנו בענן.")}</span>
                                         </div>
                                     </div>
                                 </motion.div>
@@ -204,14 +205,14 @@ const MenuItemEditModal = ({ item, onClose }: MenuItemEditModalProps) => {
                             <div className="flex items-center gap-3">
                                 <AlertCircle size={18} className="text-rose-500" />
                                 <span className="text-[11px] font-bold text-rose-700">
-                                    {useOnboardingStore.getState().error === 'GEMINI_KEY_LEAKED' ? 'המפתח נחסם מטעמי אבטחה' : 'מפתח API לא תקין'}
+                                    {useOnboardingStore.getState().error === 'GEMINI_KEY_LEAKED' ? tr("המפתח נחסם מטעמי אבטחה") : tr("מפתח API לא תקין")}
                                 </span>
                             </div>
                             <button
                                 onClick={() => useOnboardingStore.setState({ error: 'MISSING_API_KEY' })}
                                 className="px-3 py-1 bg-rose-600 text-white text-[10px] font-black uppercase rounded-lg shadow-sm hover:bg-rose-700 transition-all"
                             >
-                                תקן עכשיו
+                                {tr("תקן עכשיו")}
                             </button>
                         </div>
                     )}
@@ -229,13 +230,11 @@ const MenuItemEditModal = ({ item, onClose }: MenuItemEditModalProps) => {
                             <div className="flex-1 min-w-0">
                                 <StatusBadge />
                                 <h2 className="text-xl sm:text-2xl font-black text-slate-800 truncate leading-tight">
-                                    {localItem.name || 'מוצר חדש'}
+                                    {localItem.name || tr("מוצר חדש")}
                                     <span className="mr-2 text-slate-300 text-sm font-normal">/ {localItem.englishName || 'Unnamed'}</span>
                                 </h2>
                                 {currentStock !== null && (
-                                    <p className="text-emerald-500 font-bold text-xs mt-1">
-                                        במלאי כעת: {currentStock} יחידות
-                                    </p>
+                                    <p className="text-emerald-500 font-bold text-xs mt-1">{trJsx("במלאי כעת: {0} יחידות", currentStock)}</p>
                                 )}
                             </div>
                         </div>
@@ -244,7 +243,7 @@ const MenuItemEditModal = ({ item, onClose }: MenuItemEditModalProps) => {
                         <button
                             onClick={checkDeleteAuth}
                             className="w-10 h-10 rounded-xl bg-red-50 hover:bg-red-100 text-red-500 flex items-center justify-center transition-colors shadow-sm"
-                            title="מחק מנה"
+                            title={tr("מחק מנה")}
                         >
                             <Trash2 size={20} />
                         </button>
@@ -253,11 +252,11 @@ const MenuItemEditModal = ({ item, onClose }: MenuItemEditModalProps) => {
                     {/* Navbar */}
                     <div className="flex bg-slate-100/80 p-1 rounded-xl overflow-x-auto no-scrollbar gap-1 flex-none">
                         {[
-                            { id: 'main', label: 'פרטי מנה', icon: <Package size={14} /> },
-                            { id: 'visuals', label: 'ויזואל & AI', icon: <Wand2 size={14} /> },
-                            { id: 'modifiers', label: 'תוספות', icon: <Plus size={14} /> },
-                            { id: 'recipe', label: 'מתכון ורכיבים', icon: <ChefHat size={14} /> },
-                            { id: 'prep', label: 'הכנה ומלאי', icon: <Settings size={14} /> }
+                            { id: 'main', label: tr("פרטי מנה"), icon: <Package size={14} /> },
+                            { id: 'visuals', label: tr("ויזואל & AI"), icon: <Wand2 size={14} /> },
+                            { id: 'modifiers', label: tr("תוספות"), icon: <Plus size={14} /> },
+                            { id: 'recipe', label: tr("מתכון ורכיבים"), icon: <ChefHat size={14} /> },
+                            { id: 'prep', label: tr("הכנה ומלאי"), icon: <Settings size={14} /> }
                         ].map(t => (
                             <button
                                 key={t.id}
@@ -340,20 +339,20 @@ const MenuItemEditModal = ({ item, onClose }: MenuItemEditModalProps) => {
                 <div className="p-6 border-t border-slate-100 bg-slate-50/80 flex gap-3 flex-none">
                     {/* Trash removed from here */}
 
-                    <button onClick={onClose} className="px-6 py-3 rounded-xl text-slate-400 font-bold text-xs uppercase tracking-wider hover:bg-slate-100 hover:text-slate-600 transition-all">ביטול</button>
+                    <button onClick={onClose} className="px-6 py-3 rounded-xl text-slate-400 font-bold text-xs uppercase tracking-wider hover:bg-slate-100 hover:text-slate-600 transition-all">{tr("ביטול")}</button>
 
                     <button onClick={() => handleSave(false, false)} className="flex-1 py-3 bg-white border border-slate-200 text-indigo-600 font-black text-xs uppercase tracking-wider rounded-xl hover:bg-indigo-50 hover:border-indigo-100 shadow-sm transition-all">
-                        שמור (המשך עריכה)
+                        {tr("שמור (המשך עריכה)")}
                     </button>
 
                     <button onClick={() => handleSave(false, true)} disabled={isSaving} className="flex-1 py-3 bg-slate-900 hover:bg-black text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition-all active:scale-95 transform hover:-translate-y-0.5">
-                        {isSaving ? 'שומר...' : 'שמור וסגור'}
+                        {isSaving ? tr("שומר...") : tr("שמור וסגור")}
                     </button>
                 </div>
 
                 <ManagerAuthModal
                     isOpen={showDeleteAuth}
-                    actionDescription={`מחיקת מנה: ${localItem.name}`}
+                    actionDescription={tr("מחיקת מנה: {0}", localItem.name)}
                     onSuccess={() => {
                         setShowDeleteAuth(false);
                         performDelete();

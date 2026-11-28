@@ -6,6 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
 import UnifiedHeader from '@/components/UnifiedHeader';
 import { getBackendApiUrl } from '@/utils/apiUtils';
+import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
 
 const MUSIC_API_URL = getBackendApiUrl();
 
@@ -86,7 +87,7 @@ const YouTubePage = () => {
             setResults(data.results || []);
             fetchQuota();
         } catch (err) {
-            setSearchError('שגיאה בחיפוש');
+            setSearchError(tr("שגיאה בחיפוש"));
         } finally {
             setIsSearching(false);
         }
@@ -112,7 +113,7 @@ const YouTubePage = () => {
             setPlaylistItems(items);
             setSelectedItems(new Set(items.map((_, i) => i)));
         } catch (err) {
-            setSearchError('נכשל בטעינת הפלייליסט');
+            setSearchError(tr("נכשל בטעינת הפלייליסט"));
         } finally {
             setIsLoadingPlaylist(false);
         }
@@ -247,27 +248,27 @@ const YouTubePage = () => {
                     setPendingDownloadAction(null);
                 }
             } else {
-                setPinError('קוד שגוי או חסר הרשאות מנהל');
+                setPinError(tr("קוד שגוי או חסר הרשאות מנהל"));
                 setPinEntry('');
             }
         } catch (err) {
-            setPinError('שגיאה באימות');
+            setPinError(tr("שגיאה באימות"));
         } finally {
             setIsVerifyingPin(false);
         }
     };
 
     const SEARCH_TYPES = [
-        { id: 'all', label: 'הכל', icon: Search },
-        { id: 'song', label: 'שירים', icon: Music },
-        { id: 'playlist', label: 'פלייליסטים', icon: List },
+        { id: 'all', label: tr("הכל"), icon: Search },
+        { id: 'song', label: tr("שירים"), icon: Music },
+        { id: 'playlist', label: tr("פלייליסטים"), icon: List },
     ];
 
     return (
-        <div className="h-screen overflow-hidden flex flex-col" dir="rtl" style={{ background: 'linear-gradient(145deg, #0f0f1a 0%, #1a1025 40%, #0d0d1a 100%)' }}>
+        <div className="h-screen overflow-hidden flex flex-col" dir={uiDir()} style={{ background: 'linear-gradient(145deg, #0f0f1a 0%, #1a1025 40%, #0d0d1a 100%)' }}>
             {/* Header */}
             <UnifiedHeader
-                title="הורדות"
+                title={tr("הורדות")}
                 onHome={() => navigate('/music')}
                 forceMusicDark={true}
                 showMusicPlayer={false}
@@ -317,7 +318,7 @@ const YouTubePage = () => {
                                     value={query}
                                     onChange={(e) => setQuery(e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                                    placeholder="חפש שיר, אמן או פלייליסט ב-YouTube..."
+                                    placeholder={tr("חפש שיר, אמן או פלייליסט ב-YouTube...")}
                                     className="w-full bg-white/5 text-white pr-14 pl-5 py-4 rounded-2xl border border-white/10 
                                         focus:border-red-500/50 focus:ring-2 focus:ring-red-500/20 focus:bg-white/8
                                         transition-all outline-none text-lg placeholder:text-white/30 backdrop-blur-sm"
@@ -341,7 +342,7 @@ const YouTubePage = () => {
                                 </button>
                                 <div className="min-w-0">
                                     <h3 className="text-white font-bold text-lg truncate" dir="ltr" style={{ textAlign: 'right' }}>{selectedPlaylist.title}</h3>
-                                    <p className="text-sm text-white/40">פלייליסט • {playlistItems.length} שירים</p>
+                                    <p className="text-sm text-white/40">{trJsx("פלייליסט • {0} שירים", playlistItems.length)}</p>
                                 </div>
                             </div>
                             <img src={selectedPlaylist.thumbnail} className="w-14 h-14 rounded-xl object-cover flex-shrink-0 border border-white/10" alt="" />
@@ -359,7 +360,7 @@ const YouTubePage = () => {
                                             : 'border-white/30 hover:border-white/60'}`}>
                                         {selectedItems.size === playlistItems.length && <Check size={12} className="text-white" />}
                                     </div>
-                                    {selectedItems.size === playlistItems.length ? 'בטל הכל' : 'בחר הכל'}
+                                    {selectedItems.size === playlistItems.length ? tr("בטל הכל") : tr("בחר הכל")}
                                 </button>
 
                                 <button
@@ -369,10 +370,7 @@ const YouTubePage = () => {
                                         ${selectedItems.size > 0
                                             ? 'bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white shadow-lg shadow-red-600/30'
                                             : 'bg-white/5 text-white/30 cursor-not-allowed border border-white/10'}`}
-                                >
-                                    <Download size={16} />
-                                    הורד {selectedItems.size} שירים
-                                </button>
+                                >{trJsx("{0}הורד {1} שירים", <Download size={16} />, selectedItems.size)}</button>
                             </div>
                         )}
                     </div>
@@ -384,7 +382,7 @@ const YouTubePage = () => {
                         {isSearching || isLoadingPlaylist ? (
                             <div className="py-20 flex flex-col items-center justify-center text-white/30 gap-4">
                                 <Loader2 className="animate-spin w-10 h-10 text-red-500" />
-                                <p className="text-lg">טוען...</p>
+                                <p className="text-lg">{tr("טוען...")}</p>
                             </div>
                         ) : searchError ? (
                             <div className="py-20 flex flex-col items-center justify-center text-white/30 gap-3">
@@ -441,7 +439,7 @@ const YouTubePage = () => {
                                         {/* Info */}
                                         <div className="flex-1 min-w-0">
                                             <h4 className="font-medium text-white truncate text-sm" dir="ltr" style={{ textAlign: 'right' }}>{item.title}</h4>
-                                            <p className="text-xs text-white/40 truncate mt-0.5">{item.artist} {item.type === 'playlist' ? '• פלייליסט' : ''}</p>
+                                            <p className="text-xs text-white/40 truncate mt-0.5">{item.artist} {item.type === 'playlist' ? tr("• פלייליסט") : ''}</p>
                                         </div>
 
                                         {/* Actions */}
@@ -452,7 +450,7 @@ const YouTubePage = () => {
                                                     onClick={(e) => { e.stopPropagation(); handleViewPlaylist(item); }}
                                                 >
                                                     <ChevronRight size={14} />
-                                                    הצג שירים
+                                                    {tr("הצג שירים")}
                                                 </button>
                                             ) : !selectedPlaylist ? (
                                                 <button
@@ -472,8 +470,8 @@ const YouTubePage = () => {
                         {!isSearching && !selectedPlaylist && results.length === 0 && query.length === 0 && (
                             <div className="py-20 flex flex-col items-center justify-center text-white/20 gap-4">
                                 <Youtube className="w-16 h-16 text-red-500/30" />
-                                <p className="text-xl font-medium">חפש מוזיקה ב-YouTube</p>
-                                <p className="text-sm text-white/30">שירים, אלבומים, פלייליסטים</p>
+                                <p className="text-xl font-medium">{tr("חפש מוזיקה ב-YouTube")}</p>
+                                <p className="text-sm text-white/30">{tr("שירים, אלבומים, פלייליסטים")}</p>
                             </div>
                         )}
                     </div>
@@ -504,12 +502,12 @@ const YouTubePage = () => {
                                     </svg>
                                     <div className="absolute inset-0 flex flex-col items-center justify-center">
                                         <span className="text-3xl font-black text-white">{downloadProgress?.current}</span>
-                                        <span className="text-xs text-white/40">מתוך {downloadProgress?.total}</span>
+                                        <span className="text-xs text-white/40">{tr("מתוך")}{" "}{downloadProgress?.total}</span>
                                     </div>
                                 </div>
 
                                 <div className="text-center space-y-2 max-w-md">
-                                    <p className="text-white font-bold text-lg">מוריד...</p>
+                                    <p className="text-white font-bold text-lg">{tr("מוריד...")}</p>
                                     <p className="text-white/50 text-sm truncate" dir="ltr">{downloadProgress?.title}</p>
                                 </div>
 
@@ -535,12 +533,12 @@ const YouTubePage = () => {
                                     <Check className="w-12 h-12 text-emerald-400" />
                                 </div>
                                 <div>
-                                    <p className="text-white font-bold text-2xl mb-2">ההורדה הושלמה!</p>
+                                    <p className="text-white font-bold text-2xl mb-2">{tr("ההורדה הושלמה!")}</p>
                                     <p className="text-white/50">
-                                        {completedDownloads.length} שירים הורדו בהצלחה
-                                        {failedDownloads.length > 0 && ` • ${failedDownloads.length} נכשלו`}
+                                        {completedDownloads.length}{" "}{tr("שירים הורדו בהצלחה")}
+                                        {failedDownloads.length > 0 && tr(" • {0} נכשלו", failedDownloads.length)}
                                     </p>
-                                    <p className="text-white/30 text-sm mt-1">השירים נרשמו אוטומטית בספריה</p>
+                                    <p className="text-white/30 text-sm mt-1">{tr("השירים נרשמו אוטומטית בספריה")}</p>
                                 </div>
                                 <div className="flex items-center gap-3 justify-center">
                                     <button
@@ -552,13 +550,13 @@ const YouTubePage = () => {
                                         }}
                                         className="px-6 py-3 bg-white/10 text-white rounded-xl font-bold hover:bg-white/20 transition-all border border-white/10"
                                     >
-                                        הורד עוד
+                                        {tr("הורד עוד")}
                                     </button>
                                     <button
                                         onClick={() => navigate('/music')}
                                         className="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl font-bold hover:from-purple-500 hover:to-indigo-500 transition-all shadow-lg shadow-purple-600/30"
                                     >
-                                        לספריית המוזיקה
+                                        {tr("לספריית המוזיקה")}
                                     </button>
                                 </div>
                             </motion.div>
@@ -584,14 +582,14 @@ const YouTubePage = () => {
                             className="bg-slate-900 rounded-2xl p-8 w-full max-w-sm border border-white/10 shadow-2xl"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <h3 className="text-white text-xl font-bold mb-2 text-center">אימות מנהל</h3>
-                            <p className="text-white/40 text-center text-sm mb-6">הכנס קוד מנהל כדי להוריד</p>
+                            <h3 className="text-white text-xl font-bold mb-2 text-center">{tr("אימות מנהל")}</h3>
+                            <p className="text-white/40 text-center text-sm mb-6">{tr("הכנס קוד מנהל כדי להוריד")}</p>
                             <input
                                 type="password"
                                 value={pinEntry}
                                 onChange={(e) => setPinEntry(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleVerifyPin()}
-                                placeholder="קוד מנהל"
+                                placeholder={tr("קוד מנהל")}
                                 className="w-full bg-white/5 text-white text-center text-2xl tracking-[0.5em] py-4 rounded-xl border border-white/10 focus:border-red-500/50 outline-none mb-4"
                                 autoFocus
                             />
@@ -601,7 +599,7 @@ const YouTubePage = () => {
                                 disabled={isVerifyingPin || !pinEntry}
                                 className="w-full py-3 bg-red-600 text-white rounded-xl font-bold disabled:opacity-50 hover:bg-red-500 transition-all"
                             >
-                                {isVerifyingPin ? <Loader2 className="animate-spin w-5 h-5 mx-auto" /> : 'אשר'}
+                                {isVerifyingPin ? <Loader2 className="animate-spin w-5 h-5 mx-auto" /> : tr("אשר")}
                             </button>
                         </motion.div>
                     </motion.div>

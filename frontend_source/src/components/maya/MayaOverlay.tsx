@@ -35,6 +35,7 @@ import AuthContext from '../../context/AuthContextCore';
 import { supabase } from '../../lib/supabase';
 import maiaLogo from '../../assets/maia-logo.png';
 import PostCreator from '../marketing/PostCreator';
+import { tr } from '@/lib/i18n/tr';
 
 // Safe auth hook - returns null safely if outside AuthProvider
 const useSafeAuth = () => {
@@ -299,14 +300,12 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
             const assistantMessage: Message = {
                 id: `maia-spell-${Date.now()}`,
                 role: 'assistant',
-                content: `✨ ניתחתי את הבקשה שלך באמצעות DicTAlm והכנתי את השינוי ב-"Prep Kitchen" (Claude). 
-                המניפסט מוכן: **${manifesto.incantation}**. 
-                נכנסנו למצב סנדבוקס באופן אוטומטי! בדוק את ה-Drawer בצד הימני.`,
+                content: tr("✨ ניתחתי את הבקשה שלך באמצעות DicTAlm והכנתי את השינוי ב-\"Prep Kitchen\" (Claude). \n                המניפסט מוכן: **{0}**. \n                נכנסנו למצב סנדבוקס באופן אוטומטי! בדוק את ה-Drawer בצד הימני.", manifesto.incantation),
                 timestamp: new Date(),
                 actions: [
                     {
                         type: 'alert',
-                        label: '🔍 הצג שינויים',
+                        label: tr("🔍 הצג שינויים"),
                         data: { manifesto }
                     }
                 ]
@@ -319,7 +318,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
             setMessages(prev => [...prev, {
                 id: `error-${Date.now()}`,
                 role: 'assistant',
-                content: 'הגשר למטבח ההכנות נקטע... אולי אחת מהבינות מלאכותיות עסוקה? 😅',
+                content: tr("הגשר למטבח ההכנות נקטע... אולי אחת מהבינות מלאכותיות עסוקה? 😅"),
                 timestamp: new Date()
             }]);
         } finally {
@@ -365,7 +364,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                 if (audioBlob.size < 1000) return; // ignore silence
 
                 setIsListening(false);
-                setInput('🎙️ מעבד...');
+                setInput(tr("🎙️ מעבד..."));
 
                 try {
                     const formData = new FormData();
@@ -381,7 +380,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                         setMessages(prev => [...prev, {
                             id: 'asr-err-' + Date.now(),
                             role: 'assistant',
-                            content: '⚠️ שירות Whisper לא פעיל (503). ייתכן שהשרת בעומס או נכבה.',
+                            content: tr("⚠️ שירות Whisper לא פעיל (503). ייתכן שהשרת בעומס או נכבה."),
                             timestamp: new Date()
                         }]);
                         return;
@@ -399,7 +398,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                     setMessages(prev => [...prev, {
                         id: 'asr-err-' + Date.now(),
                         role: 'assistant',
-                        content: '❌ שגיאה בזיהוי קולי.',
+                        content: tr("❌ שגיאה בזיהוי קולי."),
                         timestamp: new Date()
                     }]);
                 }
@@ -574,12 +573,12 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                 const magicSuggestion: Message = {
                     id: `magic-suggest-${Date.now()}`,
                     role: 'assistant',
-                    content: 'נראה שאתה מבקש שינוי בממשק. האם תרצה שאשתמש ב-Abrakadabra Engine כדי להכין לך גרסת סנדבוקס של השינוי הזה?',
+                    content: tr("נראה שאתה מבקש שינוי בממשק. האם תרצה שאשתמש ב-Abrakadabra Engine כדי להכין לך גרסת סנדבוקס של השינוי הזה?"),
                     timestamp: new Date(),
                     actions: [
                         {
                             type: 'alert',
-                            label: '🪄 הפעל מנוע קוסמי (Cast)',
+                            label: tr("🪄 הפעל מנוע קוסמי (Cast)"),
                             data: { action: 'trigger_cast', original_input: input }
                         }
                     ]
@@ -626,7 +625,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
             const botMsg: Message = {
                 id: (Date.now() + 1).toString(),
                 role: 'assistant',
-                content: responseText || 'סליחה, לא הצלחתי להבין.',
+                content: responseText || tr("סליחה, לא הצלחתי להבין."),
                 timestamp: new Date()
             };
 
@@ -636,7 +635,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
             const errorMsg: Message = {
                 id: (Date.now() + 1).toString(),
                 role: 'assistant',
-                content: 'סליחה, יש בעיה בתקשורת כרגע.',
+                content: tr("סליחה, יש בעיה בתקשורת כרגע."),
                 timestamp: new Date()
             };
             setMessages(prev => [...prev, errorMsg]);
@@ -860,8 +859,8 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                 </div>
                                 {!isMinimized && (
                                     <div>
-                                        <h3 className="text-sm font-bold text-white">מאיה 🌸</h3>
-                                        <p className="text-xs text-white/60">המנהלת הדיגיטלית</p>
+                                        <h3 className="text-sm font-bold text-white">{tr("מאיה 🌸")}</h3>
+                                        <p className="text-xs text-white/60">{tr("המנהלת הדיגיטלית")}</p>
                                     </div>
                                 )}
                             </div>
@@ -873,7 +872,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                         <button
                                             onClick={() => setShowModelSelector(!showModelSelector)}
                                             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/10 hover:bg-white/20 transition-all"
-                                            title="בחירת מודל"
+                                            title={tr("בחירת מודל")}
                                         >
                                             <Cpu className={`w-3 h-3 ${activeTab === 'local' ? 'text-blue-400' : 'text-purple-400'}`} />
                                             <span className="text-[10px] font-bold text-white/70">{activeTab === 'local' ? 'LOCAL' : 'API'}</span>
@@ -969,7 +968,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                     onPointerDown={(e) => e.stopPropagation()}
                                     onClick={() => setIsMinimized(!isMinimized)}
                                     className="p-2 hover:bg-white/10 rounded-lg transition"
-                                    title={isMinimized ? "הגדל חלון" : "מזער חלון"}
+                                    title={isMinimized ? tr("הגדל חלון") : tr("מזער חלון")}
                                 >
                                     {isMinimized ? <Maximize2 className="w-4 h-4 text-white/70" /> : <Minimize2 className="w-4 h-4 text-white/70" />}
                                 </motion.button>
@@ -979,7 +978,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                     onPointerDown={(e) => e.stopPropagation()}
                                     onClick={() => { setIsOpen(false); setShowModelSelector(false); }}
                                     className="p-2 bg-red-500/20 hover:bg-red-500/40 text-red-200 border border-red-500/30 rounded-lg transition"
-                                    title="סגור חלון"
+                                    title={tr("סגור חלון")}
                                 >
                                     <X className="w-4 h-4" />
                                 </motion.button>
@@ -1016,8 +1015,8 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                             {messages.length === 0 && (
                                                 <div className="text-center text-white/40 py-6">
                                                     <Bot className="w-10 h-10 mx-auto mb-2 opacity-50" />
-                                                    <p className="text-sm font-medium">היי! אני מאיה 🌸</p>
-                                                    <p className="text-xs mb-4">מה אפשר לעשות בשבילך היום?</p>
+                                                    <p className="text-sm font-medium">{tr("היי! אני מאיה 🌸")}</p>
+                                                    <p className="text-xs mb-4">{tr("מה אפשר לעשות בשבילך היום?")}</p>
 
                                                     {/* Quick Actions – top row (active only) */}
                                                     <div className="flex flex-wrap gap-2 justify-center">
@@ -1029,7 +1028,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                                                 className="px-3 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl text-white text-xs font-medium flex items-center gap-2"
                                                             >
                                                                 <MessageSquare className="w-3.5 h-3.5" />
-                                                                הודעה לצוות
+                                                                {tr("הודעה לצוות")}
                                                             </motion.button>
                                                         )}
                                                     </div>
@@ -1047,7 +1046,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                                             className="px-3 py-2 bg-white/10 hover:bg-cyan-500/20 hover:text-cyan-300 rounded-xl text-white text-xs font-medium flex items-center gap-2"
                                                         >
                                                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-                                                            שעון נוכחות
+                                                            {tr("שעון נוכחות")}
                                                         </motion.button>
 
                                                         {/* 👤 עריכת פרטים אישיים */}
@@ -1057,7 +1056,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                                             className="px-3 py-2 bg-white/10 hover:bg-white/20 rounded-xl text-white text-xs font-medium flex items-center gap-2"
                                                         >
                                                             <User className="w-3.5 h-3.5" />
-                                                            עריכת פרטים אישיים
+                                                            {tr("עריכת פרטים אישיים")}
                                                         </motion.button>
 
                                                         {/* 👑 מעבר לסופראדמין – super admin only */}
@@ -1071,7 +1070,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                                                 className="px-3 py-2 bg-purple-500/20 hover:bg-purple-500/30 rounded-xl text-purple-300 text-xs font-medium flex items-center gap-2"
                                                             >
                                                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
-                                                                מעבר לסופראדמין
+                                                                {tr("מעבר לסופראדמין")}
                                                             </motion.button>
                                                         )}
 
@@ -1086,7 +1085,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                                                 className={`px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-colors ${inspectorActive ? 'bg-yellow-400 text-purple-900' : 'bg-white/10 hover:bg-white/20 text-white'}`}
                                                             >
                                                                 <MousePointer2 className="w-3.5 h-3.5" />
-                                                                מצב עריכת דף
+                                                                {tr("מצב עריכת דף")}
                                                             </motion.button>
                                                         )}
 
@@ -1094,7 +1093,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                                         <motion.button
                                                             whileTap={{ scale: 0.95 }}
                                                             onClick={() => {
-                                                                if (window.confirm('האם אתה בטוח שברצונך להתנתק?')) {
+                                                                if (window.confirm(tr("האם אתה בטוח שברצונך להתנתק?"))) {
                                                                     auth?.signOut?.();
                                                                     onLogout?.();
                                                                     setIsOpen(false);
@@ -1103,7 +1102,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                                             className="px-3 py-2 bg-white/10 hover:bg-amber-500/20 hover:text-amber-300 rounded-xl text-white text-xs font-medium flex items-center gap-2"
                                                         >
                                                             <LogOut className="w-3.5 h-3.5" />
-                                                            התנתקות
+                                                            {tr("התנתקות")}
                                                         </motion.button>
 
                                                         {/* 🚫 Coming Soon: צור פוסט */}
@@ -1113,9 +1112,9 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                                                 className="px-3 py-2 bg-gradient-to-r from-purple-500/30 to-pink-500/30 rounded-xl text-white/40 text-xs font-medium flex items-center gap-2 cursor-not-allowed"
                                                             >
                                                                 <Plus className="w-3.5 h-3.5" />
-                                                                צור פוסט
+                                                                {tr("צור פוסט")}
                                                             </motion.button>
-                                                            <span className="absolute -top-2 -right-1 text-[9px] bg-amber-500 text-black font-bold px-1.5 py-0.5 rounded-full leading-none">בקרוב</span>
+                                                            <span className="absolute -top-2 -right-1 text-[9px] bg-amber-500 text-black font-bold px-1.5 py-0.5 rounded-full leading-none">{tr("בקרוב")}</span>
                                                         </div>
 
                                                         {/* 🚫 Coming Soon: טקסט שיווקי */}
@@ -1125,9 +1124,9 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                                                 className="px-3 py-2 bg-white/5 rounded-xl text-white/40 text-xs font-medium flex items-center gap-2 cursor-not-allowed"
                                                             >
                                                                 <Sparkles className="w-3.5 h-3.5" />
-                                                                טקסט שיווקי
+                                                                {tr("טקסט שיווקי")}
                                                             </motion.button>
-                                                            <span className="absolute -top-2 -right-1 text-[9px] bg-amber-500 text-black font-bold px-1.5 py-0.5 rounded-full leading-none">בקרוב</span>
+                                                            <span className="absolute -top-2 -right-1 text-[9px] bg-amber-500 text-black font-bold px-1.5 py-0.5 rounded-full leading-none">{tr("בקרוב")}</span>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1170,7 +1169,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                                                             {action.pending ? <Loader2 className="w-3 h-3 animate-spin" /> :
                                                                                 action.type === 'story' ? <Instagram className="w-3 h-3" /> :
                                                                                     action.type === 'sms' ? <MessageSquare className="w-3 h-3" /> : <AlertTriangle className="w-3 h-3" />}
-                                                                            {action.completed ? 'בוצע' : action.label}
+                                                                            {action.completed ? tr("בוצע") : action.label}
                                                                         </motion.button>
                                                                     ))}
                                                                 </div>
@@ -1213,7 +1212,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                                             <Zap className="w-3 h-3" />
                                                         </div>
                                                         <div className="flex flex-col leading-none">
-                                                            <span className="opacity-60 text-[10px]">שימוש (טוקנים)</span>
+                                                            <span className="opacity-60 text-[10px]">{tr("שימוש (טוקנים)")}</span>
                                                             <span className="font-bold font-mono">
                                                                 {(lastUsage.input + lastUsage.output).toLocaleString()}
                                                             </span>
@@ -1226,7 +1225,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                                     whileTap={{ scale: 0.9 }}
                                                     onClick={() => setShowPostCreator(true)}
                                                     className="px-3 py-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl text-white hover:opacity-90 transition-opacity"
-                                                    title="צור פוסט"
+                                                    title={tr("צור פוסט")}
                                                 >
                                                     <Plus className="w-4 h-4" />
                                                 </motion.button>
@@ -1235,7 +1234,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                                     value={input}
                                                     onChange={(e) => setInput(e.target.value)}
                                                     onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && sendMessage()}
-                                                    placeholder={isListening ? "מקשיבה..." : "דבר איתי..."}
+                                                    placeholder={isListening ? tr("מקשיבה...") : tr("דבר איתי...")}
                                                     disabled={loading}
                                                     className={`flex-1 px-3 py-2 bg-white/10 border border-white/20 rounded-xl text-white text-sm focus:outline-none focus:border-purple-500 disabled:opacity-50 ${isListening ? 'animate-pulse border-purple-500' : ''}`}
                                                 />
@@ -1246,7 +1245,7 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
                                                     onClick={toggleListening}
                                                     disabled={loading}
                                                     className={`px-3 py-2 rounded-xl text-white transition-colors ${isListening ? 'bg-red-500 animate-pulse' : 'bg-white/10 hover:bg-white/20'}`}
-                                                    title={isListening ? "עצור הקלטה" : "דבר אל מאיה (Whisper)"}
+                                                    title={isListening ? tr("עצור הקלטה") : tr("דבר אל מאיה (Whisper)")}
                                                 >
                                                     {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                                                 </motion.button>

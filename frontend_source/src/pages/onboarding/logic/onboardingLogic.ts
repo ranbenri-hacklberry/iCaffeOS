@@ -4,6 +4,7 @@
  */
 
 import { OnboardingItem, ModifierGroup, ModifierItem, ModifierLogic, ModifierRequirement, AtmosphereSeed } from '@/pages/onboarding/types/onboardingTypes';
+import { tr } from '@/lib/i18n/tr';
 
 /**
  * 🆕 Category Normalization
@@ -11,8 +12,8 @@ import { OnboardingItem, ModifierGroup, ModifierItem, ModifierLogic, ModifierReq
 export const normalizeCategory = (cat: string): string => {
     if (!cat) return 'General';
     let clean = cat.trim();
-    if (clean.includes('שת') && clean.includes('חמה')) return 'שתיה חמה';
-    if (clean.includes('שת') && clean.includes('קרה')) return 'שתיה קרה';
+    if (clean.includes('שת') && clean.includes('חמה')) return tr("שתיה חמה");
+    if (clean.includes('שת') && clean.includes('קרה')) return tr("שתיה קרה");
     clean = clean.replace('שתייה', 'שתיה');
     return clean;
 };

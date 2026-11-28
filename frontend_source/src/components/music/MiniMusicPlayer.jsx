@@ -4,6 +4,7 @@ import { motion, useAnimation } from 'framer-motion';
 import { Play, Pause, SkipForward, Volume2, Music } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import MusicContext from '../../context/MusicContext';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 /**
  * Compact Mini music player for headers
@@ -64,7 +65,7 @@ const MiniMusicPlayer = ({ className = '', forceDark = false, forceLight = false
                 : 'bg-gray-100 hover:bg-gray-50 border-gray-200 shadow-sm'
                 } ${className}`}
             style={{ transform: 'translateX(-10px)' }}
-            dir="rtl"
+            dir={uiDir()}
         >
             {/* Mini Vinyl Record */}
             <motion.div
@@ -108,7 +109,7 @@ const MiniMusicPlayer = ({ className = '', forceDark = false, forceLight = false
                     <button
                         onClick={() => setVolume?.(Math.max(0, volume - 0.1))}
                         className={`w-8 h-8 flex items-center justify-center font-bold text-xs transition-all hover:bg-white/10 active:scale-95 ${isDarkMode ? 'text-white/60 hover:text-white' : 'text-gray-600 hover:text-black'}`}
-                        title="הנמך ווליום"
+                        title={tr("הנמך ווליום")}
                     >
                         -
                     </button>
@@ -118,7 +119,7 @@ const MiniMusicPlayer = ({ className = '', forceDark = false, forceLight = false
                     <button
                         onClick={() => setVolume?.(Math.min(1, volume + 0.1))}
                         className={`w-8 h-8 flex items-center justify-center font-bold text-xs transition-all hover:bg-white/10 active:scale-95 ${isDarkMode ? 'text-white/60 hover:text-white' : 'text-gray-600 hover:text-black'}`}
-                        title="הגבר ווליום"
+                        title={tr("הגבר ווליום")}
                     >
                         +
                     </button>
@@ -131,7 +132,7 @@ const MiniMusicPlayer = ({ className = '', forceDark = false, forceLight = false
                         ? 'text-slate-400 hover:text-white hover:bg-slate-700'
                         : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200'
                         }`}
-                    title="שיר הבא"
+                    title={tr("שיר הבא")}
                 >
                     <SkipForward className="w-4 h-4" />
                 </button>
@@ -142,7 +143,7 @@ const MiniMusicPlayer = ({ className = '', forceDark = false, forceLight = false
                         ? 'bg-slate-700 hover:bg-slate-600'
                         : 'bg-gray-200 hover:bg-gray-300'
                         }`}
-                    title={isPlaying ? 'השהה' : 'נגן'}
+                    title={isPlaying ? tr("השהה") : tr("נגן")}
                 >
                     {isPlaying ? (
                         <Pause className={`w-4 h-4 ${isDarkMode ? 'text-slate-200 fill-slate-200' : 'text-gray-700 fill-gray-700'}`} />

@@ -1,7 +1,9 @@
 import React, { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { House, Plus, FolderPlus, Loader2, Pencil, X } from 'lucide-react';
+import { House, Plus, FolderPlus, Loader2, Pencil, X, FileSpreadsheet, ImageIcon } from 'lucide-react';
+import ImageEditor from '@/components/menu-image-editor/ImageEditor';
+import { health as menuImportHealth } from '@/lib/menuImport/aiClient';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useMenuItems } from '../menu-ordering-interface/hooks/useMenuItems';
@@ -12,6 +14,7 @@ import EditorCategoryRail from './components/EditorCategoryRail';
 import EditorCategorySidebar from './components/EditorCategorySidebar';
 import TranslationFields from '@/components/menu/TranslationFields';
 import { categoryTranslationPayload } from '@/lib/menuTranslations';
+import { tr, uiDir } from '@/lib/i18n/tr';
 
 const MobileMenuEditor = () => {
   const { currentUser } = useAuth();
@@ -45,6 +48,22 @@ const MobileMenuEditor = () => {
   const [categoryNameEn, setCategoryNameEn] = useState('');
   const [categoryNameAr, setCategoryNameAr] = useState('');
   const [isSavingCategory, setIsSavingCategory] = useState(false);
+
+  // Per-item image editor (crop / rotate / adjust / background removal / replace / regenerate with local FLUX)
+  const [imageEditItem, setImageEditItem] = useState(null);
+  const [aiSvc, setAiSvc] = useState(null);
+  const openImageEditor = useCallback((item) => {
+    setImageEditItem(item);
+    menuImportHealth().then((r) => setAiSvc(r.ok ? r.data : { imageGen: false, bgRemove: false }));
+  }, []);
+  const saveItemImage = useCallback(async (dataUrl) => {
+    const item = imageEditItem;
+    if (!item) return;
+    const { error } = await supabase.from('menu_items').update({ image_url: dataUrl }).eq('id', item.id);
+    if (error) { console.error('❌ [ImageEditor] save failed', error); return; }
+    updateMenuItemLocally(item.id, { image_url: dataUrl });
+    setImageEditItem(null);
+  }, [imageEditItem, updateMenuItemLocally]);
 
   // Modals Caching (as required by ModifierModal)
   const [modifierOptionsCache, setModifierOptionsCache] = useState({});
@@ -231,7 +250,7 @@ const MobileMenuEditor = () => {
 
 
   return (
-    <div className={`min-h-screen font-heebo md:flex transition-colors duration-300 ${isDarkMode ? 'bg-[#0f172a] text-slate-100' : 'bg-[#F8FAFC] text-slate-800'}`} dir="rtl">
+    <div className={`min-h-screen font-heebo md:flex transition-colors duration-300 ${isDarkMode ? 'bg-[#0f172a] text-slate-100' : 'bg-[#F8FAFC] text-slate-800'}`} dir={uiDir()}>
 
       <EditorCategorySidebar
         categories={categories}
@@ -255,17 +274,27 @@ const MobileMenuEditor = () => {
             >
               <House size={18} strokeWidth={2.5} />
             </button>
-            <h1 className={`text-sm font-black truncate ${isDarkMode ? 'text-slate-100' : 'text-slate-900'}`}>עריכת תפריט</h1>
+            <h1 className={`text-sm font-black truncate ${isDarkMode ? 'text-slate-100' : 'text-slate-900'}`}>{tr("עריכת תפריט")}</h1>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate('/menu-import')}
+              data-testid="open-menu-import"
+              className={`flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 border
+                ${isDarkMode ? 'bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}
+            >
+              <FileSpreadsheet size={12} />
+              <span className="hidden xs:inline sm:inline">{tr("ייבוא")}</span>
+            </button>
             <button
               type="button"
               onClick={() => handleAddNewProduct(activeCategory)}
               className={`hidden md:flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 ${isDarkMode ? 'bg-slate-100 text-slate-900' : 'bg-slate-900 text-white'}`}
             >
               <Plus size={12} />
-              <span>הוספת מנה</span>
+              <span>{tr("הוספת מנה")}</span>
             </button>
             <button
               type="button"
@@ -277,7 +306,7 @@ const MobileMenuEditor = () => {
                 }`}
             >
               <Plus size={12} />
-              <span>קטגוריה</span>
+              <span>{tr("קטגוריה")}</span>
             </button>
             <button
               type="button"
@@ -291,7 +320,7 @@ const MobileMenuEditor = () => {
                 }`}
             >
               {isCategoryEditMode ? <X size={12} /> : <Pencil size={10} />}
-              <span>{isCategoryEditMode ? 'סיום' : 'עריכה'}</span>
+              <span>{isCategoryEditMode ? tr("סיום") : tr("עריכה")}</span>
             </button>
           </div>
         </header>
@@ -310,7 +339,7 @@ const MobileMenuEditor = () => {
           {menuLoading && !isHydrated ? (
             <div className="flex flex-col items-center justify-center py-20 gap-3">
               <Loader2 size={36} className="animate-spin text-slate-400" />
-              <p className="text-sm opacity-60">טוען את פריטי התפריט...</p>
+              <p className="text-sm opacity-60">{tr("טוען את פריטי התפריט...")}</p>
             </div>
           ) : (
             <div className="flex flex-col gap-2 max-w-3xl md:max-w-4xl">
@@ -320,6 +349,7 @@ const MobileMenuEditor = () => {
                   item={item}
                   onOpen={handleEditItemClick}
                   onToggleStock={handleToggleStock}
+                  onEditImage={openImageEditor}
                   isDarkMode={isDarkMode}
                 />
               ))}
@@ -337,9 +367,9 @@ const MobileMenuEditor = () => {
               <div className={`p-4 rounded-3xl mb-4 ${isDarkMode ? 'bg-slate-800/40 text-slate-500' : 'bg-slate-100 text-slate-400'}`}>
                 <FolderPlus size={36} />
               </div>
-              <h3 className="font-bold text-base mb-1">אין פריטים בקטגוריה זו</h3>
+              <h3 className="font-bold text-base mb-1">{tr("אין פריטים בקטגוריה זו")}</h3>
               <p className="text-xs opacity-60 max-w-[240px] leading-relaxed">
-                הקטגוריה הזו ריקה כרגע. לחץ על כפתור "הוספת מנה" כדי ליצור מנה ראשונה בקטגוריה.
+                {tr("הקטגוריה הזו ריקה כרגע. לחץ על כפתור \"הוספת מנה\" כדי ליצור מנה ראשונה בקטגוריה.")}
               </p>
             </div>
           )}
@@ -358,16 +388,16 @@ const MobileMenuEditor = () => {
               className={`w-full max-w-md rounded-[2rem] overflow-hidden p-6 border shadow-2xl ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}
             >
               <h3 className="text-lg font-black mb-1">
-                {editingCategory ? 'עריכת קטגוריה' : 'הוספת קטגוריה חדשה'}
+                {editingCategory ? tr("עריכת קטגוריה") : tr("הוספת קטגוריה חדשה")}
               </h3>
-              <p className="text-xs opacity-60 mb-5">הזן שם עבור הקטגוריה בתפריט</p>
+              <p className="text-xs opacity-60 mb-5">{tr("הזן שם עבור הקטגוריה בתפריט")}</p>
 
               <input
                 autoFocus
                 type="text"
                 value={categoryName}
                 onChange={e => setCategoryName(e.target.value)}
-                placeholder="שם הקטגוריה (למשל: סלטים, קינוחים)"
+                placeholder={tr("שם הקטגוריה (למשל: סלטים, קינוחים)")}
                 onKeyDown={e => {
                   if (e.key === 'Enter' && categoryName.trim() && !isSavingCategory) {
                     handleSaveCategory();
@@ -393,7 +423,7 @@ const MobileMenuEditor = () => {
                   onClick={() => setShowCategoryModal(false)}
                   className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'}`}
                 >
-                  ביטול
+                  {tr("ביטול")}
                 </button>
                 <button
                   type="button"
@@ -402,7 +432,7 @@ const MobileMenuEditor = () => {
                   className="px-5 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold transition-all disabled:opacity-50 flex items-center gap-1.5"
                 >
                   {isSavingCategory && <Loader2 size={12} className="animate-spin" />}
-                  <span>שמור</span>
+                  <span>{tr("שמור")}</span>
                 </button>
               </div>
             </motion.div>
@@ -410,7 +440,19 @@ const MobileMenuEditor = () => {
         )}
       </AnimatePresence>
 
-            {/* Modifier Modal - Loaded in Edit Mode directly */}
+      {imageEditItem && (
+        <ImageEditor
+          src={imageEditItem.image_url || imageEditItem.image || ''}
+          itemName={imageEditItem.name_he || imageEditItem.name || ''}
+          itemMeta={{ nameEn: imageEditItem.english_name, description: imageEditItem.description, category: imageEditItem.db_category || imageEditItem.category }}
+          imageGenAvailable={!!aiSvc?.imageGen}
+          bgAvailable={!!aiSvc?.bgRemove}
+          onClose={() => setImageEditItem(null)}
+          onSave={saveItemImage}
+        />
+      )}
+
+      {/* Modifier Modal - Loaded in Edit Mode directly */}
       {selectedItemForMod && (
         <ModifierModal
           isOpen={showModifierModal}

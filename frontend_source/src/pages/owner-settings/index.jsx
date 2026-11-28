@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { BadgeCheck, HardDrive, ArrowRight, CheckCircle, Loader2, Sparkles } from 'lucide-react';
+import { BadgeCheck, HardDrive, ArrowRight, CheckCircle, Loader2, Sparkles, Settings as SettingsIcon, ShoppingCart, Users, FileText, UserCog } from 'lucide-react';
+import SalesDashboard from '@/components/manager/SalesDashboard';
+import WeeklyReport from '@/components/manager/WeeklyReport';
+import EmployeeManager from '@/components/manager/EmployeeManager';
+import CustomersManager from '@/components/manager/CustomersManager';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
@@ -10,6 +14,7 @@ import AccountantAccess from '@/components/settings/AccountantAccess';
 import WhatsAppConnect from '@/components/settings/WhatsAppConnect';
 import ApiValidationSettings from '@/components/settings/ApiValidationSettings';
 import SecuritySettings from '@/components/settings/SecuritySettings';
+import { tr, uiDir, getLang, setLang, LANGUAGES } from '@/lib/i18n/tr';
 
 const OwnerSettings = () => {
     const navigate = useNavigate();
@@ -18,15 +23,34 @@ const OwnerSettings = () => {
 
     const t = (key) => {
         const translations = {
-            'title': 'הגדרות בעלים (Owner)',
-            'subtitle': 'ניהול חיבורים ושירותים רגישים',
-            'geminiSaveSuccess': '✅ מפתח Gemini נשמר בהצלחה!',
-            'grokSaveSuccess': '✅ מפתח Grok נשמר בהצלחה!',
-            'saveError': '❌ שגיאה בשמירת המפתח',
-            'comingSoon': 'בקרוב',
-            'language': 'שפה'
+            'title': tr("ניהול והגדרות"),
+            'subtitle': tr("הזמנות, לקוחות, דוחות, עובדים וחיבורים"),
+            'geminiSaveSuccess': tr("✅ מפתח Gemini נשמר בהצלחה!"),
+            'grokSaveSuccess': tr("✅ מפתח Grok נשמר בהצלחה!"),
+            'saveError': tr("❌ שגיאה בשמירת המפתח"),
+            'comingSoon': tr("בקרוב"),
+            'language': tr("שפה")
         };
         return translations[key] || key;
+    };
+
+    // Management tabs (moved here from the old "advanced info" cockpit, plus the customer list)
+    const MANAGEMENT_TABS = [
+        { id: 'settings', label: tr("הגדרות"), icon: SettingsIcon },
+        { id: 'orders', label: tr("הזמנות"), icon: ShoppingCart },
+        { id: 'customers', label: tr("לקוחות"), icon: Users },
+        { id: 'reports', label: tr("דוחות"), icon: FileText },
+        { id: 'team', label: tr("עובדים"), icon: UserCog },
+    ];
+    const [tab, setTab] = useState(() => {
+        const q = new URLSearchParams(window.location.search).get('tab');
+        return MANAGEMENT_TABS.some(t => t.id === q) ? q : 'settings';
+    });
+    const changeTab = (id) => {
+        setTab(id);
+        const url = new URL(window.location.href);
+        if (id === 'settings') url.searchParams.delete('tab'); else url.searchParams.set('tab', id);
+        window.history.replaceState(window.history.state, '', url.toString());
     };
 
     const [googleStatus, setGoogleStatus] = useState('loading'); // loading, connected, disconnected
@@ -37,7 +61,7 @@ const OwnerSettings = () => {
     const [isSavingGemini, setIsSavingGemini] = useState(false);
     const [isSavingGrok, setIsSavingGrok] = useState(false);
     const [folderId, setFolderId] = useState(null);
-    const [currentLanguage, setCurrentLanguage] = useState('he');
+    const [currentLanguage, setCurrentLanguage] = useState(getLang());
 
     useEffect(() => {
         const fetchData = async () => {
@@ -56,10 +80,7 @@ const OwnerSettings = () => {
                 if (bizError) throw bizError;
                 setGoogleStatus(bizData?.is_google_connected ? 'connected' : 'disconnected');
 
-                // Set current language from business config
-                if (bizData?.language) {
-                    setCurrentLanguage(bizData.language);
-                }
+                // Interface language is per device (localStorage), see LanguageSwitcher
 
                 // Check key existence from business_secrets (RLS-protected)
                 const { data: secretsData } = await supabase
@@ -126,25 +147,15 @@ const OwnerSettings = () => {
         }
     };
 
-    const handleLanguageChange = async (language) => {
-        try {
-            // Save language preference to business_config table
-            const { error } = await supabase
-                .from('businesses')
-                .update({ language })
-                .eq('id', currentUser.business_id);
-
-            if (error) throw error;
-
-            setCurrentLanguage(language);
-        } catch (err) {
-            console.error('Error saving language preference:', err);
-        }
+    // Interface language is a per-device preference (localStorage), not a business setting.
+    const handleLanguageChange = (language) => {
+        setCurrentLanguage(language);
+        setLang(language);
     };
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC] p-6 font-heebo" dir="rtl">
-            <div className="max-w-4xl mx-auto space-y-8">
+        <div className="min-h-screen bg-[#F8FAFC] p-6 font-heebo" dir={uiDir()}>
+            <div className={`${tab === 'settings' ? 'max-w-4xl' : 'max-w-7xl'} mx-auto space-y-8`}>
 
                 {/* Header with Back Button */}
                 <div className="flex items-center justify-between mb-8">
@@ -169,12 +180,27 @@ const OwnerSettings = () => {
                             onChange={(e) => handleLanguageChange(e.target.value)}
                             className="bg-white border border-slate-200 text-slate-900 px-3 py-1 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
                         >
-                            <option value="he">עברית</option>
-                            <option value="en">English</option>
+                            {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.label}</option>)}
                         </select>
                     </div>
                 </div>
 
+                {/* Management tabs */}
+                <div className="flex flex-wrap gap-2 bg-white rounded-2xl border border-slate-200 p-1.5" role="tablist" data-testid="management-tabs">
+                    {MANAGEMENT_TABS.map(({ id, label, icon: Icon }) => (
+                        <button key={id} role="tab" aria-selected={tab === id} onClick={() => changeTab(id)}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-colors ${tab === id ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-100'}`}>
+                            <Icon size={16} /> {label}
+                        </button>
+                    ))}
+                </div>
+
+                {tab === 'orders' && <div className="h-[calc(100vh-220px)] min-h-[520px] flex flex-col rounded-2xl overflow-hidden border border-slate-200 bg-slate-50"><SalesDashboard /></div>}
+                {tab === 'reports' && <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50"><WeeklyReport initialWeekOffset={-1} /></div>}
+                {tab === 'team' && <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50"><EmployeeManager /></div>}
+                {tab === 'customers' && <CustomersManager />}
+
+                {tab === 'settings' && (<>
                 {/* Unified API Key Management */}
                 <ApiValidationSettings />
 
@@ -223,6 +249,7 @@ const OwnerSettings = () => {
                         <span className="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded">{t('comingSoon')}</span>
                     </div>
                 </div>
+                </>)}
 
             </div>
         </div>

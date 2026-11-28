@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { ArrowRight, Wifi, WifiOff, Clock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/core/store';
+import { uiLocale } from '@/lib/i18n/tr';
 
 const LiteHeader = ({ title, showBack = true }) => {
     const navigate = useNavigate();
@@ -50,7 +51,7 @@ const LiteHeader = ({ title, showBack = true }) => {
                 <div className="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
                     <Clock size={16} className="text-slate-400" />
                     <span className="font-mono text-lg font-bold tracking-widest text-slate-200">
-                        {currentTime.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}
+                        {currentTime.toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' })}
                     </span>
                 </div>
 

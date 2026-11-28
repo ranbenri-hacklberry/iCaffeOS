@@ -7,13 +7,14 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
+import { tr, trJsx } from '@/lib/i18n/tr';
 
 // Define all available apps with their metadata
 const AVAILABLE_APPS = [
   {
     id: 'manager',
-    name: 'תקוקפיט (Dashboard)',
-    description: 'מכירות, מפריט, מלאי ומשימות',
+    name: 'פרסום לרשתות',
+    description: tr("פייסבוק ואינסטגרם 📣"),
     icon: BarChart3,
     color: 'purple',
     minAccessLevel: null // Available to all
@@ -21,7 +22,7 @@ const AVAILABLE_APPS = [
   {
     id: 'kiosk',
     name: 'עמדת קופה',
-    description: 'הקלדת הזמנות ומכירה',
+    description: tr("הקלדת הזמנות ומכירה"),
     icon: Monitor,
     color: 'orange',
     minAccessLevel: null
@@ -29,7 +30,7 @@ const AVAILABLE_APPS = [
   {
     id: 'kds',
     name: 'סרטונים (KDS)',
-    description: 'ניהול ההזמנות ומשימות',
+    description: tr("ניהול ההזמנות ומשימות"),
     icon: Coffee,
     color: 'teal',
     minAccessLevel: null
@@ -37,7 +38,7 @@ const AVAILABLE_APPS = [
   {
     id: 'prep',
     name: 'הכנות ומשימות',
-    description: 'פתיחה, סגירה ומשימות יום',
+    description: tr("פתיחה, סגירה ומשימות יום"),
     icon: ChefHat,
     color: 'green',
     minAccessLevel: null
@@ -45,7 +46,7 @@ const AVAILABLE_APPS = [
   {
     id: 'inventory',
     name: 'ניהול מלאי',
-    description: 'ספירות מלאי וקבלת סחורה',
+    description: tr("ספירות מלאי וקבלת סחורה"),
     icon: Package,
     color: 'indigo',
     minAccessLevel: null
@@ -53,15 +54,15 @@ const AVAILABLE_APPS = [
   {
     id: 'menu-editor',
     name: 'עריכת תפריט',
-    description: 'עדכון פריטים, מחירים ותמונות',
+    description: tr("עדכון פריטים, מחירים ותמונות"),
     icon: Palette,
     color: 'rose',
     minAccessLevel: null
   },
   {
     id: 'mobile-kds',
-    name: 'תכנות וייצור',
-    description: 'פתיחה, סגירה ומשימות יום',
+    name: 'תכנון וייצור',
+    description: tr("פתיחה, סגירה ומשימות יום"),
     icon: List,
     color: 'cyan',
     minAccessLevel: null
@@ -69,7 +70,7 @@ const AVAILABLE_APPS = [
   {
     id: 'kanban',
     name: 'קנבן הזמנות',
-    description: 'ניהול הזמנות ומשלוחים',
+    description: tr("ניהול הזמנות ומשלוחים"),
     icon: LayoutGrid,
     color: 'emerald',
     minAccessLevel: null
@@ -77,7 +78,7 @@ const AVAILABLE_APPS = [
   {
     id: 'driver',
     name: 'סרטונים',
-    description: 'ניהול משלוחים',
+    description: tr("ניהול משלוחים"),
     icon: Truck,
     color: 'blue',
     minAccessLevel: 'driver'
@@ -85,7 +86,7 @@ const AVAILABLE_APPS = [
   {
     id: 'owner-settings',
     name: 'הגדרות',
-    description: 'ניהול עובדים וחנות',
+    description: tr("ניהול עובדים וחנות"),
     icon: Settings,
     color: 'amber',
     minAccessLevel: 'owner'
@@ -202,11 +203,11 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
         await login({ ...currentUser, visible_apps: selectedApps });
       }
 
-      setSuccessMessage('העדפות האפליקציות נשמרו בהצלחה! ✅');
+      setSuccessMessage(tr("העדפות האפליקציות נשמרו בהצלחה! ✅"));
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err) {
       console.error('Error saving app preferences:', err);
-      alert('שגיאה בשמירת ההעדפות');
+      alert(tr("שגיאה בשמירת ההעדפות"));
     } finally {
       setIsSaving(false);
     }
@@ -225,9 +226,9 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
       {/* Header with bulk actions */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-black text-slate-900 mb-1">אפליקציות במסך הראשי</h3>
+          <h3 className="text-lg font-black text-slate-900 mb-1">{tr("אפליקציות במסך הראשי")}</h3>
           <p className="text-sm text-slate-600 font-medium">
-            בחר אילו אפליקציות יופיעו לך במסך הבחירה
+            {tr("בחר אילו אפליקציות יופיעו לך במסך הבחירה")}
           </p>
         </div>
         <div className="flex gap-2">
@@ -235,13 +236,13 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
             onClick={selectAll}
             className="px-3 py-1.5 text-xs font-bold text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
           >
-            בחר הכל
+            {tr("בחר הכל")}
           </button>
           <button
             onClick={deselectAll}
             className="px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 rounded-lg transition-colors"
           >
-            בטל הכל
+            {tr("בטל הכל")}
           </button>
         </div>
       </div>
@@ -273,10 +274,10 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
                 {/* App Info */}
                 <div className="flex-1 min-w-0">
                   <h4 className="text-sm font-black text-slate-900 mb-0.5 truncate">
-                    {app.name}
+                    {tr(app.name)}
                   </h4>
                   <p className="text-xs text-slate-600 font-medium truncate">
-                    {app.description}
+                    {tr(app.description)}
                   </p>
                 </div>
 
@@ -297,10 +298,7 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
       {/* Info text */}
       <div className="flex items-start gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
         <Eye className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
-        <p className="text-xs text-blue-800 font-medium leading-relaxed">
-          <span className="font-bold">טיפ:</span> בחר רק את האפליקציות שבהן אתה משתמש באופן קבוע.
-          האפליקציות שלא נבחרו לא יופיעו במסך הראשי, אבל תמיד תוכל להחזיר אותן מכאן.
-        </p>
+        <p className="text-xs text-blue-800 font-medium leading-relaxed">{trJsx("{0} בחר רק את האפליקציות שבהן אתה משתמש באופן קבוע. האפליקציות שלא נבחרו לא יופיעו במסך הראשי, אבל תמיד תוכל להחזיר אותן מכאן.", <span className="font-bold">{tr("טיפ:")}</span>)}</p>
       </div>
 
       {/* Success Message */}
@@ -311,7 +309,7 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
           className="p-3 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2"
         >
           <CheckCircle className="w-5 h-5 text-green-600" />
-          <p className="text-sm text-green-800 font-bold">{successMessage}</p>
+          <p className="text-sm text-green-800 font-bold">{tr(successMessage)}</p>
         </motion.div>
       )}
 
@@ -324,12 +322,12 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
         {isSaving ? (
           <>
             <Loader2 className="w-5 h-5 animate-spin" />
-            <span>שומר...</span>
+            <span>{tr("שומר...")}</span>
           </>
         ) : (
           <>
             <Save className="w-5 h-5" />
-            <span>שמור העדפות</span>
+            <span>{tr("שמור העדפות")}</span>
           </>
         )}
       </button>

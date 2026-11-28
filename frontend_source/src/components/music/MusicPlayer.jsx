@@ -7,6 +7,7 @@ import {
 import { useMusic } from '@/context/MusicContext';
 import VinylTurntable from './VinylTurntable';
 import '@/styles/music.css';
+import { tr } from '@/lib/i18n/tr';
 
 /**
  * Full-size music player component
@@ -81,7 +82,7 @@ const MusicPlayer = ({ onMinimize, showPlaylist = false }) => {
             <div className="fixed inset-0 flex items-center justify-center music-gradient-dark">
                 <div className="text-center">
                     <Music className="w-20 h-20 text-white/20 mx-auto mb-4" />
-                    <p className="text-white/40 text-xl">בחר שיר להתחיל</p>
+                    <p className="text-white/40 text-xl">{tr("בחר שיר להתחיל")}</p>
                 </div>
             </div>
         );
@@ -102,7 +103,7 @@ const MusicPlayer = ({ onMinimize, showPlaylist = false }) => {
                 </button>
 
                 <div className="text-center">
-                    <p className="text-white/60 text-sm">מנגן עכשיו</p>
+                    <p className="text-white/60 text-sm">{tr("מנגן עכשיו")}</p>
                 </div>
 
                 <button className="w-10 h-10 rounded-full music-glass flex items-center justify-center">
@@ -128,7 +129,7 @@ const MusicPlayer = ({ onMinimize, showPlaylist = false }) => {
                             {currentSong.title}
                         </h2>
                         <p className="text-white/60 text-lg truncate">
-                            {currentSong.artist?.name || currentSong.album?.name || 'אמן לא ידוע'}
+                            {currentSong.artist?.name || currentSong.album?.name || tr("אמן לא ידוע")}
                         </p>
                     </div>
 

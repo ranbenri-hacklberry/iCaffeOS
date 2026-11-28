@@ -17,6 +17,7 @@ import { useAuth } from '@/context/AuthContext';
 import ManagerHeader from '@/components/manager/ManagerHeader';
 import BusinessInfoBar from '@/components/BusinessInfoBar';
 import { LogOut } from 'lucide-react';
+import { uiDir } from '@/lib/i18n/tr';
 
 const ManagerDashboard = () => {
   const navigate = useNavigate();
@@ -136,7 +137,7 @@ const ManagerDashboard = () => {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-slate-50" dir="rtl">
+    <div className="h-screen flex flex-col bg-slate-50" dir={uiDir()}>
       <ManagerHeader
         activeTab={activeTab}
         onTabChange={setActiveTab}

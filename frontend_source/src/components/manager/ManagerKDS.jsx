@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { Clock, CheckCircle, RotateCcw, AlertTriangle, LayoutGrid, Check, Plus, Edit, Flame, CreditCard, X, Image, ChevronRight } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import KDSPaymentModal from '@/pages/kds/components/KDSPaymentModal';
+import { tr, uiDir, uiLocale } from '@/lib/i18n/tr';
 
 // --- Shared Helpers ---
 const isDrink = (item) => {
@@ -105,10 +106,10 @@ const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPayme
     const orderStatusLower = (order.orderStatus || '').toLowerCase();
     const nextStatusLabel =
         orderStatusLower === 'new' || orderStatusLower === 'pending'
-            ? 'התחל הכנה'
+            ? tr("התחל הכנה")
             : (orderStatusLower === 'in_progress'
-                ? 'מוכן להגשה'
-                : (isReady ? 'נמסר' : 'מוכן להגשה'));
+                ? tr("מוכן להגשה")
+                : (isReady ? tr("נמסר") : tr("מוכן להגשה")));
 
     const actionBtnColor = isReady
         ? 'bg-slate-900 text-white hover:bg-slate-800'
@@ -174,7 +175,7 @@ const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPayme
     };
 
     return (
-        <div dir="rtl" className={`flex-shrink-0 rounded-2xl p-3 flex flex-col h-full font-heebo ${isDelayedCard ? 'bg-gray-50' : 'bg-white'} ${getStatusStyles(order.orderStatus)} border-x border-b border-gray-100`}>
+        <div dir={uiDir()} className={`flex-shrink-0 rounded-2xl p-3 flex flex-col h-full font-heebo ${isDelayedCard ? 'bg-gray-50' : 'bg-white'} ${getStatusStyles(order.orderStatus)} border-x border-b border-gray-100`}>
             {/* Header */}
             <div className="flex justify-between items-start mb-2 border-b border-gray-50 pb-2">
                 <div className="flex flex-col overflow-hidden w-full">
@@ -187,7 +188,7 @@ const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPayme
                         <span className="text-sm font-bold text-gray-400">#{order.orderNumber}</span>
                         {isDelayedCard && (
                             <span className="bg-gray-200 text-gray-600 text-xs px-2 py-0.5 rounded-full font-bold border border-gray-300">
-                                בהמתנה
+                                {tr("בהמתנה")}
                             </span>
                         )}
                     </div>
@@ -198,18 +199,18 @@ const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPayme
                         <span className="text-sm font-mono font-bold">{order.timestamp}</span>
                     </div>
                     {!order.isPaid ? (
-                        <span className="text-xs font-black bg-red-100 text-red-600 px-2.5 py-1 rounded">לא שולם</span>
+                        <span className="text-xs font-black bg-red-100 text-red-600 px-2.5 py-1 rounded">{tr("לא שולם")}</span>
                     ) : (
                         <span className="flex items-center gap-1 text-xs font-bold bg-green-100 text-green-700 px-2.5 py-1 rounded">
-                            <span>שולם</span>
+                            <span>{tr("שולם")}</span>
                             {order.paymentMethod && (
                                 <span className="font-extrabold opacity-80">
-                                    ({order.paymentMethod === 'oth' ? 'הבית' :
-                                        order.paymentMethod === 'credit_card' ? 'אשראי' :
-                                            order.paymentMethod === 'bit' ? 'ביט' :
-                                                order.paymentMethod === 'paybox' ? 'פייבוקס' :
-                                                    order.paymentMethod === 'gift_card' ? 'שובר' :
-                                                        order.paymentMethod === 'cash' ? 'מזומן' :
+                                    ({order.paymentMethod === 'oth' ? tr("הבית") :
+                                        order.paymentMethod === 'credit_card' ? tr("אשראי") :
+                                            order.paymentMethod === 'bit' ? tr("ביט") :
+                                                order.paymentMethod === 'paybox' ? tr("פייבוקס") :
+                                                    order.paymentMethod === 'gift_card' ? tr("שובר") :
+                                                        order.paymentMethod === 'cash' ? tr("מזומן") :
                                                             order.paymentMethod})
                                 </span>
                             )}
@@ -217,7 +218,7 @@ const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPayme
                     )}
                     {order.soldierDiscount > 0 && (
                         <span className="text-[11px] font-bold text-blue-600 mt-0.5 px-1.5 bg-blue-50 rounded border border-blue-100">
-                            הנחת חייל (-₪{order.soldierDiscount})
+                            {tr("הנחת חייל (-₪")}{order.soldierDiscount})
                         </span>
                     )}
                 </div>
@@ -231,7 +232,7 @@ const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPayme
                         {drinkItems.length > 0 ? (
                             drinkItems.map((item, idx) => renderItemRow(item, idx))
                         ) : (
-                            <div className="text-sm text-gray-300 text-center italic py-2">-- אין שתיה --</div>
+                            <div className="text-sm text-gray-300 text-center italic py-2">{tr("-- אין שתיה --")}</div>
                         )}
                     </div>
 
@@ -240,7 +241,7 @@ const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPayme
                         {foodItems.length > 0 ? (
                             foodItems.map((item, idx) => renderItemRow(item, idx))
                         ) : (
-                            <div className="text-sm text-gray-300 text-center italic py-2">-- אין אוכל --</div>
+                            <div className="text-sm text-gray-300 text-center italic py-2">{tr("-- אין אוכל --")}</div>
                         )}
                     </div>
                 </div>
@@ -257,7 +258,7 @@ const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPayme
                             }}
                             className={`w-full py-2.5 bg-white border-2 border-amber-500 text-amber-700 rounded-xl font-black text-lg active:scale-[0.98] transition-all flex items-center justify-center gap-3 hover:bg-amber-50 ${isUpdating ? 'opacity-50' : ''}`}
                         >
-                            <span>{isUpdating ? '...' : `לתשלום (₪${order.totalAmount?.toFixed(0)})`}</span>
+                            <span>{isUpdating ? '...' : tr("לתשלום (₪{0})", order.totalAmount?.toFixed(0))}</span>
                         </button>
                     ) : (
                         <div className="flex flex-row-reverse items-stretch gap-2 h-12 w-full">
@@ -339,7 +340,7 @@ const ManagerKDS = () => {
 
         if (error) {
             console.error("Error updating status via RPC:", error);
-            alert("שגיאה בעדכון סטטוס: " + error.message);
+            alert(tr("שגיאה בעדכון סטטוס: ") + error.message);
         } else {
             fetchKDS(); // Refresh immediately
         }
@@ -446,8 +447,8 @@ const ManagerKDS = () => {
         return {
             id: order.id,
             orderNumber: order.order_number || order.id.slice(0, 4),
-            customerName: order.customer_name || 'אורח',
-            timestamp: new Date(order.created_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+            customerName: order.customer_name || tr("אורח"),
+            timestamp: new Date(order.created_at).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' }),
             items: items,
             statusGroup: statusGroup,
             orderStatus: order.order_status,
@@ -474,7 +475,7 @@ const ManagerKDS = () => {
             fetchKDS();
         } catch (err) {
             console.error('Error confirming payment:', err);
-            alert('שגיאה באישור תשלום: ' + err.message);
+            alert(tr("שגיאה באישור תשלום: ") + err.message);
         }
     };
 
@@ -563,14 +564,14 @@ const ManagerKDS = () => {
             fetchPendingPayments();
             fetchKDS();
         } catch (err) {
-            alert('שגיאה באישור התשלום: ' + err.message);
+            alert(tr("שגיאה באישור התשלום: ") + err.message);
         } finally {
             setVerifyingPayment(null);
         }
     };
 
     const handleRejectPayment = async (orderId) => {
-        if (!confirm('האם לדחות את התשלום ולבטל את ההזמנה?')) return;
+        if (!confirm(tr("האם לדחות את התשלום ולבטל את ההזמנה?"))) return;
         setVerifyingPayment(orderId);
         try {
             const { error } = await supabase
@@ -581,7 +582,7 @@ const ManagerKDS = () => {
             if (error) throw error;
             fetchPendingPayments();
         } catch (err) {
-            alert('שגיאה בדחיית התשלום: ' + err.message);
+            alert(tr("שגיאה בדחיית התשלום: ") + err.message);
         } finally {
             setVerifyingPayment(null);
         }
@@ -594,7 +595,7 @@ const ManagerKDS = () => {
     });
 
     return (
-        <div className="h-full flex flex-col bg-gray-100" dir="rtl">
+        <div className="h-full flex flex-col bg-gray-100" dir={uiDir()}>
             {/* Header with Back Button */}
             <div className="bg-slate-900 px-4 py-3 flex items-center justify-between shrink-0">
                 <button
@@ -602,9 +603,9 @@ const ManagerKDS = () => {
                     className="flex items-center gap-1 text-white/80 hover:text-white transition-colors"
                 >
                     <ChevronRight size={20} />
-                    <span className="text-sm font-bold">חזרה</span>
+                    <span className="text-sm font-bold">{tr("חזרה")}</span>
                 </button>
-                <h1 className="text-white font-black text-lg">צפייה בהזמנות</h1>
+                <h1 className="text-white font-black text-lg">{tr("צפייה בהזמנות")}</h1>
                 <div className="w-16" /> {/* Spacer for centering */}
             </div>
 
@@ -612,7 +613,7 @@ const ManagerKDS = () => {
             <div className="bg-slate-800 px-4 py-1.5 flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-green-400 shadow-[0_0_4px_rgba(34,197,94,0.6)]" />
-                    <span className="text-[10px] font-bold text-green-400">{businessName || 'לא מחובר'}</span>
+                    <span className="text-[10px] font-bold text-green-400">{businessName || tr("לא מחובר")}</span>
                 </div>
                 <span className="text-[10px] text-slate-500 font-mono">{appVersion || 'v1.0'}</span>
             </div>
@@ -625,21 +626,21 @@ const ManagerKDS = () => {
                         className={`flex-1 py-3.5 text-sm font-black rounded-xl transition-all flex items-center justify-center gap-1.5 ${statusTab === 'prep' ? 'bg-blue-600 text-white shadow-md' : 'text-gray-400 hover:bg-gray-50'}`}
                     >
                         <LayoutGrid size={18} strokeWidth={2.5} />
-                        <span>הכנה ({orders.filter(o => o.statusGroup === 'prep').length})</span>
+                        <span>{tr("הכנה (")}{orders.filter(o => o.statusGroup === 'prep').length})</span>
                     </button>
                     <button
                         onClick={() => setStatusTab('ready')}
                         className={`flex-1 py-3.5 text-sm font-black rounded-xl transition-all flex items-center justify-center gap-1.5 ${statusTab === 'ready' ? 'bg-green-600 text-white shadow-md' : 'text-gray-400 hover:bg-gray-50'}`}
                     >
                         <CheckCircle size={18} strokeWidth={2.5} />
-                        <span>מוכן ({orders.filter(o => o.statusGroup === 'ready' || (o.orderStatus === 'completed' && !o.isPaid)).length})</span>
+                        <span>{tr("מוכן (")}{orders.filter(o => o.statusGroup === 'ready' || (o.orderStatus === 'completed' && !o.isPaid)).length})</span>
                     </button>
                     <button
                         onClick={() => { setStatusTab('payments'); fetchPendingPayments(); }}
                         className={`flex-1 py-3.5 text-sm font-black rounded-xl transition-all flex items-center justify-center gap-1.5 ${statusTab === 'payments' ? 'bg-amber-500 text-white shadow-md' : 'text-gray-400 hover:bg-gray-50'}`}
                     >
                         <CreditCard size={18} strokeWidth={2.5} />
-                        <span>תשלום ({pendingPayments.length})</span>
+                        <span>{tr("תשלום (")}{pendingPayments.length})</span>
                     </button>
                 </div>
             </div>
@@ -651,7 +652,7 @@ const ManagerKDS = () => {
                     pendingPayments.length === 0 ? (
                         <div className="text-center py-10 text-gray-400 flex flex-col items-center gap-2">
                             <CreditCard size={40} className="opacity-20" />
-                            <span>אין העברות ממתינות לאישור</span>
+                            <span>{tr("אין העברות ממתינות לאישור")}</span>
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 gap-3 pb-20">
@@ -671,7 +672,7 @@ const ManagerKDS = () => {
                                         <div className="text-right">
                                             <div className="text-xl font-black text-amber-600">₪{payment.total_amount}</div>
                                             <div className="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full mt-1">
-                                                {payment.payment_method === 'bit' ? 'ביט' : 'פייבוקס'}
+                                                {payment.payment_method === 'bit' ? tr("ביט") : tr("פייבוקס")}
                                             </div>
                                         </div>
                                     </div>
@@ -681,7 +682,7 @@ const ManagerKDS = () => {
                                         <div className="text-xs text-gray-500 mb-3 border-t pt-2">
                                             {Array.isArray(payment.items)
                                                 ? payment.items.map(i => `${i.quantity}x ${i.name}`).join(', ')
-                                                : 'פריטים לא זמינים'}
+                                                : tr("פריטים לא זמינים")}
                                         </div>
                                     )}
 
@@ -695,25 +696,25 @@ const ManagerKDS = () => {
                                                 className="flex items-center gap-2 text-sm text-blue-600 hover:underline"
                                             >
                                                 <Image size={16} />
-                                                צפייה בצילום מסך
+                                                {tr("צפייה בצילום מסך")}
                                             </a>
                                         </div>
                                     )}
 
                                     {/* Actions Hidden for View-Only Mode */}
                                     <div className="mt-2 text-center text-xs text-slate-400 font-bold bg-slate-50 py-2 rounded-lg border border-slate-100 italic">
-                                        מצב צפייה בלבד - לא ניתן לאשר כאן
+                                        {tr("מצב צפייה בלבד - לא ניתן לאשר כאן")}
                                     </div>
                                 </motion.div>
                             ))}
                         </div>
                     )
                 ) : loading && orders.length === 0 ? (
-                    <div className="text-center py-10 text-gray-400">טוען...</div>
+                    <div className="text-center py-10 text-gray-400">{tr("טוען...")}</div>
                 ) : displayedOrders.length === 0 ? (
                     <div className="text-center py-10 text-gray-400 flex flex-col items-center gap-2">
                         <Check size={40} className="opacity-20" />
-                        <span>אין הזמנות בסטטוס זה</span>
+                        <span>{tr("אין הזמנות בסטטוס זה")}</span>
                     </div>
                 ) : (
                     <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-3 pb-20 items-stretch">

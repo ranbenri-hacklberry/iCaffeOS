@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 
 import { Trash2, ShoppingBag, Edit, FileText, CreditCard } from 'lucide-react';
+import { tr, uiLocale, uiDir } from '@/lib/i18n/tr';
 
 
 
@@ -176,7 +177,7 @@ const kdsStyles = `
 
 const formatPrice = (price = 0) => {
 
-  return new Intl.NumberFormat('he-IL', { maximumFractionDigits: 0 }).format(price);
+  return new Intl.NumberFormat(uiLocale(), { maximumFractionDigits: 0 }).format(price);
 
 };
 
@@ -252,25 +253,25 @@ const getKdsMods = (item) => {
 
 
 
-    if (lowerText.includes('סויה')) { cleanText = 'סויה'; colorClass = 'mod-color-lightgreen'; }
+    if (lowerText.includes('סויה')) { cleanText = tr("סויה"); colorClass = 'mod-color-lightgreen'; }
 
-    else if (lowerText.includes('שיבולת')) { cleanText = 'שיבולת'; colorClass = 'mod-color-beige'; }
+    else if (lowerText.includes('שיבולת')) { cleanText = tr("שיבולת"); colorClass = 'mod-color-beige'; }
 
-    else if (lowerText.includes('שקדים')) { cleanText = 'שקדים'; colorClass = 'mod-color-lightyellow'; }
+    else if (lowerText.includes('שקדים')) { cleanText = tr("שקדים"); colorClass = 'mod-color-lightyellow'; }
 
-    else if (lowerText.includes('נטול') || lowerText.includes('decaf')) { cleanText = 'נטול'; colorClass = 'mod-color-blue'; }
+    else if (lowerText.includes('נטול') || lowerText.includes('decaf')) { cleanText = tr("נטול"); colorClass = 'mod-color-blue'; }
 
-    else if (lowerText.includes('רותח') || lowerText.includes('extra hot')) { cleanText = 'רותח'; colorClass = 'mod-color-red'; }
+    else if (lowerText.includes('רותח') || lowerText.includes('extra hot')) { cleanText = tr("רותח"); colorClass = 'mod-color-red'; }
 
-    else if (lowerText.includes('מים') || lowerText.includes('water')) { cleanText = 'מים'; colorClass = 'mod-color-blue'; }
+    else if (lowerText.includes('מים') || lowerText.includes('water')) { cleanText = tr("מים"); colorClass = 'mod-color-blue'; }
 
-    else if (lowerText.includes('הרבה קצף') || lowerText.includes('extra foam')) { cleanText = 'קצף'; colorClass = 'mod-color-foam-up'; }
+    else if (lowerText.includes('הרבה קצף') || lowerText.includes('extra foam')) { cleanText = tr("קצף"); colorClass = 'mod-color-foam-up'; }
 
-    else if (lowerText.includes('מעט קצף') || lowerText.includes('low foam')) { cleanText = 'קצף'; colorClass = 'mod-color-foam-down'; }
+    else if (lowerText.includes('מעט קצף') || lowerText.includes('low foam')) { cleanText = tr("קצף"); colorClass = 'mod-color-foam-down'; }
 
-    else if (lowerText.includes('בלי קצף') || lowerText.includes('no foam')) { cleanText = 'קצף'; colorClass = 'mod-color-foam-none'; }
+    else if (lowerText.includes('בלי קצף') || lowerText.includes('no foam')) { cleanText = tr("קצף"); colorClass = 'mod-color-foam-none'; }
 
-    else if (lowerText.includes('מפורק')) { cleanText = 'מפורק'; colorClass = 'mod-color-purple'; }
+    else if (lowerText.includes('מפורק')) { cleanText = tr("מפורק"); colorClass = 'mod-color-purple'; }
 
 
 
@@ -430,13 +431,13 @@ const ShoppingCart = ({
 
   // Text displayed on the button
   const buttonText = useMemo(() => {
-    if (isDisabled) return 'הוסף פריטים להזמנה';
-    if (!isEditMode) return 'לתשלום';
-    if (isRefund) return 'החזר כספי';
-    if (isAdditionalCharge) return 'חיוב נוסף';
-    if (isFinalizingOrder) return 'השלם תשלום';
-    if (isNoChangeUpdate) return 'עדכן הזמנה';
-    return 'עדכן הזמנה';
+    if (isDisabled) return tr("הוסף פריטים להזמנה");
+    if (!isEditMode) return tr("לתשלום");
+    if (isRefund) return tr("החזר כספי");
+    if (isAdditionalCharge) return tr("חיוב נוסף");
+    if (isFinalizingOrder) return tr("השלם תשלום");
+    if (isNoChangeUpdate) return tr("עדכן הזמנה");
+    return tr("עדכן הזמנה");
   }, [isDisabled, isEditMode, isRefund, isAdditionalCharge, isFinalizingOrder, isNoChangeUpdate]);
 
   // Amount displayed on the button
@@ -475,7 +476,7 @@ const ShoppingCart = ({
 
   return (
 
-    <div className={`flex flex-col h-full overflow-hidden bg-gray-50 font-heebo border-l border-gray-200 shadow-xl ${className}`} dir="rtl">
+    <div className={`flex flex-col h-full overflow-hidden bg-gray-50 font-heebo border-l border-gray-200 shadow-xl ${className}`} dir={uiDir()}>
 
       <style>{kdsStyles}</style>
 
@@ -493,11 +494,11 @@ const ShoppingCart = ({
 
               <h2 className="text-xl font-black text-gray-900 leading-none">
 
-                {orderNumber ? `הזמנה #${orderNumber}` : 'הזמנה חדשה'}
+                {orderNumber ? tr("הזמנה #{0}", orderNumber) : tr("הזמנה חדשה")}
 
               </h2>
 
-              <p className="text-sm text-gray-500 font-medium mt-1">{count} פריטים</p>
+              <p className="text-sm text-gray-500 font-medium mt-1">{count}{" "}{tr("פריטים")}</p>
 
                     </div>
 
@@ -509,7 +510,7 @@ const ShoppingCart = ({
 
             <button onClick={onClearCart} className="text-sm text-red-500 hover:text-red-700 font-bold px-3 py-2 hover:bg-red-50 rounded-xl transition">
 
-                נקה הכל
+                {tr("נקה הכל")}
 
             </button>
 
@@ -533,9 +534,9 @@ const ShoppingCart = ({
 
                 </div>
 
-            <h3 className="text-lg font-semibold text-gray-700">ההזמנה ריקה</h3>
+            <h3 className="text-lg font-semibold text-gray-700">{tr("ההזמנה ריקה")}</h3>
 
-            <p className="text-sm text-gray-500 mt-1">מוזמן להוסיף פריטים</p>
+            <p className="text-sm text-gray-500 mt-1">{tr("מוזמן להוסיף פריטים")}</p>
 
           </div>
 
