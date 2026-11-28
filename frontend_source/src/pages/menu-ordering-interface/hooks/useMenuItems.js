@@ -223,10 +223,13 @@ export const useMenuItems = (defaultCategory = 'hot-drinks', businessId = null) 
             .map(item => ({
                 id: item.id,
                 name: item.name,
+                english_name: item.english_name,
+                name_ar: item.name_ar,
                 price: item.sale_price > 0 ? item.sale_price : item.price,
                 originalPrice: item.sale_price > 0 ? item.price : null,
                 category: getCategoryId(item.category, item.category_id),
                 image: item.image_url || null,
+                image_url: item.image_url || null,
                 is_hot_drink: !!(
                     item.is_hot_drink || 
                     item.modifiers?.is_hot_drink || 

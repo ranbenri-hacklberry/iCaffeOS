@@ -1,14 +1,15 @@
 import React, { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { House, Plus, FolderPlus, Loader2, Edit, Trash2 } from 'lucide-react';
+import { House, Plus, FolderPlus, Loader2, Pencil, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useMenuItems } from '../menu-ordering-interface/hooks/useMenuItems';
-import MenuCategoryFilter from '../menu-ordering-interface/components/MenuCategoryFilter';
-import MenuItemCard from '../menu-ordering-interface/components/MenuItemCard';
 import ModifierModal from '../menu-ordering-interface/components/ModifierModal';
 import { supabase } from '@/lib/supabase';
+import EditorItemRow, { EditorAddItemRow } from './components/EditorItemRow';
+import EditorCategoryRail from './components/EditorCategoryRail';
+import EditorCategorySidebar from './components/EditorCategorySidebar';
 
 const MobileMenuEditor = () => {
   const { currentUser } = useAuth();
@@ -200,123 +201,143 @@ const MobileMenuEditor = () => {
     }
   }, [fetchCategories]);
 
+  const handleToggleStock = useCallback(async (item, next) => {
+    if (!item?.id || String(item.id).startsWith('new-')) return;
+    const prev = item.is_in_stock !== false;
+    updateMenuItemLocally(item.id, { is_in_stock: next });
+    try {
+      const { error } = await supabase
+        .from('menu_items')
+        .update({ is_in_stock: next })
+        .eq('id', item.id);
+      if (error) throw error;
+    } catch (err) {
+      console.error('❌ [ToggleStock] Failed:', err);
+      updateMenuItemLocally(item.id, { is_in_stock: prev });
+    }
+  }, [updateMenuItemLocally]);
+
+
   return (
-    <div className={`min-h-screen font-heebo pb-24 transition-colors duration-300 ${isDarkMode ? 'bg-[#0f172a] text-slate-100' : 'bg-[#f8fafc] text-slate-800'}`} dir="rtl">
-      
-      {/* Sticky Header */}
-      <header className={`sticky top-0 z-30 backdrop-blur-md border-b px-3 py-3 flex items-center justify-between ${isDarkMode ? 'bg-slate-900/80 border-slate-800' : 'bg-white/80 border-slate-100'} shadow-sm`}>
-        <div className="flex items-center gap-2">
-          <button 
-            onClick={() => navigate('/mode-selection')}
-            className={`p-2.5 rounded-xl border transition-all active:scale-95 flex items-center justify-center ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300' : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600'}`}
-          >
-            <House size={18} strokeWidth={2.5} />
-          </button>
-        </div>
+    <div className={`min-h-screen font-heebo md:flex transition-colors duration-300 ${isDarkMode ? 'bg-[#0f172a] text-slate-100' : 'bg-[#F8FAFC] text-slate-800'}`} dir="rtl">
 
-        {/* Category Actions directly in the top row */}
-        <div className="flex items-center gap-1.5">
-          {/* Add Category Button */}
-          <button
-            onClick={() => handleOpenCategoryModal(null)}
-            className={`flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 border border-dashed
-              ${isDarkMode 
-                ? 'bg-slate-800/50 hover:bg-slate-800 border-slate-700 text-orange-400' 
-                : 'bg-orange-50/50 hover:bg-orange-50 border-orange-200 text-orange-600'
-              }`}
-          >
-            <Plus size={12} />
-            <span>קטגוריה</span>
-          </button>
-
-          {/* Edit Categories Toggle */}
-          <button
-            onClick={() => setIsCategoryEditMode(prev => !prev)}
-            className={`flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 border
-              ${isCategoryEditMode
-                ? (isDarkMode
-                  ? 'bg-orange-500/20 text-orange-400 border-orange-500 shadow-lg shadow-orange-500/10'
-                  : 'bg-orange-100 text-orange-600 border-orange-400 shadow-lg shadow-orange-200')
-                : (isDarkMode
-                  ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
-                  : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600')
-              }`}
-          >
-            {isCategoryEditMode ? <Plus size={12} className="rotate-45" /> : <Edit size={10} />}
-            <span>{isCategoryEditMode ? 'סיום' : 'עריכה'}</span>
-          </button>
-        </div>
-      </header>
-
-      {/* Category Navigation filter (edge to edge, no inner actions) */}
-      <MenuCategoryFilter
+      <EditorCategorySidebar
+        categories={categories}
         activeCategory={activeCategory}
         onCategoryChange={handleCategoryChange}
-        categories={categories}
         isEditMode={isCategoryEditMode}
+        onToggleEditMode={() => setIsCategoryEditMode(prev => !prev)}
         onEditCategory={handleOpenCategoryModal}
-        onReorderCategories={handleReorderCategories}
+        onAddCategory={() => handleOpenCategoryModal(null)}
+        isDarkMode={isDarkMode}
       />
 
-      {/* Main Content Area */}
-      <main className="px-4 py-6">
-        {menuLoading && !isHydrated ? (
-          <div className="flex flex-col items-center justify-center py-20 gap-3">
-            <Loader2 size={36} className="animate-spin text-orange-500" />
-            <p className="text-sm opacity-60">טוען את פריטי התפריט...</p>
+      <div className="flex-1 min-w-0 flex flex-col pb-24 md:pb-8">
+        <div className={`sticky top-0 z-30 backdrop-blur-md border-b ${isDarkMode ? 'bg-slate-900/80 border-slate-800' : 'bg-white/80 border-slate-100'} shadow-sm`}>
+        <header className="px-3 py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => navigate('/mode-selection')}
+              className={`p-2.5 rounded-xl border transition-all active:scale-95 flex items-center justify-center ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300' : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-600'}`}
+            >
+              <House size={18} strokeWidth={2.5} />
+            </button>
+            <h1 className={`text-sm font-black truncate ${isDarkMode ? 'text-slate-100' : 'text-slate-900'}`}>עריכת תפריט</h1>
           </div>
-        ) : (
-          <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4">
-            
-            {/* Display Items */}
-            {filteredItems.map(item => (
-              <MenuItemCard
-                key={item.id}
-                item={item}
-                onAddToCart={handleEditItemClick}
-                enhancingStatus={enhancingItems[item.id]}
-              />
-            ))}
 
-            {/* Dotted "Add New Item" Card */}
-            {!menuLoading && (
-              <motion.div
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => handleAddNewProduct(activeCategory)}
-                className={`w-full aspect-square compact-card-ratio rounded-3xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-all gap-2 p-4 text-center
-                  ${isDarkMode 
-                    ? 'border-slate-700 bg-slate-800/20 text-slate-400 hover:border-slate-500 hover:text-slate-300' 
-                    : 'border-slate-200 bg-slate-50/50 text-slate-500 hover:border-orange-300 hover:bg-orange-50/20'
-                  }`}
-              >
-                <div className={`p-3 rounded-full ${isDarkMode ? 'bg-slate-800' : 'bg-orange-50/60'}`}>
-                  <Plus size={20} className={isDarkMode ? 'text-slate-400' : 'text-orange-600'} />
-                </div>
-                <span className="text-sm font-bold">הוספת מנה</span>
-              </motion.div>
-            )}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleAddNewProduct(activeCategory)}
+              className={`hidden md:flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 ${isDarkMode ? 'bg-slate-100 text-slate-900' : 'bg-slate-900 text-white'}`}
+            >
+              <Plus size={12} />
+              <span>הוספת מנה</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleOpenCategoryModal(null)}
+              className={`md:hidden flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 border border-dashed
+                ${isDarkMode
+                  ? 'bg-slate-800/50 hover:bg-slate-800 border-slate-700 text-slate-300'
+                  : 'bg-white hover:bg-slate-50 border-slate-300 text-slate-600'
+                }`}
+            >
+              <Plus size={12} />
+              <span>קטגוריה</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsCategoryEditMode(prev => !prev)}
+              className={`md:hidden flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 border
+                ${isCategoryEditMode
+                  ? (isDarkMode ? 'bg-slate-100 text-slate-900 border-slate-100' : 'bg-slate-900 text-white border-slate-900')
+                  : (isDarkMode
+                    ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
+                    : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-600')
+                }`}
+            >
+              {isCategoryEditMode ? <X size={12} /> : <Pencil size={10} />}
+              <span>{isCategoryEditMode ? 'סיום' : 'עריכה'}</span>
+            </button>
           </div>
-        )}
+        </header>
 
-        {/* Empty Category State */}
-        {!menuLoading && filteredItems.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <div className={`p-4 rounded-3xl mb-4 ${isDarkMode ? 'bg-slate-800/40 text-slate-500' : 'bg-slate-100 text-slate-400'}`}>
-              <FolderPlus size={36} />
+        <EditorCategoryRail
+          categories={categories}
+          activeCategory={activeCategory}
+          onCategoryChange={handleCategoryChange}
+          isEditMode={isCategoryEditMode}
+          onEditCategory={handleOpenCategoryModal}
+          isDarkMode={isDarkMode}
+        />
+        </div>
+
+        <main className="px-3 sm:px-4 py-4 md:px-6 md:py-6 flex-1">
+          {menuLoading && !isHydrated ? (
+            <div className="flex flex-col items-center justify-center py-20 gap-3">
+              <Loader2 size={36} className="animate-spin text-slate-400" />
+              <p className="text-sm opacity-60">טוען את פריטי התפריט...</p>
             </div>
-            <h3 className="font-bold text-base mb-1">אין פריטים בקטגוריה זו</h3>
-            <p className="text-xs opacity-60 max-w-[240px] leading-relaxed">
-              הקטגוריה הזו ריקה כרגע. לחץ על כפתור "הוספת מנה" כדי ליצור מנה ראשונה בקטגוריה.
-            </p>
-          </div>
-        )}
-      </main>
+          ) : (
+            <div className="flex flex-col gap-2 max-w-3xl md:max-w-4xl">
+              {filteredItems.map(item => (
+                <EditorItemRow
+                  key={item.id}
+                  item={item}
+                  onOpen={handleEditItemClick}
+                  onToggleStock={handleToggleStock}
+                  isDarkMode={isDarkMode}
+                />
+              ))}
+              {!menuLoading && (
+                <EditorAddItemRow
+                  onClick={() => handleAddNewProduct(activeCategory)}
+                  isDarkMode={isDarkMode}
+                />
+              )}
+            </div>
+          )}
+
+          {!menuLoading && filteredItems.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <div className={`p-4 rounded-3xl mb-4 ${isDarkMode ? 'bg-slate-800/40 text-slate-500' : 'bg-slate-100 text-slate-400'}`}>
+                <FolderPlus size={36} />
+              </div>
+              <h3 className="font-bold text-base mb-1">אין פריטים בקטגוריה זו</h3>
+              <p className="text-xs opacity-60 max-w-[240px] leading-relaxed">
+                הקטגוריה הזו ריקה כרגע. לחץ על כפתור "הוספת מנה" כדי ליצור מנה ראשונה בקטגוריה.
+              </p>
+            </div>
+          )}
+        </main>
+      </div>
 
       {/* Category Create/Edit Modal */}
       <AnimatePresence>
         {showCategoryModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setShowCategoryModal(false)}>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={() => setShowCategoryModal(false)}>
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -325,10 +346,10 @@ const MobileMenuEditor = () => {
               className={`w-full max-w-sm rounded-[2rem] overflow-hidden p-6 border shadow-2xl ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}
             >
               <h3 className="text-lg font-black mb-1">
-                {editingCategory ? '✏️ עריכת קטגוריה' : '➕ הוספת קטגוריה חדשה'}
+                {editingCategory ? 'עריכת קטגוריה' : 'הוספת קטגוריה חדשה'}
               </h3>
               <p className="text-xs opacity-60 mb-5">הזן שם עבור הקטגוריה בתפריט</p>
-              
+
               <input
                 autoFocus
                 type="text"
@@ -341,23 +362,25 @@ const MobileMenuEditor = () => {
                   }
                 }}
                 className={`w-full px-4 py-3 rounded-2xl border text-sm font-medium outline-none transition-all mb-6
-                  ${isDarkMode 
-                    ? 'bg-slate-800 border-slate-700 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20' 
-                    : 'bg-slate-50 border-slate-200 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20'
+                  ${isDarkMode
+                    ? 'bg-slate-800 border-slate-700 focus:border-slate-400 focus:ring-2 focus:ring-slate-500/20'
+                    : 'bg-slate-50 border-slate-200 focus:border-slate-400 focus:ring-2 focus:ring-slate-200'
                   }`}
               />
 
               <div className="flex gap-3 justify-end">
                 <button
+                  type="button"
                   onClick={() => setShowCategoryModal(false)}
                   className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'}`}
                 >
                   ביטול
                 </button>
                 <button
+                  type="button"
                   disabled={!categoryName.trim() || isSavingCategory}
                   onClick={handleSaveCategory}
-                  className="px-5 py-2.5 rounded-xl bg-orange-600 text-white hover:bg-orange-700 text-xs font-bold transition-all disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-5 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold transition-all disabled:opacity-50 flex items-center gap-1.5"
                 >
                   {isSavingCategory && <Loader2 size={12} className="animate-spin" />}
                   <span>שמור</span>
@@ -368,7 +391,7 @@ const MobileMenuEditor = () => {
         )}
       </AnimatePresence>
 
-      {/* Modifier Modal - Loaded in Edit Mode directly */}
+            {/* Modifier Modal - Loaded in Edit Mode directly */}
       {selectedItemForMod && (
         <ModifierModal
           isOpen={showModifierModal}
