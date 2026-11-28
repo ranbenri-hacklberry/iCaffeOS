@@ -1,0 +1,18 @@
+-- OPTIONAL, NOT PART OF THE COLUMN MIGRATION, NOT FOR APPLY WITH THE APPROVAL CARD.
+-- item_category has no sync trigger today, so name_en / name_ar will not flow to
+-- the cloud even after 20261128150000 is applied. This would add the same
+-- push_to_remote_worker() trigger already used on menu_items.
+--
+-- Do not run this until:
+--   1) the column migration is applied on the cloud,
+--   2) Ran explicitly approves a new trigger on item_category,
+--   3) a restore point exists,
+--   4) someone has decided how to handle a first-time backfill (this trigger
+--      only fires on INSERT/UPDATE/DELETE, it does not copy existing rows).
+--
+-- Local apply would immediately start queueing (is_sync_active is currently
+-- true). That is why this file is separate.
+
+-- CREATE TRIGGER tr_sync_item_category
+--   AFTER INSERT OR DELETE OR UPDATE ON public.item_category
+--   FOR EACH ROW EXECUTE FUNCTION push_to_remote_worker();
