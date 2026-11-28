@@ -1,0 +1,228 @@
+{
+ "הטלפון {0} שייך ל-{1}": [
+  "components/CustomerInfoModal.jsx:759"
+ ],
+ "משהו השתבש בבישול של הרכיב הזה. {0}אל דאגה, השף כבר רץ לכיוון המטף! 👨‍🍳🔥": [
+  "components/ErrorBoundary.jsx:82"
+ ],
+ "{0}גישה ל: {1}": [
+  "components/PinCodeModal.jsx:127"
+ ],
+ "אזור פעיל: {0}": [
+  "components/RegionSelectorOverride.tsx:28"
+ ],
+ "יתרת הודעות: {0}": [
+  "components/SmsBalanceWidget.jsx:33"
+ ],
+ "סה\"כ {0} רשומות מ-{1} טבלאות": [
+  "components/SyncStatusModal.jsx:278"
+ ],
+ "השליח {0} כבר קיבל את הפרטים. שינוי שליח דורש אישור מנהל.": [
+  "components/kanban/ShipmentModal.jsx:329"
+ ],
+ "זיהוי פנים הושלם ({0}% דיוק)": [
+  "components/manager/EmployeeManagerEnhanced.jsx:613"
+ ],
+ "1 {0} = {1} {2}· הצוות יזין יחידות, המערכת תחשב {3} אוטומטית": [
+  "components/manager/InventoryItemCard.jsx:618"
+ ],
+ "הפריט {0} קיים בקטלוג הגלובלי.": [
+  "components/manager/InventoryScreen.jsx:1550"
+ ],
+ "תוצאות חיפוש עבור: {0}": [
+  "components/manager/MenuDisplay.jsx:269"
+ ],
+ "אנא הזן קוד אישי לאישור המחיקה.{0}פעולה זו אינה הפיכה.": [
+  "components/manager/MenuEditModal.jsx:1742"
+ ],
+ "יש לך שינויים שלא נשמרו.{0}האם לשמור לפני היציאה?": [
+  "components/manager/MenuEditModal.jsx:1780"
+ ],
+ "תוספת מחיר לחלב צמחי: {0}": [
+  "components/manager/MenuOptionsEditor.tsx:63"
+ ],
+ "נשלח בהצלחה בשעה {0} למספר {1}": [
+  "components/manager/SalesDashboard.jsx:1257"
+ ],
+ "לא נמצאו לוגים של מסרונים למספר {0} עבור הזמנה זו.": [
+  "components/manager/SalesDashboard.jsx:1340"
+ ],
+ "אין הזמנות {0} כעת": [
+  "components/manager/SalesDashboard.jsx:1580"
+ ],
+ "משימה זו נוצרה אוטומטית מהגדרות הפריט בתפריט.{0}כדי לערוך אותה, יש לגשת לפריט עצמו בניהול התפריט.": [
+  "components/manager/TasksManager.jsx:825"
+ ],
+ "התאמה: התקבל {0}": [
+  "components/manager/reports/PaymentBreakdown.jsx:119"
+ ],
+ "+ פתוח {0}": [
+  "components/manager/reports/PaymentBreakdown.jsx:119"
+ ],
+ "סה\"כ פדיון בדוח: {0} {1}": [
+  "components/manager/reports/PaymentBreakdown.jsx:121"
+ ],
+ "סיכום שליחה ל-{0} אנשי צוות": [
+  "components/maya/TeamMessageModal.jsx:141"
+ ],
+ "ישלח ל-{0} נמענים": [
+  "components/maya/TeamMessageModal.jsx:248"
+ ],
+ "{0} רצועות • {1} דקות": [
+  "components/music/MusicQueue.jsx:101"
+ ],
+ "{0}מתנגן כעת": [
+  "components/music/MusicQueue.jsx:172",
+  "pages/music/index.jsx:1363",
+  "pages/music/index.jsx:1525"
+ ],
+ "ניתן לחזור להזמנה בכל זמן כדי לסיים את התשלום דרך {0}.": [
+  "components/ui/OrderConfirmationModal.jsx:146"
+ ],
+ "עוד {0} לקפה מתנה ☕": [
+  "components/ui/OrderConfirmationModal.jsx:191"
+ ],
+ "{0}חוזרים למסך הראשי...": [
+  "components/ui/OrderConfirmationModal.jsx:207"
+ ],
+ "נותרו {0} יחידות להיום": [
+  "pages/VideoCreator.jsx:424"
+ ],
+ "דוח החוסרים נשלח ל{0}.{1}הוא קיבל את הרשימה המעודכנת וידאג לכל מה שצריך.": [
+  "pages/ipad_inventory/components/LowStockReportModal.tsx:209",
+  "pages/kds/components/LowStockReportModal.jsx:183"
+ ],
+ "סה״כ {0} פריטים בחוסר": [
+  "pages/ipad_inventory/components/LowStockReportModal.tsx:330",
+  "pages/kds/components/LowStockReportModal.jsx:267"
+ ],
+ "ספירה בפועל: {0} {1}": [
+  "pages/ipad_inventory/components/SupplierOrderModal.tsx:524"
+ ],
+ "יעד: {0} {1}": [
+  "pages/ipad_inventory/components/SupplierOrderModal.tsx:526"
+ ],
+ "סה״כ עלות משוערת: ~₪{0} (לפני מע״מ)": [
+  "pages/ipad_inventory/components/SupplierOrderModal.tsx:610"
+ ],
+ "🚛 אספקה יום {0} · הזמנה עד {1}": [
+  "pages/ipad_inventory/components/SuppliersList.tsx:142"
+ ],
+ "אספקה {0} · הזמנה {1}{2}": [
+  "pages/ipad_inventory/components/SuppliersList.tsx:147"
+ ],
+ "סה\"כ משוער: {0}": [
+  "pages/ipad_inventory/components/TripleCheckSession.tsx:170"
+ ],
+ "אישור ועדכון מלאי ({0} פריטים)": [
+  "pages/ipad_inventory/components/TripleCheckSession.tsx:199"
+ ],
+ "מעולה! {0}": [
+  "pages/kds/components/KDSPaymentModal.jsx:313"
+ ],
+ "עלות מתכון{0} כוללת:": [
+  "pages/menu-ordering-interface/components/EditRecipePanel.jsx:483"
+ ],
+ "ביטחון: {0}% · וקטורים: {1}/10": [
+  "pages/menu-ordering-interface/components/ModifierModal.jsx:2168"
+ ],
+ "🔗 קישור \"{0}\" לפריט מלאי:": [
+  "pages/menu-ordering-interface/components/ModifierModal.jsx:2784"
+ ],
+ "מומלץ לצלם 5 תמונות של {0} המוצר ו-5 תמונות של {1} המוצר מזוויות שונות": [
+  "pages/menu-ordering-interface/components/ModifierModal.jsx:3468"
+ ],
+ "עלות מתכון{0}כוללת:": [
+  "pages/menu-ordering-interface/components/ModifierModal.jsx:3921"
+ ],
+ "עוד לא הספקנו להוציא תעודת זהות רשמית ל-{0}, אבל נתי מכיר כל עלה וכל ענף שלו!": [
+  "pages/menu-ordering-interface/components/ProductDetailModal.jsx:141"
+ ],
+ "{0} החזר ללקוח": [
+  "pages/menu-ordering-interface/components/SmartCart.jsx:606"
+ ],
+ "{0} הנחת נאמנות (קפה חינם)": [
+  "pages/menu-ordering-interface/components/SmartCart.jsx:618"
+ ],
+ "{0} הנחת חייל (10%)": [
+  "pages/menu-ordering-interface/components/SmartCart.jsx:630"
+ ],
+ "לחץ {0} להעתקת הנתיב": [
+  "pages/music/components/DirectoryScanner.jsx:118"
+ ],
+ "נמצאו {0} אמנים, {1} אלבומים, {2} שירים": [
+  "pages/music/components/DirectoryScanner.jsx:246"
+ ],
+ "מספר שירים מקסימלי: {0}": [
+  "pages/music/components/PlaylistBuilder.jsx:95"
+ ],
+ "נמצאו {0} שירים שממתינים לסינכרון לדיסק RANTUNES": [
+  "pages/music/components/SyncOverlay.jsx:100"
+ ],
+ "ייבוא קבוצתי ({0} שירים)": [
+  "pages/music/components/YouTubeIngest.jsx:394"
+ ],
+ "פלייליסט • {0} שירים": [
+  "pages/music/components/YouTubeSearch.jsx:173",
+  "pages/youtube/index.jsx:345"
+ ],
+ "{0}הורד {1} שירים": [
+  "pages/music/components/YouTubeSearch.jsx:196",
+  "pages/youtube/index.jsx:366"
+ ],
+ "זוהה פער בספרייה: {0} שירים ממתינים לסינכרון לדיסק RANTUNES": [
+  "pages/music/index.jsx:1014"
+ ],
+ "חסרים משתני סביבה בשרת: {0} ו-{1}. בלי זה לא ניתן לשמור/לקרוא את ספריית המוזיקה.": [
+  "pages/music/index.jsx:1260"
+ ],
+ "לא הצלחנו לזהות את כונן המוזיקה.{0}וודא שהכונן מחובר כראוי ונסה שוב.": [
+  "pages/music/index.jsx:1755"
+ ],
+ "האם אתה בטוח שברצונך למחוק את {0}{1}{2}?": [
+  "pages/music/index.jsx:1912"
+ ],
+ "מצאנו את התפריט שהעלית קודם ({0} פריטים).": [
+  "pages/onboarding/components/MenuDataImporter.tsx:187"
+ ],
+ "{0}ממתינים לאישור{1}": [
+  "pages/onboarding/components/MenuReviewDashboard.tsx:203"
+ ],
+ "הגדרות עיצוב לקטגוריה: {0}": [
+  "pages/onboarding/components/menu-editor/editor/CategoryDesignModal.tsx:84"
+ ],
+ "הוסף{0}חדש": [
+  "pages/onboarding/components/menu-editor/editor/CategoryDesignModal.tsx:107",
+  "pages/onboarding/components/menu-editor/editor/CategoryDesignModal.tsx:149"
+ ],
+ "במלאי כעת: {0} יחידות": [
+  "pages/onboarding/components/menu-editor/editor/MenuItemEditModal.tsx:237"
+ ],
+ "האם להוסיף את {0} גם לרשימת המלאי של הסניף?": [
+  "pages/onboarding/components/menu-editor/editor/tabs/TabRecipe.tsx:362"
+ ],
+ "אין משימות פתוחות כרגע.{0}זה הזמן לקחת הפסקה קצרה או לעזור בעמדות אחרות.": [
+  "pages/prep/index.jsx:922"
+ ],
+ "\"ניתן לעדכן את המלאי בכל עת במסך המלאי הראשי תחת כפתור {0} (מימין למטה)\"": [
+  "pages/prep/index.jsx:1038"
+ ],
+ "ישנן {0} הזמנות פתוחות.": [
+  "pages/prep/index.jsx:1092"
+ ],
+ "מתוכן {0} הזמנות משמרות קודמות (\"זומבים\")": [
+  "pages/prep/index.jsx:1096"
+ ],
+ "{0}נקה {1} הזמנות ישנות": [
+  "pages/prep/index.jsx:1115"
+ ],
+ "מלאי {0} עודכן.{1}ניתן לערוך את המלאי במסך מלאי בכפתור {2} מימין למטה.": [
+  "pages/prep/index.jsx:1150"
+ ],
+ "{0} בחר רק את האפליקציות שבהן אתה משתמש באופן קבוע. האפליקציות שלא נבחרו לא יופיעו במסך הראשי, אבל תמיד תוכל להחזיר אותן מכאן.": [
+  "pages/profile-settings/AppVisibilitySettings.tsx:301"
+ ],
+ "נמצאו {0} טבלאות עם הבדלים בין הענן לדוקר": [
+  "pages/super-admin/DatabaseExplorer.jsx:405"
+ ]
+}

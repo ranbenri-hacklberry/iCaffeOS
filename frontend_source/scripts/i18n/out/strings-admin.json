@@ -1,0 +1,2560 @@
+{
+ "טוען...": {
+  "count": 4,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx",
+   "src/pages/super-admin/index.jsx",
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "ביטול": {
+  "count": 4,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx",
+   "src/pages/super-admin/index.jsx",
+   "src/pages/stampa/StampaPortal.jsx",
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "מסנכרן...": {
+  "count": 3,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx",
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "מחובר": {
+  "count": 3,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx",
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "פעיל": {
+  "count": 3,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx",
+   "src/components/super-admin/KDSObservability.jsx",
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "רשומות": {
+  "count": 3,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "עמודות": {
+  "count": 3,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "לא מחובר": {
+  "count": 3,
+  "files": [
+   "src/pages/super-admin/index.jsx",
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "לקוח": {
+  "count": 3,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "לקוחות": {
+  "count": 2,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx",
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "הזמנות": {
+  "count": 2,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx",
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "נסה שוב": {
+  "count": 2,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx",
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "תור סנכרון": {
+  "count": 2,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "טוען {0} מהדוקר...": {
+  "count": 2,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "(עודכן: {0})": {
+  "count": 2,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "שגיאה: ": {
+  "count": 2,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx",
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "ניקוי רדיקלי (Docker)": {
+  "count": 2,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "שמור שינויים": {
+  "count": 2,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "משתמשים": {
+  "count": 2,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "שם העסק": {
+  "count": 2,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "הגדרות כלליות": {
+  "count": 2,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "הגדרות התחברות": {
+  "count": 2,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "אינטגרציות": {
+  "count": 2,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "מועדון לקוחות": {
+  "count": 2,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "לקוח נאמנות": {
+  "count": 2,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "העלאת התמונה נכשלה": {
+  "count": 2,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "תגובת שרת לא תקינה": {
+  "count": 2,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שגיאה בהעלאת הקובץ": {
+  "count": 2,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "☕ כרטיסיית ניקובים (עגלת קפה, מאפייה)": {
+  "count": 2,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "אין טלפון": {
+  "count": 2,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "כוסות": {
+  "count": 2,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "פרופיל עסק": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "עובדים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "קטגוריות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "פריטי תפריט": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "קבוצות תוספות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "ערכי תוספות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "קישורי תוספות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "פריטי מלאי": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "מלאי מוכנים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "משימות מחזוריות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "משימות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "ביצועי משימות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "כרטיסי מועדון": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "עסקאות מועדון": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "פריטי הזמנה": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "ספקים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "הנחות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "ניהול שינויים מקומיים שממתינים לענן": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "סנכרן הכל": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "ממתינים לסנכרון (": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "אין ממתינים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "סונכרנו לאחרונה (": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "אין היסטוריה קרובה": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "פתרון חוסר התאמות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "נמצאו": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "טבלאות עם הבדלים בין הענן לדוקר": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "בחירה מהירה:": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "בחר ענן לכולם": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "בחר דוקר לכולם": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "טבלה": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "ענן (Cloud)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "דוקר (Docker)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "בחירה": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "ענן": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "דוקר": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "הנתונים שתבחר יהפכו למקור האמת ויסונכרנו לכל השכבות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "החל שינויים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "הועתק!": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "העתק לוג": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "הושלם": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "סגור": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "✅ הועתקו {0} רשומות ללוח!": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "✅ הועתקו {0} רשומות ללוח! (Fallback)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "נכשלה טעינת הנתונים המשולבת. וודא שחיבור ה-מקומי (Docker) פעיל.": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "⚠️ האם אתה בטוח שברצונך למחוק את כל הנתונים בטבלת [{0}] מה-Docker המקומי? פעולה זו אינה הפיכה.": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "✅ הטבלה {0} נוקתה לחלוטין!": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "❌ ניקוי נכשל: {0}": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "מסנכרן ענן לדוקר (רקע)...": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "מנקה נתונים ישנים מהדפדפן...": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "   Using Last-Write-Wins: הרשומה החדשה יותר תמיד מנצחת": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "בודק עקביות נתונים...": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "      ⚠️ טבלה ללא updated_at - משתמש ב-Cloud כברירת מחדל": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "      → בוחר: {0} ({1})": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "      ⚠️ סונכרנו 0 רשומות מ-{0} (יתכן שאין נתונים תואמים ל-ID)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "      ✓ סונכרנו {0} רשומות מ-{1}": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "      ✗ נכשל: {0}": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "  ⚠️ {0}: שגיאה - {1}": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "✅ תוקנו {0} הבדלים (Last-Write-Wins)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "📋 {0} טבלאות תקינות - לא נדרש תיקון": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "✅ הסנכרון הושלם - אין נתונים להשוואה": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "✅ הסנכרון הושלם בהצלחה!": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "✅ סנכרון הושלם בהצלחה!": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "סנכרון נכשל: {0}": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "❌ שגיאה: לא נבחר עסק לסנכרון": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "האם אתה בטוח שברצונך לנקות נתונים מהדפדפן? \n\n1. הזמנות ישנות מ-3 ימים יימחקו.\n2. טבלאות קישור (menuitemoptions/optionvalues) ינוקו לגמרי כדי להכריח סנכרון מחדש.\n\nהמידע יישאר בטוח בענן וב-Docker.": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "לא היו הזמנות ישנות.": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "{0} הזמנות הוסרו.": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "✅ בוצע ניקוי Dexie!\n\n- {0}\n- כל טבלאות התוספות והמלאי נוקו.\n\nכעת לחץ על 'סנכרון אנכי מלא' כדי למשוך נתונים נקיים מה-Docker.": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "ניקוי נכשל: {0}": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "השוואת בסיסי נתונים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "מנקה נתונים ישנים מהדפדפן בלבד": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "ניקוי Dexie": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "⚠️ סנכרון גרעיני!\n\nפעולה זו תמחק את כל הנתונים בדפדפן\nותטען אותם **ישירות מהדוקר** (לא מהענן).\n\nזה יבטיח זהות מושלמת ל-Docker.\n\nהאם להמשיך?": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "מוחק נתונים ישנים...": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "{0} ({1} ימים)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "✅ סנכרון מהדוקר הושלם!": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "סנכרון מדוקר (Nuclear)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "בחר עסק...": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "חיפוש טבלה...": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "מסנכרן את כל השכבות...": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "סנכרון אנכי מלא": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "פתור קונפליקטים (": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "בסיס נתונים מרכזי": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "תקין": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "זכרון מטמון מקומי": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "שם הטבלה": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "Cloud (ענן)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "Docker (מקומי)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "Dexie (דפדפן)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "סטטוס סנכרון": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "3 ימים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "עדכן מהענן": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "⚠️ האם לבצע סנכרון נקי לטבלת {0}? \n\nתהליך זה ימחק את הטבלה בדפדפן ויטען אותה מחדש מהדוקר.": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "מנקה {0}...": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "שגיאה: {0}": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "סנכרון נקי (Docker)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "הצג נתונים גולמיים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "סונכרן (3 ימים)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "מסונכרן": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "שגיאת חיבור": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "ממתין לעדכון": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "טוען נתונים מהשכבה...": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "אין נתונים בשכבה הזו": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "מספר עמודות בטבלה:": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "מזהה עסק פעיל:": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/DatabaseExplorer.jsx"
+  ]
+ },
+ "דשבורד עסקים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/SuperAdminPortal.jsx"
+  ]
+ },
+ "ניהול והוספת צמתים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/SuperAdminPortal.jsx"
+  ]
+ },
+ "משתמשי Cortex": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/SuperAdminPortal.jsx"
+  ]
+ },
+ "ניטור סוכנים וזהויות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/SuperAdminPortal.jsx"
+  ]
+ },
+ "סייר כלי פיתוח": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/SuperAdminPortal.jsx"
+  ]
+ },
+ "DB, SMS ו-Logs": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/SuperAdminPortal.jsx"
+  ]
+ },
+ "ניהול מערכת Cortex |": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/SuperAdminPortal.jsx"
+  ]
+ },
+ "תשתית צמתים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/SuperAdminPortal.jsx"
+  ]
+ },
+ "ניטור משתמשים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/SuperAdminPortal.jsx"
+  ]
+ },
+ "יציאה": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/SuperAdminPortal.jsx"
+  ]
+ },
+ "צמתים פעילים וניהול עסקים (": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/SuperAdminPortal.jsx"
+  ]
+ },
+ "העובד נשמר בהצלחה": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "שגיאה בשמירת עובד: ": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "האם אתה בטוח שברצונך למחוק עובד זה?": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "שגיאה במחיקה": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "עריכת עובד": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "הוספת עובד חדש": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "שם מלא": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "ישראל ישראלי": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "אימייל": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "נייד": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "סיסמה חזקה": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "השאר ריק ללא שינוי": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "תפקיד": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "עובד (staff)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "מנהל (Manager)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "בעלים (owner)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "הרשאות ניהול מלאות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "הוסף עובד": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "רשימת עובדים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "הוסף": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "אין עובדים רשומים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "בודק גיבוי...": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "לא גובה מעולם": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "גובה היום": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "גובה אתמול": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "שגיאה בהתחברות לעסק: ": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "העסק נוצר בהצלחה!": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "שגיאה ביצירת העסק: ": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "הגדרות נשמרו בהצלחה": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "שגיאה בשמירה: ": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "חזור לפורטל": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "ניהול עסקים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "סייר מסד נתונים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "עסקים פעילים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "חיפוש עסק...": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "כל העסקים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "רענן": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "תוצאות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "טוען נתונים...": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "לא נמצאו עסקים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "נראה שאין כרגע עסקים רשומים במערכת. לחץ על כפתור הפלוס למטה כדי להוסיף את העסק הראשון.": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "נסה לרענן שוב": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "אונליין": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "אופליין": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "הזמנות פעילות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "בשעה האחרונה": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "מכשירים מחוברים (": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "IP לא זמין": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "🕐 מחובר מ-": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "כניסה לניהול": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "הגדרות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "דיאגנוסטיקה וסימולציה": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "הורד גיבוי מקומי (חודשי)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "הוספת עסק חדש": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "לדוגמה: קפה סקיילין": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "אימייל למנהל (אופציונלי)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "* העסק יווצר עם מנהל ראשי (PIN 1234) באופן אוטומטי.": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "צור עסק": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "הגדרות עסק": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "ניהול משתמשים": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "שם העסק, מספר טלפון, וסטטוס פעילות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "ניהול קוד גישה למנהל ופרטי כניסה": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "חיבור לסליקה (Meshulam) וחשבוניות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "צבירת נקודות, הטבות והגדרות מועדון": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "ניהול צוות והרשאות (הוספה/עריכה)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "אפשר הזמנות אונליין": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "הצג בתפריט הראשי": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "חשבונית ירוקה": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "משולם (Meshulam)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "הפעלת מועדון לקוחות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "אפשר צבירת נקודות ומימוש הטבות בעסק זה": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "יחס צבירה (נקודות ל-₪)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "נקודות מתנה בהצטרפות": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "ניהול גישה למנהל": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "כאן ניתן לצפות ולערוך את קוד הגישה (PIN) של המנהל הראשי של העסק. שינוי הקוד ינתק את המנהל מכל המכשירים.": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "קוד גישה למנהל (PIN)": {
+  "count": 1,
+  "files": [
+   "src/pages/super-admin/index.jsx"
+  ]
+ },
+ "חסרים במלאי": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/BusinessNodeCard.jsx"
+  ]
+ },
+ "ניהול עסק": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/BusinessNodeCard.jsx"
+  ]
+ },
+ "שגיאה": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "צפייה בזמן אמת במסך המטבח": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "מתחבר למסך המטבח...": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "לא נמצא צילום מסך": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "אנחנו בודקים אם יש צילום מסך עדכני בשרת. זה עשוי לקחת כמה שניות.": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "יתכן שסקריפט הניטור בשרת כבוי או שיש בעיית תקשורת.": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "נסה להתחבר שוב": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "נתוני ניטור": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "סטטוס חיבור": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "עדכון אחרון": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "כתובת IP יעד": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "רענון אוטומטי (30ש')": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "דרוש צילום מסך עכשיו": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "תקינות מערכת KDS-UI": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "סנכרון Dexie/Supabase פועל כסדרו. לא זוהו חסימות (UI_HALT) ב-12 השעות האחרונות.": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/KDSObservability.jsx"
+  ]
+ },
+ "מפת מערכת (System Directory)": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/SystemMap.jsx"
+  ]
+ },
+ "קישוריות בין דפים, קבצים ומקורות מידע": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/SystemMap.jsx"
+  ]
+ },
+ "דף / מודול": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/SystemMap.jsx"
+  ]
+ },
+ "נתיב קובץ": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/SystemMap.jsx"
+  ]
+ },
+ "תיאור": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/SystemMap.jsx"
+  ]
+ },
+ "דאטה (Tables/RPC)": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/SystemMap.jsx"
+  ]
+ },
+ "לחץ על \"העתק הקשר\" כדי לספק לסוכן ה-AI את כל המידע הטכני הנדרש לעבודה בתוך 5 שניות": {
+  "count": 1,
+  "files": [
+   "src/components/super-admin/SystemMap.jsx"
+  ]
+ },
+ "לא ניתן לגשת למצלמה. אנא ודא שאישרת הרשאות מצלמה.": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "קוד QR לא תקין או שאינו שייך למערכת Stampa": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "בית העסק לא נמצא במערכת 🔍": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "🎉 הצטרפת בהצלחה למועדון הלקוחות של {0}!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שגיאה בהצטרפות למועדון הלקוחות. אנא נסה שוב.": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "קוד ה-QR שסרקת אינו שייך לעסק הנבחר!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שגיאה בטעינת פרטי העסק.": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "עליך להיות בטווח של בית העסק על מנת לקבל ניקוב 📍 (מרחק מהקופה: {0} מטרים)": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שגיאה באימות מיקומך הגיאוגרפי. אנא ודא שהרשאות המיקום בנייד מופעלות ונסה שוב.": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "הניקוב נוסף בהצלחה! ☕🎉": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שגיאה בעדכון הניקובים בבסיס הנתונים": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "הביפר הדיגיטלי הופעל בהצלחה! 📟": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שגיאה בהפעלת הביפר": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "התראה נשלחה ללקוח!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "התראה נשלחה ידנית (מצב גיבוי)": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "נא למלא את כל השדות": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "🎉 העסק נוצר והופעל בהצלחה! מועדון הלקוחות שלך מוכן.": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "רישום העסק נכשל": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "הגדרות כרטיס המועדון עודכנו בהצלחה!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שגיאה בעדכון הגדרות כרטיס המועדון": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "המבצע נוסף בהצלחה!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שגיאה בהוספת המבצע": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "האם אתה בטוח שברצונך למחוק מבצע זה?": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "[מצב פיתוח] שידור הפוש נרשם בהצלחה בשרת ל-{0} לקוחות!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שידור הפוש נשלח בהצלחה ל-{0} לקוחות!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שגיאה בשליחת הפוש: {0}": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שגיאה בחיבור לשרת לצורך שידור הפוש": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "אנא הזן מספר טלפון תקין": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "[DEV MODE] קוד האימות: {0}": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שגיאה בשליחת קוד אימות": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "לא ניתן להתחבר לשרת ה-API בכתובת {0}. אנא ודא שהמכשיר מחובר לאותה רשת Wi-Fi של השרת.": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "אנא הזן קוד אימות בן 6 ספרות": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "קוד אימות שגוי": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שגיאה במהלך אימות הקוד": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "עב": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ " הזן את הקוד שקיבלת": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "מצב לקוח": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "עיצוב והגדרות": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "ביפרים": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "הזמנות בהכנה": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "אין כרגע הזמנות בהכנה": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "התחיל לפני {0} דק'": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "קרא ללקוח!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "מוכן לאיסוף": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "אין כרגע הזמנות שממתינות לאיסוף": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "קרא שוב": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "ההזמנה נמסרה בהצלחה!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "נמסר": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "צבע מותג (Hex)": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "הסר ❌": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שפת המקור של התכנים": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "עברית (Hebrew)": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "📟 הגדרות ביפר דיגיטלי (Virtual Pager)": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "הפעל מערכת ביפרים דיגיטליים לעסק זה": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "לשונית ברירת מחדל למנהל:": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "📟 ביפר דיגיטלי (Pagers)": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "🎨 כרטיס מועדון (Stamps)": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "גיבוי התראות ב-SMS (SMS Fallback)": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "עיכוב שליחת SMS (שניות):": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "תמונת המבצע": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "הסר": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "בחר תמונת מבצע 📸": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "צפה בתמונה": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "כבוי": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "כיבוי": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "הפעלה": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "משדר פוש...": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שלח פוש ללקוחות": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "בקעת הירדן 🌾": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "השרון 🌳": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "פולג 🌊": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "בחר סניף 📍": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שלום, {0}": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "ניהול": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "✨ תורגם אוטומטית": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "מבצעים": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "כרטיסייה": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "מבצעים ({0})": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "הזמנה #{0} בהכנה...": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "נשלח לך התראה ברגע שההזמנה תהיה מוכנה!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "התראות דפדפן פעילות בהצלחה!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "התראות דפדפן פעילות": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שלח לי התראה כשהקפה מוכן": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "הביפר בוטל.": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "ביטול ביפר": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "ביפר דיגיטלי - לא צריך לעמוד בתור!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "הפעל ביפר דיגיטלי להזמנה הנוכחית שלך. נשלח לך התראה ישר לטלפון ברגע שההזמנה מוכנה.": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שם הלקוח (אופציונלי):": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "למשל: רן": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "מספר טלפון להתראת SMS (חובה):": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "📟 הפעל ביפר דיגיטלי": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "כרטיסיית קפה": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "אין כרטיסיית חותמות לעסק זה": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "אין עדיין מבצעים חמים...": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "העסק עדיין לא פרסם מבצעים חדשים. שווה להתעדכן בקרוב!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "✨ תורגם": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "בתוקף עד:": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "קבלת התראות שיווקיות ומבצעים לעסק זה": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "➕ הוספת עסק חדש למערכת": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "בעל עסק? מלא את הפרטים הבאים כדי להקים מועדון לקוחות עבור העסק שלך": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שם העסק *": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "למשל: קפה פינת החמד": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שם הבעלים *": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שמך המלא": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "טלפון בעלים (מאומת כעת)": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "קישור למיקום / כתובת בגוגל מאפס *": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "סוג כרטיס המועדון": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "🎁 כרטיסיית הטבות (הנחות ונקודות)": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "מקים עסק מועדון...": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "צור והפעל עסק חדש! 🚀": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "הצטרפות למועדון: {0}": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "הצטרף למועדון הלקוחות כעת וקבל 2 חותמות בונוס במתנה ישירות לכרטיסייה החדשה שלך! ☕✨": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "🎉 ברוכים הבאים! הצטרפת וקיבלת 2 חותמות בונוס!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שגיאה בתהליך ההצטרפות": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "כן, אני רוצה להצטרף! 🎉": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "הגעת לפרס ב-<truncated 3 bytes>{0}!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "האם תרצה לממש את כוס המשקה החינמית שלך כעת מול הקופאי, או לצבור חותמת רגילה לכרטיסייה הבאה?": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "כוס קפה/משקה במתנה": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "שגיאה במימוש ההטבה": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "🎁 לממש כוס חינם כעת!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "☕ לצבור חותמת רגילה": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "אישור מימוש לקופאי": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "קוד אימות לקוח:": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "הראה מסך זה לקופאי לאישור. פג תוקף בעוד:": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "סגור מסך אישור": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "אשר": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "ביטול סריקה": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "הקפה שלך מוכן!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "ההזמנה שלך מוכנה וממתינה לך בדלפק האיסוף. בתיאבון!": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "בתיאבון! ☕": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "✓ אספתי את ההזמנה": {
+  "count": 1,
+  "files": [
+   "src/pages/stampa/StampaPortal.jsx"
+  ]
+ },
+ "כללי": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "האם אתה בטוח שברצונך לנקות את כל הנתונים המקומיים?": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "הקאש המקומי נוקה. מרענן...": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "מסנכרן נתונים מהשרת המקומי...": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "מבט משמרת": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "שרת: {0}": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "זמן הכנה:": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "8 דק׳": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "פדיון יומי": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "+12% מאתמול": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "{0} פתוחות": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "KDS עומס": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "זמן המתנה משוער": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "3 חדשים היום": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "קטגוריות חזקות (היום)": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "אין נתוני מכירות להצגה": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "פריט השעה": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "הפוך גדול": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "24 יחידות נמכרו בשעה האחרונה": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "פעילות רציפה": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "מצב מערכת": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "מסד נתונים": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "מדפסת מטבח": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "חיבור אינטרנט": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "סנכרון ענן": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "ניקוי קאש": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "סנכרון Mirror מתקדם": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "סנכרון מלא": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "ניקוי כפילויות מלאי": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "האם לבצע ניקוי כפילויות מלאי בבסיס הנתונים? (ישאר רק העותק הכי מעודכן של כל פריט)": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "שגיאה בניקוי: ": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "יתרת SMS": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "מומלץ להטעין מתחת ל-50": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "הזמנה #": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "לקוח מזדמן": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "האם להתחיל סנכרון Mirror מהכתובת {0}? תהליך זה עלול לקחת כמה דקות.": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "סנכרון הושלם בהצלחה!": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "סנכרון נכשל: ": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "גילוי מקורות נתונים": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "בחר מכשיר ממנו תרצה למשוך גיבוי": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "מחפש מכשירים ברשת...": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "לא נמצאו מכשירים פעילים": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "וודא שהמכשירים האחרים מחוברים ל-Tailscale ושהתוכנה פועלת עליהם.": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "הזמנה אחרונה:": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "משוך נתונים": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ },
+ "רענן רשימה": {
+  "count": 1,
+  "files": [
+   "src/pages/dexie-admin/index.jsx"
+  ]
+ }
+}

@@ -1,0 +1,140 @@
+B0	The phone {0} belongs to {1}	الهاتف {0} يعود إلى {1}
+B1	Something went wrong while cooking this component. {0}Don't worry, the chef is already running for the fire extinguisher! 👨‍🍳🔥	حدث خطأ أثناء طهي هذا المكوّن. {0}لا تقلق، الشيف يركض نحو طفاية الحريق! 👨‍🍳🔥
+B2	{0}Access to: {1}	{0}الوصول إلى: {1}
+B3	Active region: {0}	المنطقة النشطة: {0}
+B4	Message balance: {0}	رصيد الرسائل: {0}
+B5	Total {0} records from {1} tables	المجموع {0} سجلات من {1} جداول
+B6	The courier {0} already got the details. Changing courier requires manager approval.	المندوب {0} استلم التفاصيل بالفعل. تغيير المندوب يتطلب موافقة المدير.
+B7	Face recognition complete ({0}% accuracy)	اكتمل التعرف على الوجه (دقة {0}%)
+B8	1 {0} = {1} {2}· staff enter units, the system calculates {3} automatically	1 {0} = {1} {2}· يُدخل الطاقم الوحدات، والنظام يحسب {3} تلقائيًا
+B9	The item {0} exists in the global catalog.	الصنف {0} موجود في الكتالوج العام.
+B10	Search results for: {0}	نتائج البحث عن: {0}
+B11	Please enter your personal code to confirm deletion.{0}This action cannot be undone.	يرجى إدخال رمزك الشخصي لتأكيد الحذف.{0}لا يمكن التراجع عن هذا الإجراء.
+B12	You have unsaved changes.{0}Save before leaving?	لديك تغييرات غير محفوظة.{0}هل تريد الحفظ قبل الخروج؟
+B13	Plant milk surcharge: {0}	إضافة سعر لحليب نباتي: {0}
+B14	Sent successfully at {0} to {1}	أُرسلت بنجاح الساعة {0} إلى الرقم {1}
+B15	No SMS logs found for {0} for this order.	لم يتم العثور على سجلات رسائل للرقم {0} لهذا الطلب.
+B16	No {0} orders right now	لا توجد طلبات {0} حاليًا
+B17	This task was created automatically from the menu item settings.{0}To edit it, open the item itself in menu management.	تم إنشاء هذه المهمة تلقائيًا من إعدادات الصنف في القائمة.{0}لتعديلها، افتح الصنف نفسه في إدارة القائمة.
+B18	Match: received {0}	مطابقة: تم استلام {0}
+B19	+ open {0}	+ مفتوح {0}
+B20	Total revenue in report: {0} {1}	إجمالي الإيرادات في التقرير: {0} {1}
+B21	Send summary to {0} staff members	ملخص الإرسال إلى {0} من أفراد الطاقم
+B22	Will be sent to {0} recipients	سيُرسل إلى {0} مستلمين
+B23	{0} tracks • {1} minutes	{0} مقاطع • {1} دقائق
+B24	{0}Now playing	{0}يُشغَّل الآن
+B25	You can return to the order at any time to finish payment via {0}.	يمكنك العودة إلى الطلب في أي وقت لإتمام الدفع عبر {0}.
+B26	{0} more for a free coffee ☕	{0} أخرى لقهوة مجانية ☕
+B27	{0}Returning to the main screen...	{0}العودة إلى الشاشة الرئيسية...
+B28	{0} units left for today	تبقّى {0} وحدات لليوم
+B29	The shortage report was sent to {0}.{1}They received the updated list and will take care of everything needed.	تم إرسال تقرير النواقص إلى {0}.{1}استلم القائمة المحدّثة وسيهتم بكل ما يلزم.
+B30	Total {0} items short	المجموع {0} أصناف ناقصة
+B31	Actual count: {0} {1}	العدّ الفعلي: {0} {1}
+B32	Target: {0} {1}	الهدف: {0} {1}
+B33	Estimated total cost: ~₪{0} (before VAT)	التكلفة التقديرية الإجمالية: ~₪{0} (قبل الضريبة)
+B34	🚛 Delivery on {0} · order by {1}	🚛 التوريد يوم {0} · الطلب حتى {1}
+B35	Delivery {0} · order {1}{2}	التوريد {0} · الطلب {1}{2}
+B36	Estimated total: {0}	المجموع التقديري: {0}
+B37	Confirm and update stock ({0} items)	تأكيد وتحديث المخزون ({0} أصناف)
+B38	Great! {0}	ممتاز! {0}
+B39	Recipe cost{0} includes:	تكلفة الوصفة{0} تشمل:
+B40	Confidence: {0}% · vectors: {1}/10	الثقة: {0}% · المتجهات: {1}/10
+B41	🔗 Link "{0}" to an inventory item:	🔗 ربط "{0}" بصنف مخزون:
+B42	We recommend taking 5 photos of the product's {0} and 5 photos of the product's {1} from different angles	يُنصح بالتقاط 5 صور لـ{0} المنتج و5 صور لـ{1} المنتج من زوايا مختلفة
+B43	Recipe cost{0}includes:	تكلفة الوصفة{0}تشمل:
+B44	We haven't issued an official ID for {0} yet, but Nati knows every leaf and branch of it!	لم نُصدر بعد هوية رسمية لـ{0}، لكن ناتي يعرف كل ورقة وكل غصن فيه!
+B45	{0} Customer refund	{0} استرداد للزبون
+B46	{0} Loyalty discount (free coffee)	{0} خصم الولاء (قهوة مجانية)
+B47	{0} Soldier discount (10%)	{0} خصم الجنود (10%)
+B48	Press {0} to copy the path	اضغط {0} لنسخ المسار
+B49	Found {0} artists, {1} albums, {2} songs	تم العثور على {0} فنانين، {1} ألبومات، {2} أغانٍ
+B50	Maximum number of songs: {0}	الحد الأقصى لعدد الأغاني: {0}
+B51	Found {0} songs waiting to sync to the RANTUNES drive	تم العثور على {0} أغانٍ بانتظار المزامنة مع قرص RANTUNES
+B52	Bulk import ({0} songs)	استيراد جماعي ({0} أغانٍ)
+B53	Playlist • {0} songs	قائمة تشغيل • {0} أغانٍ
+B54	{0}Download {1} songs	{0}تنزيل {1} أغانٍ
+B55	Library gap detected: {0} songs waiting to sync to the RANTUNES drive	تم اكتشاف فجوة في المكتبة: {0} أغانٍ بانتظار المزامنة مع قرص RANTUNES
+B56	Missing server environment variables: {0} and {1}. Without them the music library can't be saved or read.	متغيرات بيئة مفقودة في الخادم: {0} و{1}. بدونها لا يمكن حفظ مكتبة الموسيقى أو قراءتها.
+B57	We couldn't detect the music drive.{0}Make sure the drive is connected properly and try again.	لم نتمكن من التعرّف على قرص الموسيقى.{0}تأكد من توصيل القرص بشكل صحيح وحاول مجددًا.
+B58	Are you sure you want to delete {0}{1}{2}?	هل أنت متأكد أنك تريد حذف {0}{1}{2}؟
+B59	We found the menu you uploaded earlier ({0} items).	وجدنا القائمة التي رفعتها سابقًا ({0} أصناف).
+B60	{0}Pending approval{1}	{0}بانتظار الموافقة{1}
+B61	Design settings for category: {0}	إعدادات التصميم للفئة: {0}
+B62	Add new{0}	إضافة{0}جديد
+B63	In stock now: {0} units	في المخزون الآن: {0} وحدات
+B64	Also add {0} to the branch inventory list?	هل تريد إضافة {0} أيضًا إلى قائمة مخزون الفرع؟
+B65	No open tasks right now.{0}Time for a short break or to help at other stations.	لا توجد مهام مفتوحة حاليًا.{0}وقت مناسب لاستراحة قصيرة أو للمساعدة في محطات أخرى.
+B66	"You can update stock at any time on the main inventory screen with the {0} button (bottom right)"	"يمكنك تحديث المخزون في أي وقت من شاشة المخزون الرئيسية عبر الزر {0} (أسفل اليمين)"
+B67	There are {0} open orders.	هناك {0} طلبات مفتوحة.
+B68	Of which {0} are orders from previous shifts ("zombies")	منها {0} طلبات من ورديات سابقة ("زومبي")
+B69	{0}Clear {1} old orders	{0}مسح {1} طلبات قديمة
+B70	{0} stock updated.{1}You can edit stock on the inventory screen with the {2} button at the bottom right.	تم تحديث مخزون {0}.{1}يمكنك تعديل المخزون في شاشة المخزون عبر الزر {2} أسفل اليمين.
+B71	{0} Choose only the apps you use regularly. Unselected apps won't appear on the home screen, but you can always bring them back here.	{0} اختر فقط التطبيقات التي تستخدمها بانتظام. التطبيقات غير المختارة لن تظهر في الشاشة الرئيسية، ويمكنك دائمًا إعادتها من هنا.
+B72	Found {0} tables with differences between cloud and Docker	تم العثور على {0} جداول بها اختلافات بين السحابة وDocker
+B73	Syncing...	جارٍ المزامنة...
+B74	Records	السجلات
+B75	Columns	الأعمدة
+B76	Sync queue	قائمة المزامنة
+B77	Loading {0} from Docker...	جارٍ تحميل {0} من Docker...
+B78	(updated: {0})	(تم التحديث: {0})
+B79	Radical cleanup (Docker)	تنظيف جذري (Docker)
+B80	Users	المستخدمون
+B81	Business name	اسم المنشأة
+B82	General settings	الإعدادات العامة
+B83	Login settings	إعدادات تسجيل الدخول
+B84	Integrations	التكاملات
+B85	Customer club	نادي الزبائن
+B86	Loyalty customer	زبون ولاء
+B87	Image upload failed	فشل رفع الصورة
+B88	Invalid server response	استجابة غير صالحة من الخادم
+B89	Error uploading the file	خطأ في رفع الملف
+B90	☕ Punch card (coffee cart, bakery)	☕ بطاقة تثقيب (عربة قهوة، مخبز)
+B91	No phone	لا يوجد هاتف
+B92	Cups	أكواب
+B93	Business profile	ملف المنشأة
+B94	Menu items	أصناف القائمة
+B95	Modifier values	قيم الإضافات
+B96	Modifier links	روابط الإضافات
+B97	Inventory items	أصناف المخزون
+B98	Prepared stock	مخزون جاهز
+B99	Recurring tasks	مهام متكررة
+B100	Tasks	المهام
+B101	Task completions	تنفيذ المهام
+B102	Club cards	بطاقات النادي
+B103	Club transactions	معاملات النادي
+B104	Order items	أصناف الطلب
+B105	Manage local changes waiting for the cloud	إدارة التغييرات المحلية بانتظار السحابة
+B106	Sync all	مزامنة الكل
+B107	Waiting to sync (	بانتظار المزامنة (
+B108	Nothing pending	لا يوجد ما ينتظر
+B109	Recently synced (	تمت مزامنته مؤخرًا (
+B110	No recent history	لا يوجد سجل حديث
+B111	Resolve mismatches	حل التعارضات
+B112	Tables with differences between cloud and Docker	جداول بها اختلافات بين السحابة وDocker
+B113	Quick pick:	اختيار سريع:
+B114	Pick cloud for all	اختيار السحابة للجميع
+B115	Pick Docker for all	اختيار Docker للجميع
+B116	Table	الجدول
+B117	Cloud	السحابة (Cloud)
+B118	Docker	Docker
+B119	Choice	الاختيار
+B120	Cloud	السحابة
+B121	Docker	Docker
+B122	The data you pick becomes the source of truth and is synced to all layers	البيانات التي تختارها ستصبح المصدر المعتمد وستُزامَن مع جميع الطبقات
+B123	Apply changes	تطبيق التغييرات
+B124	Copy log	نسخ السجل
+B125	✅ Copied {0} records to the clipboard!	✅ تم نسخ {0} سجلات إلى الحافظة!
+B126	✅ Copied {0} records to the clipboard! (Fallback)	✅ تم نسخ {0} سجلات إلى الحافظة! (Fallback)
+B127	Loading the combined data failed. Make sure the local (Docker) connection is running.	فشل تحميل البيانات المدمجة. تأكد من أن الاتصال المحلي (Docker) يعمل.
+B128	⚠️ Are you sure you want to delete all data in table [{0}] from the local Docker? This action cannot be undone.	⚠️ هل أنت متأكد أنك تريد حذف كل البيانات في الجدول [{0}] من Docker المحلي؟ لا يمكن التراجع عن هذا الإجراء.
+B129	✅ Table {0} fully cleared!	✅ تم تنظيف الجدول {0} بالكامل!
+B130	❌ Cleanup failed: {0}	❌ فشل التنظيف: {0}
+B131	Syncing cloud to Docker (background)...	مزامنة السحابة مع Docker (في الخلفية)...
+B132	Clearing old data from the browser...	تنظيف البيانات القديمة من المتصفح...
+B133	   Using Last-Write-Wins: the newer record always wins	   Using Last-Write-Wins: السجل الأحدث يفوز دائمًا
+B134	Checking data consistency...	التحقق من اتساق البيانات...
+B135	      ⚠️ Table without updated_at - using Cloud by default	      ⚠️ جدول بدون updated_at - يُستخدم Cloud افتراضيًا
+B136	      → Picking: {0} ({1})	      → الاختيار: {0} ({1})
+B137	      ⚠️ Synced 0 records from {0} (maybe no data matches the ID)	      ⚠️ تمت مزامنة 0 سجلات من {0} (ربما لا توجد بيانات مطابقة للـID)
+B138	      ✓ Synced {0} records from {1}	      ✓ تمت مزامنة {0} سجلات من {1}
+B139	      ✗ Failed: {0}	      ✗ فشل: {0}

@@ -1,0 +1,2734 @@
+{
+ "הטלפון {0} שייך ל-{1}": [
+  "The phone {0} belongs to {1}",
+  "الهاتف {0} يعود إلى {1}"
+ ],
+ "משהו השתבש בבישול של הרכיב הזה. {0}אל דאגה, השף כבר רץ לכיוון המטף! 👨‍🍳🔥": [
+  "Something went wrong while cooking this component. {0}Don't worry, the chef is already running for the fire extinguisher! 👨‍🍳🔥",
+  "حدث خطأ أثناء طهي هذا المكوّن. {0}لا تقلق، الشيف يركض نحو طفاية الحريق! 👨‍🍳🔥"
+ ],
+ "{0}גישה ל: {1}": [
+  "{0}Access to: {1}",
+  "{0}الوصول إلى: {1}"
+ ],
+ "אזור פעיל: {0}": [
+  "Active region: {0}",
+  "المنطقة النشطة: {0}"
+ ],
+ "יתרת הודעות: {0}": [
+  "Message balance: {0}",
+  "رصيد الرسائل: {0}"
+ ],
+ "סה\"כ {0} רשומות מ-{1} טבלאות": [
+  "Total {0} records from {1} tables",
+  "المجموع {0} سجلات من {1} جداول"
+ ],
+ "השליח {0} כבר קיבל את הפרטים. שינוי שליח דורש אישור מנהל.": [
+  "The courier {0} already got the details. Changing courier requires manager approval.",
+  "المندوب {0} استلم التفاصيل بالفعل. تغيير المندوب يتطلب موافقة المدير."
+ ],
+ "זיהוי פנים הושלם ({0}% דיוק)": [
+  "Face recognition complete ({0}% accuracy)",
+  "اكتمل التعرف على الوجه (دقة {0}%)"
+ ],
+ "1 {0} = {1} {2}· הצוות יזין יחידות, המערכת תחשב {3} אוטומטית": [
+  "1 {0} = {1} {2}· staff enter units, the system calculates {3} automatically",
+  "1 {0} = {1} {2}· يُدخل الطاقم الوحدات، والنظام يحسب {3} تلقائيًا"
+ ],
+ "הפריט {0} קיים בקטלוג הגלובלי.": [
+  "The item {0} exists in the global catalog.",
+  "الصنف {0} موجود في الكتالوج العام."
+ ],
+ "תוצאות חיפוש עבור: {0}": [
+  "Search results for: {0}",
+  "نتائج البحث عن: {0}"
+ ],
+ "אנא הזן קוד אישי לאישור המחיקה.{0}פעולה זו אינה הפיכה.": [
+  "Please enter your personal code to confirm deletion.{0}This action cannot be undone.",
+  "يرجى إدخال رمزك الشخصي لتأكيد الحذف.{0}لا يمكن التراجع عن هذا الإجراء."
+ ],
+ "יש לך שינויים שלא נשמרו.{0}האם לשמור לפני היציאה?": [
+  "You have unsaved changes.{0}Save before leaving?",
+  "لديك تغييرات غير محفوظة.{0}هل تريد الحفظ قبل الخروج؟"
+ ],
+ "תוספת מחיר לחלב צמחי: {0}": [
+  "Plant milk surcharge: {0}",
+  "إضافة سعر لحليب نباتي: {0}"
+ ],
+ "נשלח בהצלחה בשעה {0} למספר {1}": [
+  "Sent successfully at {0} to {1}",
+  "أُرسلت بنجاح الساعة {0} إلى الرقم {1}"
+ ],
+ "לא נמצאו לוגים של מסרונים למספר {0} עבור הזמנה זו.": [
+  "No SMS logs found for {0} for this order.",
+  "لم يتم العثور على سجلات رسائل للرقم {0} لهذا الطلب."
+ ],
+ "אין הזמנות {0} כעת": [
+  "No {0} orders right now",
+  "لا توجد طلبات {0} حاليًا"
+ ],
+ "משימה זו נוצרה אוטומטית מהגדרות הפריט בתפריט.{0}כדי לערוך אותה, יש לגשת לפריט עצמו בניהול התפריט.": [
+  "This task was created automatically from the menu item settings.{0}To edit it, open the item itself in menu management.",
+  "تم إنشاء هذه المهمة تلقائيًا من إعدادات الصنف في القائمة.{0}لتعديلها، افتح الصنف نفسه في إدارة القائمة."
+ ],
+ "התאמה: התקבל {0}": [
+  "Match: received {0}",
+  "مطابقة: تم استلام {0}"
+ ],
+ "+ פתוח {0}": [
+  "+ open {0}",
+  "+ مفتوح {0}"
+ ],
+ "סה\"כ פדיון בדוח: {0} {1}": [
+  "Total revenue in report: {0} {1}",
+  "إجمالي الإيرادات في التقرير: {0} {1}"
+ ],
+ "סיכום שליחה ל-{0} אנשי צוות": [
+  "Send summary to {0} staff members",
+  "ملخص الإرسال إلى {0} من أفراد الطاقم"
+ ],
+ "ישלח ל-{0} נמענים": [
+  "Will be sent to {0} recipients",
+  "سيُرسل إلى {0} مستلمين"
+ ],
+ "{0} רצועות • {1} דקות": [
+  "{0} tracks • {1} minutes",
+  "{0} مقاطع • {1} دقائق"
+ ],
+ "{0}מתנגן כעת": [
+  "{0}Now playing",
+  "{0}يُشغَّل الآن"
+ ],
+ "ניתן לחזור להזמנה בכל זמן כדי לסיים את התשלום דרך {0}.": [
+  "You can return to the order at any time to finish payment via {0}.",
+  "يمكنك العودة إلى الطلب في أي وقت لإتمام الدفع عبر {0}."
+ ],
+ "עוד {0} לקפה מתנה ☕": [
+  "{0} more for a free coffee ☕",
+  "{0} أخرى لقهوة مجانية ☕"
+ ],
+ "{0}חוזרים למסך הראשי...": [
+  "{0}Returning to the main screen...",
+  "{0}العودة إلى الشاشة الرئيسية..."
+ ],
+ "נותרו {0} יחידות להיום": [
+  "{0} units left for today",
+  "تبقّى {0} وحدات لليوم"
+ ],
+ "דוח החוסרים נשלח ל{0}.{1}הוא קיבל את הרשימה המעודכנת וידאג לכל מה שצריך.": [
+  "The shortage report was sent to {0}.{1}They received the updated list and will take care of everything needed.",
+  "تم إرسال تقرير النواقص إلى {0}.{1}استلم القائمة المحدّثة وسيهتم بكل ما يلزم."
+ ],
+ "סה״כ {0} פריטים בחוסר": [
+  "Total {0} items short",
+  "المجموع {0} أصناف ناقصة"
+ ],
+ "ספירה בפועל: {0} {1}": [
+  "Actual count: {0} {1}",
+  "العدّ الفعلي: {0} {1}"
+ ],
+ "יעד: {0} {1}": [
+  "Target: {0} {1}",
+  "الهدف: {0} {1}"
+ ],
+ "סה״כ עלות משוערת: ~₪{0} (לפני מע״מ)": [
+  "Estimated total cost: ~₪{0} (before VAT)",
+  "التكلفة التقديرية الإجمالية: ~₪{0} (قبل الضريبة)"
+ ],
+ "🚛 אספקה יום {0} · הזמנה עד {1}": [
+  "🚛 Delivery on {0} · order by {1}",
+  "🚛 التوريد يوم {0} · الطلب حتى {1}"
+ ],
+ "אספקה {0} · הזמנה {1}{2}": [
+  "Delivery {0} · order {1}{2}",
+  "التوريد {0} · الطلب {1}{2}"
+ ],
+ "סה\"כ משוער: {0}": [
+  "Estimated total: {0}",
+  "المجموع التقديري: {0}"
+ ],
+ "אישור ועדכון מלאי ({0} פריטים)": [
+  "Confirm and update stock ({0} items)",
+  "تأكيد وتحديث المخزون ({0} أصناف)"
+ ],
+ "מעולה! {0}": [
+  "Great! {0}",
+  "ممتاز! {0}"
+ ],
+ "עלות מתכון{0} כוללת:": [
+  "Recipe cost{0} includes:",
+  "تكلفة الوصفة{0} تشمل:"
+ ],
+ "ביטחון: {0}% · וקטורים: {1}/10": [
+  "Confidence: {0}% · vectors: {1}/10",
+  "الثقة: {0}% · المتجهات: {1}/10"
+ ],
+ "🔗 קישור \"{0}\" לפריט מלאי:": [
+  "🔗 Link \"{0}\" to an inventory item:",
+  "🔗 ربط \"{0}\" بصنف مخزون:"
+ ],
+ "מומלץ לצלם 5 תמונות של {0} המוצר ו-5 תמונות של {1} המוצר מזוויות שונות": [
+  "We recommend taking 5 photos of the product's {0} and 5 photos of the product's {1} from different angles",
+  "يُنصح بالتقاط 5 صور لـ{0} المنتج و5 صور لـ{1} المنتج من زوايا مختلفة"
+ ],
+ "עלות מתכון{0}כוללת:": [
+  "Recipe cost{0}includes:",
+  "تكلفة الوصفة{0}تشمل:"
+ ],
+ "עוד לא הספקנו להוציא תעודת זהות רשמית ל-{0}, אבל נתי מכיר כל עלה וכל ענף שלו!": [
+  "We haven't issued an official ID for {0} yet, but Nati knows every leaf and branch of it!",
+  "لم نُصدر بعد هوية رسمية لـ{0}، لكن ناتي يعرف كل ورقة وكل غصن فيه!"
+ ],
+ "{0} החזר ללקוח": [
+  "{0} Customer refund",
+  "{0} استرداد للزبون"
+ ],
+ "{0} הנחת נאמנות (קפה חינם)": [
+  "{0} Loyalty discount (free coffee)",
+  "{0} خصم الولاء (قهوة مجانية)"
+ ],
+ "{0} הנחת חייל (10%)": [
+  "{0} Soldier discount (10%)",
+  "{0} خصم الجنود (10%)"
+ ],
+ "לחץ {0} להעתקת הנתיב": [
+  "Press {0} to copy the path",
+  "اضغط {0} لنسخ المسار"
+ ],
+ "נמצאו {0} אמנים, {1} אלבומים, {2} שירים": [
+  "Found {0} artists, {1} albums, {2} songs",
+  "تم العثور على {0} فنانين، {1} ألبومات، {2} أغانٍ"
+ ],
+ "מספר שירים מקסימלי: {0}": [
+  "Maximum number of songs: {0}",
+  "الحد الأقصى لعدد الأغاني: {0}"
+ ],
+ "נמצאו {0} שירים שממתינים לסינכרון לדיסק RANTUNES": [
+  "Found {0} songs waiting to sync to the RANTUNES drive",
+  "تم العثور على {0} أغانٍ بانتظار المزامنة مع قرص RANTUNES"
+ ],
+ "ייבוא קבוצתי ({0} שירים)": [
+  "Bulk import ({0} songs)",
+  "استيراد جماعي ({0} أغانٍ)"
+ ],
+ "פלייליסט • {0} שירים": [
+  "Playlist • {0} songs",
+  "قائمة تشغيل • {0} أغانٍ"
+ ],
+ "{0}הורד {1} שירים": [
+  "{0}Download {1} songs",
+  "{0}تنزيل {1} أغانٍ"
+ ],
+ "זוהה פער בספרייה: {0} שירים ממתינים לסינכרון לדיסק RANTUNES": [
+  "Library gap detected: {0} songs waiting to sync to the RANTUNES drive",
+  "تم اكتشاف فجوة في المكتبة: {0} أغانٍ بانتظار المزامنة مع قرص RANTUNES"
+ ],
+ "חסרים משתני סביבה בשרת: {0} ו-{1}. בלי זה לא ניתן לשמור/לקרוא את ספריית המוזיקה.": [
+  "Missing server environment variables: {0} and {1}. Without them the music library can't be saved or read.",
+  "متغيرات بيئة مفقودة في الخادم: {0} و{1}. بدونها لا يمكن حفظ مكتبة الموسيقى أو قراءتها."
+ ],
+ "לא הצלחנו לזהות את כונן המוזיקה.{0}וודא שהכונן מחובר כראוי ונסה שוב.": [
+  "We couldn't detect the music drive.{0}Make sure the drive is connected properly and try again.",
+  "لم نتمكن من التعرّف على قرص الموسيقى.{0}تأكد من توصيل القرص بشكل صحيح وحاول مجددًا."
+ ],
+ "האם אתה בטוח שברצונך למחוק את {0}{1}{2}?": [
+  "Are you sure you want to delete {0}{1}{2}?",
+  "هل أنت متأكد أنك تريد حذف {0}{1}{2}؟"
+ ],
+ "מצאנו את התפריט שהעלית קודם ({0} פריטים).": [
+  "We found the menu you uploaded earlier ({0} items).",
+  "وجدنا القائمة التي رفعتها سابقًا ({0} أصناف)."
+ ],
+ "{0}ממתינים לאישור{1}": [
+  "{0}Pending approval{1}",
+  "{0}بانتظار الموافقة{1}"
+ ],
+ "הגדרות עיצוב לקטגוריה: {0}": [
+  "Design settings for category: {0}",
+  "إعدادات التصميم للفئة: {0}"
+ ],
+ "הוסף{0}חדש": [
+  "Add new{0}",
+  "إضافة{0}جديد"
+ ],
+ "במלאי כעת: {0} יחידות": [
+  "In stock now: {0} units",
+  "في المخزون الآن: {0} وحدات"
+ ],
+ "האם להוסיף את {0} גם לרשימת המלאי של הסניף?": [
+  "Also add {0} to the branch inventory list?",
+  "هل تريد إضافة {0} أيضًا إلى قائمة مخزون الفرع؟"
+ ],
+ "אין משימות פתוחות כרגע.{0}זה הזמן לקחת הפסקה קצרה או לעזור בעמדות אחרות.": [
+  "No open tasks right now.{0}Time for a short break or to help at other stations.",
+  "لا توجد مهام مفتوحة حاليًا.{0}وقت مناسب لاستراحة قصيرة أو للمساعدة في محطات أخرى."
+ ],
+ "\"ניתן לעדכן את המלאי בכל עת במסך המלאי הראשי תחת כפתור {0} (מימין למטה)\"": [
+  "\"You can update stock at any time on the main inventory screen with the {0} button (bottom right)\"",
+  "\"يمكنك تحديث المخزون في أي وقت من شاشة المخزون الرئيسية عبر الزر {0} (أسفل اليمين)\""
+ ],
+ "ישנן {0} הזמנות פתוחות.": [
+  "There are {0} open orders.",
+  "هناك {0} طلبات مفتوحة."
+ ],
+ "מתוכן {0} הזמנות משמרות קודמות (\"זומבים\")": [
+  "Of which {0} are orders from previous shifts (\"zombies\")",
+  "منها {0} طلبات من ورديات سابقة (\"زومبي\")"
+ ],
+ "{0}נקה {1} הזמנות ישנות": [
+  "{0}Clear {1} old orders",
+  "{0}مسح {1} طلبات قديمة"
+ ],
+ "מלאי {0} עודכן.{1}ניתן לערוך את המלאי במסך מלאי בכפתור {2} מימין למטה.": [
+  "{0} stock updated.{1}You can edit stock on the inventory screen with the {2} button at the bottom right.",
+  "تم تحديث مخزون {0}.{1}يمكنك تعديل المخزون في شاشة المخزون عبر الزر {2} أسفل اليمين."
+ ],
+ "{0} בחר רק את האפליקציות שבהן אתה משתמש באופן קבוע. האפליקציות שלא נבחרו לא יופיעו במסך הראשי, אבל תמיד תוכל להחזיר אותן מכאן.": [
+  "{0} Choose only the apps you use regularly. Unselected apps won't appear on the home screen, but you can always bring them back here.",
+  "{0} اختر فقط التطبيقات التي تستخدمها بانتظام. التطبيقات غير المختارة لن تظهر في الشاشة الرئيسية، ويمكنك دائمًا إعادتها من هنا."
+ ],
+ "נמצאו {0} טבלאות עם הבדלים בין הענן לדוקר": [
+  "Found {0} tables with differences between cloud and Docker",
+  "تم العثور على {0} جداول بها اختلافات بين السحابة وDocker"
+ ],
+ "מסנכרן...": [
+  "Syncing...",
+  "جارٍ المزامنة..."
+ ],
+ "רשומות": [
+  "Records",
+  "السجلات"
+ ],
+ "עמודות": [
+  "Columns",
+  "الأعمدة"
+ ],
+ "תור סנכרון": [
+  "Sync queue",
+  "قائمة المزامنة"
+ ],
+ "טוען {0} מהדוקר...": [
+  "Loading {0} from Docker...",
+  "جارٍ تحميل {0} من Docker..."
+ ],
+ "(עודכן: {0})": [
+  "(updated: {0})",
+  "(تم التحديث: {0})"
+ ],
+ "ניקוי רדיקלי (Docker)": [
+  "Radical cleanup (Docker)",
+  "تنظيف جذري (Docker)"
+ ],
+ "משתמשים": [
+  "Users",
+  "المستخدمون"
+ ],
+ "שם העסק": [
+  "Business name",
+  "اسم المنشأة"
+ ],
+ "הגדרות כלליות": [
+  "General settings",
+  "الإعدادات العامة"
+ ],
+ "הגדרות התחברות": [
+  "Login settings",
+  "إعدادات تسجيل الدخول"
+ ],
+ "אינטגרציות": [
+  "Integrations",
+  "التكاملات"
+ ],
+ "מועדון לקוחות": [
+  "Customer club",
+  "نادي الزبائن"
+ ],
+ "לקוח נאמנות": [
+  "Loyalty customer",
+  "زبون ولاء"
+ ],
+ "העלאת התמונה נכשלה": [
+  "Image upload failed",
+  "فشل رفع الصورة"
+ ],
+ "תגובת שרת לא תקינה": [
+  "Invalid server response",
+  "استجابة غير صالحة من الخادم"
+ ],
+ "שגיאה בהעלאת הקובץ": [
+  "Error uploading the file",
+  "خطأ في رفع الملف"
+ ],
+ "☕ כרטיסיית ניקובים (עגלת קפה, מאפייה)": [
+  "☕ Punch card (coffee cart, bakery)",
+  "☕ بطاقة تثقيب (عربة قهوة، مخبز)"
+ ],
+ "אין טלפון": [
+  "No phone",
+  "لا يوجد هاتف"
+ ],
+ "כוסות": [
+  "Cups",
+  "أكواب"
+ ],
+ "פרופיל עסק": [
+  "Business profile",
+  "ملف المنشأة"
+ ],
+ "פריטי תפריט": [
+  "Menu items",
+  "أصناف القائمة"
+ ],
+ "ערכי תוספות": [
+  "Modifier values",
+  "قيم الإضافات"
+ ],
+ "קישורי תוספות": [
+  "Modifier links",
+  "روابط الإضافات"
+ ],
+ "פריטי מלאי": [
+  "Inventory items",
+  "أصناف المخزون"
+ ],
+ "מלאי מוכנים": [
+  "Prepared stock",
+  "مخزون جاهز"
+ ],
+ "משימות מחזוריות": [
+  "Recurring tasks",
+  "مهام متكررة"
+ ],
+ "משימות": [
+  "Tasks",
+  "المهام"
+ ],
+ "ביצועי משימות": [
+  "Task completions",
+  "تنفيذ المهام"
+ ],
+ "כרטיסי מועדון": [
+  "Club cards",
+  "بطاقات النادي"
+ ],
+ "עסקאות מועדון": [
+  "Club transactions",
+  "معاملات النادي"
+ ],
+ "פריטי הזמנה": [
+  "Order items",
+  "أصناف الطلب"
+ ],
+ "ניהול שינויים מקומיים שממתינים לענן": [
+  "Manage local changes waiting for the cloud",
+  "إدارة التغييرات المحلية بانتظار السحابة"
+ ],
+ "סנכרן הכל": [
+  "Sync all",
+  "مزامنة الكل"
+ ],
+ "ממתינים לסנכרון (": [
+  "Waiting to sync (",
+  "بانتظار المزامنة ("
+ ],
+ "אין ממתינים": [
+  "Nothing pending",
+  "لا يوجد ما ينتظر"
+ ],
+ "סונכרנו לאחרונה (": [
+  "Recently synced (",
+  "تمت مزامنته مؤخرًا ("
+ ],
+ "אין היסטוריה קרובה": [
+  "No recent history",
+  "لا يوجد سجل حديث"
+ ],
+ "פתרון חוסר התאמות": [
+  "Resolve mismatches",
+  "حل التعارضات"
+ ],
+ "טבלאות עם הבדלים בין הענן לדוקר": [
+  "Tables with differences between cloud and Docker",
+  "جداول بها اختلافات بين السحابة وDocker"
+ ],
+ "בחירה מהירה:": [
+  "Quick pick:",
+  "اختيار سريع:"
+ ],
+ "בחר ענן לכולם": [
+  "Pick cloud for all",
+  "اختيار السحابة للجميع"
+ ],
+ "בחר דוקר לכולם": [
+  "Pick Docker for all",
+  "اختيار Docker للجميع"
+ ],
+ "טבלה": [
+  "Table",
+  "الجدول"
+ ],
+ "ענן (Cloud)": [
+  "Cloud",
+  "السحابة (Cloud)"
+ ],
+ "דוקר (Docker)": [
+  "Docker",
+  "Docker"
+ ],
+ "בחירה": [
+  "Choice",
+  "الاختيار"
+ ],
+ "ענן": [
+  "Cloud",
+  "السحابة"
+ ],
+ "דוקר": [
+  "Docker",
+  "Docker"
+ ],
+ "הנתונים שתבחר יהפכו למקור האמת ויסונכרנו לכל השכבות": [
+  "The data you pick becomes the source of truth and is synced to all layers",
+  "البيانات التي تختارها ستصبح المصدر المعتمد وستُزامَن مع جميع الطبقات"
+ ],
+ "החל שינויים": [
+  "Apply changes",
+  "تطبيق التغييرات"
+ ],
+ "העתק לוג": [
+  "Copy log",
+  "نسخ السجل"
+ ],
+ "✅ הועתקו {0} רשומות ללוח!": [
+  "✅ Copied {0} records to the clipboard!",
+  "✅ تم نسخ {0} سجلات إلى الحافظة!"
+ ],
+ "✅ הועתקו {0} רשומות ללוח! (Fallback)": [
+  "✅ Copied {0} records to the clipboard! (Fallback)",
+  "✅ تم نسخ {0} سجلات إلى الحافظة! (Fallback)"
+ ],
+ "נכשלה טעינת הנתונים המשולבת. וודא שחיבור ה-מקומי (Docker) פעיל.": [
+  "Loading the combined data failed. Make sure the local (Docker) connection is running.",
+  "فشل تحميل البيانات المدمجة. تأكد من أن الاتصال المحلي (Docker) يعمل."
+ ],
+ "⚠️ האם אתה בטוח שברצונך למחוק את כל הנתונים בטבלת [{0}] מה-Docker המקומי? פעולה זו אינה הפיכה.": [
+  "⚠️ Are you sure you want to delete all data in table [{0}] from the local Docker? This action cannot be undone.",
+  "⚠️ هل أنت متأكد أنك تريد حذف كل البيانات في الجدول [{0}] من Docker المحلي؟ لا يمكن التراجع عن هذا الإجراء."
+ ],
+ "✅ הטבלה {0} נוקתה לחלוטין!": [
+  "✅ Table {0} fully cleared!",
+  "✅ تم تنظيف الجدول {0} بالكامل!"
+ ],
+ "❌ ניקוי נכשל: {0}": [
+  "❌ Cleanup failed: {0}",
+  "❌ فشل التنظيف: {0}"
+ ],
+ "מסנכרן ענן לדוקר (רקע)...": [
+  "Syncing cloud to Docker (background)...",
+  "مزامنة السحابة مع Docker (في الخلفية)..."
+ ],
+ "מנקה נתונים ישנים מהדפדפן...": [
+  "Clearing old data from the browser...",
+  "تنظيف البيانات القديمة من المتصفح..."
+ ],
+ "   Using Last-Write-Wins: הרשומה החדשה יותר תמיד מנצחת": [
+  "   Using Last-Write-Wins: the newer record always wins",
+  "   Using Last-Write-Wins: السجل الأحدث يفوز دائمًا"
+ ],
+ "בודק עקביות נתונים...": [
+  "Checking data consistency...",
+  "التحقق من اتساق البيانات..."
+ ],
+ "      ⚠️ טבלה ללא updated_at - משתמש ב-Cloud כברירת מחדל": [
+  "      ⚠️ Table without updated_at - using Cloud by default",
+  "      ⚠️ جدول بدون updated_at - يُستخدم Cloud افتراضيًا"
+ ],
+ "      → בוחר: {0} ({1})": [
+  "      → Picking: {0} ({1})",
+  "      → الاختيار: {0} ({1})"
+ ],
+ "      ⚠️ סונכרנו 0 רשומות מ-{0} (יתכן שאין נתונים תואמים ל-ID)": [
+  "      ⚠️ Synced 0 records from {0} (maybe no data matches the ID)",
+  "      ⚠️ تمت مزامنة 0 سجلات من {0} (ربما لا توجد بيانات مطابقة للـID)"
+ ],
+ "      ✓ סונכרנו {0} רשומות מ-{1}": [
+  "      ✓ Synced {0} records from {1}",
+  "      ✓ تمت مزامنة {0} سجلات من {1}"
+ ],
+ "      ✗ נכשל: {0}": [
+  "      ✗ Failed: {0}",
+  "      ✗ فشل: {0}"
+ ],
+ "  ⚠️ {0}: שגיאה - {1}": [
+  "  ⚠️ {0}: error - {1}",
+  "  ⚠️ {0}: خطأ - {1}"
+ ],
+ "✅ תוקנו {0} הבדלים (Last-Write-Wins)": [
+  "✅ Fixed {0} differences (Last-Write-Wins)",
+  "✅ تم إصلاح {0} اختلافات (Last-Write-Wins)"
+ ],
+ "📋 {0} טבלאות תקינות - לא נדרש תיקון": [
+  "📋 {0} tables are fine - no fix needed",
+  "📋 {0} جداول سليمة - لا حاجة للإصلاح"
+ ],
+ "✅ הסנכרון הושלם - אין נתונים להשוואה": [
+  "✅ Sync complete - no data to compare",
+  "✅ اكتملت المزامنة - لا توجد بيانات للمقارنة"
+ ],
+ "✅ הסנכרון הושלם בהצלחה!": [
+  "✅ Sync completed successfully!",
+  "✅ اكتملت المزامنة بنجاح!"
+ ],
+ "✅ סנכרון הושלם בהצלחה!": [
+  "✅ Sync completed successfully!",
+  "✅ اكتملت المزامنة بنجاح!"
+ ],
+ "סנכרון נכשל: {0}": [
+  "Sync failed: {0}",
+  "فشلت المزامنة: {0}"
+ ],
+ "❌ שגיאה: לא נבחר עסק לסנכרון": [
+  "❌ Error: no business selected to sync",
+  "❌ خطأ: لم يتم اختيار منشأة للمزامنة"
+ ],
+ "האם אתה בטוח שברצונך לנקות נתונים מהדפדפן? \n\n1. הזמנות ישנות מ-3 ימים יימחקו.\n2. טבלאות קישור (menuitemoptions/optionvalues) ינוקו לגמרי כדי להכריח סנכרון מחדש.\n\nהמידע יישאר בטוח בענן וב-Docker.": [
+  "Are you sure you want to clear data from the browser? \n\n1. Orders older than 3 days will be deleted.\n2. Link tables (menuitemoptions/optionvalues) will be fully cleared to force a re-sync.\n\nThe data stays safe in the cloud and in Docker.",
+  "هل أنت متأكد أنك تريد مسح البيانات من المتصفح؟ \n\n1. سيتم حذف الطلبات الأقدم من 3 أيام.\n2. سيتم مسح جداول الربط (menuitemoptions/optionvalues) بالكامل لفرض مزامنة جديدة.\n\nستبقى البيانات آمنة في السحابة وفي Docker."
+ ],
+ "לא היו הזמנות ישנות.": [
+  "There were no old orders.",
+  "لم تكن هناك طلبات قديمة."
+ ],
+ "{0} הזמנות הוסרו.": [
+  "{0} orders removed.",
+  "تمت إزالة {0} طلبات."
+ ],
+ "✅ בוצע ניקוי Dexie!\n\n- {0}\n- כל טבלאות התוספות והמלאי נוקו.\n\nכעת לחץ על 'סנכרון אנכי מלא' כדי למשוך נתונים נקיים מה-Docker.": [
+  "✅ Dexie cleanup done!\n\n- {0}\n- All modifier and inventory tables were cleared.\n\nNow press 'Full vertical sync' to pull clean data from Docker.",
+  "✅ تم تنظيف Dexie!\n\n- {0}\n- تم مسح جميع جداول الإضافات والمخزون.\n\nاضغط الآن على 'مزامنة عمودية كاملة' لسحب بيانات نظيفة من Docker."
+ ],
+ "ניקוי נכשל: {0}": [
+  "Cleanup failed: {0}",
+  "فشل التنظيف: {0}"
+ ],
+ "השוואת בסיסי נתונים": [
+  "Database comparison",
+  "مقارنة قواعد البيانات"
+ ],
+ "מנקה נתונים ישנים מהדפדפן בלבד": [
+  "Clears old data from the browser only",
+  "يمسح البيانات القديمة من المتصفح فقط"
+ ],
+ "ניקוי Dexie": [
+  "Dexie cleanup",
+  "تنظيف Dexie"
+ ],
+ "⚠️ סנכרון גרעיני!\n\nפעולה זו תמחק את כל הנתונים בדפדפן\nותטען אותם **ישירות מהדוקר** (לא מהענן).\n\nזה יבטיח זהות מושלמת ל-Docker.\n\nהאם להמשיך?": [
+  "⚠️ Nuclear sync!\n\nThis will delete all data in the browser\nand load it **directly from Docker** (not from the cloud).\n\nThis guarantees a perfect match with Docker.\n\nContinue?",
+  "⚠️ مزامنة نووية!\n\nسيؤدي هذا إلى حذف كل البيانات في المتصفح\nوتحميلها **مباشرة من Docker** (وليس من السحابة).\n\nهذا يضمن تطابقًا تامًا مع Docker.\n\nهل تريد المتابعة؟"
+ ],
+ "מוחק נתונים ישנים...": [
+  "Deleting old data...",
+  "جارٍ حذف البيانات القديمة..."
+ ],
+ "{0} ({1} ימים)": [
+  "{0} ({1} days)",
+  "{0} ({1} أيام)"
+ ],
+ "✅ סנכרון מהדוקר הושלם!": [
+  "✅ Sync from Docker complete!",
+  "✅ اكتملت المزامنة من Docker!"
+ ],
+ "סנכרון מדוקר (Nuclear)": [
+  "Sync from Docker (Nuclear)",
+  "مزامنة من Docker (Nuclear)"
+ ],
+ "בחר עסק...": [
+  "Choose business...",
+  "اختر منشأة..."
+ ],
+ "חיפוש טבלה...": [
+  "Search table...",
+  "البحث عن جدول..."
+ ],
+ "מסנכרן את כל השכבות...": [
+  "Syncing all layers...",
+  "جارٍ مزامنة جميع الطبقات..."
+ ],
+ "סנכרון אנכי מלא": [
+  "Full vertical sync",
+  "مزامنة عمودية كاملة"
+ ],
+ "פתור קונפליקטים (": [
+  "Resolve conflicts (",
+  "حل التعارضات ("
+ ],
+ "בסיס נתונים מרכזי": [
+  "Central database",
+  "قاعدة البيانات المركزية"
+ ],
+ "תקין": [
+  "OK",
+  "سليم"
+ ],
+ "זכרון מטמון מקומי": [
+  "Local cache",
+  "الذاكرة المؤقتة المحلية"
+ ],
+ "שם הטבלה": [
+  "Table name",
+  "اسم الجدول"
+ ],
+ "Cloud (ענן)": [
+  "Cloud",
+  "Cloud (السحابة)"
+ ],
+ "Docker (מקומי)": [
+  "Docker (local)",
+  "Docker (محلي)"
+ ],
+ "Dexie (דפדפן)": [
+  "Dexie (browser)",
+  "Dexie (المتصفح)"
+ ],
+ "סטטוס סנכרון": [
+  "Sync status",
+  "حالة المزامنة"
+ ],
+ "3 ימים": [
+  "3 days",
+  "3 أيام"
+ ],
+ "עדכן מהענן": [
+  "Update from cloud",
+  "تحديث من السحابة"
+ ],
+ "⚠️ האם לבצע סנכרון נקי לטבלת {0}? \n\nתהליך זה ימחק את הטבלה בדפדפן ויטען אותה מחדש מהדוקר.": [
+  "⚠️ Run a clean sync for table {0}? \n\nThis will delete the table in the browser and reload it from Docker.",
+  "⚠️ هل تريد إجراء مزامنة نظيفة للجدول {0}؟ \n\nسيتم حذف الجدول في المتصفح وإعادة تحميله من Docker."
+ ],
+ "מנקה {0}...": [
+  "Clearing {0}...",
+  "جارٍ تنظيف {0}..."
+ ],
+ "סנכרון נקי (Docker)": [
+  "Clean sync (Docker)",
+  "مزامنة نظيفة (Docker)"
+ ],
+ "הצג נתונים גולמיים": [
+  "Show raw data",
+  "عرض البيانات الخام"
+ ],
+ "סונכרן (3 ימים)": [
+  "Synced (3 days)",
+  "تمت المزامنة (3 أيام)"
+ ],
+ "מסונכרן": [
+  "Synced",
+  "متزامن"
+ ],
+ "ממתין לעדכון": [
+  "Waiting for update",
+  "بانتظار التحديث"
+ ],
+ "טוען נתונים מהשכבה...": [
+  "Loading data from the layer...",
+  "جارٍ تحميل البيانات من الطبقة..."
+ ],
+ "אין נתונים בשכבה הזו": [
+  "No data in this layer",
+  "لا توجد بيانات في هذه الطبقة"
+ ],
+ "מספר עמודות בטבלה:": [
+  "Number of columns in the table:",
+  "عدد الأعمدة في الجدول:"
+ ],
+ "מזהה עסק פעיל:": [
+  "Active business ID:",
+  "معرّف المنشأة النشطة:"
+ ],
+ "דשבורד עסקים": [
+  "Business dashboard",
+  "لوحة المنشآت"
+ ],
+ "ניהול והוספת צמתים": [
+  "Manage and add nodes",
+  "إدارة وإضافة العُقد"
+ ],
+ "משתמשי Cortex": [
+  "Cortex users",
+  "مستخدمو Cortex"
+ ],
+ "ניטור סוכנים וזהויות": [
+  "Agent and identity monitoring",
+  "مراقبة الوكلاء والهويات"
+ ],
+ "סייר כלי פיתוח": [
+  "Developer tools explorer",
+  "مستكشف أدوات التطوير"
+ ],
+ "DB, SMS ו-Logs": [
+  "DB, SMS & Logs",
+  "DB وSMS والسجلات"
+ ],
+ "ניהול מערכת Cortex |": [
+  "Cortex system management |",
+  "إدارة نظام Cortex |"
+ ],
+ "תשתית צמתים": [
+  "Node infrastructure",
+  "بنية العُقد"
+ ],
+ "ניטור משתמשים": [
+  "User monitoring",
+  "مراقبة المستخدمين"
+ ],
+ "צמתים פעילים וניהול עסקים (": [
+  "Active nodes and business management (",
+  "العُقد النشطة وإدارة المنشآت ("
+ ],
+ "העובד נשמר בהצלחה": [
+  "Employee saved successfully",
+  "تم حفظ الموظف بنجاح"
+ ],
+ "שגיאה בשמירת עובד: ": [
+  "Error saving employee: ",
+  "خطأ في حفظ الموظف: "
+ ],
+ "האם אתה בטוח שברצונך למחוק עובד זה?": [
+  "Are you sure you want to delete this employee?",
+  "هل أنت متأكد أنك تريد حذف هذا الموظف؟"
+ ],
+ "עריכת עובד": [
+  "Edit employee",
+  "تعديل موظف"
+ ],
+ "ישראל ישראלי": [
+  "John Smith",
+  "محمد أحمد"
+ ],
+ "נייד": [
+  "Mobile",
+  "الجوال"
+ ],
+ "סיסמה חזקה": [
+  "Strong password",
+  "كلمة مرور قوية"
+ ],
+ "השאר ריק ללא שינוי": [
+  "Leave empty to keep unchanged",
+  "اتركه فارغًا لعدم التغيير"
+ ],
+ "עובד (staff)": [
+  "Employee (staff)",
+  "موظف (staff)"
+ ],
+ "מנהל (Manager)": [
+  "Manager",
+  "مدير (Manager)"
+ ],
+ "בעלים (owner)": [
+  "Owner",
+  "مالك (owner)"
+ ],
+ "הרשאות ניהול מלאות": [
+  "Full admin permissions",
+  "صلاحيات إدارة كاملة"
+ ],
+ "רשימת עובדים": [
+  "Employee list",
+  "قائمة الموظفين"
+ ],
+ "אין עובדים רשומים": [
+  "No registered employees",
+  "لا يوجد موظفون مسجلون"
+ ],
+ "בודק גיבוי...": [
+  "Checking backup...",
+  "جارٍ فحص النسخة الاحتياطية..."
+ ],
+ "לא גובה מעולם": [
+  "Never backed up",
+  "لم يتم النسخ الاحتياطي أبدًا"
+ ],
+ "גובה היום": [
+  "Backed up today",
+  "تم النسخ الاحتياطي اليوم"
+ ],
+ "גובה אתמול": [
+  "Backed up yesterday",
+  "تم النسخ الاحتياطي أمس"
+ ],
+ "שגיאה בהתחברות לעסק: ": [
+  "Error connecting to the business: ",
+  "خطأ في الاتصال بالمنشأة: "
+ ],
+ "העסק נוצר בהצלחה!": [
+  "Business created successfully!",
+  "تم إنشاء المنشأة بنجاح!"
+ ],
+ "שגיאה ביצירת העסק: ": [
+  "Error creating the business: ",
+  "خطأ في إنشاء المنشأة: "
+ ],
+ "הגדרות נשמרו בהצלחה": [
+  "Settings saved successfully",
+  "تم حفظ الإعدادات بنجاح"
+ ],
+ "חזור לפורטל": [
+  "Back to portal",
+  "العودة إلى البوابة"
+ ],
+ "ניהול עסקים": [
+  "Business management",
+  "إدارة المنشآت"
+ ],
+ "סייר מסד נתונים": [
+  "Database explorer",
+  "مستكشف قاعدة البيانات"
+ ],
+ "עסקים פעילים": [
+  "Active businesses",
+  "المنشآت النشطة"
+ ],
+ "חיפוש עסק...": [
+  "Search business...",
+  "البحث عن منشأة..."
+ ],
+ "כל העסקים": [
+  "All businesses",
+  "كل المنشآت"
+ ],
+ "תוצאות": [
+  "results",
+  "نتائج"
+ ],
+ "לא נמצאו עסקים": [
+  "No businesses found",
+  "لم يتم العثور على منشآت"
+ ],
+ "נראה שאין כרגע עסקים רשומים במערכת. לחץ על כפתור הפלוס למטה כדי להוסיף את העסק הראשון.": [
+  "There seem to be no businesses registered yet. Tap the plus button below to add the first one.",
+  "يبدو أنه لا توجد منشآت مسجلة حاليًا. اضغط على زر الإضافة بالأسفل لإضافة المنشأة الأولى."
+ ],
+ "נסה לרענן שוב": [
+  "Try refreshing again",
+  "حاول التحديث مجددًا"
+ ],
+ "אונליין": [
+  "Online",
+  "متصل"
+ ],
+ "אופליין": [
+  "Offline",
+  "غير متصل"
+ ],
+ "הזמנות פעילות": [
+  "Active orders",
+  "الطلبات النشطة"
+ ],
+ "בשעה האחרונה": [
+  "In the last hour",
+  "في الساعة الأخيرة"
+ ],
+ "מכשירים מחוברים (": [
+  "Connected devices (",
+  "الأجهزة المتصلة ("
+ ],
+ "IP לא זמין": [
+  "IP unavailable",
+  "IP غير متاح"
+ ],
+ "🕐 מחובר מ-": [
+  "🕐 Connected since ",
+  "🕐 متصل منذ "
+ ],
+ "כניסה לניהול": [
+  "Open management",
+  "دخول الإدارة"
+ ],
+ "דיאגנוסטיקה וסימולציה": [
+  "Diagnostics & simulation",
+  "التشخيص والمحاكاة"
+ ],
+ "הורד גיבוי מקומי (חודשי)": [
+  "Download local backup (monthly)",
+  "تنزيل نسخة احتياطية محلية (شهرية)"
+ ],
+ "הוספת עסק חדש": [
+  "Add new business",
+  "إضافة منشأة جديدة"
+ ],
+ "לדוגמה: קפה סקיילין": [
+  "E.g.: Skyline Café",
+  "مثال: مقهى سكايلاين"
+ ],
+ "אימייל למנהל (אופציונלי)": [
+  "Manager email (optional)",
+  "بريد المدير (اختياري)"
+ ],
+ "* העסק יווצר עם מנהל ראשי (PIN 1234) באופן אוטומטי.": [
+  "* The business will be created with a main manager (PIN 1234) automatically.",
+  "* سيتم إنشاء المنشأة مع مدير رئيسي (PIN 1234) تلقائيًا."
+ ],
+ "צור עסק": [
+  "Create business",
+  "إنشاء منشأة"
+ ],
+ "ניהול משתמשים": [
+  "User management",
+  "إدارة المستخدمين"
+ ],
+ "שם העסק, מספר טלפון, וסטטוס פעילות": [
+  "Business name, phone number and activity status",
+  "اسم المنشأة، رقم الهاتف وحالة النشاط"
+ ],
+ "ניהול קוד גישה למנהל ופרטי כניסה": [
+  "Manage the manager access code and login details",
+  "إدارة رمز دخول المدير وبيانات تسجيل الدخول"
+ ],
+ "חיבור לסליקה (Meshulam) וחשבוניות": [
+  "Payment processing (Meshulam) and invoices",
+  "ربط الدفع (Meshulam) والفواتير"
+ ],
+ "צבירת נקודות, הטבות והגדרות מועדון": [
+  "Points, rewards and club settings",
+  "جمع النقاط والمزايا وإعدادات النادي"
+ ],
+ "ניהול צוות והרשאות (הוספה/עריכה)": [
+  "Team and permissions management (add/edit)",
+  "إدارة الطاقم والصلاحيات (إضافة/تعديل)"
+ ],
+ "אפשר הזמנות אונליין": [
+  "Allow online orders",
+  "السماح بالطلبات عبر الإنترنت"
+ ],
+ "הצג בתפריט הראשי": [
+  "Show in main menu",
+  "عرض في القائمة الرئيسية"
+ ],
+ "חשבונית ירוקה": [
+  "Green Invoice",
+  "Green Invoice (חשבונית ירוקה)"
+ ],
+ "משולם (Meshulam)": [
+  "Meshulam",
+  "Meshulam (משולם)"
+ ],
+ "הפעלת מועדון לקוחות": [
+  "Enable customer club",
+  "تفعيل نادي الزبائن"
+ ],
+ "אפשר צבירת נקודות ומימוש הטבות בעסק זה": [
+  "Allow earning points and redeeming rewards at this business",
+  "السماح بجمع النقاط واستبدال المزايا في هذه المنشأة"
+ ],
+ "יחס צבירה (נקודות ל-₪)": [
+  "Earn rate (points per ₪)",
+  "معدل الجمع (نقاط لكل ₪)"
+ ],
+ "נקודות מתנה בהצטרפות": [
+  "Sign-up bonus points",
+  "نقاط هدية عند الانضمام"
+ ],
+ "ניהול גישה למנהל": [
+  "Manager access",
+  "إدارة وصول المدير"
+ ],
+ "כאן ניתן לצפות ולערוך את קוד הגישה (PIN) של המנהל הראשי של העסק. שינוי הקוד ינתק את המנהל מכל המכשירים.": [
+  "Here you can view and edit the main manager's access code (PIN). Changing the code signs the manager out of all devices.",
+  "يمكنك هنا عرض وتعديل رمز الدخول (PIN) للمدير الرئيسي للمنشأة. تغيير الرمز سيُخرج المدير من جميع الأجهزة."
+ ],
+ "קוד גישה למנהל (PIN)": [
+  "Manager access code (PIN)",
+  "رمز دخول المدير (PIN)"
+ ],
+ "חסרים במלאי": [
+  "Out of stock",
+  "ناقص في المخزون"
+ ],
+ "ניהול עסק": [
+  "Business management",
+  "إدارة المنشأة"
+ ],
+ "צפייה בזמן אמת במסך המטבח": [
+  "Live view of the kitchen screen",
+  "عرض مباشر لشاشة المطبخ"
+ ],
+ "מתחבר למסך המטבח...": [
+  "Connecting to the kitchen screen...",
+  "جارٍ الاتصال بشاشة المطبخ..."
+ ],
+ "לא נמצא צילום מסך": [
+  "No screenshot found",
+  "لم يتم العثور على لقطة شاشة"
+ ],
+ "אנחנו בודקים אם יש צילום מסך עדכני בשרת. זה עשוי לקחת כמה שניות.": [
+  "We're checking for a recent screenshot on the server. This may take a few seconds.",
+  "نتحقق من وجود لقطة شاشة حديثة على الخادم. قد يستغرق ذلك بضع ثوانٍ."
+ ],
+ "יתכן שסקריפט הניטור בשרת כבוי או שיש בעיית תקשורת.": [
+  "The monitoring script on the server may be off, or there's a connection problem.",
+  "قد يكون سكربت المراقبة على الخادم متوقفًا أو هناك مشكلة اتصال."
+ ],
+ "נסה להתחבר שוב": [
+  "Try connecting again",
+  "حاول الاتصال مجددًا"
+ ],
+ "נתוני ניטור": [
+  "Monitoring data",
+  "بيانات المراقبة"
+ ],
+ "סטטוס חיבור": [
+  "Connection status",
+  "حالة الاتصال"
+ ],
+ "עדכון אחרון": [
+  "Last update",
+  "آخر تحديث"
+ ],
+ "כתובת IP יעד": [
+  "Target IP address",
+  "عنوان IP المستهدف"
+ ],
+ "רענון אוטומטי (30ש')": [
+  "Auto refresh (30s)",
+  "تحديث تلقائي (30 ث)"
+ ],
+ "דרוש צילום מסך עכשיו": [
+  "Request screenshot now",
+  "طلب لقطة شاشة الآن"
+ ],
+ "תקינות מערכת KDS-UI": [
+  "KDS-UI system health",
+  "سلامة نظام KDS-UI"
+ ],
+ "סנכרון Dexie/Supabase פועל כסדרו. לא זוהו חסימות (UI_HALT) ב-12 השעות האחרונות.": [
+  "Dexie/Supabase sync is running normally. No blocks (UI_HALT) detected in the last 12 hours.",
+  "مزامنة Dexie/Supabase تعمل بشكل طبيعي. لم يتم رصد أي توقف (UI_HALT) خلال الـ12 ساعة الأخيرة."
+ ],
+ "מפת מערכת (System Directory)": [
+  "System map (System Directory)",
+  "خريطة النظام (System Directory)"
+ ],
+ "קישוריות בין דפים, קבצים ומקורות מידע": [
+  "Links between pages, files and data sources",
+  "الروابط بين الصفحات والملفات ومصادر البيانات"
+ ],
+ "דף / מודול": [
+  "Page / module",
+  "صفحة / وحدة"
+ ],
+ "נתיב קובץ": [
+  "File path",
+  "مسار الملف"
+ ],
+ "דאטה (Tables/RPC)": [
+  "Data (Tables/RPC)",
+  "البيانات (Tables/RPC)"
+ ],
+ "לחץ על \"העתק הקשר\" כדי לספק לסוכן ה-AI את כל המידע הטכני הנדרש לעבודה בתוך 5 שניות": [
+  "Press \"Copy context\" to give the AI agent all the technical info it needs to work, within 5 seconds",
+  "اضغط \"نسخ السياق\" لتزويد وكيل الذكاء الاصطناعي بكل المعلومات التقنية اللازمة للعمل خلال 5 ثوانٍ"
+ ],
+ "לא ניתן לגשת למצלמה. אנא ודא שאישרת הרשאות מצלמה.": [
+  "Can't access the camera. Please make sure you allowed camera permissions.",
+  "تعذّر الوصول إلى الكاميرا. يرجى التأكد من منح أذونات الكاميرا."
+ ],
+ "קוד QR לא תקין או שאינו שייך למערכת Stampa": [
+  "Invalid QR code, or it doesn't belong to the Stampa system",
+  "رمز QR غير صالح أو لا ينتمي إلى نظام Stampa"
+ ],
+ "בית העסק לא נמצא במערכת 🔍": [
+  "The business wasn't found in the system 🔍",
+  "لم يتم العثور على المنشأة في النظام 🔍"
+ ],
+ "🎉 הצטרפת בהצלחה למועדון הלקוחות של {0}!": [
+  "🎉 You joined the {0} customer club!",
+  "🎉 انضممت بنجاح إلى نادي زبائن {0}!"
+ ],
+ "שגיאה בהצטרפות למועדון הלקוחות. אנא נסה שוב.": [
+  "Error joining the customer club. Please try again.",
+  "خطأ في الانضمام إلى نادي الزبائن. يرجى المحاولة مجددًا."
+ ],
+ "קוד ה-QR שסרקת אינו שייך לעסק הנבחר!": [
+  "The QR code you scanned doesn't belong to the selected business!",
+  "رمز QR الذي مسحته لا ينتمي إلى المنشأة المختارة!"
+ ],
+ "שגיאה בטעינת פרטי העסק.": [
+  "Error loading the business details.",
+  "خطأ في تحميل بيانات المنشأة."
+ ],
+ "עליך להיות בטווח של בית העסק על מנת לקבל ניקוב 📍 (מרחק מהקופה: {0} מטרים)": [
+  "You need to be near the business to get a stamp 📍 (distance from the register: {0} meters)",
+  "يجب أن تكون بالقرب من المنشأة للحصول على ختم 📍 (المسافة من الصندوق: {0} متر)"
+ ],
+ "שגיאה באימות מיקומך הגיאוגרפי. אנא ודא שהרשאות המיקום בנייד מופעלות ונסה שוב.": [
+  "Error verifying your location. Please make sure location permissions are enabled on your phone and try again.",
+  "خطأ في التحقق من موقعك الجغرافي. يرجى التأكد من تفعيل أذونات الموقع في الهاتف والمحاولة مجددًا."
+ ],
+ "הניקוב נוסף בהצלחה! ☕🎉": [
+  "Stamp added! ☕🎉",
+  "تمت إضافة الختم بنجاح! ☕🎉"
+ ],
+ "שגיאה בעדכון הניקובים בבסיס הנתונים": [
+  "Error updating the stamps in the database",
+  "خطأ في تحديث الأختام في قاعدة البيانات"
+ ],
+ "הביפר הדיגיטלי הופעל בהצלחה! 📟": [
+  "Digital pager activated! 📟",
+  "تم تفعيل جهاز النداء الرقمي بنجاح! 📟"
+ ],
+ "שגיאה בהפעלת הביפר": [
+  "Error activating the pager",
+  "خطأ في تفعيل جهاز النداء"
+ ],
+ "התראה נשלחה ללקוח!": [
+  "Customer notified!",
+  "تم إرسال تنبيه للزبون!"
+ ],
+ "התראה נשלחה ידנית (מצב גיבוי)": [
+  "Notification sent manually (fallback mode)",
+  "تم إرسال التنبيه يدويًا (وضع احتياطي)"
+ ],
+ "נא למלא את כל השדות": [
+  "Please fill in all fields",
+  "يرجى تعبئة جميع الحقول"
+ ],
+ "🎉 העסק נוצר והופעל בהצלחה! מועדון הלקוחות שלך מוכן.": [
+  "🎉 Business created and activated! Your customer club is ready.",
+  "🎉 تم إنشاء المنشأة وتفعيلها بنجاح! نادي زبائنك جاهز."
+ ],
+ "רישום העסק נכשל": [
+  "Business registration failed",
+  "فشل تسجيل المنشأة"
+ ],
+ "הגדרות כרטיס המועדון עודכנו בהצלחה!": [
+  "Club card settings updated!",
+  "تم تحديث إعدادات بطاقة النادي بنجاح!"
+ ],
+ "שגיאה בעדכון הגדרות כרטיס המועדון": [
+  "Error updating club card settings",
+  "خطأ في تحديث إعدادات بطاقة النادي"
+ ],
+ "המבצע נוסף בהצלחה!": [
+  "Promotion added!",
+  "تمت إضافة العرض بنجاح!"
+ ],
+ "שגיאה בהוספת המבצע": [
+  "Error adding the promotion",
+  "خطأ في إضافة العرض"
+ ],
+ "האם אתה בטוח שברצונך למחוק מבצע זה?": [
+  "Are you sure you want to delete this promotion?",
+  "هل أنت متأكد أنك تريد حذف هذا العرض؟"
+ ],
+ "[מצב פיתוח] שידור הפוש נרשם בהצלחה בשרת ל-{0} לקוחות!": [
+  "[Dev mode] Push broadcast registered on the server for {0} customers!",
+  "[وضع التطوير] تم تسجيل بث الإشعار في الخادم لـ{0} زبائن!"
+ ],
+ "שידור הפוש נשלח בהצלחה ל-{0} לקוחות!": [
+  "Push broadcast sent to {0} customers!",
+  "تم إرسال الإشعار بنجاح إلى {0} زبائن!"
+ ],
+ "שגיאה בשליחת הפוש: {0}": [
+  "Error sending the push: {0}",
+  "خطأ في إرسال الإشعار: {0}"
+ ],
+ "שגיאה בחיבור לשרת לצורך שידור הפוש": [
+  "Error connecting to the server for the push broadcast",
+  "خطأ في الاتصال بالخادم لبث الإشعار"
+ ],
+ "אנא הזן מספר טלפון תקין": [
+  "Please enter a valid phone number",
+  "يرجى إدخال رقم هاتف صحيح"
+ ],
+ "[DEV MODE] קוד האימות: {0}": [
+  "[DEV MODE] Verification code: {0}",
+  "[DEV MODE] رمز التحقق: {0}"
+ ],
+ "שגיאה בשליחת קוד אימות": [
+  "Error sending the verification code",
+  "خطأ في إرسال رمز التحقق"
+ ],
+ "לא ניתן להתחבר לשרת ה-API בכתובת {0}. אנא ודא שהמכשיר מחובר לאותה רשת Wi-Fi של השרת.": [
+  "Can't connect to the API server at {0}. Make sure the device is on the same Wi-Fi network as the server.",
+  "تعذّر الاتصال بخادم API على العنوان {0}. تأكد من أن الجهاز متصل بشبكة Wi-Fi نفسها التي يتصل بها الخادم."
+ ],
+ "אנא הזן קוד אימות בן 6 ספרות": [
+  "Please enter a 6-digit verification code",
+  "يرجى إدخال رمز تحقق من 6 أرقام"
+ ],
+ "קוד אימות שגוי": [
+  "Wrong verification code",
+  "رمز التحقق غير صحيح"
+ ],
+ "שגיאה במהלך אימות הקוד": [
+  "Error while verifying the code",
+  "خطأ أثناء التحقق من الرمز"
+ ],
+ "עב": [
+  "HE",
+  "عب"
+ ],
+ " הזן את הקוד שקיבלת": [
+  " Enter the code you received",
+  " أدخل الرمز الذي استلمته"
+ ],
+ "מצב לקוח": [
+  "Customer mode",
+  "وضع الزبون"
+ ],
+ "עיצוב והגדרות": [
+  "Design & settings",
+  "التصميم والإعدادات"
+ ],
+ "ביפרים": [
+  "Pagers",
+  "أجهزة النداء"
+ ],
+ "הזמנות בהכנה": [
+  "Orders in progress",
+  "طلبات قيد التحضير"
+ ],
+ "אין כרגע הזמנות בהכנה": [
+  "No orders in progress right now",
+  "لا توجد طلبات قيد التحضير حاليًا"
+ ],
+ "התחיל לפני {0} דק'": [
+  "Started {0} min ago",
+  "بدأ قبل {0} دقيقة"
+ ],
+ "קרא ללקוח!": [
+  "Call the customer!",
+  "نادِ الزبون!"
+ ],
+ "מוכן לאיסוף": [
+  "Ready for pickup",
+  "جاهز للاستلام"
+ ],
+ "אין כרגע הזמנות שממתינות לאיסוף": [
+  "No orders waiting for pickup right now",
+  "لا توجد طلبات بانتظار الاستلام حاليًا"
+ ],
+ "קרא שוב": [
+  "Call again",
+  "النداء مجددًا"
+ ],
+ "ההזמנה נמסרה בהצלחה!": [
+  "Order handed over!",
+  "تم تسليم الطلب بنجاح!"
+ ],
+ "צבע מותג (Hex)": [
+  "Brand color (Hex)",
+  "لون العلامة التجارية (Hex)"
+ ],
+ "הסר ❌": [
+  "Remove ❌",
+  "إزالة ❌"
+ ],
+ "שפת המקור של התכנים": [
+  "Content source language",
+  "لغة المحتوى الأصلية"
+ ],
+ "עברית (Hebrew)": [
+  "Hebrew",
+  "العبرية (Hebrew)"
+ ],
+ "📟 הגדרות ביפר דיגיטלי (Virtual Pager)": [
+  "📟 Digital pager settings (Virtual Pager)",
+  "📟 إعدادات جهاز النداء الرقمي (Virtual Pager)"
+ ],
+ "הפעל מערכת ביפרים דיגיטליים לעסק זה": [
+  "Enable digital pagers for this business",
+  "تفعيل أجهزة النداء الرقمية لهذه المنشأة"
+ ],
+ "לשונית ברירת מחדל למנהל:": [
+  "Default tab for the manager:",
+  "التبويب الافتراضي للمدير:"
+ ],
+ "📟 ביפר דיגיטלי (Pagers)": [
+  "📟 Digital pager (Pagers)",
+  "📟 جهاز نداء رقمي (Pagers)"
+ ],
+ "🎨 כרטיס מועדון (Stamps)": [
+  "🎨 Club card (Stamps)",
+  "🎨 بطاقة النادي (Stamps)"
+ ],
+ "גיבוי התראות ב-SMS (SMS Fallback)": [
+  "SMS notification fallback",
+  "تنبيهات احتياطية عبر SMS (SMS Fallback)"
+ ],
+ "עיכוב שליחת SMS (שניות):": [
+  "SMS send delay (seconds):",
+  "تأخير إرسال SMS (ثوانٍ):"
+ ],
+ "תמונת המבצע": [
+  "Promotion image",
+  "صورة العرض"
+ ],
+ "הסר": [
+  "Remove",
+  "إزالة"
+ ],
+ "בחר תמונת מבצע 📸": [
+  "Choose a promotion image 📸",
+  "اختر صورة للعرض 📸"
+ ],
+ "צפה בתמונה": [
+  "View image",
+  "عرض الصورة"
+ ],
+ "כיבוי": [
+  "Off",
+  "إيقاف"
+ ],
+ "הפעלה": [
+  "On",
+  "تشغيل"
+ ],
+ "משדר פוש...": [
+  "Broadcasting push...",
+  "جارٍ بث الإشعار..."
+ ],
+ "שלח פוש ללקוחות": [
+  "Send push to customers",
+  "إرسال إشعار للزبائن"
+ ],
+ "בחר סניף 📍": [
+  "Choose a branch 📍",
+  "اختر فرعًا 📍"
+ ],
+ "שלום, {0}": [
+  "Hello, {0}",
+  "مرحبًا، {0}"
+ ],
+ "ניהול": [
+  "Manage",
+  "إدارة"
+ ],
+ "✨ תורגם אוטומטית": [
+  "✨ Auto-translated",
+  "✨ مترجم تلقائيًا"
+ ],
+ "מבצעים": [
+  "Promotions",
+  "العروض"
+ ],
+ "כרטיסייה": [
+  "Punch card",
+  "البطاقة"
+ ],
+ "מבצעים ({0})": [
+  "Promotions ({0})",
+  "العروض ({0})"
+ ],
+ "הזמנה #{0} בהכנה...": [
+  "Order #{0} in progress...",
+  "الطلب #{0} قيد التحضير..."
+ ],
+ "נשלח לך התראה ברגע שההזמנה תהיה מוכנה!": [
+  "We'll notify you as soon as the order is ready!",
+  "سنرسل لك تنبيهًا فور جاهزية الطلب!"
+ ],
+ "התראות דפדפן פעילות בהצלחה!": [
+  "Browser notifications enabled!",
+  "تم تفعيل إشعارات المتصفح بنجاح!"
+ ],
+ "התראות דפדפן פעילות": [
+  "Browser notifications on",
+  "إشعارات المتصفح مفعّلة"
+ ],
+ "שלח לי התראה כשהקפה מוכן": [
+  "Notify me when my coffee is ready",
+  "نبّهني عندما تجهز القهوة"
+ ],
+ "הביפר בוטל.": [
+  "Pager cancelled.",
+  "تم إلغاء جهاز النداء."
+ ],
+ "ביטול ביפר": [
+  "Cancel pager",
+  "إلغاء جهاز النداء"
+ ],
+ "ביפר דיגיטלי - לא צריך לעמוד בתור!": [
+  "Digital pager - no need to wait in line!",
+  "جهاز نداء رقمي - لا حاجة للانتظار في الطابور!"
+ ],
+ "הפעל ביפר דיגיטלי להזמנה הנוכחית שלך. נשלח לך התראה ישר לטלפון ברגע שההזמנה מוכנה.": [
+  "Activate a digital pager for your current order. We'll notify your phone as soon as the order is ready.",
+  "فعّل جهاز نداء رقميًا لطلبك الحالي. سنرسل تنبيهًا مباشرة إلى هاتفك فور جاهزية الطلب."
+ ],
+ "שם הלקוח (אופציונלי):": [
+  "Customer name (optional):",
+  "اسم الزبون (اختياري):"
+ ],
+ "למשל: רן": [
+  "E.g.: Dan",
+  "مثال: سامي"
+ ],
+ "מספר טלפון להתראת SMS (חובה):": [
+  "Phone number for SMS alert (required):",
+  "رقم الهاتف لتنبيه SMS (إلزامي):"
+ ],
+ "📟 הפעל ביפר דיגיטלי": [
+  "📟 Activate digital pager",
+  "📟 تفعيل جهاز النداء الرقمي"
+ ],
+ "כרטיסיית קפה": [
+  "Coffee punch card",
+  "بطاقة القهوة"
+ ],
+ "אין כרטיסיית חותמות לעסק זה": [
+  "This business has no stamp card",
+  "لا توجد بطاقة أختام لهذه المنشأة"
+ ],
+ "אין עדיין מבצעים חמים...": [
+  "No hot deals yet...",
+  "لا توجد عروض مميزة بعد..."
+ ],
+ "העסק עדיין לא פרסם מבצעים חדשים. שווה להתעדכן בקרוב!": [
+  "The business hasn't posted new promotions yet. Check back soon!",
+  "لم تنشر المنشأة عروضًا جديدة بعد. تابعنا قريبًا!"
+ ],
+ "✨ תורגם": [
+  "✨ Translated",
+  "✨ مترجم"
+ ],
+ "בתוקף עד:": [
+  "Valid until:",
+  "صالح حتى:"
+ ],
+ "קבלת התראות שיווקיות ומבצעים לעסק זה": [
+  "Receive marketing notifications and promotions from this business",
+  "استلام إشعارات تسويقية وعروض من هذه المنشأة"
+ ],
+ "➕ הוספת עסק חדש למערכת": [
+  "➕ Add a new business to the system",
+  "➕ إضافة منشأة جديدة إلى النظام"
+ ],
+ "בעל עסק? מלא את הפרטים הבאים כדי להקים מועדון לקוחות עבור העסק שלך": [
+  "Business owner? Fill in the details below to set up a customer club for your business",
+  "صاحب منشأة؟ املأ التفاصيل التالية لإنشاء نادي زبائن لمنشأتك"
+ ],
+ "שם העסק *": [
+  "Business name *",
+  "اسم المنشأة *"
+ ],
+ "למשל: קפה פינת החמד": [
+  "E.g.: The Corner Café",
+  "مثال: مقهى الزاوية"
+ ],
+ "שם הבעלים *": [
+  "Owner name *",
+  "اسم المالك *"
+ ],
+ "שמך המלא": [
+  "Your full name",
+  "اسمك الكامل"
+ ],
+ "טלפון בעלים (מאומת כעת)": [
+  "Owner phone (verified now)",
+  "هاتف المالك (تم التحقق الآن)"
+ ],
+ "קישור למיקום / כתובת בגוגל מאפס *": [
+  "Google Maps link / address *",
+  "رابط الموقع / العنوان في خرائط Google *"
+ ],
+ "סוג כרטיס המועדון": [
+  "Club card type",
+  "نوع بطاقة النادي"
+ ],
+ "🎁 כרטיסיית הטבות (הנחות ונקודות)": [
+  "🎁 Rewards card (discounts and points)",
+  "🎁 بطاقة مزايا (خصومات ونقاط)"
+ ],
+ "מקים עסק מועדון...": [
+  "Setting up the club business...",
+  "جارٍ إنشاء منشأة النادي..."
+ ],
+ "צור והפעל עסק חדש! 🚀": [
+  "Create and launch a new business! 🚀",
+  "أنشئ وفعّل منشأة جديدة! 🚀"
+ ],
+ "הצטרפות למועדון: {0}": [
+  "Join the club: {0}",
+  "الانضمام إلى النادي: {0}"
+ ],
+ "הצטרף למועדון הלקוחות כעת וקבל 2 חותמות בונוס במתנה ישירות לכרטיסייה החדשה שלך! ☕✨": [
+  "Join the customer club now and get 2 bonus stamps straight on your new card! ☕✨",
+  "انضم إلى نادي الزبائن الآن واحصل على ختمين إضافيين هدية مباشرة على بطاقتك الجديدة! ☕✨"
+ ],
+ "🎉 ברוכים הבאים! הצטרפת וקיבלת 2 חותמות בונוס!": [
+  "🎉 Welcome! You joined and got 2 bonus stamps!",
+  "🎉 أهلًا بك! انضممت وحصلت على ختمين إضافيين!"
+ ],
+ "שגיאה בתהליך ההצטרפות": [
+  "Error during sign-up",
+  "خطأ في عملية الانضمام"
+ ],
+ "כן, אני רוצה להצטרף! 🎉": [
+  "Yes, I want to join! 🎉",
+  "نعم، أريد الانضمام! 🎉"
+ ],
+ "הגעת לפרס ב-<truncated 3 bytes>{0}!": [
+  "Reward at {0}!",
+  "وصلت إلى المكافأة في {0}!"
+ ],
+ "האם תרצה לממש את כוס המשקה החינמית שלך כעת מול הקופאי, או לצבור חותמת רגילה לכרטיסייה הבאה?": [
+  "Would you like to redeem your free drink now with the cashier, or collect a regular stamp toward the next card?",
+  "هل تريد استبدال مشروبك المجاني الآن لدى الكاشير، أم جمع ختم عادي للبطاقة التالية؟"
+ ],
+ "כוס קפה/משקה במתנה": [
+  "Free coffee/drink",
+  "كوب قهوة/مشروب هدية"
+ ],
+ "שגיאה במימוש ההטבה": [
+  "Error redeeming the reward",
+  "خطأ في استبدال المكافأة"
+ ],
+ "🎁 לממש כוס חינם כעת!": [
+  "🎁 Redeem a free cup now!",
+  "🎁 استبدل كوبًا مجانيًا الآن!"
+ ],
+ "☕ לצבור חותמת רגילה": [
+  "☕ Collect a regular stamp",
+  "☕ اجمع ختمًا عاديًا"
+ ],
+ "אישור מימוש לקופאי": [
+  "Redemption confirmation for the cashier",
+  "تأكيد الاستبدال للكاشير"
+ ],
+ "קוד אימות לקוח:": [
+  "Customer verification code:",
+  "رمز التحقق للزبون:"
+ ],
+ "הראה מסך זה לקופאי לאישור. פג תוקף בעוד:": [
+  "Show this screen to the cashier for approval. Expires in:",
+  "أظهر هذه الشاشة للكاشير للموافقة. تنتهي الصلاحية خلال:"
+ ],
+ "סגור מסך אישור": [
+  "Close confirmation screen",
+  "إغلاق شاشة التأكيد"
+ ],
+ "ביטול סריקה": [
+  "Cancel scan",
+  "إلغاء المسح"
+ ],
+ "הקפה שלך מוכן!": [
+  "Your coffee is ready!",
+  "قهوتك جاهزة!"
+ ],
+ "ההזמנה שלך מוכנה וממתינה לך בדלפק האיסוף. בתיאבון!": [
+  "Your order is ready and waiting for you at the pickup counter. Enjoy!",
+  "طلبك جاهز وبانتظارك عند منضدة الاستلام. بالهناء والشفاء!"
+ ],
+ "בתיאבון! ☕": [
+  "Enjoy! ☕",
+  "بالهناء! ☕"
+ ],
+ "✓ אספתי את ההזמנה": [
+  "✓ I picked up my order",
+  "✓ استلمت الطلب"
+ ],
+ "האם אתה בטוח שברצונך לנקות את כל הנתונים המקומיים?": [
+  "Are you sure you want to clear all local data?",
+  "هل أنت متأكد أنك تريد مسح كل البيانات المحلية؟"
+ ],
+ "הקאש המקומי נוקה. מרענן...": [
+  "Local cache cleared. Refreshing...",
+  "تم مسح الذاكرة المؤقتة المحلية. جارٍ التحديث..."
+ ],
+ "מסנכרן נתונים מהשרת המקומי...": [
+  "Syncing data from the local server...",
+  "جارٍ مزامنة البيانات من الخادم المحلي..."
+ ],
+ "מבט משמרת": [
+  "Shift view",
+  "نظرة على الوردية"
+ ],
+ "שרת: {0}": [
+  "Server: {0}",
+  "الخادم: {0}"
+ ],
+ "זמן הכנה:": [
+  "Prep time:",
+  "وقت التحضير:"
+ ],
+ "8 דק׳": [
+  "8 min",
+  "8 د"
+ ],
+ "פדיון יומי": [
+  "Daily revenue",
+  "الإيرادات اليومية"
+ ],
+ "+12% מאתמול": [
+  "+12% vs. yesterday",
+  "+12% مقارنة بالأمس"
+ ],
+ "{0} פתוחות": [
+  "{0} open",
+  "{0} مفتوحة"
+ ],
+ "KDS עומס": [
+  "KDS load",
+  "ضغط KDS"
+ ],
+ "זמן המתנה משוער": [
+  "Estimated wait time",
+  "وقت الانتظار المتوقع"
+ ],
+ "3 חדשים היום": [
+  "3 new today",
+  "3 جدد اليوم"
+ ],
+ "קטגוריות חזקות (היום)": [
+  "Top categories (today)",
+  "الفئات الأقوى (اليوم)"
+ ],
+ "אין נתוני מכירות להצגה": [
+  "No sales data to show",
+  "لا توجد بيانات مبيعات للعرض"
+ ],
+ "פריט השעה": [
+  "Item of the hour",
+  "صنف الساعة"
+ ],
+ "הפוך גדול": [
+  "Large latte",
+  "لاتيه كبير"
+ ],
+ "24 יחידות נמכרו בשעה האחרונה": [
+  "24 units sold in the last hour",
+  "تم بيع 24 وحدة في الساعة الأخيرة"
+ ],
+ "פעילות רציפה": [
+  "Continuous activity",
+  "نشاط متواصل"
+ ],
+ "מצב מערכת": [
+  "System status",
+  "حالة النظام"
+ ],
+ "מסד נתונים": [
+  "Database",
+  "قاعدة البيانات"
+ ],
+ "מדפסת מטבח": [
+  "Kitchen printer",
+  "طابعة المطبخ"
+ ],
+ "חיבור אינטרנט": [
+  "Internet connection",
+  "اتصال الإنترنت"
+ ],
+ "סנכרון ענן": [
+  "Cloud sync",
+  "مزامنة السحابة"
+ ],
+ "ניקוי קאש": [
+  "Clear cache",
+  "مسح الذاكرة المؤقتة"
+ ],
+ "סנכרון Mirror מתקדם": [
+  "Advanced Mirror sync",
+  "مزامنة Mirror متقدمة"
+ ],
+ "סנכרון מלא": [
+  "Full sync",
+  "مزامنة كاملة"
+ ],
+ "ניקוי כפילויות מלאי": [
+  "Clean up duplicate inventory",
+  "تنظيف تكرارات المخزون"
+ ],
+ "האם לבצע ניקוי כפילויות מלאי בבסיס הנתונים? (ישאר רק העותק הכי מעודכן של כל פריט)": [
+  "Clean up duplicate inventory in the database? (only the most recent copy of each item will be kept)",
+  "هل تريد تنظيف تكرارات المخزون في قاعدة البيانات؟ (ستبقى النسخة الأحدث فقط من كل صنف)"
+ ],
+ "שגיאה בניקוי: ": [
+  "Cleanup error: ",
+  "خطأ في التنظيف: "
+ ],
+ "יתרת SMS": [
+  "SMS balance",
+  "رصيد SMS"
+ ],
+ "מומלץ להטעין מתחת ל-50": [
+  "Top up recommended below 50",
+  "يُنصح بالشحن عند أقل من 50"
+ ],
+ "האם להתחיל סנכרון Mirror מהכתובת {0}? תהליך זה עלול לקחת כמה דקות.": [
+  "Start a Mirror sync from {0}? This may take a few minutes.",
+  "هل تريد بدء مزامنة Mirror من العنوان {0}؟ قد تستغرق العملية بضع دقائق."
+ ],
+ "סנכרון הושלם בהצלחה!": [
+  "Sync completed successfully!",
+  "اكتملت المزامنة بنجاح!"
+ ],
+ "סנכרון נכשל: ": [
+  "Sync failed: ",
+  "فشلت المزامنة: "
+ ],
+ "גילוי מקורות נתונים": [
+  "Data source discovery",
+  "اكتشاف مصادر البيانات"
+ ],
+ "בחר מכשיר ממנו תרצה למשוך גיבוי": [
+  "Choose a device to pull a backup from",
+  "اختر جهازًا لسحب نسخة احتياطية منه"
+ ],
+ "מחפש מכשירים ברשת...": [
+  "Searching for devices on the network...",
+  "جارٍ البحث عن أجهزة في الشبكة..."
+ ],
+ "לא נמצאו מכשירים פעילים": [
+  "No active devices found",
+  "لم يتم العثور على أجهزة نشطة"
+ ],
+ "וודא שהמכשירים האחרים מחוברים ל-Tailscale ושהתוכנה פועלת עליהם.": [
+  "Make sure the other devices are connected to Tailscale and the app is running on them.",
+  "تأكد من أن الأجهزة الأخرى متصلة بـTailscale وأن البرنامج يعمل عليها."
+ ],
+ "הזמנה אחרונה:": [
+  "Last order:",
+  "آخر طلب:"
+ ],
+ "משוך נתונים": [
+  "Pull data",
+  "سحب البيانات"
+ ],
+ "רענן רשימה": [
+  "Refresh list",
+  "تحديث القائمة"
+ ],
+ "טוסטים וכריכים": [
+  "Toasts & sandwiches",
+  "توست وساندويشات"
+ ],
+ "מאפים": [
+  "Pastries",
+  "معجنات"
+ ],
+ "שקית": [
+  "Bag",
+  "كيس"
+ ],
+ "מארז": [
+  "Pack",
+  "عبوة"
+ ],
+ "חבילה": [
+  "Package",
+  "رزمة"
+ ],
+ "קופסה": [
+  "Box",
+  "علبة"
+ ],
+ "בקבוק": [
+  "Bottle",
+  "زجاجة"
+ ],
+ "פחית": [
+  "Can",
+  "علبة معدنية"
+ ],
+ "קרטון": [
+  "Carton",
+  "كرتونة"
+ ],
+ "דלי": [
+  "Bucket",
+  "دلو"
+ ],
+ "צנצנת": [
+  "Jar",
+  "برطمان"
+ ],
+ "שרוול": [
+  "Sleeve",
+  "غلاف"
+ ],
+ "מגש": [
+  "Tray",
+  "صينية"
+ ],
+ "פאלט": [
+  "Pallet",
+  "منصة نقالة"
+ ],
+ "פירות": [
+  "Fruit",
+  "فواكه"
+ ],
+ "פירות קפואים": [
+  "Frozen fruit",
+  "فواكه مجمدة"
+ ],
+ "חלבים": [
+  "Dairy",
+  "ألبان"
+ ],
+ "תבלינים": [
+  "Spices",
+  "بهارات"
+ ],
+ "שימורים": [
+  "Canned goods",
+  "معلبات"
+ ],
+ "חד פעמי": [
+  "Disposables",
+  "أدوات استعمال لمرة واحدة"
+ ],
+ "ממרחים": [
+  "Spreads",
+  "أطعمة قابلة للدهن"
+ ],
+ "מרכיבי פיצה": [
+  "Pizza ingredients",
+  "مكونات البيتزا"
+ ],
+ "שוקולד": [
+  "Chocolate",
+  "شوكولاتة"
+ ],
+ "שונות": [
+  "Misc.",
+  "متفرقات"
+ ],
+ "אישור תשלום באשראי": [
+  "Card payment approval",
+  "تأكيد الدفع بالبطاقة"
+ ],
+ "תשלום במזומן": [
+  "Cash payment",
+  "الدفع نقدًا"
+ ],
+ "תשלום בשובר/גיפט קארד": [
+  "Voucher / gift card payment",
+  "الدفع بقسيمة / بطاقة هدية"
+ ],
+ "מסוף": [
+  "Terminal",
+  "جهاز الدفع"
+ ],
+ "סוג חלב": [
+  "Milk type",
+  "نوع الحليب"
+ ],
+ "סוג קפה": [
+  "Coffee type",
+  "نوع القهوة"
+ ],
+ "הגשה": [
+  "Serving",
+  "التقديم"
+ ],
+ "מותאם אישית": [
+  "Custom",
+  "مخصص"
+ ],
+ "רגיל חלב": [
+  "Regular milk",
+  "حليب عادي"
+ ],
+ "בולגרית": [
+  "Bulgarian cheese",
+  "جبنة بلغارية"
+ ],
+ "קוטג": [
+  "Cottage cheese",
+  "جبنة قريش"
+ ],
+ "לבנה": [
+  "Labneh",
+  "لبنة"
+ ],
+ "פטה": [
+  "Feta",
+  "فيتا"
+ ],
+ "גבינה": [
+  "Cheese",
+  "جبنة"
+ ],
+ "מוצרלה": [
+  "Mozzarella",
+  "موزاريلا"
+ ],
+ "פרמזן": [
+  "Parmesan",
+  "بارميزان"
+ ],
+ "צהובה": [
+  "Yellow cheese",
+  "جبنة صفراء"
+ ],
+ "גאודה": [
+  "Gouda",
+  "غودا"
+ ],
+ "עיזים": [
+  "Goat cheese",
+  "جبنة الماعز"
+ ],
+ "שמנת": [
+  "Cream",
+  "قشطة"
+ ],
+ "שיבולת שועל": [
+  "Oat",
+  "شوفان"
+ ],
+ "קוקוס": [
+  "Coconut",
+  "جوز الهند"
+ ],
+ "אגוז לוז": [
+  "Hazelnut",
+  "بندق"
+ ],
+ "פקאן": [
+  "Pecan",
+  "بيكان"
+ ],
+ "קשיו": [
+  "Cashew",
+  "كاجو"
+ ],
+ "חמאה": [
+  "Butter",
+  "زبدة"
+ ],
+ "גלידה": [
+  "Ice cream",
+  "بوظة"
+ ],
+ "לאטה": [
+  "Latte",
+  "لاتيه"
+ ],
+ "טורקי": [
+  "Turkish coffee",
+  "قهوة تركية"
+ ],
+ "תה": [
+  "Tea",
+  "شاي"
+ ],
+ "חליטה": [
+  "Herbal infusion",
+  "منقوع أعشاب"
+ ],
+ "מאצ'ה": [
+  "Matcha",
+  "ماتشا"
+ ],
+ "אייס": [
+  "Iced",
+  "مثلج"
+ ],
+ "קולד ברו": [
+  "Cold brew",
+  "كولد برو"
+ ],
+ "שייק": [
+  "Shake",
+  "شيك"
+ ],
+ "סמוזי": [
+  "Smoothie",
+  "سموذي"
+ ],
+ "מילקשייק": [
+  "Milkshake",
+  "ميلك شيك"
+ ],
+ "מיץ": [
+  "Juice",
+  "عصير"
+ ],
+ "תפוזים": [
+  "Orange",
+  "برتقال"
+ ],
+ "לימונדה": [
+  "Lemonade",
+  "ليموناضة"
+ ],
+ "לימונענע": [
+  "Lemon-mint",
+  "ليمون بالنعناع"
+ ],
+ "סודה": [
+  "Soda",
+  "صودا"
+ ],
+ "בירה": [
+  "Beer",
+  "بيرة"
+ ],
+ "יין": [
+  "Wine",
+  "نبيذ"
+ ],
+ "לחם": [
+  "Bread",
+  "خبز"
+ ],
+ "טוסט": [
+  "Toast",
+  "توست"
+ ],
+ "קרואסון": [
+  "Croissant",
+  "كرواسون"
+ ],
+ "בייגל": [
+  "Bagel",
+  "بيغل"
+ ],
+ "פיתה": [
+  "Pita",
+  "خبز عربي"
+ ],
+ "לאפה": [
+  "Laffa",
+  "لافا"
+ ],
+ "לחמנייה": [
+  "Roll",
+  "كعكة خبز"
+ ],
+ "באגט": [
+  "Baguette",
+  "باغيت"
+ ],
+ "וופל": [
+  "Waffle",
+  "وافل"
+ ],
+ "פנקייק": [
+  "Pancake",
+  "بان كيك"
+ ],
+ "פיצה": [
+  "Pizza",
+  "بيتزا"
+ ],
+ "המבורגר": [
+  "Burger",
+  "برغر"
+ ],
+ "כריך": [
+  "Sandwich",
+  "ساندويش"
+ ],
+ "עוף": [
+  "Chicken",
+  "دجاج"
+ ],
+ "שניצל": [
+  "Schnitzel",
+  "شنيتسل"
+ ],
+ "בשר": [
+  "Meat",
+  "لحم"
+ ],
+ "דג": [
+  "Fish",
+  "سمك"
+ ],
+ "סלמון": [
+  "Salmon",
+  "سلمون"
+ ],
+ "טונה": [
+  "Tuna",
+  "تونة"
+ ],
+ "פסטה": [
+  "Pasta",
+  "معكرونة"
+ ],
+ "מרק": [
+  "Soup",
+  "شوربة"
+ ],
+ "ביצה": [
+  "Egg",
+  "بيضة"
+ ],
+ "חביתה": [
+  "Omelette",
+  "عجة"
+ ],
+ "עין": [
+  "Sunny-side up",
+  "عيون"
+ ],
+ "שקשוקה": [
+  "Shakshuka",
+  "شكشوكة"
+ ],
+ "עגבניה": [
+  "Tomato",
+  "طماطم"
+ ],
+ "מלפפון": [
+  "Cucumber",
+  "خيار"
+ ],
+ "חמוץ": [
+  "Pickle",
+  "مخلل"
+ ],
+ "זיתים": [
+  "Olives",
+  "زيتون"
+ ],
+ "בצל": [
+  "Onion",
+  "بصل"
+ ],
+ "שום": [
+  "Garlic",
+  "ثوم"
+ ],
+ "חריף": [
+  "Spicy",
+  "حار"
+ ],
+ "פלפל": [
+  "Pepper",
+  "فلفل"
+ ],
+ "גזר": [
+  "Carrot",
+  "جزر"
+ ],
+ "תירס": [
+  "Corn",
+  "ذرة"
+ ],
+ "חסה": [
+  "Lettuce",
+  "خس"
+ ],
+ "סלט": [
+  "Salad",
+  "سلطة"
+ ],
+ "אבוקדו": [
+  "Avocado",
+  "أفوكادو"
+ ],
+ "פטריות": [
+  "Mushrooms",
+  "فطر"
+ ],
+ "צ'יפס": [
+  "Fries",
+  "بطاطا مقلية"
+ ],
+ "חציל": [
+  "Eggplant",
+  "باذنجان"
+ ],
+ "לימון": [
+  "Lemon",
+  "ليمون"
+ ],
+ "בננה": [
+  "Banana",
+  "موز"
+ ],
+ "תות": [
+  "Strawberry",
+  "فراولة"
+ ],
+ "פירות יער": [
+  "Berries",
+  "توت مشكل"
+ ],
+ "מנגו": [
+  "Mango",
+  "مانجو"
+ ],
+ "ריבה": [
+  "Jam",
+  "مربى"
+ ],
+ "ממרח": [
+  "Spread",
+  "دهنة"
+ ],
+ "שוקו": [
+  "Chocolate milk",
+  "حليب بالشوكولاتة"
+ ],
+ "נוטלה": [
+  "Nutella",
+  "نوتيلا"
+ ],
+ "עוגה": [
+  "Cake",
+  "كعكة"
+ ],
+ "דבש": [
+  "Honey",
+  "عسل"
+ ],
+ "רוטב": [
+  "Sauce",
+  "صلصة"
+ ],
+ "מלח": [
+  "Salt",
+  "ملح"
+ ],
+ "אורז": [
+  "Rice",
+  "أرز"
+ ],
+ "גרנולה": [
+  "Granola",
+  "غرانولا"
+ ],
+ "קר": [
+  "Cold",
+  "بارد"
+ ],
+ "חם": [
+  "Hot",
+  "ساخن"
+ ],
+ "קרח": [
+  "Ice",
+  "ثلج"
+ ],
+ "גודל": [
+  "Size",
+  "الحجم"
+ ],
+ "הערה": [
+  "Note",
+  "ملاحظة"
+ ],
+ "ללא": [
+  "Without",
+  "بدون"
+ ],
+ "בלי": [
+  "No",
+  "بلا"
+ ],
+ "טבעוני": [
+  "Vegan",
+  "نباتي صرف"
+ ],
+ "צמחוני": [
+  "Vegetarian",
+  "نباتي"
+ ],
+ "Bit - להעברה ל 055-6822072": [
+  "Bit - transfer to 055-6822072",
+  "Bit - تحويل إلى 055-6822072"
+ ],
+ "Paybox - להעברה ל 055-6822072": [
+  "Paybox - transfer to 055-6822072",
+  "Paybox - تحويل إلى 055-6822072"
+ ],
+ "הזמנה מהירה": [
+  "Quick order",
+  "طلب سريع"
+ ],
+ "אורח/ת": [
+  "Guest",
+  "ضيف/ة"
+ ],
+ "אורח כללי": [
+  "Walk-in guest",
+  "ضيف عام"
+ ],
+ "🚚 דמי משלוח": [
+  "🚚 Delivery fee",
+  "🚚 رسوم التوصيل"
+ ],
+ "פלייליסט חכם": [
+  "Smart playlist",
+  "قائمة تشغيل ذكية"
+ ],
+ "שתיה": [
+  "Drinks",
+  "مشروبات"
+ ],
+ "אלכוהול": [
+  "Alcohol",
+  "كحول"
+ ],
+ "קלה": [
+  "Light",
+  "خفيفة"
+ ],
+ "חמה": [
+  "Hot",
+  "ساخنة"
+ ],
+ "ראשונות": [
+  "Starters",
+  "مقبلات"
+ ],
+ "עיקריות": [
+  "Mains",
+  "أطباق رئيسية"
+ ],
+ "קינוחים": [
+  "Desserts",
+  "حلويات"
+ ],
+ "מנתח את מבנה המשקה...": [
+  "Analyzing the drink's structure...",
+  "جارٍ تحليل بنية المشروب..."
+ ],
+ "בוחר זווית צילום...": [
+  "Choosing a camera angle...",
+  "جارٍ اختيار زاوية التصوير..."
+ ],
+ "מחשב מרקם קצף...": [
+  "Calculating foam texture...",
+  "جارٍ حساب قوام الرغوة..."
+ ],
+ "מגדיר תאורה רכה...": [
+  "Setting soft lighting...",
+  "جارٍ ضبط إضاءة ناعمة..."
+ ],
+ "מכין את הרקע...": [
+  "Preparing the background...",
+  "جارٍ تجهيز الخلفية..."
+ ],
+ "בוחר ספל הגשה...": [
+  "Picking a serving mug...",
+  "جارٍ اختيار كوب التقديم..."
+ ],
+ "מצייר לאטה ארט...": [
+  "Drawing latte art...",
+  "جارٍ رسم لاتيه آرت..."
+ ],
+ "מאזן ארומה...": [
+  "Balancing the aroma...",
+  "جارٍ موازنة الرائحة..."
+ ],
+ "מחדד השתקפויות...": [
+  "Sharpening reflections...",
+  "جارٍ تحسين الانعكاسات..."
+ ],
+ "בודק טריות פולים...": [
+  "Checking bean freshness...",
+  "جارٍ فحص طزاجة الحبوب..."
+ ],
+ "מוסיף עומק שדה...": [
+  "Adding depth of field...",
+  "جارٍ إضافة عمق الميدان..."
+ ],
+ "מלטש גימור...": [
+  "Polishing the finish...",
+  "جارٍ صقل اللمسات الأخيرة..."
+ ],
+ "מנתח מבנה צמח...": [
+  "Analyzing the plant's structure...",
+  "جارٍ تحليل بنية النبتة..."
+ ],
+ "בודק פריחה...": [
+  "Checking the bloom...",
+  "جارٍ فحص الإزهار..."
+ ],
+ "מחשב לחות עלים...": [
+  "Calculating leaf moisture...",
+  "جارٍ حساب رطوبة الأوراق..."
+ ],
+ "בוחר עציץ מתאים...": [
+  "Choosing a matching pot...",
+  "جارٍ اختيار أصيص مناسب..."
+ ],
+ "מסדר תאורת בוקר...": [
+  "Setting morning light...",
+  "جارٍ ضبط إضاءة الصباح..."
+ ],
+ "מכין רקע טבעי...": [
+  "Preparing a natural background...",
+  "جارٍ تجهيز خلفية طبيعية..."
+ ],
+ "בוחן טקסטורת אדמה...": [
+  "Examining soil texture...",
+  "جارٍ فحص قوام التربة..."
+ ],
+ "מחדד פרטים בפרח...": [
+  "Sharpening flower details...",
+  "جارٍ تحسين تفاصيل الزهرة..."
+ ],
+ "בודק רעננות עלים...": [
+  "Checking leaf freshness...",
+  "جارٍ فحص نضارة الأوراق..."
+ ],
+ "מלטש פוקוס...": [
+  "Polishing focus...",
+  "جارٍ ضبط التركيز..."
+ ],
+ "מכין את הקפה...": [
+  "Brewing the coffee...",
+  "جارٍ تحضير القهوة..."
+ ],
+ "טוען מודולים...": [
+  "Loading modules...",
+  "جارٍ تحميل الوحدات..."
+ ],
+ "בודק חיבור לשרת...": [
+  "Checking server connection...",
+  "جارٍ فحص الاتصال بالخادم..."
+ ],
+ "מסנכרן נתונים...": [
+  "Syncing data...",
+  "جارٍ مزامنة البيانات..."
+ ],
+ "מחמם מנועים...": [
+  "Warming up the engines...",
+  "جارٍ تسخين المحركات..."
+ ],
+ "כמעט שם...": [
+  "Almost there...",
+  "اقتربنا..."
+ ],
+ "כוס לבנה": [
+  "White cup",
+  "كوب أبيض"
+ ],
+ "קפוצ׳ינו": [
+  "Cappuccino",
+  "كابتشينو"
+ ],
+ "קערת סלט": [
+  "Salad bowl",
+  "وعاء سلطة"
+ ],
+ "מדבר": [
+  "Desert",
+  "صحراء"
+ ],
+ "בית קפה": [
+  "Café",
+  "مقهى"
+ ],
+ "גינה": [
+  "Garden",
+  "حديقة"
+ ],
+ "מינימלי": [
+  "Minimal",
+  "بسيط"
+ ],
+ "יבש": [
+  "Dry",
+  "جاف"
+ ],
+ "מקפיא": [
+  "Freezer",
+  "فريزر"
+ ],
+ "יח": [
+  "unit",
+  "وحدة"
+ ],
+ "סטטוס": [
+  "Status",
+  "الحالة"
+ ],
+ "ינואר": [
+  "January",
+  "يناير"
+ ],
+ "פברואר": [
+  "February",
+  "فبراير"
+ ],
+ "מרץ": [
+  "March",
+  "مارس"
+ ],
+ "אפריל": [
+  "April",
+  "أبريل"
+ ],
+ "מאי": [
+  "May",
+  "مايو"
+ ],
+ "יוני": [
+  "June",
+  "يونيو"
+ ],
+ "יולי": [
+  "July",
+  "يوليو"
+ ],
+ "אוגוסט": [
+  "August",
+  "أغسطس"
+ ],
+ "ספטמבר": [
+  "September",
+  "سبتمبر"
+ ],
+ "אוקטובר": [
+  "October",
+  "أكتوبر"
+ ],
+ "נובמבר": [
+  "November",
+  "نوفمبر"
+ ],
+ "דצמבר": [
+  "December",
+  "ديسمبر"
+ ],
+ "גרדיאנט סגול": [
+  "Purple gradient",
+  "تدرج بنفسجي"
+ ],
+ "גרדיאנט כתום": [
+  "Orange gradient",
+  "تدرج برتقالي"
+ ],
+ "לבן נקי": [
+  "Clean white",
+  "أبيض نقي"
+ ],
+ "עץ טבעי": [
+  "Natural wood",
+  "خشب طبيعي"
+ ],
+ "כסף זה לא הכל בחיים, אבל זה התחלה טובה 🤑": [
+  "Money isn't everything, but it's a good start 🤑",
+  "المال ليس كل شيء، لكنه بداية جيدة 🤑"
+ ],
+ "תחייך, זה בחינם (בינתיים) 😉": [
+  "Smile, it's free (for now) 😉",
+  "ابتسم، إنها مجانية (حاليًا) 😉"
+ ],
+ "אל תשכח לשמור על הקופה! 🛡️": [
+  "Don't forget to guard the register! 🛡️",
+  "لا تنسَ حماية الصندوق! 🛡️"
+ ],
+ "היום אנחנו עושים מיליונים! 🚀": [
+  "Today we're making millions! 🚀",
+  "اليوم سنربح الملايين! 🚀"
+ ],
+ "מי אם לא אתה? המאסטר של הקופה! 💳": [
+  "Who else but you? Master of the register! 💳",
+  "من غيرك؟ سيد الصندوق! 💳"
+ ],
+ "אם אתה לא יכול לסבול את החום... תדליק מזגן 🔥": [
+  "If you can't stand the heat... turn on the AC 🔥",
+  "إن لم تحتمل الحرارة... شغّل المكيّف 🔥"
+ ],
+ "הלקוח תמיד צודק (גם אם הטעם שלו מוזר) 🥘": [
+  "The customer is always right (even with odd taste) 🥘",
+  "الزبون دائمًا على حق (حتى لو كان ذوقه غريبًا) 🥘"
+ ],
+ "בתיאבון! אל תאכל את כל הסחורה 😋": [
+  "Bon appétit! Don't eat all the stock 😋",
+  "بالهناء! لا تأكل كل البضاعة 😋"
+ ],
+ "ידיים של זהב, לב של שף 👨‍🍳": [
+  "Golden hands, a chef's heart 👨‍🍳",
+  "أيادٍ من ذهب وقلب طاهٍ 👨‍🍳"
+ ],
+ "היום מוציאים מנות אש! 🍽️": [
+  "Today we're sending out fire dishes! 🍽️",
+  "اليوم نُخرج أطباقًا نارية! 🍽️"
+ ],
+ "החיים מתחילים אחרי קפה ☕": [
+  "Life begins after coffee ☕",
+  "الحياة تبدأ بعد القهوة ☕"
+ ],
+ "אספרסו קצר, יום ארוך, חיוך ענק 😄": [
+  "Short espresso, long day, huge smile 😄",
+  "إسبريسو قصير، يوم طويل، ابتسامة كبيرة 😄"
+ ],
+ "בלי קצף, בלי דאגות 🥛": [
+  "No foam, no worries 🥛",
+  "بلا رغوة، بلا هموم 🥛"
+ ],
+ "תן להם בוסט של אנרגיה! ⚡": [
+  "Give them an energy boost! ⚡",
+  "امنحهم دفعة طاقة! ⚡"
+ ],
+ "אומנות הלאטה זה בדם שלך 🎨": [
+  "Latte art runs in your blood 🎨",
+  "فن اللاتيه يجري في دمك 🎨"
+ ],
+ "בודק, בודק, אחת שתיים... 👀": [
+  "Checking, checking, one two... 👀",
+  "فحص، فحص، واحد اثنان... 👀"
+ ],
+ "הסדר הוא האויב של הכאוס 🌪️": [
+  "Order is chaos's worst enemy 🌪️",
+  "النظام عدو الفوضى 🌪️"
+ ],
+ "עין הנץ בפעולה! 🦅": [
+  "Hawk eye in action! 🦅",
+  "عين الصقر في العمل! 🦅"
+ ],
+ "שום דבר לא עובר אותך! 🚫": [
+  "Nothing gets past you! 🚫",
+  "لا شيء يفوتك! 🚫"
+ ],
+ "היום הכל מתקתק כמו שעון ⏰": [
+  "Today everything runs like clockwork ⏰",
+  "اليوم كل شيء يسير كالساعة ⏰"
+ ],
+ "שיהיה אחלה סרוויס! 🚀": [
+  "Have a great service! 🚀",
+  "خدمة موفقة! 🚀"
+ ],
+ "המבורגרים": [
+  "Burgers",
+  "برغر"
+ ],
+ "משקאות": [
+  "Drinks",
+  "مشروبات"
+ ],
+ "המבורגר קלאסי": [
+  "Classic burger",
+  "برغر كلاسيكي"
+ ],
+ "פיצה מרגריטה": [
+  "Margherita pizza",
+  "بيتزا مارغريتا"
+ ],
+ "סלט קיסר": [
+  "Caesar salad",
+  "سلطة سيزر"
+ ],
+ "קוקה קולה": [
+  "Coca-Cola",
+  "كوكا كولا"
+ ],
+ "עוגת שוקולד": [
+  "Chocolate cake",
+  "كعكة الشوكولاتة"
+ ],
+ "המבורגר צ'יזבורגר": [
+  "Cheeseburger",
+  "تشيز برغر"
+ ],
+ "מנהל ראשי": [
+  "Main manager",
+  "المدير الرئيسي"
+ ]
+}

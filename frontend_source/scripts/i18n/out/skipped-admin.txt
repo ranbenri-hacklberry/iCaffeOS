@@ -1,0 +1,13 @@
+src/pages/super-admin/index.jsx:454 [prop:name] מנהל ראשי
+src/components/super-admin/SystemMap.jsx:153 [var:SystemMap] חפש דף או רכיב...
+src/components/super-admin/SystemMap.jsx:165 [var:SystemMap] הועתק!
+src/components/super-admin/SystemMap.jsx:165 [var:SystemMap] העתק הקשר ל-AI
+src/pages/stampa/StampaPortal.jsx:385 [prop:name] לקוח נאמנות
+src/pages/stampa/StampaPortal.jsx:1028 [compare] לקוח נאמנות
+src/pages/stampa/StampaPortal.jsx:2034 [tpl long]                                           <html>            
+src/pages/stampa/StampaPortal.jsx:2281 [call:includes] משתלה
+src/pages/stampa/StampaPortal.jsx:2281 [call:includes] גן
+src/pages/stampa/StampaPortal.jsx:2799 [attr:value] ☕ כרטיסיית ניקובים (עגלת קפה, מאפייה)
+src/pages/stampa/StampaPortal.jsx:2802 [attr:value] 🎁 כרטיסיית הטבות (הנחות ונקודות)
+src/pages/stampa/StampaPortal.jsx:2893 [prop:name] לקוח נאמנות
+src/pages/dexie-admin/index.jsx:197 [tpl attr:value] {0} דק׳
