@@ -227,7 +227,7 @@ const EditRecipePanel = ({
                 return (
                   <div key={group.id || groupIdx} className="space-y-2">
                     <div className="flex items-center justify-between px-1 mb-2">
-                      <span className="text-[12px] font-bold text-orange-500 uppercase tracking-wide">
+                      <span className="text-[12px] font-bold text-slate-500 uppercase tracking-wide">
                         {group.icon || '🔗'} {group.name} ({groupLinkedItems.length})
                       </span>
                     </div>
@@ -242,8 +242,8 @@ const EditRecipePanel = ({
                             onClick={() => setRecipeCostVariant(item.isDefault ? null : item.inventory_item_id)}
                             className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                               isActive
-                                ? 'bg-orange-500 text-white shadow-md'
-                                : 'bg-orange-50 text-orange-600 hover:bg-orange-100'
+                                ? 'bg-slate-900 text-white shadow-md'
+                                : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
                             }`}
                           >
                             {item.isDefault ? '⭐' : '🔄'} {item.name}

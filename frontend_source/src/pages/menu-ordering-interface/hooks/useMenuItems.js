@@ -63,7 +63,7 @@ export const useMenuItems = (defaultCategory = 'hot-drinks', businessId = null) 
 
             const { data } = await supabase
                 .from('item_category')
-                .select('id, name, name_he, icon, position, is_hidden')
+                .select('id, name, name_he, name_en, name_ar, icon, position, is_hidden')
                 .eq('business_id', effectiveId)
                 .or('is_deleted.is.null,is_deleted.eq.false')
                 .or('is_hidden.is.null,is_hidden.eq.false')
@@ -75,6 +75,8 @@ export const useMenuItems = (defaultCategory = 'hot-drinks', businessId = null) 
                     id: cat.id,
                     name: cat.name_he || cat.name,
                     name_he: cat.name_he,
+                    name_en: cat.name_en,
+                    name_ar: cat.name_ar,
                     db_name: cat.name,
                     icon: cat.icon || 'Folder',
                     position: cat.position
@@ -105,7 +107,7 @@ export const useMenuItems = (defaultCategory = 'hot-drinks', businessId = null) 
             // Always fetch from Supabase first — it's local, fast, and authoritative
             const [{ data: cloudData, error: menuError }, { data: cloudInventory }] = await Promise.all([
                 supabase.from('menu_items')
-                    .select('id, name, price, sale_price, category, category_id, is_hot_drink, kds_routing_logic, allow_notes, is_in_stock, description, modifiers, image_url, inventory_settings, is_deleted, kds_station, production_area, display_kds')
+                    .select('id, name, english_name, name_ar, price, sale_price, category, category_id, is_hot_drink, kds_routing_logic, allow_notes, is_in_stock, description, modifiers, image_url, inventory_settings, is_deleted, kds_station, production_area, display_kds')
                     .eq('business_id', effectiveId)
                     .not('is_deleted', 'eq', true)
                     .order('id', { ascending: true }),

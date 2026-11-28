@@ -39,7 +39,7 @@ const EditAdvancedPanel = ({
                     isOn
                       ? opt.alwaysOn
                         ? 'bg-emerald-50 border-emerald-400 text-emerald-700 shadow-sm cursor-default'
-                        : 'bg-orange-50 border-orange-400 text-orange-700 shadow-sm'
+                        : 'bg-slate-50 border-slate-300 text-slate-800 shadow-sm'
                       : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
                   }`}
                 >
