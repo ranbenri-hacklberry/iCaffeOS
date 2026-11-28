@@ -1,6 +1,6 @@
 /**
- * Home launcher (direction 1, light refined): large POS / KDS / iMusic tiles,
- * management actions below, muted pastels, blurred business photos.
+ * Home launcher (direction 1, light refined): large POS / KDS / iMusic tiles
+ * show crisp previews of those screens. Dedicated stacked layout on mobile.
  */
 
 import React, { useState, useEffect } from 'react';
@@ -15,8 +15,8 @@ import {
 } from 'lucide-react';
 import PinCodeModal from '../../components/PinCodeModal';
 import SmsBalanceWidget from '../../components/SmsBalanceWidget';
-import HomeStationTile, { HomeActionCard } from '../../components/HomeStationTile';
-import { useVenueAtmosphereImages } from '../../hooks/useVenueAtmosphereImages';
+import HomeStationTile, { HomeActionCard, HomeAdminRow } from '../../components/HomeStationTile';
+import { getHomeScreenPreview } from '../../lib/homeScreenPreviews';
 import { useTranslation } from 'react-i18next';
 
 
@@ -56,6 +56,7 @@ const HOME_COPY = {
         qrTitle: 'QR קוד הגדרות מכשיר',
         qrHelp: 'סרוק את ה-QR קוד באמצעות אפליקציית הטאבלט/טלפון כדי להגדיר חיבור רשת אוטומטי לעסק.',
         close: 'סגור',
+        manage: 'ניהול',
         sudo: 'מצב מנהל זמני',
         kitchenLine: (active, ready) => `${active} בהכנה`,
         activeLine: (n) => `${n} פעילות`,
@@ -97,6 +98,7 @@ const HOME_COPY = {
         qrTitle: 'Device setup QR code',
         qrHelp: 'Scan this QR code with the tablet or phone app to set up an automatic network connection for the business.',
         close: 'Close',
+        manage: 'Manage',
         sudo: 'Temporary manager mode',
         kitchenLine: (active, ready) => `${active} in prep`,
         activeLine: (n) => `${n} active`,
@@ -138,6 +140,7 @@ const HOME_COPY = {
         qrTitle: 'رمز QR لإعدادات الجهاز',
         qrHelp: 'امسح رمز QR بتطبيق الجهاز اللوحي أو الهاتف لإعداد اتصال الشبكة تلقائياً للنشاط.',
         close: 'إغلاق',
+        manage: 'إدارة',
         sudo: 'وضع مدير مؤقت',
         kitchenLine: (active, ready) => `${active} قيد التحضير`,
         activeLine: (n) => `${n} نشطة`,
@@ -150,14 +153,17 @@ const HierarchicalDashboard = () => {
     const navigate = useNavigate();
     const { currentUser, setMode, logout } = useAuth();
     const liveData = useDashboardLiveData(currentUser?.business_id);
-    const photos = useVenueAtmosphereImages(currentUser?.business_id);
     const { i18n } = useTranslation();
     const lang = ((i18n?.language || localStorage.getItem('i18nextLng') || 'he').split('-')[0] || 'he').toLowerCase();
     const loc = ['he', 'en', 'ar'].includes(lang) ? lang : 'he';
     const dir = loc === 'en' ? 'ltr' : 'rtl';
     const t = HOME_COPY[loc];
-    const photoAt = (i) => (photos.length ? photos[i % photos.length] : null);
-
+    const preview = {
+        pos: getHomeScreenPreview('pos', loc),
+        kds: getHomeScreenPreview('kds', loc),
+        music: getHomeScreenPreview('music', loc),
+        cockpit: getHomeScreenPreview('cockpit', loc),
+    };
 
     const [pinModal, setPinModal] = useState({ isOpen: false, targetRoute: null, featureName: '' });
     const [sudoAccess, setSudoAccess] = useState(null); // Temporary admin access
@@ -272,20 +278,184 @@ const HierarchicalDashboard = () => {
         ? t.activeLine(liveData.kds.activeOrders + liveData.kds.readyOrders)
         : t.loading;
 
-    return (
-        <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex items-center justify-center p-4 sm:p-6 font-heebo relative overflow-hidden" dir={dir}>
-            {photoAt(0) && (
-                <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-                    <img
-                        src={photoAt(0)}
-                        alt=""
-                        className="w-full h-full object-cover scale-110"
-                        style={{ filter: 'blur(36px) saturate(0.6) brightness(1.08)', opacity: 0.28 }}
-                    />
-                    <div className="absolute inset-0 bg-[#F8FAFC]/82" />
-                </div>
-            )}
+    const taskSubtitle = !liveData.loading && liveData.tasks.openTasks > 0
+        ? [liveData.tasks.opening > 0 ? `${liveData.tasks.opening} ${t.opening}` : null,
+           liveData.tasks.preps > 0 ? `${liveData.tasks.preps} ${t.preps}` : null,
+           liveData.tasks.closing > 0 ? `${liveData.tasks.closing} ${t.closing}` : null]
+            .filter(Boolean).join(' · ')
+        : undefined;
+    const inventorySubtitle = !liveData.loading && liveData.inventory.hasAlert
+        ? t.lowStock(liveData.inventory.lowStockCount)
+        : (!liveData.loading ? t.stockOk : undefined);
+    const taskBadge = !liveData.loading && liveData.tasks.openTasks > 0 ? (
+        <><Clock size={12} />{t.openCount(liveData.tasks.openTasks)}</>
+    ) : null;
+    const adminLock = !isAdmin && !sudoAccess ? <Lock size={12} /> : null;
+    const businessLabel = currentUser?.business_name || 'iCaffe';
 
+    const toolBtn = (key, onClick, IconCmp, extra, title) => (
+        <motion.button
+            key={key}
+            type="button"
+            onClick={onClick}
+            whileTap={{ scale: 0.95 }}
+            title={title}
+            className={`flex items-center justify-center shrink-0 border ${
+                isMobile ? 'w-10 h-10 rounded-xl' : 'w-12 h-12 rounded-xl'
+            } ${extra}`}
+        >
+            <IconCmp size={isMobile ? 18 : 20} />
+        </motion.button>
+    );
+
+    const tools = (
+        <div className={`flex items-center justify-center flex-wrap ${isMobile ? 'gap-2 px-1' : 'gap-3'}`}>
+            {toolBtn('profile', () => navigate('/profile-settings'), UserCircle, 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50', t.profile)}
+            {isSuperAdmin && toolBtn('super', () => navigate('/super-admin'), ShieldAlert, 'bg-rose-50 border-rose-200 text-rose-500 hover:bg-rose-100', t.superAdmin)}
+            {isSuperAdmin && toolBtn('dbsync', () => navigate('/super-admin/db'), Database, 'bg-teal-50 border-teal-200 text-teal-600 hover:bg-teal-100', t.dbSync)}
+            {toolBtn('qr', () => {
+                if (isAdmin || sudoAccess) showQrCode();
+                else setPinModal({ isOpen: true, targetRoute: 'show_qr', featureName: t.qr });
+            }, QrCode, 'bg-violet-50 border-violet-200 text-violet-500 hover:bg-violet-100', t.qr)}
+            {toolBtn('hotel', () => navigate('/hotel/staff'), Hotel, 'bg-emerald-50 border-emerald-200 text-emerald-600 hover:bg-emerald-100', t.hotelStaff)}
+            {isAdmin && toolBtn('hotelAdmin', () => navigate('/hotel/admin'), Building, 'bg-sky-50 border-sky-200 text-sky-600 hover:bg-sky-100', t.hotelAdmin)}
+            {toolBtn('settings', () => handleAdminFeature('/owner-settings', t.settings, 'owner-settings'), Settings, 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50', t.settings)}
+            {toolBtn('logout', logout, LogOut, 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50', t.logout)}
+        </div>
+    );
+
+    const sudoBanner = sudoAccess ? (
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.4 }}
+            className={`inline-flex items-center gap-2 px-3 py-1.5 bg-amber-50 border border-amber-200/80 rounded-full ${isMobile ? 'mt-2' : 'mt-4'}`}
+        >
+            <ShieldAlert size={14} className="text-amber-600" />
+            <span className="text-xs font-bold text-amber-800">
+                {t.sudo}: {sudoAccess.name}
+            </span>
+        </motion.div>
+    ) : null;
+
+    return (
+        <div
+            className={isMobile
+                ? 'min-h-dvh min-h-screen bg-[#F8FAFC] text-slate-900 font-heebo overflow-x-hidden'
+                : 'min-h-screen bg-[#F8FAFC] text-slate-900 flex items-center justify-center p-4 sm:p-6 font-heebo'}
+            dir={dir}
+        >
+            {isMobile ? (
+                <div className="w-full max-w-lg mx-auto px-3 pt-3 pb-6 overflow-x-hidden">
+                    <header className="flex items-start justify-between gap-2 mb-3 min-w-0">
+                        <div className="min-w-0">
+                            <h1 className="text-[1.15rem] font-extrabold text-slate-900 leading-tight truncate">
+                                {t.hello}, {displayName}
+                            </h1>
+                            <div className="mt-1 inline-flex items-center gap-1.5 max-w-full px-2.5 py-0.5 bg-emerald-50 border border-emerald-200/80 rounded-full">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                                <span className="text-xs font-bold text-emerald-800 truncate">{businessLabel}</span>
+                            </div>
+                            {sudoBanner}
+                        </div>
+                        <SmsBalanceWidget variant="light" compact label={t.sms} />
+                    </header>
+
+                    <div className="flex flex-col gap-2.5 mb-4">
+                        {isAppVisible('manager') && (
+                            <HomeStationTile
+                                layout="mobile"
+                                title={t.cockpit}
+                                subtitle={t.cockpitSub}
+                                icon={Layout}
+                                tone="cockpit"
+                                imageUrl={preview.cockpit}
+                                stats={t.connected}
+                                delay={0.05}
+                                dir={dir}
+                                onClick={() => handleNavigation('/data-manager-interface', 'manager')}
+                            />
+                        )}
+                        {isAppVisible('kds') && (
+                            <HomeStationTile
+                                layout="mobile"
+                                title="KDS"
+                                subtitle={kdsSubtitle}
+                                icon={Smartphone}
+                                tone="kds"
+                                imageUrl={preview.kds}
+                                stats={kdsStats}
+                                delay={0.1}
+                                dir={dir}
+                                onClick={() => { setMode('kds'); navigate('/mobile-kds'); }}
+                            />
+                        )}
+                        {isAppVisible('music') && (
+                            <HomeStationTile
+                                layout="mobile"
+                                title="iMusic"
+                                subtitle={t.musicSub}
+                                icon={Music}
+                                tone="music"
+                                imageUrl={preview.music}
+                                stats={t.playing}
+                                delay={0.15}
+                                dir={dir}
+                                onClick={() => handleNavigation('/music', 'music')}
+                            />
+                        )}
+                    </div>
+
+                    <h2 className="text-xs font-bold text-slate-500 mb-2 px-0.5 tracking-wide">{t.manage}</h2>
+                    <div className="rounded-2xl border border-slate-200/90 overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,.04)] mb-4">
+                        {isAppVisible('prep') && (
+                            <HomeAdminRow
+                                title={t.tasks}
+                                subtitle={taskSubtitle}
+                                icon={ChefHat}
+                                tone="music"
+                                dir={dir}
+                                badge={taskBadge}
+                                onClick={() => handleNavigation('/prep', 'prep')}
+                            />
+                        )}
+                        {isAppVisible('inventory') && (
+                            <HomeAdminRow
+                                title={t.inventory}
+                                subtitle={inventorySubtitle}
+                                icon={Package}
+                                tone="kds"
+                                dir={dir}
+                                onClick={() => handleNavigation('/inventory', 'inventory')}
+                            />
+                        )}
+                        {isAppVisible('manager') && (
+                            <HomeAdminRow
+                                title={t.advanced}
+                                subtitle={t.reports}
+                                icon={BarChart3}
+                                tone="kds"
+                                dir={dir}
+                                lock={adminLock}
+                                onClick={() => handleAdminFeature('/data-manager-interface', t.advanced, 'manager')}
+                            />
+                        )}
+                        {isAppVisible('menu-editor') && (
+                            <HomeAdminRow
+                                title={t.menu}
+                                subtitle={t.menuSub}
+                                icon={Palette}
+                                tone="pos"
+                                dir={dir}
+                                lock={adminLock}
+                                onClick={() => handleAdminFeature('/menu-editor', t.menu, 'menu-editor')}
+                            />
+                        )}
+                    </div>
+
+                    {tools}
+                </div>
+            ) : (
             <div className="relative max-w-7xl w-full">
                 <div className="text-center mb-4 sm:mb-8">
                     <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
@@ -294,49 +464,19 @@ const HierarchicalDashboard = () => {
                     <SmsBalanceWidget variant="light" label={t.sms} />
                     <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 border border-emerald-200/80 rounded-full">
                         <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                        <span className="text-sm font-bold text-emerald-800">
-                            {currentUser?.business_name || 'iCaffe'}
-                        </span>
+                        <span className="text-sm font-bold text-emerald-800">{businessLabel}</span>
                     </div>
-
-                    {sudoAccess && (
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ duration: 0.4 }}
-                            className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 bg-amber-50 border border-amber-200/80 rounded-full"
-                        >
-                            <ShieldAlert size={14} className="text-amber-600" />
-                            <span className="text-xs font-bold text-amber-800">
-                                {t.sudo}: {sudoAccess.name}
-                            </span>
-                        </motion.div>
-                    )}
+                    {sudoBanner}
                 </div>
 
                 <div className="grid gap-4 sm:gap-6 mb-4 sm:mb-8 grid-cols-1 md:grid-cols-3">
-                    {isMobile && isAppVisible('manager') && (
-                        <HomeStationTile
-                            title={t.cockpit}
-                            subtitle={t.cockpitSub}
-                            icon={Layout}
-                            tone="cockpit"
-                            imageUrl={photoAt(0)}
-                            stats={t.connected}
-                            delay={0.05}
-                            compact={isMobile}
-                            dir={dir}
-                            onClick={() => handleNavigation('/data-manager-interface', 'manager')}
-                        />
-                    )}
-
-                    {!isMobile && isAppVisible('kiosk') && (
+                    {isAppVisible('kiosk') && (
                         <HomeStationTile
                             title="POS"
                             subtitle={t.posSub}
                             icon={MonitorPlay}
                             tone="pos"
-                            imageUrl={photoAt(0)}
+                            imageUrl={preview.pos}
                             stats={t.connected}
                             delay={0.1}
                             dir={dir}
@@ -348,21 +488,13 @@ const HierarchicalDashboard = () => {
                         <HomeStationTile
                             title="KDS"
                             subtitle={kdsSubtitle}
-                            icon={isMobile ? Smartphone : ChefHat}
+                            icon={ChefHat}
                             tone="kds"
-                            imageUrl={photoAt(1)}
+                            imageUrl={preview.kds}
                             stats={kdsStats}
                             delay={0.2}
-                            compact={isMobile}
                             dir={dir}
-                            onClick={() => {
-                                if (isMobile) {
-                                    setMode('kds');
-                                    navigate('/mobile-kds');
-                                } else {
-                                    handleNavigation('/kds', 'kds');
-                                }
-                            }}
+                            onClick={() => handleNavigation('/kds', 'kds')}
                         />
                     )}
 
@@ -372,10 +504,9 @@ const HierarchicalDashboard = () => {
                             subtitle={t.musicSub}
                             icon={Music}
                             tone="music"
-                            imageUrl={photoAt(2)}
+                            imageUrl={preview.music}
                             stats={t.playing}
                             delay={0.3}
-                            compact={isMobile}
                             dir={dir}
                             onClick={() => handleNavigation('/music', 'music')}
                         />
@@ -386,166 +517,54 @@ const HierarchicalDashboard = () => {
                     ? 'grid-cols-1'
                     : 'grid-cols-2 md:grid-cols-4'
                     }`}>
-
                     {isAppVisible('prep') && (
                         <HomeActionCard
                             title={t.tasks}
-                            subtitle={!liveData.loading && liveData.tasks.openTasks > 0
-                                ? [liveData.tasks.opening > 0 ? `${liveData.tasks.opening} ${t.opening}` : null,
-                                   liveData.tasks.preps > 0 ? `${liveData.tasks.preps} ${t.preps}` : null,
-                                   liveData.tasks.closing > 0 ? `${liveData.tasks.closing} ${t.closing}` : null]
-                                    .filter(Boolean).join(' · ')
-                                : undefined}
+                            subtitle={taskSubtitle}
                             icon={ChefHat}
                             tone="music"
-                            imageUrl={photoAt(3)}
-                            compact={isMobile}
                             dir={dir}
-                            badge={!liveData.loading && liveData.tasks.openTasks > 0 ? (
-                                <><Clock size={12} />{t.openCount(liveData.tasks.openTasks)}</>
-                            ) : null}
+                            badge={taskBadge}
                             onClick={() => handleNavigation('/prep', 'prep')}
                         />
                     )}
-
                     {isAppVisible('inventory') && (
                         <HomeActionCard
                             title={t.inventory}
-                            subtitle={!liveData.loading && liveData.inventory.hasAlert
-                                ? t.lowStock(liveData.inventory.lowStockCount)
-                                : (!liveData.loading ? t.stockOk : undefined)}
+                            subtitle={inventorySubtitle}
                             icon={Package}
                             tone="kds"
-                            imageUrl={photoAt(4)}
-                            compact={isMobile}
                             dir={dir}
                             onClick={() => handleNavigation('/inventory', 'inventory')}
                         />
                     )}
-
                     {isAppVisible('manager') && (
                         <HomeActionCard
                             title={t.advanced}
                             subtitle={t.reports}
                             icon={BarChart3}
                             tone="kds"
-                            imageUrl={photoAt(5)}
-                            compact={isMobile}
                             dir={dir}
-                            lock={!isAdmin && !sudoAccess ? <Lock size={12} /> : null}
+                            lock={adminLock}
                             onClick={() => handleAdminFeature('/data-manager-interface', t.advanced, 'manager')}
                         />
                     )}
-
                     {isAppVisible('menu-editor') && (
                         <HomeActionCard
                             title={t.menu}
                             subtitle={t.menuSub}
                             icon={Palette}
                             tone="pos"
-                            imageUrl={photoAt(6)}
-                            compact={isMobile}
                             dir={dir}
-                            lock={!isAdmin && !sudoAccess ? <Lock size={12} /> : null}
+                            lock={adminLock}
                             onClick={() => handleAdminFeature('/menu-editor', t.menu, 'menu-editor')}
                         />
                     )}
                 </div>
 
-                <div className="flex items-center justify-center gap-3">
-                    <motion.button
-                        type="button"
-                        onClick={() => navigate('/profile-settings')}
-                        whileTap={{ scale: 0.95 }}
-                        className="w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-50"
-                        title={t.profile}
-                    >
-                        <UserCircle size={20} />
-                    </motion.button>
-
-                    {isSuperAdmin && (
-                        <motion.button
-                            type="button"
-                            onClick={() => navigate('/super-admin')}
-                            whileTap={{ scale: 0.95 }}
-                            className="w-12 h-12 bg-rose-50 border border-rose-200 rounded-xl flex items-center justify-center text-rose-500 hover:bg-rose-100"
-                            title={t.superAdmin}
-                        >
-                            <ShieldAlert size={20} />
-                        </motion.button>
-                    )}
-
-                    {isSuperAdmin && (
-                        <motion.button
-                            type="button"
-                            onClick={() => navigate('/super-admin/db')}
-                            whileTap={{ scale: 0.95 }}
-                            className="w-12 h-12 bg-teal-50 border border-teal-200 rounded-xl flex items-center justify-center text-teal-600 hover:bg-teal-100"
-                            title={t.dbSync}
-                        >
-                            <Database size={20} />
-                        </motion.button>
-                    )}
-
-                    <motion.button
-                        type="button"
-                        onClick={() => {
-                            if (isAdmin || sudoAccess) {
-                                showQrCode();
-                            } else {
-                                setPinModal({ isOpen: true, targetRoute: 'show_qr', featureName: t.qr });
-                            }
-                        }}
-                        whileTap={{ scale: 0.95 }}
-                        className="w-12 h-12 bg-violet-50 border border-violet-200 rounded-xl flex items-center justify-center text-violet-500 hover:bg-violet-100"
-                        title={t.qr}
-                    >
-                        <QrCode size={20} />
-                    </motion.button>
-
-                    <motion.button
-                        type="button"
-                        onClick={() => navigate('/hotel/staff')}
-                        whileTap={{ scale: 0.95 }}
-                        className="w-12 h-12 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-100"
-                        title={t.hotelStaff}
-                    >
-                        <Hotel size={20} />
-                    </motion.button>
-
-                    {isAdmin && (
-                        <motion.button
-                            type="button"
-                            onClick={() => navigate('/hotel/admin')}
-                            whileTap={{ scale: 0.95 }}
-                            className="w-12 h-12 bg-sky-50 border border-sky-200 rounded-xl flex items-center justify-center text-sky-600 hover:bg-sky-100"
-                            title={t.hotelAdmin}
-                        >
-                            <Building size={20} />
-                        </motion.button>
-                    )}
-
-                    <motion.button
-                        type="button"
-                        onClick={() => handleAdminFeature('/owner-settings', t.settings, 'owner-settings')}
-                        whileTap={{ scale: 0.95 }}
-                        className="w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-50"
-                        title={t.settings}
-                    >
-                        <Settings size={20} />
-                    </motion.button>
-
-                    <motion.button
-                        type="button"
-                        onClick={logout}
-                        whileTap={{ scale: 0.95 }}
-                        className="w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-50"
-                        title={t.logout}
-                    >
-                        <LogOut size={20} />
-                    </motion.button>
-                </div>
+                {tools}
             </div>
+            )}
 
             {/* PIN Modal */}
             <PinCodeModal

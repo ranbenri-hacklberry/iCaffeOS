@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { MessageSquare, ExternalLink } from 'lucide-react';
 import { getSmsBalance } from '@/services/smsService';
 
-const SmsBalanceWidget = ({ variant = 'dark', label = 'יתרת הודעות' }) => {
+const SmsBalanceWidget = ({ variant = 'dark', label = 'יתרת הודעות', compact = false }) => {
     const [balance, setBalance] = useState(null);
     const [loading, setLoading] = useState(true);
     const light = variant === 'light';
@@ -20,14 +20,14 @@ const SmsBalanceWidget = ({ variant = 'dark', label = 'יתרת הודעות' })
         return () => window.removeEventListener('sms-balance-updated', handleUpdate);
     }, []);
 
-    if (loading) return <div className={`h-6 w-24 rounded-full animate-pulse mx-auto mb-3 ${light ? 'bg-slate-200' : 'bg-white/5'}`} />;
+    if (loading) return <div className={`h-6 w-24 rounded-full animate-pulse ${compact ? '' : 'mx-auto mb-3'} ${light ? 'bg-slate-200' : 'bg-white/5'}`} />;
 
     return (
         <a
             href="https://itnewsletter.itnewsletter.co.il/app/login.html"
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full transition-all text-sm mb-3 group border ${
+            className={`inline-flex items-center gap-2 rounded-full transition-all group border shrink-0 ${compact ? 'px-2 py-1 text-[11px]' : 'px-3 py-1.5 text-sm mb-3'} ${
                 light
                     ? 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                     : 'bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border-white/5 hover:border-white/20'

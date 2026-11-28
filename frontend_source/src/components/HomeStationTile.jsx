@@ -1,35 +1,49 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export const STATION_TONES = {
     pos: {
         fallback: 'linear-gradient(160deg, #F6EDE4 0%, #E8D5C4 100%)',
-        wash: 'bg-gradient-to-t from-[#FBF7F3]/90 via-[#F6EDE4]/55 to-[#F6EDE4]/20',
+        footer: 'bg-[#FBF7F3]',
         iconBg: 'bg-[#F3E0D0]',
         iconFg: 'text-[#B67A52]',
-        chip: 'bg-white/80 text-[#6B5344] border-[#E8D5C4]',
+        chip: 'bg-white text-[#6B5344] border-[#E8D5C4]',
     },
     kds: {
         fallback: 'linear-gradient(160deg, #E7F0EC 0%, #C9DBD3 100%)',
-        wash: 'bg-gradient-to-t from-[#F5F9F7]/90 via-[#E7F0EC]/55 to-[#E7F0EC]/20',
+        footer: 'bg-[#F5F9F7]',
         iconBg: 'bg-[#D5E5DE]',
         iconFg: 'text-[#4F7A6A]',
-        chip: 'bg-white/80 text-[#3F5C52] border-[#C9DBD3]',
+        chip: 'bg-white text-[#3F5C52] border-[#C9DBD3]',
     },
     music: {
         fallback: 'linear-gradient(160deg, #EEEAF4 0%, #D9D3E6 100%)',
-        wash: 'bg-gradient-to-t from-[#F7F5FA]/90 via-[#EEEAF4]/55 to-[#EEEAF4]/20',
+        footer: 'bg-[#F7F5FA]',
         iconBg: 'bg-[#E3DDEC]',
         iconFg: 'text-[#6E6488]',
-        chip: 'bg-white/80 text-[#4F4860] border-[#D9D3E6]',
+        chip: 'bg-white text-[#4F4860] border-[#D9D3E6]',
     },
     cockpit: {
         fallback: 'linear-gradient(160deg, #F3EFE6 0%, #E4D9C6 100%)',
-        wash: 'bg-gradient-to-t from-[#FBF9F4]/90 via-[#F3EFE6]/55 to-[#F3EFE6]/20',
+        footer: 'bg-[#FBF9F4]',
         iconBg: 'bg-[#EDE4D2]',
         iconFg: 'text-[#9A7B4F]',
-        chip: 'bg-white/80 text-[#5C4E38] border-[#E4D9C6]',
+        chip: 'bg-white text-[#5C4E38] border-[#E4D9C6]',
     },
+};
+
+const PreviewImage = ({ src, alt = '' }) => {
+    const [failed, setFailed] = useState(false);
+    if (!src || failed) return null;
+    return (
+        <img
+            src={src}
+            alt={alt}
+            className="absolute inset-0 w-full h-full object-cover object-top"
+            onError={() => setFailed(true)}
+        />
+    );
 };
 
 const HomeStationTile = ({
@@ -38,15 +52,56 @@ const HomeStationTile = ({
     icon: Icon,
     stats,
     onClick,
-    compact = false,
     imageUrl,
     tone = 'pos',
     delay = 0,
     dir = 'rtl',
+    layout = 'desktop',
 }) => {
-    const [imgFailed, setImgFailed] = useState(false);
     const palette = STATION_TONES[tone] || STATION_TONES.pos;
-    const showPhoto = Boolean(imageUrl) && !imgFailed;
+    const Chevron = dir === 'rtl' ? ChevronLeft : ChevronRight;
+
+    if (layout === 'mobile') {
+        return (
+            <motion.button
+                type="button"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.3, delay }}
+                whileTap={{ scale: 0.98 }}
+                onClick={onClick}
+                className="w-full min-w-0 flex items-stretch gap-3 p-2 rounded-2xl bg-white border border-slate-200/90
+                    shadow-[0_1px_2px_rgba(15,23,42,.05)] text-start overflow-hidden"
+            >
+                <div
+                    className="relative w-[40%] max-w-[148px] shrink-0 rounded-xl overflow-hidden border border-slate-200/80"
+                    style={{ background: palette.fallback, aspectRatio: '4 / 3' }}
+                >
+                    <PreviewImage src={imageUrl} alt={title} />
+                </div>
+                <div className="flex-1 min-w-0 py-1 flex flex-col justify-center" dir={dir}>
+                    <div className="flex items-center gap-2">
+                        {Icon ? (
+                            <span className={`shrink-0 w-8 h-8 rounded-lg ${palette.iconBg} ${palette.iconFg} flex items-center justify-center`}>
+                                <Icon className="w-4 h-4" strokeWidth={2.25} />
+                            </span>
+                        ) : null}
+                        <h2 className="text-[1.15rem] font-extrabold text-slate-900 leading-tight truncate">{title}</h2>
+                    </div>
+                    {subtitle ? (
+                        <p className="text-[13px] font-medium text-slate-600 mt-0.5 truncate">{subtitle}</p>
+                    ) : null}
+                    {stats ? (
+                        <span className={`mt-1.5 self-start px-2.5 py-0.5 rounded-full border text-[11px] font-bold inline-flex items-center gap-1.5 ${palette.chip}`}>
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                            {stats}
+                        </span>
+                    ) : null}
+                </div>
+                <Chevron className="w-5 h-5 text-slate-400 shrink-0 self-center" strokeWidth={2.25} />
+            </motion.button>
+        );
+    }
 
     return (
         <motion.button
@@ -56,45 +111,36 @@ const HomeStationTile = ({
             transition={{ duration: 0.35, delay }}
             whileTap={{ scale: 0.98 }}
             onClick={onClick}
-            className={`relative ${compact ? 'h-32 sm:h-40' : 'h-56 sm:h-72'} w-full rounded-[1.75rem] overflow-hidden cursor-pointer text-start
-                border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,.05),0_10px_28px_rgba(15,23,42,.06)]`}
+            className="relative w-full overflow-hidden rounded-[1.75rem] text-start flex flex-col
+                border border-slate-200/80 bg-white
+                shadow-[0_1px_2px_rgba(15,23,42,.05),0_10px_28px_rgba(15,23,42,.06)]"
         >
-            {showPhoto ? (
-                <img
-                    src={imageUrl}
-                    alt=""
-                    className="absolute inset-0 w-full h-full object-cover scale-125 blur-[10px] brightness-105 saturation-75"
-                    style={{ filter: 'blur(10px) brightness(1.05) saturate(0.75)' }}
-                    onError={() => setImgFailed(true)}
-                />
-            ) : (
-                <div className="absolute inset-0" style={{ background: palette.fallback }} />
-            )}
-            <div className={`absolute inset-0 ${palette.wash}`} />
-            <div className="absolute inset-0 bg-gradient-to-t from-white/80 via-white/25 to-white/5" />
-
-            <div className={`relative z-10 h-full ${compact ? 'p-4' : 'p-6'} flex flex-col justify-between`} dir={dir}>
-                <div className="flex justify-between items-start gap-2">
-                    <div className={`p-3 ${palette.iconBg} ${palette.iconFg} rounded-2xl`}>
-                        {Icon ? <Icon className={compact ? 'w-5 h-5' : 'w-6 h-6'} strokeWidth={2.25} /> : null}
+            <div
+                className="relative h-44 sm:h-56 overflow-hidden"
+                style={{ background: palette.fallback }}
+            >
+                <PreviewImage src={imageUrl} alt={title} />
+            </div>
+            <div className={`relative z-10 ${palette.footer} px-5 py-3.5 border-t border-slate-200/70 flex items-start justify-between gap-3`} dir={dir}>
+                <div className="min-w-0 flex items-start gap-3">
+                    {Icon ? (
+                        <div className={`p-2.5 ${palette.iconBg} ${palette.iconFg} rounded-2xl shrink-0`}>
+                            <Icon className="w-5 h-5" strokeWidth={2.25} />
+                        </div>
+                    ) : null}
+                    <div className="min-w-0">
+                        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight truncate">{title}</h2>
+                        {subtitle ? (
+                            <p className="text-sm sm:text-base font-medium text-slate-600 mt-0.5 truncate">{subtitle}</p>
+                        ) : null}
                     </div>
-                    {stats ? (
-                        <span className={`px-3 py-1 rounded-full border text-[11px] font-bold flex items-center gap-1.5 ${palette.chip}`}>
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                            {stats}
-                        </span>
-                    ) : null}
                 </div>
-                <div>
-                    <h2 className={`${compact ? 'text-xl sm:text-2xl' : 'text-3xl sm:text-4xl'} font-extrabold text-slate-900 leading-tight`}>
-                        {title}
-                    </h2>
-                    {subtitle ? (
-                        <p className={`${compact ? 'text-sm' : 'text-base sm:text-lg'} font-medium text-slate-600 mt-1`}>
-                            {subtitle}
-                        </p>
-                    ) : null}
-                </div>
+                {stats ? (
+                    <span className={`shrink-0 px-3 py-1 rounded-full border text-[11px] font-bold inline-flex items-center gap-1.5 ${palette.chip}`}>
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        {stats}
+                    </span>
+                ) : null}
             </div>
         </motion.button>
     );
@@ -109,12 +155,8 @@ export const HomeActionCard = ({
     badge,
     lock,
     dir = 'rtl',
-    compact = false,
-    imageUrl,
 }) => {
-    const [imgFailed, setImgFailed] = useState(false);
     const palette = STATION_TONES[tone] || STATION_TONES.pos;
-    const showPhoto = Boolean(imageUrl) && !imgFailed;
 
     return (
         <motion.button
@@ -123,21 +165,9 @@ export const HomeActionCard = ({
             animate={{ opacity: 1 }}
             whileTap={{ scale: 0.98 }}
             onClick={onClick}
-            className={`relative ${compact ? 'p-4 min-h-[90px]' : 'p-5 min-h-[132px]'} rounded-3xl overflow-hidden text-start
-                bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,.05)]`}
+            className="relative p-5 min-h-[132px] rounded-3xl overflow-hidden text-start
+                bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,.05)]"
         >
-            {showPhoto && (
-                <>
-                    <img
-                        src={imageUrl}
-                        alt=""
-                        className="absolute inset-0 w-full h-full object-cover scale-125 opacity-30"
-                        style={{ filter: 'blur(14px) saturate(0.7)' }}
-                        onError={() => setImgFailed(true)}
-                    />
-                    <div className="absolute inset-0 bg-white/70" />
-                </>
-            )}
             <div className="relative z-10" dir={dir}>
                 <div className="flex items-start justify-between mb-3">
                     <div className={`w-11 h-11 ${palette.iconBg} ${palette.iconFg} rounded-2xl flex items-center justify-center`}>
@@ -154,9 +184,52 @@ export const HomeActionCard = ({
                         </span>
                     ) : null}
                 </div>
-                <h3 className={`${compact ? 'text-base' : 'text-lg'} font-extrabold text-slate-800`}>{title}</h3>
+                <h3 className="text-lg font-extrabold text-slate-800">{title}</h3>
                 {subtitle ? <p className="text-[12px] font-medium text-slate-500 mt-1">{subtitle}</p> : null}
             </div>
+        </motion.button>
+    );
+};
+
+export const HomeAdminRow = ({
+    title,
+    subtitle,
+    icon: Icon,
+    onClick,
+    tone = 'pos',
+    badge,
+    lock,
+    dir = 'rtl',
+}) => {
+    const palette = STATION_TONES[tone] || STATION_TONES.pos;
+    const Chevron = dir === 'rtl' ? ChevronLeft : ChevronRight;
+
+    return (
+        <motion.button
+            type="button"
+            whileTap={{ scale: 0.99 }}
+            onClick={onClick}
+            className="w-full min-w-0 min-h-[56px] flex items-center gap-3 px-3 py-2.5 text-start
+                bg-white border-b border-slate-100 last:border-b-0"
+        >
+            <div className={`w-10 h-10 shrink-0 ${palette.iconBg} ${palette.iconFg} rounded-xl flex items-center justify-center`}>
+                {Icon ? <Icon size={20} strokeWidth={2.25} /> : null}
+            </div>
+            <div className="flex-1 min-w-0" dir={dir}>
+                <div className="text-[15px] font-extrabold text-slate-800 truncate">{title}</div>
+                {subtitle ? <div className="text-xs font-medium text-slate-500 truncate">{subtitle}</div> : null}
+            </div>
+            {badge ? (
+                <span className="shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-800 text-white text-[11px] font-bold">
+                    {badge}
+                </span>
+            ) : null}
+            {lock ? (
+                <span className="w-6 h-6 shrink-0 rounded-full bg-[#F3E0D0] text-[#B67A52] flex items-center justify-center">
+                    {lock}
+                </span>
+            ) : null}
+            <Chevron className="w-4 h-4 text-slate-400 shrink-0" strokeWidth={2.25} />
         </motion.button>
     );
 };
