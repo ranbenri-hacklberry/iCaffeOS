@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://icaffeos.local/schemas/chef-dish-import.v1.json",
+  "title": "ChefDishImportV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "dish_name_he", "dish_name_en", "ingredients", "visual_prompt_en"],
+  "properties": {
+    "schema": { "const": "icaffeos.chef_dish.v1" },
+    "dish_name_he": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "dish_name_en": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "category": { "type": "string", "maxLength": 80 },
+    "yield_portions": { "type": "number", "exclusiveMinimum": 0, "maximum": 100, "default": 1 },
+    "ingredients": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name_he", "name_en", "quantity", "unit", "visual_hint_en"],
+        "properties": {
+          "name_he": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "name_en": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "quantity": { "type": ["number", "string"], "minimum": 0.001, "maximum": 5000 },
+          "unit": { "type": "string", "enum": ["g", "ml", "unit"] },
+          "yield_percent": { "type": "number", "exclusiveMinimum": 0, "maximum": 100, "default": 100 },
+          "is_optional": { "type": "boolean", "default": false },
+          "prep_note": { "type": "string", "maxLength": 120 },
+          "visual_hint_en": { "type": "string", "minLength": 1, "maxLength": 160 }
+        }
+      }
+    },
+    "prep_steps": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["phase", "order", "instruction"],
+        "properties": {
+          "phase": { "type": "string", "enum": ["prep", "assembly"] },
+          "order": { "type": "integer", "minimum": 1, "maximum": 100 },
+          "title": { "type": "string", "maxLength": 60 },
+          "instruction": { "type": "string", "minLength": 1, "maxLength": 400 },
+          "quantity_grams": { "type": ["number", "null"], "minimum": 0, "maximum": 5000 },
+          "duration_seconds": { "type": ["integer", "null"], "minimum": 0, "maximum": 86400 }
+        }
+      }
+    },
+    "allergens": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+    },
+    "visual_prompt_en": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["knolling", "plated"],
+      "properties": {
+        "knolling": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "plated": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      }
+    }
+  }
+}

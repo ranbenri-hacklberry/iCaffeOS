@@ -8,6 +8,7 @@ export const HOME_APP_IDS = [
   'prep',
   'inventory',
   'menu-editor',
+  'chef-panel',
   'mobile-kds',
   'kanban',
   'driver',

@@ -1,0 +1,82 @@
+{
+  "schema": "icaffeos.chef_dish.v1",
+  "dish_name_he": "קערת סביח מפורקת",
+  "dish_name_en": "Deconstructed Sabich Bowl",
+  "category": "ארוחות בוקר",
+  "yield_portions": 1,
+  "ingredients": [
+    {
+      "name_he": "טחינה גולמית",
+      "name_en": "raw tahini",
+      "quantity": 60,
+      "unit": "g",
+      "yield_percent": 100,
+      "is_optional": false,
+      "prep_note": "מעורבבת עם מים קרים ולימון",
+      "visual_hint_en": "a small ceramic ramekin of creamy raw tahini"
+    },
+    {
+      "name_he": "עלי רוקט",
+      "name_en": "arugula leaves",
+      "quantity": 25,
+      "unit": "g",
+      "yield_percent": 100,
+      "is_optional": false,
+      "prep_note": "שטופים ויבשים",
+      "visual_hint_en": "a small neat pile of fresh green rocket arugula leaves"
+    },
+    {
+      "name_he": "חציל קלוי",
+      "name_en": "roasted eggplant slices",
+      "quantity": 110,
+      "unit": "g",
+      "yield_percent": 85,
+      "is_optional": false,
+      "prep_note": "פרוסות קלויות בתנור",
+      "visual_hint_en": "golden roasted eggplant slices arranged neatly"
+    },
+    {
+      "name_he": "ביצה קשה",
+      "name_en": "hard boiled egg",
+      "quantity": 1,
+      "unit": "unit",
+      "yield_percent": 100,
+      "is_optional": false,
+      "prep_note": "חתוכה לרבעים",
+      "visual_hint_en": "a halved boiled egg"
+    },
+    {
+      "name_he": "עמבה",
+      "name_en": "amba mango sauce",
+      "quantity": 15,
+      "unit": "ml",
+      "yield_percent": 100,
+      "is_optional": true,
+      "prep_note": "בהגשה לצד המנה",
+      "visual_hint_en": "a tiny glass dish of golden yellow amba sauce"
+    }
+  ],
+  "prep_steps": [
+    {
+      "phase": "prep",
+      "order": 1,
+      "title": "קליית חציל",
+      "instruction": "לפרוס חציל ולקלות בתנור עד השחמה",
+      "quantity_grams": 110,
+      "duration_seconds": 90
+    },
+    {
+      "phase": "assembly",
+      "order": 1,
+      "title": "הרכבת קערה",
+      "instruction": "להניח עלי רוקט, חציל, ביצה ולזלף טחינה גולמית מעל",
+      "quantity_grams": 60,
+      "duration_seconds": 45
+    }
+  ],
+  "allergens": ["sesame", "eggs"],
+  "visual_prompt_en": {
+    "knolling": "Top-down overhead knolling flat lay of deconstructed sabich bowl ingredients: raw tahini in a small ramekin, fresh arugula leaves, roasted eggplant slices, halved boiled egg, tiny dish of yellow amba sauce",
+    "plated": "Artisanal cafe ceramic bowl filled with fresh arugula, warm roasted eggplant slices, quartered boiled egg, drizzled generously with creamy tahini and amba"
+  }
+}

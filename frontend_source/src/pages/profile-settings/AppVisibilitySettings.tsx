@@ -69,6 +69,14 @@ const AVAILABLE_APPS = [
     minAccessLevel: null
   },
   {
+    id: 'chef-panel',
+    name: 'פאנל שף',
+    description: tr("עץ מוצר, כמויות והמחשה"),
+    icon: ChefHat,
+    color: 'amber',
+    minAccessLevel: 'Manager'
+  },
+  {
     id: 'mobile-kds',
     name: 'תכנון וייצור',
     description: tr("פתיחה, סגירה ומשימות יום"),
