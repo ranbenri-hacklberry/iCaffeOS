@@ -1,0 +1,105 @@
+# Antigravity Task — Chef Panel: Re-review Fixes N1–N4 + Prep-Line View (G1) + Phone Gate (G2)
+
+Worktree: `/Users/rani/Projects/icaffeos-ag-chef-panel`, branch `ag/chef-panel` (HEAD at time of writing: `5c8f9423`).
+Independent re-review verified B1–B3, H1–H2, M1–M11, L1–L4. Four follow-ups remain (N1–N4), plus two new items from Ran (G1, G2).
+Migrations `20261130090000_chef_panel_bom.sql` and `20261130090100_orders_external_ref_idx.sql` are still **UNAPPLIED** — edit them in place; do not create new migration files unless unavoidable.
+
+---
+
+## 1. Follow-ups from re-review
+
+### N1 — No retroactive shortfall deduction (Medium, must fix before migration)
+Reproduced in a throwaway container: stock 0 → order needs 2 eggs → applied 0 (floored). Restock to 10 → KDS bumps the item to `ready` → `trg_order_items_bom_deduct` runs `deduct_inventory_for_order_v2` → stock drops to 8. Cause: `20261130090000_chef_panel_bom.sql:1844` `v_requested_delta := desired_stock - ledger_stock` (ledger_stock = `qty_stock_net`), so every later run retries the shortfall; the no-op at `:1885` only covers "stock still 0".
+Fix:
+- Decide "has anything changed?" against `qty_stock_requested` (what was asked last time), not `qty_stock_net`: `change := desired - coalesce(ledger_requested, ledger_net)`. If `change = 0` → no-op (never retry a shortfall).
+- Positive change (quantity up / new mod): deduct `LEAST(change, current_stock)`, floor + flag as today, add the applied amount to `qty_stock_net`, set `qty_stock_requested = desired`.
+- Negative change (quantity down / item cancel / whole-order cancel): return at most what was actually taken — `return := LEAST(-change, qty_stock_net)`; `qty_stock_net -= return`; `qty_stock_requested = desired`. Full cancel returns exactly `qty_stock_net`, never more.
+- SQL test (in `02_deduction_v2.sql`): stock 0 → order (floored, net 0, requested 2) → restock to 10 → `UPDATE order_items SET item_status='ready'` and `update_order_status_v3(...,'completed')` → stock stays 10; then cancel → stock still 10 (nothing was taken). Second case: stock 1 → order wants 2 (net 1) → restock → bump → stock unchanged → cancel returns exactly 1.
+
+### N2 — `order_items` trigger only on real stock changes (Low–Medium, performance)
+`trg_order_items_bom_deduct` (`:2031–2045`) fires on every `item_status` change, so normal KDS flow (new → in_progress → ready → completed; `update_order_status_v3` updates N items) runs the full BOM computation N times and holds the order row lock. Change the `WHEN` to fire only when:
+- `item_status` changes **to or from** `'cancelled'`, or
+- `quantity IS DISTINCT FROM`, or
+- `mods IS DISTINCT FROM`.
+Keep the `chef_panel.in_submit_order_v3` suppression. Add a SQL test that a plain `ready`/`completed` bump creates **no** new rows in `inventory_deduction_events`.
+
+### N3 — Dry-run reliability + real guard test (Low)
+- `scripts/chef-panel/run_sql_dryrun.sh:22–29`: the first re-review run failed with `psql: error: connection to server on socket ... failed` (supabase/postgres restarts once during init after `anon` exists). Wait until `docker exec $CNAME pg_isready -U postgres -h localhost` succeeds **4 consecutive times** (1s apart, 60s cap) before loading DDL.
+- The B1 guard check (`:178–203`) re-implements the guard loop instead of testing the migration. Instead: in a transaction, create an extra `USING (true)` policy on `public.recipes`, then **re-apply the migration file** (it is idempotent) and assert it fails with `Unsafe permissive policy`; `ROLLBACK`. Same for a permissive policy with no qual/with_check.
+
+### N4 — Down drops only what up added; tidy numerics (Low)
+- `migrations_down/20261130090000_chef_panel_bom.down.sql:343–381` drops columns blindly (e.g. `recipe_ingredients.business_id`, `recipes.updated_at`). Since up uses `ADD COLUMN IF NOT EXISTS`, a column that already existed in production would be destroyed on rollback. Fix: in up, **before** each `ADD COLUMN IF NOT EXISTS`, record in `chef_panel_migration_backup` (`kind='added_column'`, `name='table.column'`) only the columns that did not exist; down drops only those rows' columns. Same for added constraints/indexes if any pre-existed.
+- `to_stock_units` (`:315`) returns unbounded-scale numerics (`current_stock` ends up as `8.0000000000000000000000000000000000000000`). Round the result to 4 decimals (`round(x, 4)`), and round ledger/event amounts the same way. Add a unit assertion.
+
+### Route note (optional, no change unless Ran decides)
+`frontend_source/src/Routes.jsx:152` — `/chef-panel` is not in `DEVICE_MODE_EXEMPT`, so a direct URL without `kiosk_mode` redirects to `/mode-selection`. Leave as-is. (G2 below adds its own phone gate inside the chef panel page; do not change the router for it.)
+
+---
+
+## 2. G1 — Prep-line view ("תצוגת פס") — tablet & desktop only
+
+Goal: show the dish's BOM ingredients the way they stand on the kitchen prep line — a single row of gastronorm (GN) pans seen from above, with the name and live quantity under each pan. More practical for the kitchen than the knolling photo; must fit iPad width.
+
+**Where:** chef panel deconstructed section (`VisualsPanel` / `DeconstructedDishView`) and the KDS `VisualAssemblyCard` (next to the existing "תמונה מפורקת" / "מנה מוגשת" tabs).
+
+**View-mode toggle:** `פס` / `מפורק` / `מוגש`.
+- `פס` is offered **only when the container width ≥ 768px** (ResizeObserver on the container). Below 768px the `פס` option is not rendered at all; the existing deconstructed view (numbered dots + legend, M10) stays. If the container shrinks below 768px while `פס` is selected, fall back to `מפורק`.
+- Default mode on tablet/desktop: `פס` if the dish has a BOM; remember the last choice per device in `localStorage` (`chef_view_mode`).
+
+**Rendering:**
+- One horizontal row of GN pans, RTL order (step order 1 on the right), driven by the same BOM data (`ingredients` with `display_name_he`, `qty_base`, `base_unit`, `sort_order`, `is_optional`, and step order from `recipe_steps` when an ingredient is referenced; otherwise `sort_order`).
+- Pan size per ingredient: `1/3`, `1/6` or `1/9` GN, chosen by quantity/importance (e.g. main components by weight → 1/3; sauces/garnish → 1/9; rest 1/6). Keep the real GN aspect ratios (1/3 = 176×325, 1/6 = 176×162, 1/9 = 176×108 mm, scaled), so pans line up like a real counter rail. Allow a per-ingredient override later (not required now).
+- Pans drawn with CSS/SVG (brushed stainless rim + inner well). Inside each pan: the ingredient image (see "Images" below) with `object-fit: cover`, or a neutral colour fill + emoji/initial when no image.
+- Under each pan: step number badge, `display_name_he`, and **live quantity + unit** (same formatter as the BOM table / labels; updates immediately when the BOM table changes). Optional ingredients marked like elsewhere ("(אופציונלי)", dashed outline).
+- Must fit **one row** at 1180×820 and 1024×768 (iPad landscape) and 820×1180 (iPad portrait) for up to 9 pans; pans scale down to a sensible minimum (labels ≥ 13px, no truncation of quantities). Above that count, or if still too narrow, horizontal scroll with snap and a fade hint at the edge — never wrap to a second row, never shrink text below the minimum.
+- RTL throughout; accessible: each pan is a `button`/`li` with `aria-label` = name + quantity; keyboard focus order follows step order.
+- Tap a pan in KDS → highlights the matching step in the assembly card's step strip (nice-to-have).
+
+**Images (choose the simplest that works; document the choice):**
+- **A (preferred):** per-ingredient top-down "ingredient in a GN pan" photos generated with the existing FLUX workflow (`services/menu-import/images.mjs` `buildWorkflow`), one image per inventory item, cached in storage exactly like menu images (same bucket/path convention, keyed by inventory item + prompt hash so it is reused across dishes). Add `buildPanPrompt({ ingredientEn })` next to `buildKnollingPrompt` in `services/menu-import/dishVisuals.mjs`: "top-down photo of a single stainless steel gastronorm pan filled with <ingredient>, pan fills the frame, plain, no text/labels/hands/utensils", square ~512×512. Generation is on demand from the chef panel ("צור תמונות לפס"), local-only like the existing generator; no external APIs.
+- **B (fallback):** one FLUX-generated prep-line image with fixed slots (the reference test below), with labels positioned in fixed slots. Less flexible (slot count fixed by the image), so only as a demo.
+- **Schema:** avoid new schema. If per-ingredient image URLs need to be stored, add a nullable `pan_image_url text` (data URL or storage URL, same validation as `save_dish_visual`) to `inventory_items` **inside the unapplied migration** (with matching down + N4 "added_column" record), or reuse `dish_visuals` with a new `kind = 'prep_line'` (extend the CHECK at `:115`). Explain the choice in `docs/antigravity/chef-panel-schema.md`.
+
+**Reference:** a real FLUX test and a static HTML mock are in Ran's box at `/workspace/uploads/chef-panel/gn-line/` (prep-line photo candidates + mock renders at 1180×820, 1024×768, 820×1180). The mock shows the intended layout: one row of pans, label under each pan.
+
+**Tests (Vitest):**
+- Toggle shows `פס` at container width 1180/1024/820 and **does not render it** at 767/390; falls back to `מפורק` when shrinking.
+- One row: all 9 sabich pans' bounding rects share the same top at 1180, 1024 and 820; no label overlaps; quantities not truncated.
+- Live quantity: changing a BOM quantity updates the label under the pan.
+- Pan-size selection rule (1/3, 1/6, 1/9) unit-tested.
+- RTL order matches step order.
+- KDS assembly card renders the prep line at ≥768px.
+
+**Screenshots:** `1180x820`, `1024x768`, `820x1180` of the chef panel prep-line view and the KDS assembly card in prep-line mode. **No phone screenshots of chef views** (see G2).
+
+---
+
+## 3. G2 — Chef mode is unavailable on phones
+
+Ran's decision: on phones the whole Chef panel is unavailable (not just the prep-line view).
+
+- **Detection:** "phone" = viewport/container width < 768px (primary, via `matchMedia('(max-width: 767px)')` + resize listener), with a phone user-agent check as backup (`/iPhone|Android.+Mobile|Mobile Safari/` and not iPad/tablet). An iPad (including iPadOS desktop UA) is never treated as a phone. Put this in one small hook, e.g. `useIsPhone()`, with unit tests.
+- **Home tile:** hide the chef-panel tile on phones.
+- **Direct visit to `/chef-panel` (and `/chef-panel/:id`) on a phone:** render a friendly blocked screen **before any data load** (no Supabase calls, no demo store, no PIN gate): icon, title "פאנל השף זמין רק באייפד או במחשב", one-line explanation, and a "חזרה" button (`navigate(-1)`, fallback to home). Do this inside the chef panel page; do **not** change `Routes.jsx`.
+- If a tablet window is resized below 768px while the panel is open, show the same screen without losing unsaved edits (keep state in memory; when width returns ≥768px, the editor comes back as it was).
+- **KDS stays as is** on phones (not chef mode): the KDS assembly card keeps the M10 deconstructed view (numbered dots + legend); `פס` mode is not offered there either below 768px.
+- **Tests:** gate renders at 390×844 (and with a phone UA at 800px wide) and makes **zero** network/API calls; home tile hidden at 390×844; panel allowed at 820×1180, 1024×768, 1180×820 and with iPad UA; resize down/up keeps unsaved edits.
+- **Screenshots:** only the blocked screen at `390x844` for phones; the tablet sizes above for everything else.
+
+---
+
+## 4. Tests to run & report
+
+- SQL dry-run (`scripts/chef-panel/run_sql_dryrun.sh`, throwaway container on 127.0.0.1, destroyed after) — all green including the new N1/N2/N3 tests; run it **twice in a row** to show N3 is stable.
+- Vitest targeted (chef/KDS/bom/chefPanel) + full `npx vitest run --exclude "src/test/auto/**"` (pre-existing `ErrorBoundary.test.jsx` failure may remain; say so), `services/menu-import` `node --test test/*.test.mjs`, `npm run build`.
+- Screenshots to `docs/antigravity/screenshots/chef-panel-fixes-2/`.
+
+## 5. Hard rules (unchanged)
+
+- Do **not** apply any migration (local Supabase, scarlet-zodiac, or cloud). SQL only in a throwaway container bound to `127.0.0.1`, destroyed after.
+- No push, no merge, no force-push. Local commits on `ag/chef-panel` only.
+- No secrets, keys or tokens in code, logs, screenshots or commits.
+- Do not touch the main checkout `/Users/rani/Projects/icaffeos`, port 4028 / the approved preview, port 3001, protected PIDs 15637/21157/749, or `/Users/rani/Projects/icaffeos-ag-social-hub`.
+- Never run the vite **dev** server; never bind `0.0.0.0`. `vite preview --host 127.0.0.1` on a free port for screenshots, closed afterwards.
+- Do not change `Routes.jsx` or unrelated UI (OrderCard, POS, kiosk) beyond what is listed.
+- Report: commits, files changed, test numbers, screenshot paths, and anything you could not do.
