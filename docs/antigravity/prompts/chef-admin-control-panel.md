@@ -4,7 +4,7 @@
 
 **מה זה:** פאנל נעול ב־PIN לשף/מנהל: עץ מוצר (BOM) בגרמים לכל מנה, ייבוא JSON משף AI חיצוני, תמונת מנה מפורקת (knolling) ותמונת הגשה מ־ComfyUI/FLUX המקומי עם תגיות כמויות חיות, וסנכרון מיידי ל־KDS ולניכוי המלאי.
 
-**לפני הדבקה:** הפרומפט מבוסס על בדיקת הקוד והמסד המקומי ב־29/11/2026 (branch `preview/2026-11-29`, commit `62a7dc3e`). שימו לב לסעיף DECISIONS (D1–D5) — החלטות שמחכות לרני.
+**לפני הדבקה:** הפרומפט מבוסס על בדיקת הקוד והמסד המקומי ב־29/11/2026 (branch `preview/2026-11-29`, commit `62a7dc3e`). החלטות D1–D5 התקבלו מרני ב־29/11/2026 ומוטמעות בפרומפט (סעיף RESOLVED DECISIONS) — Antigravity לא אמור לעצור עליהן.
 
 ---
 
@@ -24,8 +24,9 @@ Read first, in this order:
 6. frontend_source/src/pages/kds/kds.md      (local-first KDS engine; optimistic UI rules)
 
 Deliver the work as five modules (A–E) in the phase order at the bottom. Each module has acceptance
-criteria and tests. Finish each module green before starting the next one. Stop and write a report
-(see "Stop conditions") rather than guessing on anything marked DECISION.
+criteria and tests. Finish each module green before starting the next one. Ran has already answered
+decisions D1–D5 (see "RESOLVED DECISIONS" near the end) — implement them as written; do NOT stop to ask
+about them again. Stop only for the "Stop conditions".
 
 =====================================================================================================
 0. GROUND TRUTH — what exists today (verified on the Studio, 2026-11-29). Do not re-invent these.
@@ -213,8 +214,9 @@ Principles
   trigger from qty_base, so old readers keep working.
 - Idempotent everything (CREATE … IF NOT EXISTS, ADD COLUMN IF NOT EXISTS, CREATE OR REPLACE,
   DROP TRIGGER IF EXISTS). The down file reverses every object you add and nothing else.
-- No UPDATE/DELETE of existing rows in the migration (no backfill, no orphan cleanup). Backfill is a
-  separate, optional, reviewed script (scripts/chef-panel/backfill_bom_units.sql, not auto-run).
+- No UPDATE/DELETE of existing rows in the migration (no backfill, no orphan cleanup). Per D2 the 106
+  orphaned recipe_ingredients rows stay exactly as they are (no script touches them); recipes are rebuilt
+  from scratch in the new editor. Do not write a backfill script.
 
 Schema changes
 1. public.recipe_ingredients — add:
@@ -255,11 +257,14 @@ Schema changes
    updated_at). If master_* tables do not exist yet, create the two FK columns WITHOUT the FK constraint and
    add the constraints in the remote-chef migration later (document this). Add to supabase_realtime
    publication with the same DO-block guard the remote-chef migration uses.
-8. NEW public.inventory_deductions (ledger for idempotency, see Module E): id bigserial, business_id uuid,
-   order_id uuid, order_item_id uuid NOT NULL, inventory_item_id integer NOT NULL, qty_stock numeric NOT NULL,
-   qty_base numeric(12,3), base_unit text, source text CHECK IN ('recipe','modifier'), bom_version int,
-   reversed_at timestamptz, created_at timestamptz DEFAULT now(),
+8. NEW public.inventory_deductions (net ledger for idempotent deduction, see Module E): id bigserial,
+   business_id uuid NOT NULL, order_id uuid NOT NULL, order_item_id uuid NOT NULL, inventory_item_id integer
+   NOT NULL, source text CHECK IN ('recipe','modifier'), qty_stock_net numeric NOT NULL, qty_base numeric(12,3),
+   base_unit text, bom_version int, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now(),
    UNIQUE (order_item_id, inventory_item_id, source).
+   NEW public.inventory_deduction_events (append-only audit): id bigserial, business_id uuid, order_id uuid,
+   order_item_id uuid, inventory_item_id integer, source text, delta_stock numeric NOT NULL,
+   reason text CHECK IN ('new','edit','cancel','bom_unresolved'), created_at timestamptz DEFAULT now().
 9. Helpers:
    - public.to_stock_units(p_qty_base numeric, p_base_unit text, p_inventory_item_id integer) RETURNS numeric
      STABLE: uses inventory_items.base_per_stock_unit, else infers from unit text:
@@ -270,14 +275,35 @@ Schema changes
      quantity_used = to_stock_units(...) and unit_of_measure = inventory_items.unit; bump recipes.bom_version
      and updated_at (statement-level or via the RPC — choose one, document why).
    - public.can_edit_bom(p_business_id uuid) RETURNS boolean SECURITY DEFINER: true for super admin or an
-     employee of that business whose `_is_manager_access_level(access_level)` OR is_admin. Chef role: see
-     DECISION D1. Do NOT use current_user_business_id() (falls back to a pilot UUID).
-10. RLS (by business_id) on the NEW tables only: recipe_steps, dish_visuals, dish_visual_anchors,
-   inventory_deductions, assembly_cards. SELECT: staff_is_member-equivalent check (define
-   `public.chef_panel_is_member(business_id)` if staff_is_member does not exist yet). WRITE: only through
-   SECURITY DEFINER RPCs (no direct INSERT/UPDATE policies for authenticated). Do NOT enable RLS on
-   recipes / recipe_ingredients / orders in this migration (kiosk tablets are anon today — see
-   REMOTE_CHEF_ARCHITECTURE.md rollout step 7). Document this as a known exposure.
+     employee of that business whose `_is_manager_access_level(access_level)` OR is_admin. Per D1 there is
+     NO chef role: do not add a 'chef' access_level and do not change _is_manager_access_level.
+     Do NOT use current_user_business_id() (falls back to a pilot UUID).
+10. RLS by business_id from the start (D4) — on the recipe tables AND the new tables:
+   recipes, recipe_ingredients, recipe_steps, dish_visuals, dish_visual_anchors, inventory_deductions,
+   inventory_deduction_events, assembly_cards. ENABLE ROW LEVEL SECURITY on each.
+   - recipe_ingredients gets its own business_id (added above). A BEFORE INSERT/UPDATE trigger sets
+     NEW.business_id from recipes.business_id and rejects a mismatch. Existing rows are NOT updated (D2):
+     the 106 orphans keep business_id NULL and so become invisible to every non-service caller.
+   - Define public.chef_panel_is_member(p_business_id uuid) (SECURITY DEFINER, employees.auth_user_id =
+     auth.uid() AND business_id = p_business_id, or super admin) if staff_is_member does not exist yet.
+   - SELECT policy (authenticated): chef_panel_is_member(business_id). Write policies
+     (INSERT/UPDATE/DELETE, authenticated): can_edit_bom(business_id) with WITH CHECK on business_id.
+     The new editor still writes only through the save_dish_* RPCs; the write policies exist so the
+     legacy editors keep working for a signed-in manager.
+   - Deduction (deduct_inventory_for_order_v2) and rebuild_assembly_card are SECURITY DEFINER, so they are
+     not blocked by RLS. KDS tablets read cards via get_assembly_cards_for_sync (anon rule as documented).
+   - Legacy direct readers/writers that must keep working under RLS — audit and fix each, with a test:
+       src/pages/menu-ordering-interface/index.jsx (~L2440 reads recipe_ingredients in the POS),
+       src/pages/menu-ordering-interface/components/ModifierModal.jsx (~L1177, L1391 reads; L1422–L1573
+         reads/writes recipes + recipe_ingredients),
+       src/components/manager/MenuEditModal.jsx (~L568–L575 reads; L1111–L1287 writes),
+       src/components/manager/menu-editor/hooks/useRecipe.js (reads/writes).
+     POS/kiosk read sites (which may run without a user JWT) switch to a new SECURITY DEFINER RPC
+     get_recipe_lines_for_menu_item(p_business_id uuid, p_menu_item_id integer) — same anon rule as
+     get_assembly_cards_for_sync (if auth.uid() is present require membership), returning only
+     inventory_item_id, qty_base, base_unit, quantity_used, unit_of_measure (no costs). Manager write sites
+     switch to save_dish_bom where practical; otherwise they rely on the manager write policy.
+   - Do NOT change RLS on orders/order_items/menu_items/inventory_items in this migration.
 11. RPCs (SECURITY DEFINER, SET search_path = public, GRANT to authenticated; anon only where stated):
    - save_dish_bom(p_business_id uuid, p_menu_item_id integer, p_payload jsonb, p_expected_bom_version int,
      p_elevation_token text DEFAULT NULL) RETURNS jsonb
@@ -322,15 +348,20 @@ Acceptance criteria (A)
   the base schema loaded) — never against scarlet-zodiac, never cloud. Attach the dry-run log.
 - docs/antigravity/chef-panel-schema.md starts with "UNAPPLIED — needs Ran's approval + backup".
 - Dexie v28 opens on a v27 database without data loss (test).
-- No change to existing rows; no RLS change on legacy tables.
+- No change to existing rows. RLS is ON for recipes, recipe_ingredients and every new table, scoped by
+  business_id; RLS on orders/order_items/menu_items/inventory_items is unchanged.
+- The POS still opens ModifierModal and submits orders for a signed-in cashier AND for an anon kiosk
+  session after the migration (recipe reads go through get_recipe_lines_for_menu_item).
 Tests (A)
 - src/lib/bom/__tests__/units.test.ts: every unit string listed in "Local DB facts", package units → null
   without base_per_stock_unit, ml↔g never converts, formatting/rounding.
 - src/db/__tests__/dexieV28.test.js (fake-indexeddb): open v27 → seed → upgrade to v28 → data intact,
   assembly_cards store exists.
 - SQL tests in the throwaway DB (scripts/chef-panel/sql-tests/*.sql, plain asserts with DO $$ … RAISE):
-  to_stock_units table, trigger derives quantity_used, save_dish_bom stale_bom, RLS denies cross-business
-  read on dish_visuals.
+  to_stock_units table, trigger derives quantity_used, save_dish_bom stale_bom; RLS: business A cannot
+  read or write business B's recipes / recipe_ingredients / dish_visuals; a non-manager member can read
+  but not write; orphan rows (business_id NULL) are invisible; get_recipe_lines_for_menu_item works for
+  anon and rejects a signed-in user of another business.
 
 =====================================================================================================
 MODULE B — BOM editor UI + BYO-AI JSON import
@@ -338,7 +369,9 @@ MODULE B — BOM editor UI + BYO-AI JSON import
 Entry & permissions (R1)
 - New route `/chef-panel` (and `/chef-panel/:menuItemId`) in src/Routes.jsx wrapped by a NEW
   `<RequireManagerElevation featureName={tr('פאנל שף')}>` guard (src/components/RequireManagerElevation.jsx):
-  renders children if isOwnerOrAdmin(currentUser) || useManagerElevation().isElevated (+ D1 chef rule);
+  renders children if isOwnerOrAdmin(currentUser) || useManagerElevation().isElevated — the same rule as
+  HierarchicalDashboard's `isAdmin || isElevated` (D1: admin/manager/owner only, no chef role; the guard is on the
+  ROUTE itself, so typing /chef-panel or /chef-panel/:id directly is also locked);
   otherwise renders PinCodeModal and on success calls beginElevation exactly like
   HierarchicalDashboard.handlePinSuccess (reuse the logic; extract a small shared hook
   `useAdminFeatureGate()` if needed — do not change HierarchicalDashboard behaviour).
@@ -501,8 +534,9 @@ MODULE C — ComfyUI connector (local only)
   aiClient.health(); hide generate buttons with an explanation when imageGen is false.
 - Saving images "the way menu images are stored now": fetch the PNG from imageUrl(id), downscale/encode
   with the same exportLowRes approach as ImageEditor.jsx (WebP or JPEG, longest side 512, target ≤ 120 KB),
-  then call save_dish_visual with the data URL (dish_visuals.image_url) — mirroring
-  mobile-menu-editor saveItemImage. The plated image may optionally also be offered as the menu photo
+  then call save_dish_visual with the data URL (dish_visuals.image_url) — exactly like
+  mobile-menu-editor saveItemImage stores menu photos today (D5: same storage as menu images; do NOT add a
+  Storage bucket or a new upload path). The plated image may optionally also be offered as the menu photo
   ("השתמש כתמונת התפריט") which writes menu_items.image_url through the existing path. Keep prompt + seed +
   workflow_hash (sha256 of the buildWorkflow JSON) for reproducibility. Never store images in git.
 - UI states: idle → queued (position) → generating (elapsed / ~1 min typical, cold load ≤ ~100 s) →
@@ -588,27 +622,47 @@ Realtime card sync (R4)
 - Order tickets keep showing the card as of NOW (live), and show the bom_version that was deducted for that
   line (from inventory_deductions) so the checker can see when a recipe changed mid-service.
 
-Idempotent inventory deduction (R4)
-- New public.deduct_inventory_for_order_v2(p_order_id uuid, p_business_id uuid) RETURNS jsonb, SECURITY
-  DEFINER, in the Module A migration:
-  for each order_item of the order with item_status <> 'cancelled' and NOT already in inventory_deductions
-  (UNIQUE (order_item_id, inventory_item_id, source)) → compute modifier lines (mods[].inventory_item_id ×
-  quantity, same COALESCE rule as today) and recipe lines (recipe_ingredients of the latest recipe for
-  menu_item_id, skipping inhibits_ingredient_id, quantity_used × oi.quantity; when qty_base is set use
-  to_stock_units(qty_base / (yield_percent/100) × (1 + waste_percent/100)) ), INSERT … ON CONFLICT DO
-  NOTHING into the ledger, and decrement inventory_items.current_stock ONLY for rows actually inserted
-  (use INSERT … RETURNING inside a CTE). Lock the order row (SELECT … FOR UPDATE) to serialize retries.
-  Cancelled lines that already have ledger rows: reverse once (add stock back, set reversed_at).
-  Return { deducted_lines, skipped_lines, reversed_lines }.
-- Keep the old deduct_inventory_for_order signature; redefine it as a thin wrapper that calls v2 (so any
-  caller, including a later remote-chef migration, stays idempotent). Note the remote-chef migration's
-  log_inventory_stock_delta trigger will then log the real deltas.
+Idempotent inventory deduction (R4, D3)
+D3: automatic deduction is ENABLED by this task, but only together with (1) idempotency per order/item,
+(2) edits applied as deltas and (3) unit conversion — all three in the same unapplied migration, with tests.
+The migration is prepared only; Ran applies it after approval and a backup.
+- Ledger = public.inventory_deductions (Module A item 8) holds the CURRENT net amount already deducted per
+  key (order_item_id, inventory_item_id, source); public.inventory_deduction_events is the append-only audit.
+- New public.deduct_inventory_for_order_v2(p_order_id uuid, p_business_id uuid) RETURNS jsonb,
+  SECURITY DEFINER, SET search_path = public:
+  1. SELECT … FROM orders WHERE id = p_order_id FOR UPDATE (serializes retries/replays/edits).
+  2. Build the DESIRED set for the whole order: for each order_item (item_status <> 'cancelled'):
+     - modifier lines: mods[].inventory_item_id × COALESCE(quantity, price, 1.0) × oi.quantity
+       (same rule as today), source 'modifier';
+     - recipe lines: recipe_ingredients of the latest recipes row for oi.menu_item_id and the same
+       business_id, skipping inhibits_ingredient_id; per line
+       stock = to_stock_units(qty_base / (COALESCE(yield_percent,100)/100) × (1 + COALESCE(waste_percent,0)/100),
+       base_unit, inventory_item_id) × oi.quantity; if qty_base IS NULL use quantity_used (legacy, already in
+       stock units). If to_stock_units returns NULL → do NOT deduct that line; record an event with reason
+       'bom_unresolved' and return it in `unresolved`. Never deduct a guessed amount.
+     Cancelled items have desired = 0.
+  3. DELTA = desired − ledger.qty_stock_net per key (keys present in either side). For each non-zero delta:
+     UPDATE inventory_items SET current_stock = current_stock − delta, last_updated = now(); upsert the
+     ledger (qty_stock_net = desired); insert an event (reason 'new' when no ledger row existed, 'cancel'
+     when desired = 0, else 'edit'). Zero delta → nothing happens (this is what makes a second call,
+     an offline replay, or an unchanged edit a no-op).
+  4. Return { applied: [...], unchanged_count, unresolved: [...] }.
+  Edits as deltas: quantity 1→3 deducts 2 more; 3→1 returns 2; removing a modifier returns its stock;
+  cancelling a line returns exactly what was deducted for it. A BOM change mid-service does NOT
+  retro-adjust already-deducted lines unless that order is edited (then the delta uses the current BOM —
+  document this choice in chef-panel-schema.md).
+- Keep the old deduct_inventory_for_order(p_order_id, p_business_id) signature; redefine it as a thin
+  wrapper that PERFORMs v2 (so every existing or future caller is idempotent).
 - submit_order_v3: produce a CREATE OR REPLACE based on the DEPLOYED body (pg_get_functiondef, read-only)
-  — not on an older repo file — and only change the deduction call to
-  `PERFORM public.deduct_inventory_for_order_v2(v_order_id, v_business_id);` for both new orders and edits
-  (idempotency makes edits safe). Keep the signature identical (24 params, see
-  20260712200500_fundamental_auto_complete_logic.sql). Put the diff vs deployed body in the doc.
-  DECISION D3 if the deployed body differs materially from the repo.
+  — not on an older repo file — keeping the 24-param signature identical (see
+  20260712200500_fundamental_auto_complete_logic.sql) and every other behaviour unchanged, adding
+  `PERFORM public.deduct_inventory_for_order_v2(v_order_id, v_business_id);` after the items are written,
+  for BOTH new orders and edits (p_edit_mode). The deployed body today does not deduct at all and the
+  repo's latest deducts unconditionally (double deduction on edit); v2 fixes both. Put the diff vs the
+  deployed body in docs/antigravity/chef-panel-schema.md. If the deployed body differs from the repo in
+  other ways, keep the deployed behaviour and list the differences in the report — do not stop.
+- Down migration restores the deployed submit_order_v3 body and the previous deduct_inventory_for_order
+  body verbatim, and drops v2, the ledger and the events table.
 - Edge OCR orders: there is no such path yet. Add src/lib/orders/externalOrderAdapter.js:
   submitExternalOrder({ source: 'edge_ocr' | 'pos' | 'kiosk', externalRef, businessId, items, ... }) that
   builds the SAME submit_order_v3 payload as kioskOrder.js (reuse its builder), sets
@@ -621,14 +675,21 @@ Idempotent inventory deduction (R4)
 Acceptance criteria (E)
 - Save in the chef panel → an open KDS (another browser tab, same business) shows the new quantity in
   VisualAssemblyCard in ≤ 2 s via realtime, and after a reload/offline-then-online via sync.
-- A new POS order of a dish with BOM deducts each ingredient exactly once in stock units; calling
-  deduct twice, replaying the offline queue, or editing the order does not double-deduct; cancelling a
-  line restores it once; an externalOrderAdapter order with source 'edge_ocr' deducts identically.
+- A new POS order of a dish with BOM deducts each ingredient exactly once, converted to stock units
+  (e.g. 60 g against a 'ק"ג' item → 0.06; 250 ml against 'ליטר' → 0.25; package units only with
+  base_per_stock_unit); calling deduct twice, replaying the offline queue, or re-submitting an unchanged
+  edit changes nothing; an edit applies only the delta; cancelling a line restores exactly what it took;
+  unresolved units are reported, never guessed; an externalOrderAdapter order with source 'edge_ocr'
+  deducts identically to POS.
 - OrderCard looks pixel-identical except for the tap affordance (before/after screenshots).
 Tests (E)
-- SQL (throwaway DB): order with 2 items → ledger rows + stock delta; second call → no change; edit adds
-  an item → only the new line deducts; cancel → one reversal; yield/waste math; unresolved unit → line
-  skipped and reported, never a silent wrong deduction.
+- SQL (throwaway DB, scripts/chef-panel/sql-tests/deduction_*.sql): new order with 2 items → ledger +
+  exact stock deltas; second call → no change; edit qty 1→3 → +2 only; edit 3→1 → −2 returned; add an
+  item in edit → only that line; remove a modifier → its stock returned; cancel → one reversal and a
+  second cancel call is a no-op; inhibits_ingredient_id respected; yield/waste math; unit conversion table
+  (g→ק"ג, ml→ליטר, unit→יח׳, package with/without base_per_stock_unit, ml vs g never converted);
+  unresolved unit → skipped + reported; concurrency: two sessions calling v2 on the same order → total
+  deducted once; submit_order_v3 new + edit paths call v2; down migration restores the old bodies.
 - vitest: syncService assembly_cards bulkPut + realtime handler (mock supabase channel);
   useAssemblyCard; VisualAssemblyCard renders partial banner + live update highlight; OrderCard
   onOpenAssembly called with menuItemId and existing OrderCard.timer.test.js still green;
@@ -640,7 +701,7 @@ PHASED PLAN & ROLLOUT ORDER
 =====================================================================================================
 Phase 0 (read-only, ~0.5 day): create the worktree; confirm every "Ground truth" item; dump (read-only)
   pg_get_functiondef for submit_order_v3 and deduct_inventory_for_order from scarlet-zodiac into
-  docs/antigravity/chef-panel-schema.md; list D1–D5 answers you need. No code.
+  docs/antigravity/chef-panel-schema.md. D1–D5 are already resolved (see below). No code.
 Phase 1: Module A files (migration + down + SQL tests in throwaway DB) + units.ts + Dexie v28 + types.
   STOP: report to Ran for migration approval. Nothing is applied.
 Phase 2: Module B behind the guard, working against a mocked RPC layer (src/lib/chefPanel/api.js with an
@@ -651,30 +712,35 @@ Phase 3: Module C (gateway route + client) — works without the migration (imag
 Phase 4: Module D component + editor integration.
 Phase 5: Module E (KDS card, sync, adapter, deduction v2 SQL inside the same unapplied migration).
 Phase 6: Report: screenshots (vite preview on 127.0.0.1:<free port>, never 4028) at 390/768/1024/1366,
-  test output, the migration dry-run log, open decisions.
+  test output, the migration dry-run log, and any deployed-vs-repo SQL differences found.
 Rollout (by Ran, after approval, NOT by you): backup/restore point → apply 20261130090000 on local
   scarlet-zodiac → run SQL tests against it → enable the home tile for managers → one dish end-to-end
   (BOM → visual → KDS → POS order → stock) → then more dishes → only later, separately, any cloud apply.
 
 =====================================================================================================
-DECISIONS — stop and ask Ran (write them in the report; implement the default only if marked)
+RESOLVED DECISIONS (answered by Ran on 2026-11-29 — implement, do not ask again)
 =====================================================================================================
-D1 Chef role: today PIN elevation only accepts admin/manager/owner (_is_manager_access_level). Default:
-   managers/owners only. Option: add access_level 'chef' allowed for the chef panel only (not for other
-   admin features) — needs a new helper and an elevation 'purpose' = 'chef_panel'.
-D2 Orphaned recipe_ingredients (106 rows, no recipes row): leave untouched (default) vs a reviewed backfill
-   script that recreates recipes rows by menu_item_id (needs Ran to confirm mapping).
-D3 submit_order_v3 drift: deployed body does not deduct at all; repo's latest deducts unconditionally.
-   Turning deduction on changes live stock numbers — explicit go-ahead required.
-D4 Enabling RLS on recipes/recipe_ingredients: out of scope (kiosk anon); confirm.
-D5 Storing visuals as data URLs (default, mirrors menu images) vs Supabase Storage bucket 'menu-images'.
+D1 No chef role. Only admin/manager/owner via the existing PIN elevation (PinCodeModal →
+   validate_manager_elevation, _is_manager_access_level unchanged). The guard is enforced on the
+   /chef-panel route itself (RequireManagerElevation), not only on the home tile, plus server-side in
+   every save_dish_* RPC.
+D2 Leave the 106 orphaned recipe_ingredients rows untouched (no UPDATE/DELETE/backfill). Recipes are rebuilt
+   from scratch in the new editor; the editor shows "אין עץ מוצר" for dishes without a recipes row.
+D3 Enable automatic inventory deduction ONLY together with the double-deduction fix (idempotent per
+   order/item, edits applied as deltas) and unit conversion, with the tests listed in Module E. The
+   migration is prepared and dry-run only; Ran runs it after approval plus a verified backup.
+D4 RLS by business_id on the recipe tables (recipes, recipe_ingredients, recipe_steps) and on all new tables
+   from the start, with the legacy readers/writers fixed as described in Module A item 10.
+D5 Store dish images the same way menu images are stored today (low-res export as a data URL, like
+   mobile-menu-editor saveItemImage → image_url). No new bucket or upload path.
 
 =====================================================================================================
 STOP CONDITIONS
 =====================================================================================================
 Stop and write a short report if: a change could take the POS, KDS, player or the live preview down; you
 need to apply a migration, a secret, a deploy, a new port, or internet access; ComfyUI is busy for > 10 min;
-a DECISION blocks progress; or the deployed SQL differs from what this prompt describes.
+or applying/running anything against scarlet-zodiac or cloud would be required. (D1–D5 are resolved —
+not a stop reason. Deployed-vs-repo SQL differences are reported, not a stop reason.)
 
 =====================================================================================================
 HARD RULES (non-negotiable) — copied from docs/antigravity/HARD_RULES.md
