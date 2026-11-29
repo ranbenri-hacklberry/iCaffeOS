@@ -24,7 +24,7 @@
 | 5 | כניסת קיוסק/עמדה ב־PIN בלבד, בלי SMS | Antigravity מכין מיגרציה; ההרצה רק אחרי אישור | גבוה (אותנטיקציה + מיגרציה) | `prompts/05-kiosk-pin-only-login.md` |
 | 6 | מיזוג שעון הנוכחות לתוך האפליקציה | Antigravity | בינוני–גבוה (ענף קיים + מיגרציה לא מורצת) | `prompts/06-time-clock-merge.md` |
 | 7 | ספי זמן ב־KDS (מותאמים ועקביים) | Antigravity | בינוני | `prompts/07-kds-thresholds.md` |
-| 8 | מודול סושיאל: פרסום + תיבת דואר מאוחדת | Antigravity | בינוני–גבוה (עץ inbox עוד לא בפריוויו; בלי Meta חי) | `prompts/08-social-publishing-inbox.md` |
+| 8 | ~~מודול סושיאל: פרסום + תיבת דואר מאוחדת~~ — **הוחלף ב־#17** | — | — | `prompts/08-social-publishing-inbox.md` (לא להריץ) |
 | 9 | ייבוא תפריט מ־Excel עם AI מקומי — השלמה וליטוש | Antigravity | בינוני | `prompts/09-menu-import-polish.md` |
 | 10 | קיוסק הזמנה עצמית ללקוח — השלמה | Antigravity | בינוני | `prompts/10-customer-kiosk.md` |
 | 11 | השלמת תרגומי EN/AR | Antigravity | בינוני (היקף גדול, סיכון נמוך לכל מחרוזת) | `prompts/11-i18n-en-ar.md` |
@@ -32,6 +32,7 @@
 | 13 | ערכת נושא כהה לכל המוצר | Antigravity | בינוני (היקף UI רחב) | `prompts/13-dark-theme.md` |
 | 14 | נתוני דמו לרשתות / רב־סניפים | Antigravity | בינוני (נתונים מקומיים בלבד) | `prompts/14-demo-chains.md` |
 | 15 | רענון דף הנחיתה icaffeos.com | Antigravity (ריפו נפרד) | בינוני; **אסור לפרוס** בלי צילומים ואישור רן | `prompts/15-landing-refresh.md` |
+| 17 | הודעות, רשתות ופרסום + יצירת תמונות/וידאו בענן (xAI Grok כברירת מחדל) — מחליף את #8 | Antigravity; מיגרציה מוכנה בלבד | גבוה (חיבורים חיצוניים, טוקנים, מיגרציה; בלי שליחה אמיתית, בלי חשיפה לאינטרנט) | `prompts/social-messaging-publishing.md` |
 
 ---
 
@@ -114,6 +115,10 @@
 ריפו נפרד: `/Users/rani/Projects/icaffeos-landing` (ענף `landing-new-screens-2026-11-29`). סטטי HTML/CSS, תצוגה מקומית רק על `127.0.0.1:4177`. **אסור לפרוס ל־icaffeos.com / www, ואסור לשנות DNS, בלי צילומים ואישור מפורש.** אין מחיר בדף. אין כניסה ישירה למערכת מהדף הציבורי. אין אזכור ל־ResortOS/Mialis. README בריפו הנחיתה מפרט את המגבלות.
 
 ---
+
+### 17. הודעות, רשתות ופרסום + מדיה בענן — Antigravity, P1
+
+תיבת הודעות מאוחדת (SMS, וואטסאפ, Messenger, אינסטגרם, טלגרם, מייל, תגובות וביקורות), רישום מחברים אחד עם אותו רכיב חיבור במסך `/social` ובהגדרות › אינטגרציות (כולל TikTok, X, YouTube Shorts, Google Business Profile) ומגבלות API כנות לכל ערוץ, פרסום מתוזמן עם אישור לכל פוסט, ויצירת תמונות וסרטונים: xAI Grok כברירת מחדל, OpenAI/Google כחלופות, FLUX מקומי כגיבוי. מפתחות בצד השרת בלבד. מיגרציה `20261130100000_social_messaging_hub.sql` מוכנה בלבד. בלי שליחה אמיתית ובלי חשיפת webhooks לאינטרנט — נקודות עצירה לרן. מחליף את #8 ומשתמש בעבודה מ־`feature/social-inbox-2026-11`.
 
 ## עצי עבודה ומיגרציות קשורים (לא להריץ)
 
