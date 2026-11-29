@@ -1,4 +1,4 @@
-# Antigravity Task — Chef Panel: Re-review Fixes N1–N4 + Prep-Line View (G1) + Phone Gate (G2)
+# Antigravity Task — Chef Panel: Re-review Fixes N1–N4 + Prep-Line View (G1) + Phone Gate for Chef & Assembly Views (G2)
 
 Worktree: `/Users/rani/Projects/icaffeos-ag-chef-panel`, branch `ag/chef-panel` (HEAD at time of writing: `5c8f9423`).
 Independent re-review verified B1–B3, H1–H2, M1–M11, L1–L4. Four follow-ups remain (N1–N4), plus two new items from Ran (G1, G2).
@@ -43,7 +43,7 @@ Goal: show the dish's BOM ingredients the way they stand on the kitchen prep lin
 **Where:** chef panel deconstructed section (`VisualsPanel` / `DeconstructedDishView`) and the KDS `VisualAssemblyCard` (next to the existing "תמונה מפורקת" / "מנה מוגשת" tabs).
 
 **View-mode toggle:** `פס` / `מפורק` / `מוגש`.
-- `פס` is offered **only when the container width ≥ 768px** (ResizeObserver on the container). Below 768px the `פס` option is not rendered at all; the existing deconstructed view (numbered dots + legend, M10) stays. If the container shrinks below 768px while `פס` is selected, fall back to `מפורק`.
+- `פס` is offered **only when the container width ≥ 768px** (ResizeObserver on the container). Below 768px the `פס` option is not rendered; if a tablet window shrinks below 768px while `פס` is selected, fall back to `מפורק`. (On phones the whole chef panel and the KDS assembly card are blocked anyway — see G2; the M10 numbered-dots layout remains only as the narrow-container fallback inside tablet/desktop windows.)
 - Default mode on tablet/desktop: `פס` if the dish has a BOM; remember the last choice per device in `localStorage` (`chef_view_mode`).
 
 **Rendering:**
@@ -68,23 +68,29 @@ Goal: show the dish's BOM ingredients the way they stand on the kitchen prep lin
 - Live quantity: changing a BOM quantity updates the label under the pan.
 - Pan-size selection rule (1/3, 1/6, 1/9) unit-tested.
 - RTL order matches step order.
-- KDS assembly card renders the prep line at ≥768px.
+- KDS assembly card renders the prep line at ≥768px (on phones the card is blocked — G2).
 
-**Screenshots:** `1180x820`, `1024x768`, `820x1180` of the chef panel prep-line view and the KDS assembly card in prep-line mode. **No phone screenshots of chef views** (see G2).
+**Screenshots:** `1180x820`, `1024x768`, `820x1180` of the chef panel prep-line view and the KDS assembly card in prep-line mode. **No phone screenshots of chef or assembly views** except the G2 block screens.
 
 ---
 
-## 3. G2 — Chef mode is unavailable on phones
+## 3. G2 — Chef panel and assembly views are unavailable on phones
 
-Ran's decision: on phones the whole Chef panel is unavailable (not just the prep-line view).
+Ran's decision: on phones (< 768px) there is **no chef panel and no assembly views at all** (מסכי הרכבה — the KDS visual assembly / deconstructed card included). The regular KDS order list on phones stays exactly as before.
 
 - **Detection:** "phone" = viewport/container width < 768px (primary, via `matchMedia('(max-width: 767px)')` + resize listener), with a phone user-agent check as backup (`/iPhone|Android.+Mobile|Mobile Safari/` and not iPad/tablet). An iPad (including iPadOS desktop UA) is never treated as a phone. Put this in one small hook, e.g. `useIsPhone()`, with unit tests.
-- **Home tile:** hide the chef-panel tile on phones.
+- **Entry points hidden on phones:** the chef-panel home tile, and every way to open the KDS assembly card — the ChefHat `kds-open-assembly-btn` in `OrderCard.jsx` (all lanes), the opener in `OrderBottomSheet` / `KdsMobileManagerOverview`, and any other `onOpenAssembly` caller. Simplest: in `pages/kds/index.jsx` pass `onOpenAssembly={isPhone ? undefined : handler}` (OrderCard already hides the button when the prop is missing) and never mount `VisualAssemblyCard` on phones. No other visual change to the KDS order list.
 - **Direct visit to `/chef-panel` (and `/chef-panel/:id`) on a phone:** render a friendly blocked screen **before any data load** (no Supabase calls, no demo store, no PIN gate): icon, title "פאנל השף זמין רק באייפד או במחשב", one-line explanation, and a "חזרה" button (`navigate(-1)`, fallback to home). Do this inside the chef panel page; do **not** change `Routes.jsx`.
-- If a tablet window is resized below 768px while the panel is open, show the same screen without losing unsaved edits (keep state in memory; when width returns ≥768px, the editor comes back as it was).
-- **KDS stays as is** on phones (not chef mode): the KDS assembly card keeps the M10 deconstructed view (numbered dots + legend); `פס` mode is not offered there either below 768px.
-- **Tests:** gate renders at 390×844 (and with a phone UA at 800px wide) and makes **zero** network/API calls; home tile hidden at 390×844; panel allowed at 820×1180, 1024×768, 1180×820 and with iPad UA; resize down/up keeps unsaved edits.
-- **Screenshots:** only the blocked screen at `390x844` for phones; the tablet sizes above for everything else.
+- **KDS assembly card reached on a phone** (e.g. via a deep link, a stale state, or an open card when the window shrinks below 768px): render the same block ("זמין רק באייפד או במחשב" + "חזרה"/close that returns to the order list) instead of the card, with no assembly-card data load (no `assembly_cards` read / Dexie fetch for the card).
+- Shared component: one `TabletOnlyBlock` component (title, explanation, back/close) used by both the chef panel and the KDS assembly card.
+- If a tablet window is resized below 768px while the panel or card is open, show the block without losing unsaved chef-panel edits (keep state in memory; when width returns ≥768px, the editor comes back as it was).
+- **Acceptance criteria / tests:**
+  - At 390×844 (and with a phone UA at 800px wide): `/chef-panel` and `/chef-panel/:id` show the block and make **zero** network/API calls; the home tile is hidden.
+  - At 390×844 the KDS order list renders as before (existing KDS mobile tests stay green), **no** `kds-open-assembly-btn` is present in any lane or in the bottom sheet, and forcing the assembly card open renders the block, not the card, with no `assembly_cards`/Dexie card read.
+  - At 820×1180, 1024×768, 1180×820 and with an iPad UA: chef panel and assembly card work as today (including G1 `פס`).
+  - Resize down/up keeps unsaved chef-panel edits.
+  - Remove/adjust the earlier mobile assembly-card tests (M8 z-index over the bottom sheet at 390×844) — on phones the card no longer opens; keep the z-index rule for tablets.
+- **Screenshots:** for phones only the block — `chef-panel-blocked-390x844.png` and `kds-assembly-blocked-390x844.png` (plus `kds-list-390x844.png` showing the order list unchanged with no ChefHat button). Tablet sizes for everything else.
 
 ---
 
