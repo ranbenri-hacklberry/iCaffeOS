@@ -54,6 +54,20 @@ export function buildKnollingPrompt({ dishEn, ingredients = [], surface = 'stain
   return parts.join(', ');
 }
 
+export function buildPanPrompt({ ingredientEn, extra = '' }) {
+  const ing = clipVisualText(ingredientEn, 90) || 'fresh culinary ingredient';
+  const extraClip = clipVisualText(extra, 140);
+  const parts = [
+    `top-down photo of a single stainless steel gastronorm pan filled with ${ing}`,
+    'pan fills the frame',
+    'plain brushed stainless kitchen prep counter',
+    'soft even daylight, sharp focus, high detail',
+    'plain, no text, no labels, no people, no hands, no utensils',
+  ];
+  if (extraClip) parts.splice(2, 0, extraClip);
+  return parts.join(', ');
+}
+
 export function buildPlatedPrompt({ dishEn, platedEn = '', style = 'studio', extra = '' }) {
   const phrase = clipVisualText(platedEn || dishEn, 80) || 'cafe dish';
   return buildImagePrompt({
@@ -69,7 +83,7 @@ export function computeWorkflowHash(workflow) {
 
 export function prepareDishVisualJob(body = {}) {
   const kind = body.kind;
-  if (kind !== 'knolling' && kind !== 'plated') {
+  if (kind !== 'knolling' && kind !== 'plated' && kind !== 'pan') {
     throw Object.assign(new Error('invalid_kind'), { code: 'bad_request' });
   }
 
@@ -96,6 +110,15 @@ export function prepareDishVisualJob(body = {}) {
       surface: body.surface === 'wood' ? 'wood' : 'stainless',
       cols: grid.cols,
       rows: grid.rows,
+      extra: body.extra || '',
+    });
+  } else if (kind === 'pan') {
+    const ingredientEn = clipVisualText(body.ingredientEn || body.visualHintEn || body.nameEn || '', 90);
+    if (!ingredientEn) {
+      throw Object.assign(new Error('missing_ingredient_name'), { code: 'bad_request' });
+    }
+    prompt = buildPanPrompt({
+      ingredientEn,
       extra: body.extra || '',
     });
   } else {

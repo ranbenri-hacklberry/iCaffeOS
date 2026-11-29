@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { gridFor, buildKnollingPrompt, buildPlatedPrompt, computeWorkflowHash } from '../dishVisuals.mjs';
+import { gridFor, buildKnollingPrompt, buildPanPrompt, buildPlatedPrompt, computeWorkflowHash } from '../dishVisuals.mjs';
 import { createMenuImportService } from '../server.mjs';
 import { buildWorkflow } from '../images.mjs';
 
@@ -72,6 +72,13 @@ describe('dishVisuals.mjs', () => {
     });
     assert.ok(pWood.includes('light oak wood board'));
     assert.ok(!pWood.includes('"Special"'));
+  });
+
+  it('builds buildPanPrompt for single GN pan ingredient (G1)', () => {
+    const p = buildPanPrompt({ ingredientEn: 'creamy tahini sauce' });
+    assert.ok(p.includes('single stainless steel gastronorm pan filled with creamy tahini sauce'));
+    assert.ok(p.includes('pan fills the frame'));
+    assert.ok(p.includes('no utensils'));
   });
 
   it('builds plated prompt and deterministic workflowHash', () => {
@@ -151,6 +158,21 @@ describe('POST /api/menu-import/dish-visual route', () => {
       assert.equal(rOk.json.job.width, 512);
       assert.equal(rOk.json.job.height, 384);
       assert.ok(rOk.json.workflowHash);
+
+      // Valid pan request -> 202 and enqueues with 512x512 square default
+      const rPan = await reqJson(addr.port, '/api/menu-import/dish-visual', {
+        headers: { 'x-icaffeos-menuimport': '1' },
+        body: {
+          kind: 'pan',
+          ingredientEn: 'roasted eggplant slices',
+          seed: 888,
+        },
+      });
+      assert.equal(rPan.status, 202);
+      assert.equal(rPan.json.kind, 'pan');
+      assert.equal(rPan.json.job.width, 512);
+      assert.equal(rPan.json.job.height, 512);
+      assert.ok(rPan.json.prompt.includes('gastronorm pan filled with roasted eggplant slices'));
     } finally {
       await svc.close();
     }
