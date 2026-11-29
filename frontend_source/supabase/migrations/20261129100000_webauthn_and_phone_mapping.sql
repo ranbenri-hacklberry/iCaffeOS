@@ -1,4 +1,4 @@
--- Phone-auth mapping + WebAuthn (passkey) credentials for manager/POS approval.
+-- Phone-auth mapping, employee invites, and WebAuthn (passkey) credentials.
 -- FILE ONLY. Do not apply until Ran approves, with a new restore point.
 -- Does not modify employees, pin_code, pin_hash, or employees RLS.
 
@@ -56,3 +56,28 @@ REVOKE ALL ON TABLE public.webauthn_challenges FROM PUBLIC, anon, authenticated;
 
 COMMENT ON TABLE public.webauthn_credentials IS
     'Passkey public keys for subsequent Face ID / fingerprint approval. Local stack only until approved.';
+
+CREATE TABLE IF NOT EXISTS public.employee_invites (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    token text NOT NULL UNIQUE,
+    employee_name text NOT NULL,
+    phone_e164 text NOT NULL,
+    business_id uuid,
+    invited_by uuid REFERENCES public.employees(id),
+    employee_id uuid REFERENCES public.employees(id),
+    access_level text,
+    status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'expired', 'cancelled')),
+    expires_at timestamptz NOT NULL DEFAULT (now() + interval '7 days'),
+    accepted_at timestamptz,
+    accepted_auth_user_id uuid,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS employee_invites_token_idx ON public.employee_invites (token);
+CREATE INDEX IF NOT EXISTS employee_invites_phone_idx ON public.employee_invites (phone_e164);
+
+ALTER TABLE public.employee_invites ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.employee_invites FROM PUBLIC, anon, authenticated;
+
+COMMENT ON TABLE public.employee_invites IS
+    'Manager-issued invite links (name+phone). SMS is sent out of band. File-only until approved.';

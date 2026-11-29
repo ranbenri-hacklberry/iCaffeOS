@@ -24,6 +24,7 @@ import AbraInspector from "./components/abrakadabra/shared/AbraInspector";
 // Pages
 import LoginScreen from "./pages/login/LoginScreen";
 import ManagerApprovePage from "./pages/approve/ManagerApprovePage";
+import EmployeeInvitePage from "./pages/login/EmployeeInvitePage";
 import { ManagerElevationProvider } from "./context/ManagerElevationContext";
 import ManagerModeIndicator from "./components/ManagerModeIndicator";
 import PosEntryGuard from "./components/PosEntryGuard";
@@ -229,6 +230,7 @@ const AppRoutes = () => {
       {/* Public Routes */}
       <Route path="/login" element={<PageTransition><LoginGateway /></PageTransition>} />
       <Route path="/approve" element={<PageTransition><ManagerApprovePage /></PageTransition>} />
+      <Route path="/invite" element={<PageTransition><EmployeeInvitePage /></PageTransition>} />
       <Route path="/connect" element={<ConnectPage />} />
       <Route path="/complete-profile" element={<CompleteProfile />} />
       <Route path="/face-scanner-test" element={<PageTransition><FaceScannerTest /></PageTransition>} />

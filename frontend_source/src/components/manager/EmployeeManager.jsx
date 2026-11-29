@@ -24,6 +24,7 @@ import {
     MessageSquare
 } from 'lucide-react';
 import { sendSms } from '@/services/smsService';
+import { createEmployeeInvite, sendInviteSms, buildInviteUrl, maskPhone } from '@/lib/employeeInvite';
 import { tr, uiLocale } from '@/lib/i18n/tr';
 
 const EmployeeManager = () => {
@@ -96,21 +97,24 @@ const EmployeeManager = () => {
             const empId = data.id;
             const empName = form.name; // Use from form directly to be safe
 
-            // 3. Generate invite link (Handle localhost vs production)
-            const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-            const prodUrl = 'https://icaffe.vercel.com';
-            const baseUrl = isLocal ? prodUrl : window.location.origin;
+            // 3. Generate invite link (new /invite?t= flow). SMS is dry-run unless later approved.
+            const inviteRow = await createEmployeeInvite({
+                supabase,
+                name: empName,
+                phone: form.phone,
+                businessId: currentUser.business_id,
+                invitedBy: currentUser.id,
+                accessLevel: form.access_level,
+            });
+            const inviteLink = buildInviteUrl(inviteRow.token);
+            const smsResult = await sendInviteSms({ phone: form.phone, name: empName, link: inviteLink, sendSms });
 
-            const inviteLink = `${baseUrl}/complete-profile?id=${empId}`;
-            const message = tr("שלום {0}, הוזמנת להצטרף לצוות של {1}. להשלמת הגדרת החשבון שלך לחץ כאן: {2}", empName, currentUser.business_name || 'העסק', inviteLink);
-
-            // 4. Send SMS
-            const smsResult = await sendSms(form.phone, message);
-
-            if (smsResult.success) {
-                showToast(tr("העובד נוסף בהצלחה והזמנה נשלחה ל-{0}", form.phone));
+            if (smsResult.dryRun) {
+                showToast(tr("העובד נוסף בהצלחה. SMS במצב dry-run — לא נשלחה הודעה ל-{0}", maskPhone(form.phone)));
+            } else if (smsResult.ok) {
+                showToast(tr("העובד נוסף בהצלחה והזמנה נשלחה ל-{0}", maskPhone(form.phone)));
             } else {
-                showToast(tr("העובד נוסף, אך חלה שגיאה בשליחת הסמס: {0}", smsResult.error), 'error');
+                showToast(tr("העובד נוסף, אך ההזמנה לא נשלחה: {0}", smsResult.reason || smsResult.error || ''), 'error');
             }
 
             setShowAddModal(false);
@@ -308,10 +312,18 @@ const EmployeeManager = () => {
                                                 <span className="text-xs font-black">{tr("ממתין להשלמת פרטים")}</span>
                                                 <button
                                                     onClick={async () => {
-                                                        const inviteLink = `${window.location.origin}/complete-profile?id=${emp.id}`;
-                                                        const message = tr("תזכורת: השלם את פרטי החשבון שלך ב-{0}: {1}", currentUser.business_name, inviteLink);
-                                                        const res = await sendSms(emp.phone, message);
-                                                        if (res.success) showToast(tr("תזכורת נשלחה בסמס"));
+                                                        const inviteRow = await createEmployeeInvite({
+                                                            supabase,
+                                                            name: emp.name || emp.full_name,
+                                                            phone: emp.phone,
+                                                            businessId: currentUser.business_id,
+                                                            invitedBy: currentUser.id,
+                                                        });
+                                                        const inviteLink = buildInviteUrl(inviteRow.token);
+                                                        const res = await sendInviteSms({ phone: emp.phone, name: emp.name || emp.full_name, link: inviteLink, sendSms });
+                                                        if (res.dryRun) showToast(tr("תזכורת במצב dry-run — לא נשלחה הודעת SMS"));
+                                                        else if (res.ok) showToast(tr("תזכורת נשלחה בסמס"));
+                                                        else showToast(tr("שליחת התזכורת נחסמה"), 'error');
                                                     }}
                                                     className="mr-auto text-[10px] bg-amber-600 text-white px-2 py-0.5 rounded-lg hover:bg-amber-700 transition-colors"
                                                 >

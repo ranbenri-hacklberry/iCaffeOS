@@ -1,18 +1,30 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { loginEmployee, clockEvent } from '../../lib/employees/employeeService';
-import { Loader2, User, KeyRound, ArrowRight, CheckCircle, AlertTriangle, Eye, EyeOff, Building2, Keyboard } from 'lucide-react';
+import { Loader2, User, KeyRound, ArrowRight, CheckCircle, AlertTriangle, Eye, EyeOff, Keyboard } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import VirtualKeyboard from '../../components/ui/VirtualKeyboard';
 import { tr, uiDir } from '@/lib/i18n/tr';
 import LanguageSwitcher from '../../components/settings/LanguageSwitcher';
+import { signInWithGoogle } from '@/lib/employeeInvite';
+import { requestPhoneOtp, verifyPhoneOtp } from '@/lib/phoneOtp';
+import { isWebAuthnAvailable, registerPasskey } from '@/lib/webauthnClient';
 
-// Remove BrandLogo import since we're not using it anymore
+const GoogleMark = () => (
+    <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+    </svg>
+);
 
 const LoginScreen = () => {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const showDevFallback = searchParams.get('dev') === '1';
     const { login, currentUser } = useAuth();
 
     const [email, setEmail] = useState('');
@@ -20,18 +32,21 @@ const LoginScreen = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
+    const [info, setInfo] = useState('');
+    const [googleSession, setGoogleSession] = useState(null);
+    const [otpStep, setOtpStep] = useState(false);
+    const [otpPhone, setOtpPhone] = useState('');
+    const [otpCode, setOtpCode] = useState('');
+    const [passkeyOffered, setPasskeyOffered] = useState(false);
 
-    // Multi-Business Selection State
     const [matchedEmployees, setMatchedEmployees] = useState([]);
     const [showSelector, setShowSelector] = useState(false);
 
-    // Virtual Keyboard State
     const [showKeyboard, setShowKeyboard] = useState(false);
-    const [activeField, setActiveField] = useState(null); // 'email' | 'password'
+    const [activeField, setActiveField] = useState(null);
     const emailRef = useRef(null);
     const passwordRef = useRef(null);
 
-    // Auto-redirect if already logged in
     React.useEffect(() => {
         if (currentUser) {
             if (currentUser.is_super_admin) {
@@ -42,27 +57,109 @@ const LoginScreen = () => {
         }
     }, [currentUser, navigate]);
 
-    // Auto-fill email from URL parameter
     useEffect(() => {
         const params = new URLSearchParams(window.location.search);
         const emailParam = params.get('email');
-        if (emailParam) {
+        if (emailParam && showDevFallback) {
             setEmail(emailParam);
         }
+    }, [showDevFallback]);
+
+    useEffect(() => {
+        let cancelled = false;
+        (async () => {
+            const { data } = await supabase.auth.getSession();
+            if (cancelled) return;
+            if (data?.session?.user) {
+                setGoogleSession(data.session);
+                setOtpStep(true);
+            }
+        })();
+        const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+            if (session?.user) {
+                setGoogleSession(session);
+                setOtpStep(true);
+            }
+        });
+        return () => {
+            cancelled = true;
+            sub?.subscription?.unsubscribe?.();
+        };
     }, []);
+
+    const handleGoogle = async () => {
+        setIsLoading(true);
+        setError('');
+        setInfo('');
+        const result = await signInWithGoogle(supabase, {
+            redirectTo: `${window.location.origin}/login`,
+        });
+        if (!result.ok) {
+            setError(tr('התחברות עם Google עדיין לא מופעלת בסביבה המקומית. לא נוצר Client חדש.'));
+            setIsLoading(false);
+            return;
+        }
+        // Redirect is handled by the provider when configured.
+    };
+
+    const handleSendOtp = async (e) => {
+        if (e) e.preventDefault();
+        setIsLoading(true);
+        setError('');
+        const result = await requestPhoneOtp(otpPhone);
+        setIsLoading(false);
+        if (!result.ok) {
+            setError(result.reason === 'invalid_phone'
+                ? tr('מספר טלפון לא תקין')
+                : tr('לא ניתן לשלוח קוד אימות כרגע'));
+            return;
+        }
+        setInfo(tr('נשלח קוד אימות למספר שהוזן'));
+    };
+
+    const handleVerifyOtp = async (e) => {
+        if (e) e.preventDefault();
+        setIsLoading(true);
+        setError('');
+        const result = await verifyPhoneOtp(otpPhone, otpCode);
+        setIsLoading(false);
+        if (!result.ok) {
+            setError(tr('קוד אימות שגוי או שפג תוקפו'));
+            return;
+        }
+        setPasskeyOffered(true);
+        setInfo(tr('הטלפון אומת. אפשר לרשום מפתח גישה (Passkey).'));
+    };
+
+    const handleRegisterPasskey = async () => {
+        setIsLoading(true);
+        setError('');
+        const result = await registerPasskey();
+        setIsLoading(false);
+        if (!result.ok) {
+            if (result.reason === 'insecure_or_unavailable') {
+                setError(tr('רישום מפתח גישה דורש חיבור מאובטח (HTTPS)'));
+            } else if (['migration_not_applied', 'rpc_missing'].includes(result.reason)) {
+                setInfo(tr('מפתח הגישה יוצע אחרי שההגירה תאושר ותוחל.'));
+            } else {
+                setError(tr('לא ניתן לרשום מפתח גישה כרגע'));
+            }
+            return;
+        }
+        setInfo(tr('מפתח הגישה נרשם בהצלחה'));
+        navigate('/mode-selection');
+    };
 
     const handleLogin = async (e) => {
         if (e) e.preventDefault();
         setIsLoading(true);
         setError('');
 
-        // Timeout protection - 15 seconds max
         const timeoutPromise = new Promise((_, reject) => {
-            setTimeout(() => reject(new Error('TIMEOUT')), 60000); // Increased to 60s
+            setTimeout(() => reject(new Error('TIMEOUT')), 60000);
         });
 
         try {
-            // Use secure RPC function for authentication (server-side password hashing)
             const { data: employees, error: authError } = await Promise.race([
                 supabase.rpc('authenticate_employee', {
                     p_email: email.trim().toLowerCase(),
@@ -77,21 +174,18 @@ const LoginScreen = () => {
             }
 
             if (!employees || employees.length === 0) {
-                setError(tr("אימייל או סיסמה שגויים"));
+                setError(tr('אימייל או סיסמה שגויים'));
                 setIsLoading(false);
                 return;
             }
 
-            // Check if user has multiple businesses (e.g., Owner of multiple branches)
             if (employees.length > 1) {
-                console.log('Multiple businesses found:', employees);
                 setMatchedEmployees(employees);
                 setShowSelector(true);
                 setIsLoading(false);
                 return;
             }
 
-            // Single match - enrich with is_super_admin if missing (fallback for old RPC)
             let employee = employees[0];
             if (employee.is_super_admin === undefined) {
                 try {
@@ -102,22 +196,20 @@ const LoginScreen = () => {
                         .single();
                     if (fullEmployee) {
                         employee = { ...employee, is_super_admin: fullEmployee.is_super_admin, access_level: fullEmployee.access_level };
-                        console.log('🔑 Enriched employee with is_super_admin:', employee.is_super_admin);
                     }
-                } catch (e) {
-                    console.warn('Could not enrich is_super_admin:', e);
+                } catch (enrichErr) {
+                    console.warn('Could not enrich is_super_admin:', enrichErr);
                 }
             }
             await finalizeLogin(employee);
-
         } catch (err) {
             console.error('Login error:', err);
             if (err.message === 'TIMEOUT') {
-                setError(tr("הזמן הקצוב עבר - בדוק את החיבור לאינטרנט"));
+                setError(tr('הזמן הקצוב עבר - בדוק את החיבור לאינטרנט'));
             } else if (err.message?.includes('Load failed') || err.message?.includes('fetch')) {
-                setError(tr("בעיית חיבור - בדוק את הרשת"));
+                setError(tr('בעיית חיבור - בדוק את הרשת'));
             } else {
-                setError(tr("שגיאה בהתחברות לשירות"));
+                setError(tr('שגיאה בהתחברות לשירות'));
             }
             setIsLoading(false);
         }
@@ -126,18 +218,9 @@ const LoginScreen = () => {
     const finalizeLogin = async (employee) => {
         try {
             setIsLoading(true);
-            // Success - login and navigate
-            console.log('✅ Login successful for:', employee.name);
-            await login(employee); // CRITICAL: Await enriched data (business name etc)
-
-            // Clock In (optional, don't block on failure)
-            clockEvent(employee.id, 'clock_in').catch(e =>
-                console.log('Auto clock-in optional:', e)
-            );
-
-            // SPECIAL ROUTING FOR SUPER ADMIN
+            await login(employee);
+            clockEvent(employee.id, 'clock_in').catch(() => {});
             if (employee.is_super_admin) {
-                // CRITICAL: Clear any leftover mode to ensure Super Admin goes to portal first
                 localStorage.removeItem('kiosk_mode');
                 navigate('/super-admin');
             } else {
@@ -145,30 +228,31 @@ const LoginScreen = () => {
             }
         } catch (err) {
             console.error('Finalize login error:', err);
-            setError(tr("שגיאה בכניסה הסופית למערכת"));
+            setError(tr('שגיאה בכניסה הסופית למערכת'));
             setIsLoading(false);
         }
     };
 
+    const inputClass = 'w-full h-[52px] bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-4 text-[15px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/15 transition-all';
+
     return (
-        <div className="min-h-screen bg-[#F8FAFC] font-heebo overflow-auto pt-6 pb-4 px-4" dir={uiDir()}>
-            <div className="max-w-md mx-auto">
-                <div className="flex justify-center mb-3">
+        <div className="min-h-screen min-h-[100dvh] bg-[#F8FAFC] font-heebo flex flex-col items-center justify-center px-4 py-8" dir={uiDir()} data-testid="login-screen">
+            <div className="w-full max-w-md flex flex-col items-center">
+                <div className="flex justify-center mb-5">
                     <LanguageSwitcher variant="compact" />
                 </div>
-                <div className="bg-white rounded-2xl shadow-facelift-lg w-full overflow-hidden border border-slate-200">
-                    <div className="bg-white py-3 px-4 text-center border-b border-slate-200">
-                        <h1 className="text-xl font-black leading-tight text-slate-900">{tr("כניסה למערכת")}</h1>
-                        <p className="text-slate-500 text-xs">{tr("הזן פרטי התחברות")}</p>
-                    </div>
-
-                    <div className="p-4">
-                        {error && (
-                            <div className="mb-3 bg-red-50 border border-red-100 text-red-600 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
-                                <AlertTriangle size={14} />
-                                {error}
-                            </div>
-                        )}
+                <div
+                    className="bg-white rounded-[16px] w-full overflow-hidden border border-[#E2E8F0]"
+                    style={{ boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06)' }}
+                >
+                    <div className="px-6 pt-8 pb-8 sm:px-8">
+                        <div className="text-center mb-7">
+                            <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#F97316] mb-2">iCaffeOS</p>
+                            <h1 className="text-[22px] font-bold text-[#0F172A] leading-tight">{tr('כניסה למערכת')}</h1>
+                            <p className="text-[13px] text-[#64748B] mt-2 leading-relaxed">
+                                {tr('המנהל מזמין לפי שם וטלפון. אחרי הקישור — Google, אימות טלפון, ואז מפתח גישה.')}
+                            </p>
+                        </div>
 
                         <AnimatePresence mode="wait">
                             {showSelector ? (
@@ -176,165 +260,160 @@ const LoginScreen = () => {
                                     key="selector"
                                     initial={{ opacity: 0, x: 20 }}
                                     animate={{ opacity: 1, x: 0 }}
-                                    exit={{ opacity: 0, x: -20 }}
                                     className="space-y-3"
                                 >
-                                    <div className="text-center mb-4">
-                                        <h2 className="text-lg font-bold text-slate-800">{tr("בחר עסק להתחברות")}</h2>
-                                        <p className="text-sm text-slate-500">{tr("נמצאו מספר חשבונות משויכים")}</p>
-                                    </div>
-
-                                    <div className="space-y-2 max-h-[300px] overflow-y-auto">
-                                        {matchedEmployees.map((emp) => (
-                                            <button
-                                                key={emp.id}
-                                                onClick={() => finalizeLogin(emp)}
-                                                disabled={isLoading}
-                                                className="w-full text-right p-3 rounded-xl border border-slate-200 hover:border-orange-500 hover:bg-orange-50 transition-all flex items-center gap-3 group"
-                                            >
-                                                <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 group-hover:bg-orange-100 group-hover:text-orange-600 transition-colors">
-                                                    <Building2 size={20} />
-                                                </div>
-                                                <div>
-                                                    <div className="font-bold text-slate-800">{emp.business_name || tr("עסק לא מזוהה")}</div>
-                                                    <div className="text-xs text-slate-500">{emp.role} • {emp.name}</div>
-                                                </div>
-                                                <div className="mr-auto opacity-0 group-hover:opacity-100 transition-opacity">
-                                                    <ArrowRight size={16} className="text-orange-500" />
-                                                </div>
-                                            </button>
-                                        ))}
-                                    </div>
-
-                                    <button
-                                        onClick={() => {
-                                            setShowSelector(false);
-                                            setMatchedEmployees([]);
-                                        }}
-                                        className="w-full text-slate-400 text-sm mt-2 hover:text-slate-600"
-                                    >
-                                        {tr("חזרה")}
+                                    <h3 className="text-center font-semibold text-[#0F172A] mb-4">{tr('בחר סניף להתחברות')}</h3>
+                                    {matchedEmployees.map((emp) => (
+                                        <button
+                                            key={emp.id}
+                                            type="button"
+                                            onClick={() => finalizeLogin(emp)}
+                                            className="w-full p-4 rounded-xl border border-[#E2E8F0] hover:border-[#F97316] hover:bg-orange-50/40 transition-all flex items-center justify-between group"
+                                        >
+                                            <div className="text-right">
+                                                <p className="font-bold text-[#0F172A]">{emp.business_name}</p>
+                                                <p className="text-xs text-[#64748B]">{emp.role || emp.access_level}</p>
+                                            </div>
+                                            <ArrowRight className="text-[#CBD5E1] group-hover:text-[#F97316] transition-colors" size={18} />
+                                        </button>
+                                    ))}
+                                    <button type="button" onClick={() => { setShowSelector(false); setIsLoading(false); }} className="w-full text-center text-xs text-[#94A3B8] mt-2 hover:text-[#0F172A]">
+                                        {tr('חזרה')}
                                     </button>
                                 </motion.div>
-                            ) : (
-                                <motion.form
-                                    key="form"
-                                    initial={{ opacity: 0, x: -20 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    exit={{ opacity: 0, x: 20 }}
-                                    onSubmit={handleLogin}
-                                    className="space-y-3"
-                                >
-                                    <div>
-                                        <label className="block text-slate-700 font-bold mb-0.5 text-xs">{tr("אימייל")}</label>
-                                        <div className="relative">
-                                            <User className="absolute top-1/2 -translate-y-1/2 right-3 text-slate-400 w-4 h-4" />
-                                            <input
-                                                ref={emailRef}
-                                                type="email"
-                                                value={email}
-                                                onChange={e => setEmail(e.target.value)}
-                                                onFocus={() => setActiveField('email')}
-                                                className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2.5 pr-10 pl-3 text-slate-900 font-medium focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all placeholder:text-slate-400 text-sm"
-                                                placeholder="your@email.com"
-                                                required
-                                                autoFocus
-                                                dir="ltr"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-slate-700 font-bold mb-0.5 text-xs">{tr("סיסמה")}</label>
-                                        <div className="relative">
-                                            <KeyRound className="absolute top-1/2 -translate-y-1/2 right-3 text-slate-400 w-4 h-4" />
-                                            <input
-                                                ref={passwordRef}
-                                                type={showPassword ? "text" : "password"}
-                                                value={password}
-                                                onChange={e => setPassword(e.target.value)}
-                                                onFocus={() => setActiveField('password')}
-                                                className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2.5 pr-10 pl-10 text-slate-900 font-medium focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all font-sans text-sm"
-                                                placeholder=""
-                                                required
-                                                dir="ltr"
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() => setShowPassword(!showPassword)}
-                                                className="absolute top-1/2 -translate-y-1/2 left-3 text-slate-400 hover:text-orange-600 transition-colors"
-                                            >
-                                                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <button
-                                        type="submit"
-                                        disabled={isLoading}
-                                        className="w-full bg-slate-900 hover:bg-slate-800 text-white font-black py-2.5 rounded-lg text-base shadow-lg shadow-slate-900/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
-                                    >
-                                        {isLoading ? (
-                                            <Loader2 className="animate-spin w-6 h-6" />
-                                        ) : (
-                                            <>
-                                                <span>{tr("התחבר")}</span>
-                                                <ArrowRight className="w-5 h-5" />
-                                            </>
-                                        )}
-                                    </button>
-
-                                    {/* On-Screen Keyboard Toggle */}
+                            ) : passkeyOffered ? (
+                                <motion.div key="passkey" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4" data-testid="login-passkey-offer">
+                                    {info && <p className="text-sm text-center text-[#0F172A] bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">{info}</p>}
+                                    {error && <p className="text-sm text-center text-red-600">{error}</p>}
                                     <button
                                         type="button"
-                                        onClick={() => {
-                                            setShowKeyboard(true);
-                                            if (!activeField) {
-                                                setActiveField('email');
-                                                emailRef.current?.focus();
-                                            }
-                                        }}
-                                        className="w-full mt-2 text-slate-400 text-xs flex items-center justify-center gap-1 hover:text-orange-500 transition-colors py-2"
+                                        onClick={handleRegisterPasskey}
+                                        disabled={isLoading || !isWebAuthnAvailable()}
+                                        className="w-full h-[52px] rounded-xl bg-[#F97316] text-white font-semibold shadow-none hover:bg-[#ea580c] disabled:opacity-60"
                                     >
-                                        <Keyboard size={14} />
-                                        <span>{tr("פתח מקלדת")}</span>
+                                        {isLoading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : tr('רשום מפתח גישה')}
+                                    </button>
+                                    <button type="button" onClick={() => navigate('/mode-selection')} className="w-full text-center text-sm text-[#64748B] hover:text-[#0F172A]">
+                                        {tr('דלג לעת עתה')}
+                                    </button>
+                                </motion.div>
+                            ) : otpStep ? (
+                                <motion.form key="otp" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onSubmit={otpCode ? handleVerifyOtp : handleSendOtp} className="space-y-4" data-testid="login-otp-form">
+                                    <p className="text-sm text-center text-[#64748B]">{tr('אמת את מספר הטלפון עם קוד חד-פעמי')}</p>
+                                    <input
+                                        type="tel"
+                                        value={otpPhone}
+                                        onChange={(e) => setOtpPhone(e.target.value)}
+                                        placeholder={tr('מספר טלפון')}
+                                        className={inputClass}
+                                        dir="ltr"
+                                    />
+                                    <input
+                                        type="text"
+                                        inputMode="numeric"
+                                        value={otpCode}
+                                        onChange={(e) => setOtpCode(e.target.value)}
+                                        placeholder={tr('קוד אימות')}
+                                        className={inputClass}
+                                        dir="ltr"
+                                    />
+                                    {error && <p className="text-sm text-center text-red-600">{error}</p>}
+                                    {info && <p className="text-sm text-center text-emerald-700">{info}</p>}
+                                    <button type="submit" disabled={isLoading} className="w-full h-[52px] rounded-xl bg-[#F97316] text-white font-semibold shadow-none hover:bg-[#ea580c] disabled:opacity-60">
+                                        {isLoading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : (otpCode ? tr('אמת קוד') : tr('שלח קוד'))}
                                     </button>
                                 </motion.form>
+                            ) : (
+                                <motion.div key="google" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+                                    <button
+                                        type="button"
+                                        onClick={handleGoogle}
+                                        disabled={isLoading}
+                                        data-testid="google-login-button"
+                                        className="w-full h-[52px] rounded-xl bg-[#F97316] text-white font-semibold shadow-none hover:bg-[#ea580c] disabled:opacity-60 flex items-center justify-center gap-3 transition-colors"
+                                    >
+                                        {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><GoogleMark /><span>{tr('המשך עם Google')}</span></>}
+                                    </button>
+                                    {error && (
+                                        <div className="flex items-start gap-2 text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
+                                            <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+                                            <span>{error}</span>
+                                        </div>
+                                    )}
+                                    {googleSession?.user?.email && (
+                                        <p className="text-xs text-center text-[#64748B]">{googleSession.user.email}</p>
+                                    )}
+                                </motion.div>
                             )}
                         </AnimatePresence>
+
+                        {showDevFallback && !otpStep && !passkeyOffered && !showSelector && (
+                            <form onSubmit={handleLogin} className="mt-8 pt-6 border-t border-dashed border-[#E2E8F0] space-y-4" data-testid="dev-admin-fallback">
+                                <p className="text-[11px] text-center text-[#94A3B8]">{tr('מצב פיתוח / מנהל מערכת — מוסתר ללא ?dev=1')}</p>
+                                <div className="relative">
+                                    <User className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" size={16} />
+                                    <input
+                                        ref={emailRef}
+                                        type="email"
+                                        value={email}
+                                        onFocus={() => setActiveField('email')}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        placeholder={tr('אימייל')}
+                                        className={`${inputClass} pr-10`}
+                                    />
+                                </div>
+                                <div className="relative">
+                                    <KeyRound className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" size={16} />
+                                    <input
+                                        ref={passwordRef}
+                                        type={showPassword ? 'text' : 'password'}
+                                        value={password}
+                                        onFocus={() => setActiveField('password')}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        placeholder={tr('סיסמה')}
+                                        className={`${inputClass} pr-10 pl-10`}
+                                    />
+                                    <button type="button" onClick={() => setShowPassword((v) => !v)} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]">
+                                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                                    </button>
+                                </div>
+                                <button type="submit" disabled={isLoading} className="w-full h-[44px] rounded-xl border border-[#E2E8F0] text-[#0F172A] text-sm font-medium hover:bg-[#F8FAFC]">
+                                    {isLoading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : tr('כניסת פיתוח')}
+                                </button>
+                                <button type="button" onClick={() => setShowKeyboard(true)} className="w-full flex items-center justify-center gap-1 text-xs text-[#94A3B8]">
+                                    <Keyboard size={14} />
+                                    <span>{tr('פתח מקלדת')}</span>
+                                </button>
+                            </form>
+                        )}
                     </div>
                 </div>
             </div>
 
-            {/* Virtual Keyboard Overlay */}
-            <VirtualKeyboard
-                isOpen={showKeyboard}
-                onClose={() => setShowKeyboard(false)}
-                activeField={activeField}
-                onInput={(char) => {
-                    if (activeField === 'email') {
-                        setEmail(prev => prev + char);
-                    } else if (activeField === 'password') {
-                        setPassword(prev => prev + char);
-                    }
-                }}
-                onBackspace={() => {
-                    if (activeField === 'email') {
-                        setEmail(prev => prev.slice(0, -1));
-                    } else if (activeField === 'password') {
-                        setPassword(prev => prev.slice(0, -1));
-                    }
-                }}
-                onEnter={() => {
-                    if (activeField === 'email') {
-                        setActiveField('password');
-                        passwordRef.current?.focus();
-                    } else {
-                        setShowKeyboard(false);
-                        handleLogin();
-                    }
-                }}
-            />
+            {showDevFallback && (
+                <VirtualKeyboard
+                    isOpen={showKeyboard}
+                    onClose={() => setShowKeyboard(false)}
+                    activeField={activeField}
+                    onInput={(char) => {
+                        if (activeField === 'email') setEmail((prev) => prev + char);
+                        else if (activeField === 'password') setPassword((prev) => prev + char);
+                    }}
+                    onBackspace={() => {
+                        if (activeField === 'email') setEmail((prev) => prev.slice(0, -1));
+                        else if (activeField === 'password') setPassword((prev) => prev.slice(0, -1));
+                    }}
+                    onEnter={() => {
+                        if (activeField === 'email') {
+                            setActiveField('password');
+                            passwordRef.current?.focus();
+                        } else {
+                            setShowKeyboard(false);
+                            handleLogin();
+                        }
+                    }}
+                />
+            )}
         </div>
     );
 };
