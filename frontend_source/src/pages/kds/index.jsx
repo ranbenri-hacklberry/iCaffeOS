@@ -23,6 +23,7 @@ import { useKDSDataLocal as useKDSData } from '@/pages/kds/hooks/useKDSDataLocal
 import { getBackendApiUrl } from '@/utils/apiUtils';
 import KdsMobileManagerOverview from '@/pages/kds/components/KdsMobileManagerOverview';
 import useIsMobileKds from '@/pages/kds/hooks/useIsMobileKds';
+import '@/pages/kds/kds-ticket-grid.css';
 import { persistStationView } from '@/pages/kds/lib/kdsMobileOverview';
 
 // Simple Error Boundary for KDS
@@ -376,9 +377,9 @@ const KDSScrollContainer = ({
 
       <div
         ref={scrollRef}
-        className="flex-1 min-h-0 overflow-auto p-5 pb-4 custom-scrollbar scroll-smooth bg-[#F8FAFC]"
+        className="kds-ticket-scroll flex-1 min-h-0 overflow-auto p-5 pb-4 custom-scrollbar scroll-smooth bg-[#F8FAFC]"
       >
-        <div className="grid grid-cols-[repeat(auto-fill,310px)] auto-rows-[368px] gap-3.5 content-start justify-start">
+        <div className="kds-ticket-grid">
           {children}
         </div>
       </div>
@@ -905,8 +906,8 @@ const KdsScreen = () => {
             );
           })() : (
             <div className="flex-1 flex flex-col overflow-hidden bg-[#F8FAFC]">
-              <div className="flex-1 overflow-auto p-6 scroll-smooth custom-scrollbar">
-                <div className="grid grid-cols-[repeat(auto-fill,310px)] auto-rows-[368px] gap-3.5 content-start justify-start">
+              <div className="kds-ticket-scroll flex-1 overflow-auto p-6 scroll-smooth custom-scrollbar">
+                <div className="kds-ticket-grid">
                   {(() => {
                     const isStationMode = stationView !== 'Checker';
                     // Station-based filtering for history: only show items belonging to this station

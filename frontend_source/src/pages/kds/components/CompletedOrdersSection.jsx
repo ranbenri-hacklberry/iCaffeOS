@@ -1,6 +1,7 @@
 import React from 'react';
 import OrderCard from '@/pages/kds/components/OrderCard';
 import { tr } from '@/lib/i18n/tr';
+import '@/pages/kds/kds-ticket-grid.css';
 
 const CompletedOrdersSection = ({ completedOrders = [], onMarkDelivered, onPaymentCollected }) => {
   return (
@@ -11,9 +12,10 @@ const CompletedOrdersSection = ({ completedOrders = [], onMarkDelivered, onPayme
             <p className="text-gray-500">{tr("אין הזמנות שהושלמו")}</p>
           </div>
         ) : (
-          <div className="grid grid-cols-[repeat(auto-fill,310px)] auto-rows-[368px] gap-3.5 content-start justify-start overflow-auto pb-4">
+          <div className="kds-ticket-scroll overflow-auto pb-4 h-full min-h-0">
+            <div className="kds-ticket-grid">
             {completedOrders?.map((order) => (
-              <div key={order?.id} className="flex-shrink-0">
+              <div key={order?.id} className="flex-shrink-0 kds-card-item">
                 <OrderCard
                   order={order}
                   onOrderStatusUpdate={(orderId) => onMarkDelivered?.(orderId)}
@@ -21,6 +23,7 @@ const CompletedOrdersSection = ({ completedOrders = [], onMarkDelivered, onPayme
                 />
               </div>
             ))}
+            </div>
           </div>
         )}
       </div>

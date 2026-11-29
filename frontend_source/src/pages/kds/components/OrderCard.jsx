@@ -1,15 +1,22 @@
 /**
- * KDS order card — equal-size facelift (2026-11): fixed 310×368, overflow +N.
+ * KDS order card — facelift (2026-11): zone-fit height (max 368), ~1.5x wide
+ * two-column layout when items overflow, then +N truncation. Action stays visible.
  * @abra-table orders, order_items
  * @abra-dexie orders, order_items
  */
 
 
-import React, { useState, useEffect, useCallback, memo, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, memo, useMemo, useRef } from 'react';
 import { Clock, Edit, RotateCcw, Flame, Truck, Phone, MapPin, Package, Check, CheckCircle, Box, CreditCard, MessageCircle } from 'lucide-react';
 import { sortItems } from '@/utils/kdsUtils';
 import { getShortName, getModColorClass } from '@/config/modifierShortNames';
 import { tr } from '@/lib/i18n/tr';
+import {
+  KDS_CARD_MAX_HEIGHT_PX,
+  planKdsTicketLayout,
+} from '@/pages/kds/lib/kdsTicketLayout';
+import '@/pages/kds/kds-ticket-grid.css';
+
 import {
   formatElapsedTimer,
   getKdsWaitState,
@@ -159,8 +166,6 @@ const OrderCard = memo(({
     return 'border border-[#E2E8F0]';
   }, [order.type, order.orderStatus, isHistory, order.isPaid, isLiteMode, agingMinutes, isReady]);
 
-  const KDS_MAX_VISIBLE_ITEMS = 3;
-
   const unifiedItems = useMemo(() => {
     const allItems = order.items || [];
 
@@ -174,8 +179,35 @@ const OrderCard = memo(({
     });
   }, [order.items]);
 
-  const visibleItems = unifiedItems.slice(0, KDS_MAX_VISIBLE_ITEMS);
-  const hiddenItemsCount = Math.max(0, unifiedItems.length - KDS_MAX_VISIBLE_ITEMS);
+  const cardRef = useRef(null);
+  const [measuredHeight, setMeasuredHeight] = useState(KDS_CARD_MAX_HEIGHT_PX);
+
+  useLayoutEffect(() => {
+    const el = cardRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const apply = () => {
+      const h = el.clientHeight;
+      if (h > 0) setMeasuredHeight(h);
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const layout = useMemo(
+    () => planKdsTicketLayout({
+      itemCount: unifiedItems.length,
+      cardHeight: measuredHeight,
+      isHistory,
+    }),
+    [unifiedItems.length, measuredHeight, isHistory],
+  );
+
+  const visibleItems = unifiedItems.slice(0, layout.visibleCount);
+  const hiddenItemsCount = layout.hiddenCount;
+  const rightColItems = layout.isWide ? visibleItems.slice(0, layout.rightCount) : visibleItems;
+  const leftColItems = layout.isWide ? visibleItems.slice(layout.rightCount) : [];
 
 
   // Calculate packing progress for Kanban
@@ -205,8 +237,8 @@ const OrderCard = memo(({
       ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-orange-200 h-[52px] rounded-xl text-[18px] font-bold'
       : 'bg-[#16A34A] text-white hover:bg-[#15803D] h-[52px] rounded-xl text-[18px] font-bold shadow-none');
 
-  // Facelift 2026-11: every ticket is the same fixed size (driver view stretches width only)
-  const cardWidthClass = isDriverView ? 'w-full min-h-[368px]' : 'w-[310px] h-[368px]';
+  // Narrow 310px, or ~1.5x (465px) two-column when items overflow the zone height.
+  const cardWidthClass = isDriverView ? 'w-full min-h-0' : (layout.isWide ? 'w-[465px]' : 'w-[310px]');
 
   const deliveryInfo = useMemo(() => {
     if (!order.delivery_info) return {};
@@ -327,10 +359,16 @@ const OrderCard = memo(({
   }, [order.items?.length]);
 
   return (
-    <div className={`kds-card ${cardWidthClass} flex-shrink-0 rounded-[16px] flex flex-col font-heebo bg-white ${statusStyles} ${agingClass} ${glowClass} ${shouldFlash && !isLiteMode ? 'ring-2 ring-orange-300 z-20' : ''} relative overflow-hidden`} style={{ boxShadow: KDS_FACELIFT.shadow }}>
+    <div
+      ref={cardRef}
+      data-testid={layout.isWide ? 'kds-ticket-wide' : 'kds-ticket'}
+      data-wide={layout.isWide ? 'true' : 'false'}
+      className={`kds-card ${cardWidthClass} flex-shrink-0 rounded-[16px] flex flex-col min-h-0 font-heebo bg-white ${statusStyles} ${agingClass} ${glowClass} ${shouldFlash && !isLiteMode ? 'ring-2 ring-orange-300 z-20' : ''} relative overflow-hidden`}
+      style={{ boxShadow: KDS_FACELIFT.shadow }}
+    >
 
       {/* Header — refined facelift: name + #num · source on the start side, large elapsed timer on the end */}
-      <div className="z-0 flex justify-between items-start px-3.5 pt-3 pb-2.5 border-b border-[#F1F5F9] gap-3">
+      <div className="z-0 shrink-0 flex justify-between items-start px-3.5 pt-3 pb-2.5 border-b border-[#F1F5F9] gap-3">
         <div className="flex flex-col flex-1 min-w-0">
           <div className="flex flex-col w-full">
             <div className="flex items-center gap-2 w-full">
@@ -400,19 +438,37 @@ const OrderCard = memo(({
         </div>
       </div>
 
-      {/* Items Area — fixed card height; overflow shown as +N */}
+      {/* Items Area — two columns when wide; leftover items become +N. */}
       <div className="z-0 flex-1 min-h-0 overflow-hidden px-3.5 py-1.5">
-        <div className="flex flex-col">
-          {visibleItems.map((item, idx) => renderItemRow(item, idx, false))}
-          {hiddenItemsCount > 0 && (
-            <div className="mt-1.5 px-2 py-1.5 rounded-lg bg-[#EEF2F7] border border-[#E2E8F0] text-[14px] font-bold text-[#0F172A]" data-testid="kds-more-items">
-              +{hiddenItemsCount}{" "}{tr("פריטים נוספים")}
+        {layout.isWide ? (
+          <div className="flex flex-col h-full min-h-0">
+            <div className="flex flex-1 min-h-0 gap-2">
+              <div className="flex-1 min-h-0 flex flex-col overflow-hidden border-l border-[#E2E8F0] pl-2">
+                {rightColItems.map((item, idx) => renderItemRow(item, idx, true))}
+              </div>
+              <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+                {leftColItems.map((item, idx) => renderItemRow(item, idx, true))}
+              </div>
             </div>
-          )}
-        </div>
+            {hiddenItemsCount > 0 && (
+              <div className="mt-1.5 px-2 py-1.5 rounded-lg bg-[#EEF2F7] border border-[#E2E8F0] text-[14px] font-bold text-[#0F172A] shrink-0" data-testid="kds-more-items">
+                +{hiddenItemsCount}{" "}{tr("פריטים נוספים")}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-col h-full min-h-0">
+            {visibleItems.map((item, idx) => renderItemRow(item, idx, false))}
+            {hiddenItemsCount > 0 && (
+              <div className="mt-1.5 px-2 py-1.5 rounded-lg bg-[#EEF2F7] border border-[#E2E8F0] text-[14px] font-bold text-[#0F172A] shrink-0" data-testid="kds-more-items">
+                +{hiddenItemsCount}{" "}{tr("פריטים נוספים")}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      <div className={`mt-auto flex flex-col gap-2 relative z-50 px-3 pb-3`}>
+      <div className={`mt-auto shrink-0 flex flex-col gap-2 relative z-50 px-3 pb-3`}>
         {isHeld ? (
           <button
             disabled={isUpdating}

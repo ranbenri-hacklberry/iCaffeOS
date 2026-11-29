@@ -75,6 +75,26 @@ export function buildRefinedKdsMockOrders() {
       created_at: minutesSecondsAgo(1, 5),
       items: [item('m1', 'סחלב', 1, 'Bar', ['קינמון'])],
     },
+    {
+      id: 'ord-tal',
+      originalOrderId: 'ord-tal',
+      orderNumber: '138',
+      customerName: 'טל',
+      orderStatus: 'in_progress',
+      isPaid: true,
+      source: 'דלפק',
+      created_at: minutesSecondsAgo(4, 5),
+      items: [
+        item('t1', 'הפוך גדול', 1, 'Bar', ['סויה', 'רותח']),
+        item('t2', 'קפה קר', 1, 'Bar'),
+        item('t3', 'מילקשייק וניל', 1, 'Bar'),
+        item('t4', 'פיצה מרגריטה', 1, 'Kitchen', ['פטריות']),
+        item('t5', 'סלט ישראלי', 1, 'Kitchen'),
+        item('t6', 'קרואסון שקדים', 1, 'Kitchen'),
+        item('t7', 'מאפה שוקולד', 1, 'Kitchen'),
+        item('t8', 'מים גדול', 2, 'Bar'),
+      ],
+    },
   ];
 
   const completedOrders = [
