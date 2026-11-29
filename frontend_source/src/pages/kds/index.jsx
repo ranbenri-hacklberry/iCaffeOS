@@ -21,6 +21,10 @@ import ConnectionStatusBar from '@/components/ConnectionStatusBar';
 import BusinessInfoBar from '@/components/BusinessInfoBar';
 import { useKDSDataLocal as useKDSData } from '@/pages/kds/hooks/useKDSDataLocal';
 import { getBackendApiUrl } from '@/utils/apiUtils';
+import KdsMobileManagerOverview from '@/pages/kds/components/KdsMobileManagerOverview';
+import useIsMobileKds from '@/pages/kds/hooks/useIsMobileKds';
+import '@/pages/kds/kds-ticket-grid.css';
+import { persistStationView } from '@/pages/kds/lib/kdsMobileOverview';
 
 // Simple Error Boundary for KDS
 class KDSErrorBoundary extends React.Component {
@@ -167,14 +171,13 @@ const kdsStyles = `
   }
 
   /* 🕒 Aging Order States - Minimalist Black Design */
-  .aging-warn {
-    border: 3px solid #000 !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  .aging-late {
+    border-color: #FCA5A5 !important;
+    box-shadow: 0 0 0 1px #FCA5A5, 0 1px 2px rgba(15,23,42,.05), 0 1px 3px rgba(15,23,42,.07);
   }
-  .aging-critical {
-    border: 4px solid #000 !important;
-    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.25);
-    animation: aging-pulse-black 1.5s infinite ease-in-out;
+  .aging-warn, .aging-critical {
+    /* replaced by facelift .aging-late — keep aliases so old class names are harmless */
+    border-color: #FCA5A5 !important;
   }
   @keyframes aging-pulse-black {
     0%, 100% { transform: scale(1); border-width: 4px; }
@@ -341,8 +344,9 @@ const KDSScrollContainer = ({
 
   return (
     <div className={`w-full h-full relative flex flex-col min-h-0 overflow-hidden ${colorClass}`}>
-      <div className={`absolute top-3 right-4 z-20 ${badgeClass} px-3 py-1 rounded-full text-xs font-bold shadow-sm`}>
-        {title} ({orders.length})
+      <div className="absolute top-3 right-5 z-20 flex items-center gap-2 text-[15px] font-bold text-[#334155]">
+        <span>{title}</span>
+        <span className={`${badgeClass} px-2.5 py-0.5 rounded-full text-sm font-bold tabular-nums`}>{orders.length}</span>
       </div>
 
       {/* Back to start button (right in RTL) - pulses after 3 seconds */}
@@ -373,9 +377,9 @@ const KDSScrollContainer = ({
 
       <div
         ref={scrollRef}
-        className="flex-1 min-h-0 overflow-auto p-5 pb-4 custom-scrollbar scroll-smooth bg-[#F8FAFC]"
+        className="kds-ticket-scroll flex-1 min-h-0 overflow-auto p-5 pb-4 custom-scrollbar scroll-smooth bg-[#F8FAFC]"
       >
-        <div className="grid grid-cols-[repeat(auto-fill,310px)] auto-rows-[368px] gap-3.5 content-start justify-start">
+        <div className="kds-ticket-grid">
           {children}
         </div>
       </div>
@@ -443,7 +447,7 @@ const Header = ({
       ]}
       leftTabContent={
         viewMode === 'active' && availableStations && (
-          <div className="relative group shrink-0 h-9 md:h-10">
+          <div className="relative group shrink-0 h-9 md:h-10 hidden md:block">
             <button className="flex items-center gap-2 px-3 md:px-4 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-700 hover:text-slate-900 font-bold transition-all h-full text-xs md:text-sm shadow-sm justify-between">
               <span>
                 {stationView === 'Checker' ? tr("צ׳קר") :
@@ -522,6 +526,11 @@ const KdsScreen = () => {
   const [stationView, setStationView] = useState(
     () => localStorage.getItem('kds_station_view') || 'Checker'
   );
+  const isMobileOverview = useIsMobileKds();
+  const handleStationViewChange = useCallback((station) => {
+    persistStationView(station);
+    setStationView(station);
+  }, []);
 
   useEffect(() => {
     console.log('%c[KDS-UI] 🖥️ Rendering KDS Screen...', 'color: #8b5cf6; font-weight: bold;', {
@@ -740,7 +749,7 @@ const KdsScreen = () => {
           showPending={showPending}
           setShowPending={setShowPending}
           stationView={stationView}
-          setStationView={setStationView}
+          setStationView={handleStationViewChange}
           availableStations={availableStations}
         />
 
@@ -749,6 +758,21 @@ const KdsScreen = () => {
             const filteredCurrentOrders = showPending
               ? currentOrders
               : currentOrders.filter(o => o.status !== 'pending');
+
+            if (isMobileOverview) {
+              return (
+                <KdsMobileManagerOverview
+                  currentOrders={filteredCurrentOrders}
+                  completedOrders={completedOrders}
+                  availableStations={availableStations}
+                  stationView={stationView}
+                  setStationView={handleStationViewChange}
+                  onOrderStatusUpdate={handleStatusUpdate}
+                  onReadyItems={handleReadyItems}
+                  onDeliverItems={handleDeliverItems}
+                />
+              );
+            }
 
             // Station-based filtering
             const isStationMode = stationView !== 'Checker';
@@ -800,8 +824,8 @@ const KdsScreen = () => {
                     <KDSScrollContainer
                       title={stationView === 'Checker' ? tr("בטיפול") : tr("{0} — בטיפול", stationView)}
                       orders={stationView === 'Checker' ? stationOrders : stationActiveOrders}
-                      colorClass="border-b-4 border-slate-200 bg-[#F8FAFC]"
-                      badgeClass="bg-white/90 border border-gray-200 text-slate-600"
+                      colorClass="border-b border-[#E2E8F0] bg-[#F1F5F9]"
+                      badgeClass="bg-white border border-[#E2E8F0] text-[#334155]"
                     >
                         {(stationView === 'Checker' ? stationOrders : stationActiveOrders).map(order => {
                           const CardWrapper = isLiteMode ? 'div' : motion.div;
@@ -843,7 +867,7 @@ const KdsScreen = () => {
                           title={tr("מוכן למסירה")}
                           orders={completedOrders}
                           colorClass="bg-white"
-                          badgeClass="bg-green-100 border border-green-200 text-green-700"
+                          badgeClass="bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A]"
                         >
                           {completedOrders.map(order => {
                             const CardWrapper = isLiteMode ? 'div' : motion.div;
@@ -882,8 +906,8 @@ const KdsScreen = () => {
             );
           })() : (
             <div className="flex-1 flex flex-col overflow-hidden bg-[#F8FAFC]">
-              <div className="flex-1 overflow-auto p-6 scroll-smooth custom-scrollbar">
-                <div className="grid grid-cols-[repeat(auto-fill,310px)] auto-rows-[368px] gap-3.5 content-start justify-start">
+              <div className="kds-ticket-scroll flex-1 overflow-auto p-6 scroll-smooth custom-scrollbar">
+                <div className="kds-ticket-grid">
                   {(() => {
                     const isStationMode = stationView !== 'Checker';
                     // Station-based filtering for history: only show items belonging to this station

@@ -3722,5 +3722,18 @@
  "לא ניתן לאשר את הבקשה": "The request could not be approved",
  "הבקשה אושרה. אפשר לחזור לעמדה.": "The request was approved. You can return to the station.",
  "האתגר פג או כבר שומש": "This challenge expired or was already used",
- "האתגר פג או אינו תקין": "This challenge expired or is invalid"
+ "האתגר פג או אינו תקין": "This challenge expired or is invalid",
+  "מבט-על למנהל": "Manager overview",
+  "צפייה בלבד": "View only",
+  "אפשר עדכון שלב": "Allow stage update",
+  "העבר למוכן": "Mark as ready",
+  "אין הזמנות באזור זה": "No orders in this area",
+  "אין הערות": "No notes",
+  "הזמנה {0}": "Order {0}",
+  "בזמן": "On time",
+  "מתעכב": "Delayed",
+  "מאחר": "Late",
+  "דלפק": "Counter",
+  "טייק אווי": "Takeaway",
+  "איסוף": "Pickup"
 }

@@ -1,0 +1,25 @@
+/* Zone-fit ticket rows: 100cqh is the scrollport content box, never a fixed 368px overflow. */
+.kds-ticket-scroll {
+  container-type: size;
+  container-name: kds-zone;
+}
+
+.kds-ticket-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+  align-content: flex-start;
+  justify-content: flex-start;
+  min-height: 100%;
+}
+
+.kds-ticket-scroll .kds-card-item {
+  height: min(368px, 100cqh);
+  max-height: 100cqh;
+}
+
+.kds-ticket-scroll .kds-card-item .kds-card,
+.kds-ticket-scroll > .kds-ticket-grid > .kds-card {
+  height: 100%;
+  max-height: 100%;
+}
