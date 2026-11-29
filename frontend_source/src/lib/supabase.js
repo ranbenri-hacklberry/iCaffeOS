@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { getActiveEndpoint } from '../services/networkResolver';
+import { resolveLocalSupabaseUrl } from './supabaseUrl';
+import { isHomePreviewMode } from './homePreviewMode';
 
 // Configuration: Detect environment
 const isElectron = typeof window !== 'undefined' && window.navigator.userAgent.toLowerCase().includes('electron');
@@ -23,12 +25,14 @@ const getLocalUrl = () => {
             const host = activeEndpoint.replace(/https?:\/\//, '').split(':')[0];
             return `http://${host}:54321`;
         }
-        // Tailscale 100.x: 54321 is localhost-only, so use the same-origin Vite proxy.
-        // Do not change localhost / LAN / app.icaffeos.com behaviour.
-        if (window.location.hostname.startsWith('100.')) {
-            return `${window.location.origin}/supabase-api`;
-        }
-        return `${window.location.protocol}//${window.location.hostname}:54321`;
+        // Tailscale 100.x and *.ts.net (HTTPS MagicDNS): 54321 is localhost-only,
+        // so use the same-origin Vite /supabase-api proxy. Leave localhost, LAN,
+        // and app.icaffeos.com on hostname:54321 as before.
+        return resolveLocalSupabaseUrl({
+            hostname: window.location.hostname,
+            origin: window.location.origin,
+            protocol: window.location.protocol,
+        });
     }
     if (import.meta.env?.VITE_LOCAL_SUPABASE_URL) {
         return import.meta.env.VITE_LOCAL_SUPABASE_URL;
@@ -48,10 +52,19 @@ const getClient = () => {
                 persistSession: true,
                 storageKey: 'supabase.auth.token',
                 storage: typeof window !== 'undefined' ? window.localStorage : undefined,
-                autoRefreshToken: true,
-                detectSessionInUrl: true
+                autoRefreshToken: !isHomePreviewMode(),
+                detectSessionInUrl: !isHomePreviewMode()
             }
         });
+        // Home iPad miniatures fetch current state once; do not open a second realtime socket.
+        if (isHomePreviewMode() && cachedClient?.channel) {
+            const originalChannel = cachedClient.channel.bind(cachedClient);
+            cachedClient.channel = (...args) => {
+                const ch = originalChannel(...args);
+                ch.subscribe = () => ch;
+                return ch;
+            };
+        }
     }
     return cachedClient;
 };

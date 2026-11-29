@@ -153,7 +153,7 @@ const EmployeeInvitePage = () => {
                                     data-testid="invite-google-button"
                                     className="w-full h-[52px] rounded-xl bg-[#F97316] text-white font-semibold shadow-none hover:bg-[#ea580c] disabled:opacity-60 flex items-center justify-center gap-3"
                                 >
-                                    {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <><GoogleMark /><span>{tr('המשך עם Google')}</span></>}
+                                    {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <><GoogleMark /><span>{tr('המשך עם')} <bdi>Google</bdi></span></>}
                                 </button>
                             )}
 

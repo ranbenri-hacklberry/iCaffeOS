@@ -7,6 +7,7 @@ import db from '../db/database';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
 import { uiLocale } from '@/lib/i18n/tr';
+import { isHomePreviewMode } from '../lib/homePreviewMode';
 
 /**
  * ConnectivityStatus Component
@@ -36,7 +37,11 @@ const ConnectivityStatus = ({ mode = 'fixed', invert = false, forceShow = false,
         location.pathname.startsWith('/menu-ordering') ||
         location.pathname.startsWith('/menu-editor') ||
         location.pathname.startsWith('/ipad-menu-editor') ||
-        location.pathname.startsWith('/kiosk'); // customer kiosk: no staff status chrome
+        location.pathname.startsWith('/kiosk') ||
+        location.pathname.startsWith('/login') ||
+        location.pathname.startsWith('/approve') ||
+        location.pathname.startsWith('/invite') ||
+        location.pathname.startsWith('/auth'); // no staff chrome on auth screens
 
     useEffect(() => {
         const checkStatus = async () => {
@@ -86,6 +91,7 @@ const ConnectivityStatus = ({ mode = 'fixed', invert = false, forceShow = false,
         return () => clearInterval(interval);
     }, []);
 
+    if (isHomePreviewMode()) return null;
     if (!forceShow && isManagerPage) return null;
     if (mode === 'fixed' && isManagerPage) return null;
 

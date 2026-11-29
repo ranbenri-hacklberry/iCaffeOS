@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
-    // Default to 'dark' as users prefer it, but sync with localStorage if exists
+    // Default to light when no preference is saved. Honour a stored choice.
     const [isDarkMode, setIsDarkMode] = useState(() => {
         const saved = localStorage.getItem('isDarkMode');
         return saved !== null ? JSON.parse(saved) : false;

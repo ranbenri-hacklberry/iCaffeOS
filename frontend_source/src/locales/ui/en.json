@@ -3774,5 +3774,8 @@
   "העובד נוסף, אך ההזמנה לא נשלחה: {0}": "Employee added, but the invitation was not sent: {0}",
   "תזכורת במצב dry-run — לא נשלחה הודעת SMS": "Reminder is in dry-run — no SMS was sent",
   "שליחת התזכורת נחסמה": "The reminder was blocked",
-  "עם זיהוי פנים": "with face recognition"
+  "עם זיהוי פנים": "with face recognition",
+  "המשך עם": "Continue with",
+  "המנהל מזמין לפי שם וטלפון. אחרי הקישור —": "A manager invites you by name and phone. After the link —",
+  ", אימות טלפון, ואז מפתח גישה.": ", phone verification, then a passkey."
 }

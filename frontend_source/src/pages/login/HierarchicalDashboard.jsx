@@ -383,6 +383,7 @@ const HierarchicalDashboard = () => {
                                 icon={Smartphone}
                                 tone="kds"
                                 imageUrl={preview.kds}
+                            previewSrc="/kds?preview=1"
                                 stats={kdsStats}
                                 delay={0.1}
                                 dir={dir}
@@ -397,6 +398,7 @@ const HierarchicalDashboard = () => {
                                 icon={Music}
                                 tone="music"
                                 imageUrl={preview.music}
+                            previewSrc="/music?preview=1"
                                 stats={t.playing}
                                 delay={0.15}
                                 dir={dir}
@@ -476,6 +478,7 @@ const HierarchicalDashboard = () => {
                             icon={MonitorPlay}
                             tone="pos"
                             imageUrl={preview.pos}
+                            previewSrc="/?preview=1"
                             stats={t.connected}
                             delay={0.1}
                             dir={dir}
@@ -490,6 +493,7 @@ const HierarchicalDashboard = () => {
                             icon={ChefHat}
                             tone="kds"
                             imageUrl={preview.kds}
+                            previewSrc="/kds?preview=1"
                             stats={kdsStats}
                             delay={0.2}
                             dir={dir}
@@ -504,6 +508,7 @@ const HierarchicalDashboard = () => {
                             icon={Music}
                             tone="music"
                             imageUrl={preview.music}
+                            previewSrc="/music?preview=1"
                             stats={t.playing}
                             delay={0.3}
                             dir={dir}

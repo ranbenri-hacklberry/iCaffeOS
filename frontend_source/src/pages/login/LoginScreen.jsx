@@ -250,7 +250,9 @@ const LoginScreen = () => {
                             <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#F97316] mb-2">iCaffeOS</p>
                             <h1 className="text-[22px] font-bold text-[#0F172A] leading-tight">{tr('כניסה למערכת')}</h1>
                             <p className="text-[13px] text-[#64748B] mt-2 leading-relaxed">
-                                {tr('המנהל מזמין לפי שם וטלפון. אחרי הקישור — Google, אימות טלפון, ואז מפתח גישה.')}
+                                {tr('המנהל מזמין לפי שם וטלפון. אחרי הקישור —')}{' '}
+                                <bdi>Google</bdi>
+                                {tr(', אימות טלפון, ואז מפתח גישה.')}
                             </p>
                         </div>
 
@@ -332,7 +334,7 @@ const LoginScreen = () => {
                                         data-testid="google-login-button"
                                         className="w-full h-[52px] rounded-xl bg-[#F97316] text-white font-semibold shadow-none hover:bg-[#ea580c] disabled:opacity-60 flex items-center justify-center gap-3 transition-colors"
                                     >
-                                        {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><GoogleMark /><span>{tr('המשך עם Google')}</span></>}
+                                        {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><GoogleMark /><span>{tr('המשך עם')} <bdi>Google</bdi></span></>}
                                     </button>
                                     {error && (
                                         <div className="flex items-start gap-2 text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">

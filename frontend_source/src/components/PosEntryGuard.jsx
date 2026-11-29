@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useManagerElevation } from '@/context/ManagerElevationContext';
 import LeaveElevationDialog from '@/components/LeaveElevationDialog';
+import { isHomePreviewMode } from '@/lib/homePreviewMode';
 
 /**
  * Wraps the cashier POS route. If the station is elevated, ask before
@@ -13,7 +14,7 @@ const PosEntryGuard = ({ children }) => {
     const [busy, setBusy] = useState(false);
     const [confirmed, setConfirmed] = useState(false);
 
-    if (!isElevated || confirmed) {
+    if (isHomePreviewMode() || !isElevated || confirmed) {
         return children;
     }
 

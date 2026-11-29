@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -33,6 +33,47 @@ export const STATION_TONES = {
     },
 };
 
+
+const LiveScreenMiniature = ({ src, title = '' }) => {
+    const hostRef = useRef(null);
+    const [scale, setScale] = useState(0.2);
+    const vw = 1024;
+    const vh = 768;
+
+    useEffect(() => {
+        const el = hostRef.current;
+        if (!el || typeof ResizeObserver === 'undefined') return undefined;
+        const update = () => {
+            const w = el.clientWidth || 1;
+            const h = el.clientHeight || 1;
+            setScale(Math.max(0.05, Math.min(w / vw, h / vh)));
+        };
+        update();
+        const ro = new ResizeObserver(update);
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, []);
+
+    if (!src) return null;
+    return (
+        <div
+            ref={hostRef}
+            className="absolute inset-0 overflow-hidden pointer-events-none"
+            aria-hidden="true"
+            data-testid="live-screen-miniature"
+        >
+            <iframe
+                src={src}
+                title={title}
+                tabIndex={-1}
+                loading="lazy"
+                className="border-0 origin-top-left bg-white"
+                style={{ width: vw, height: vh, transform: `scale(${scale})` }}
+            />
+        </div>
+    );
+};
+
 const PreviewImage = ({ src, alt = '' }) => {
     const [failed, setFailed] = useState(false);
     if (!src || failed) return null;
@@ -53,6 +94,7 @@ const HomeStationTile = ({
     stats,
     onClick,
     imageUrl,
+    previewSrc,
     tone = 'pos',
     delay = 0,
     dir = 'rtl',
@@ -74,10 +116,11 @@ const HomeStationTile = ({
                     shadow-[0_1px_2px_rgba(15,23,42,.05)] text-start overflow-hidden"
             >
                 <div
-                    className="relative w-[40%] max-w-[148px] shrink-0 rounded-xl overflow-hidden border border-slate-200/80"
-                    style={{ background: palette.fallback, aspectRatio: '4 / 3' }}
+                    className="relative w-[40%] max-w-[148px] shrink-0 rounded-xl overflow-hidden border border-slate-200/80 ipad-bezel"
+                    style={{ background: palette.fallback, aspectRatio: '4 / 3', boxShadow: 'inset 0 0 0 2px #E2E8F0, inset 0 0 0 5px #F8FAFC' }}
                 >
                     <PreviewImage src={imageUrl} alt={title} />
+                    <LiveScreenMiniature src={previewSrc} title={title} />
                 </div>
                 <div className="flex-1 min-w-0 py-1 flex flex-col justify-center" dir={dir}>
                     <div className="flex items-center gap-2">
@@ -104,22 +147,26 @@ const HomeStationTile = ({
     }
 
     return (
-        <motion.button
-            type="button"
+        <motion.div
+            role="button"
+            tabIndex={0}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.35, delay }}
             whileTap={{ scale: 0.98 }}
             onClick={onClick}
-            className="relative w-full overflow-hidden rounded-[1.75rem] text-start flex flex-col
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.(e); } }}
+            className="relative w-full overflow-hidden rounded-[1.75rem] text-start flex flex-col cursor-pointer
                 border border-slate-200/80 bg-white
                 shadow-[0_1px_2px_rgba(15,23,42,.05),0_10px_28px_rgba(15,23,42,.06)]"
         >
             <div
                 className="relative h-44 sm:h-56 overflow-hidden"
-                style={{ background: palette.fallback }}
+                style={{ background: palette.fallback, boxShadow: 'inset 0 0 0 3px #E2E8F0, inset 0 0 0 8px #F8FAFC' }}
+                data-testid={`home-tile-preview-${tone}`}
             >
                 <PreviewImage src={imageUrl} alt={title} />
+                <LiveScreenMiniature src={previewSrc} title={title} />
             </div>
             <div className={`relative z-10 ${palette.footer} px-5 py-3.5 border-t border-slate-200/70 flex items-start justify-between gap-3`} dir={dir}>
                 <div className="min-w-0 flex items-start gap-3">
@@ -142,7 +189,7 @@ const HomeStationTile = ({
                     </span>
                 ) : null}
             </div>
-        </motion.button>
+        </motion.div>
     );
 };
 

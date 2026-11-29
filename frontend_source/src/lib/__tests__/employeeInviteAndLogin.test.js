@@ -84,7 +84,8 @@ describe('unapplied invite migration', () => {
 describe('login and invite page source', () => {
   it('makes Continue with Google the primary login action and hides email/password', () => {
     const src = readFileSync(join(here, '../../pages/login/LoginScreen.jsx'), 'utf8');
-    expect(src).toContain('המשך עם Google');
+    expect(src).toContain('<bdi>Google</bdi>');
+    expect(src).toContain("tr('המשך עם')");
     expect(src).toContain('signInWithGoogle');
     expect(src).toContain("searchParams.get('dev') === '1'");
     expect(src).toContain('dev-admin-fallback');
@@ -97,7 +98,8 @@ describe('login and invite page source', () => {
 
   it('accepts invites at /invite after Google, then OTP, then a passkey offer', () => {
     const src = readFileSync(join(here, '../../pages/login/EmployeeInvitePage.jsx'), 'utf8');
-    expect(src).toContain('המשך עם Google');
+    expect(src).toContain('<bdi>Google</bdi>');
+    expect(src).toContain("tr('המשך עם')");
     expect(src).toContain('requestPhoneOtp');
     expect(src).toContain('registerPasskey');
     expect(src).toContain('employee-invite-page');

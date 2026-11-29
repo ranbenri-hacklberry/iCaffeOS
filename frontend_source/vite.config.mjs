@@ -156,6 +156,7 @@ export default defineConfig(async ({ mode }) => {
           target: "http://127.0.0.1:54321",
           changeOrigin: true,
           secure: false,
+          ws: true,
           rewrite: (path) => path.replace(/^\/supabase-api/, ""),
         },
         "/edge-node": {
