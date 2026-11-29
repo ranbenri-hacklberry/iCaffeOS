@@ -17,6 +17,7 @@ import { createConnectorRegistry } from './registry.mjs';
 import { createHubRouter } from './hubRoutes.mjs';
 import { createHubInboxStore, createHubInboxHandler } from './hubInboxStore.mjs';
 import { createMediaHubService } from './media/service.mjs';
+import { createHubPublishStore } from './hubPublishStore.mjs';
 
 const PREFIX = '/api/social/meta';
 const HUB_PREFIX = '/api/social/hub';
@@ -73,6 +74,7 @@ export function createSocialMetaService(opts = {}) {
   });
   const registry = createConnectorRegistry({ store: hubStore, now, env });
   const mediaService = createMediaHubService({ dir: path.join(dataDir, 'media'), hubStore, now, log });
+  const publishStore = createHubPublishStore({ dir: path.join(dataDir, 'publish'), now, env, mediaService });
   const hubRouter = createHubRouter({
     registry,
     store: hubStore,
@@ -81,7 +83,7 @@ export function createSocialMetaService(opts = {}) {
     mode: 'mock',
     inboxHandler: opts.inboxHandler || createHubInboxHandler(createHubInboxStore({ dir: path.join(dataDir, 'inbox'), now })),
     mediaHandler: opts.mediaHandler || mediaService.handler(),
-    publishHandler: opts.publishHandler || null,
+    publishHandler: opts.publishHandler || publishStore.handler(),
   });
 
   async function call(name, req) {
@@ -204,7 +206,7 @@ export function createSocialMetaService(opts = {}) {
     return json(404, { ok: false, error: 'Not found' });
   }
 
-  return { route, handlers, signer, config: handlers.config, hubStore, registry, hubRouter, mediaService };
+  return { route, handlers, signer, config: handlers.config, hubStore, registry, hubRouter, mediaService, publishStore };
 }
 
 export function createSocialMetaServer(service, { maxJson = 64 * 1024, maxMedia = 12 * 1024 * 1024, log = () => {} } = {}) {
@@ -265,6 +267,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     : demoPinVerifier({ pin: env.SOCIAL_DEMO_PIN, businessIds: String(env.SOCIAL_DEMO_BUSINESS_IDS || '').split(',').map((s) => s.trim()).filter(Boolean) });
   const service = createSocialMetaService({ env, dataDir: env.SOCIAL_META_DATA_DIR || undefined, verifyPin, sessionKey: env.SOCIAL_SESSION_KEY || undefined });
   startMetaScheduler(service.handlers, { intervalMs: 30_000 });
+  setInterval(() => service.publishStore.tickScheduler(), 30_000).unref();
   const log = (o) => process.stdout.write(`${JSON.stringify({ t: new Date().toISOString(), ...o })}\n`);
   createSocialMetaServer(service, { log }).listen(port, '127.0.0.1', () => log({ s: 'start', host: '127.0.0.1', port, mode: service.config.mock ? 'mock' : 'live' }));
 }
