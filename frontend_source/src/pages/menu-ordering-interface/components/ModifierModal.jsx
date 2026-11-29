@@ -11,6 +11,7 @@ import {
 import { fetchManagerItemOptions, clearOptionsCache } from '@/lib/managerApi';
 import { useProductTraining } from '@/hooks/useProductTraining';
 import PinCodeModal from '@/components/PinCodeModal';
+import { useManagerElevation } from '@/context/ManagerElevationContext';
 import { supabase } from '@/lib/supabase';
 import EditRecipePanel from './EditRecipePanel';
 import EditTrainingPanel from './EditTrainingPanel';
@@ -450,6 +451,7 @@ const ModifierModal = (props) => {
   // ── Edit Mode State ──
   const [isEditMode, setIsEditMode] = useState(false);
   const [showPinModal, setShowPinModal] = useState(false);
+  const { isElevated, beginElevation } = useManagerElevation();
   const [editData, setEditData] = useState(null);           // { name, price, image_url }
   const [editModifierPrices, setEditModifierPrices] = useState({}); // { [valueId]: newPrice }
   const [editStock, setEditStock] = useState(null);
@@ -1086,8 +1088,16 @@ const ModifierModal = (props) => {
   };
 
   // ── Edit Mode Handlers ──
-  const handlePinSuccess = useCallback((manager) => {
-    console.log('✅ [EditMode] PIN verified by:', manager.name);
+  const handlePinSuccess = useCallback(async (manager) => {
+    if (manager?.elevation_token) {
+      const started = await beginElevation({
+        elevationToken: manager.elevation_token,
+        elevationExpiresAt: manager.elevation_expires_at,
+        employee: manager,
+      });
+      if (!started && !isElevated) return;
+    }
+    console.log('✅ [EditMode] PIN verified by:', manager?.name);
     const itemId = selectedItem?.id || selectedItem?.menu_item_id;
     setIsEditMode(true);
     setEditData({
@@ -1189,7 +1199,7 @@ const ModifierModal = (props) => {
         console.warn('⚠️ Could not load linked inventory stock:', e);
       }
     })();
-  }, [selectedItem]);
+  }, [selectedItem, beginElevation, isElevated]);
 
   // ── Photo Capture & MLX Studio Enhancement ──
   const enhanceWithMLXStudio = useCallback(async (file) => {
@@ -2049,7 +2059,10 @@ const ModifierModal = (props) => {
             <div className="mr-auto flex items-center gap-2">
               {!isEditMode && (
                 <button
-                  onClick={() => setShowPinModal(true)}
+                  onClick={() => {
+                    if (isElevated) handlePinSuccess({ name: 'elevated' });
+                    else setShowPinModal(true);
+                  }}
                   className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 border border-slate-200 text-slate-400 hover:text-slate-700 hover:border-slate-300 hover:bg-white active:scale-90 transition-all"
                   title={tr("עריכת פריט")}
                 >

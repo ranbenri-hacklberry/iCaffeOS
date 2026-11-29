@@ -39,8 +39,10 @@ describe('login_method', () => {
     expect(gateway).toContain('חזור לכניסת QR');
 
     const approve = readFileSync(join(frontend, 'src/pages/approve/ManagerApprovePage.jsx'), 'utf8');
-    expect(approve).toContain('pinMode');
-    expect(approve).toContain('approve-pin-form');
+    expect(approve).toContain('approve-face-scan');
+    expect(approve).toContain('PhoneOtpForm');
+    expect(approve).not.toContain('approve-pin-form');
+    expect(approve).not.toContain('pinMode');
   });
 });
 

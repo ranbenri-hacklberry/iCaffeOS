@@ -1,12 +1,16 @@
 /**
  * PinCodeModal - Sudo Mode manager verification
- * QR approval on a signed-in manager phone, with PIN as a rate-limited fallback.
- * Does not query employees.pin_code from the client.
+ * If a manager is already signed in on this device, the existing face scan
+ * (or a passkey) is enough; the station then approves via the session RPC.
+ * Otherwise QR approval on a signed-in manager phone, with PIN as a
+ * rate-limited fallback when the business login method is PIN.
+ * Does not query employees.pin_code from the client. Does not send SMS.
  */
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, X, AlertCircle, Shield, Delete } from 'lucide-react';
+import { Lock, X, AlertCircle, Shield, Delete, Fingerprint, Camera } from 'lucide-react';
 import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
+import { useAuth } from '@/context/AuthContext';
 import { verifyManagerPinSecure, pinFailureMessage } from '@/lib/pinAuth';
 import {
     createApprovalChallenge,
@@ -15,10 +19,19 @@ import {
     qrImageUrl,
 } from '@/lib/managerApproval';
 import { fetchBusinessLoginMethod, resolveBusinessIdFromLocalUser } from '@/lib/loginMethod';
+import { isWebAuthnAvailable, assertPasskey } from '@/lib/webauthnClient';
+import {
+    resolveSignedInManager,
+    verifyFaceAgainstManager,
+    elevateWithSignedInSession,
+} from '@/lib/managerStepUp';
+
+const FaceScannerReusable = lazy(() => import('@/components/maya/FaceScannerReusable'));
 
 const CLIENT_MAX_ATTEMPTS = 5;
 
 const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
+    const { currentUser, isLoading: authLoading } = useAuth();
     const [pin, setPin] = useState('');
     const [error, setError] = useState('');
     const [isVerifying, setIsVerifying] = useState(false);
@@ -27,8 +40,12 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
     const [challenge, setChallenge] = useState(null);
     const [qrStatus, setQrStatus] = useState('idle');
     const [loginMethod, setLoginMethod] = useState(null);
+    const [step, setStep] = useState('boot'); // boot | scan | qr | pin
+    const [signedIn, setSignedIn] = useState(null);
+    const [scanBusy, setScanBusy] = useState(false);
     const pollRef = useRef(null);
     const startingRef = useRef(false);
+    const webauthnOk = isWebAuthnAvailable();
 
     const clearPoll = () => {
         if (pollRef.current) {
@@ -51,9 +68,89 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
         setQrStatus('pending');
     };
 
+    const finishWithElevation = (consumed) => {
+        onSuccess({
+            ...consumed.employee,
+            elevation_token: consumed.elevationToken,
+            elevation_expires_at: consumed.elevationExpiresAt,
+        });
+        onClose();
+    };
+
+    const completeWithSession = async () => {
+        setScanBusy(true);
+        setError('');
+        try {
+            const consumed = await elevateWithSignedInSession({ purpose: 'sudo', featureName });
+            if (consumed.ok) {
+                finishWithElevation(consumed);
+                return true;
+            }
+            if (consumed.reason === 'auth_required') {
+                setError(tr('כדי לאשר בלי SMS צריך שהמנהל יהיה מחובר בחשבון. עוברים לסריקת הקוד.'));
+                setStep('qr');
+                await startChallenge();
+                return false;
+            }
+            setError(tr('לא ניתן להשלים את האישור. נסו שוב'));
+            return false;
+        } finally {
+            setScanBusy(false);
+        }
+    };
+
+    const handleFaceScan = async (embedding) => {
+        if (scanBusy || !signedIn?.manager) return;
+        setScanBusy(true);
+        setError('');
+        try {
+            const matched = await verifyFaceAgainstManager({
+                embedding,
+                manager: signedIn.manager,
+                businessId: signedIn.manager.business_id,
+            });
+            if (!matched.ok) {
+                const message = matched.reason === 'mismatch'
+                    ? tr('הסריקה לא תואמת למנהל שמחובר במכשיר זה')
+                    : matched.reason === 'unavailable'
+                        ? tr('זיהוי הפנים לא זמין כרגע. אפשר לנסות שוב או לאשר במכשיר אחר')
+                        : tr('לא הצלחנו לזהות את הפנים. נסו שוב');
+                setError(message);
+                return;
+            }
+            await completeWithSession();
+        } finally {
+            setScanBusy(false);
+        }
+    };
+
+    const handlePasskey = async () => {
+        if (scanBusy) return;
+        setScanBusy(true);
+        setError('');
+        try {
+            const asserted = await assertPasskey();
+            if (!asserted.ok) {
+                setError(tr('לא הצלחנו לאשר עם טביעת אצבע או זיהוי פנים. אפשר לנסות בסריקה או שוב.'));
+                return;
+            }
+            await completeWithSession();
+        } finally {
+            setScanBusy(false);
+        }
+    };
+
+    const showQrFallback = async () => {
+        setError('');
+        setStep('qr');
+        if (!challenge) await startChallenge();
+    };
+
     useEffect(() => {
         if (!isOpen) {
             setLoginMethod(null);
+            setSignedIn(null);
+            setStep('boot');
             return undefined;
         }
         let cancelled = false;
@@ -66,6 +163,18 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
     }, [isOpen]);
 
     useEffect(() => {
+        if (!isOpen) return undefined;
+        if (authLoading) return undefined;
+        let cancelled = false;
+        (async () => {
+            const resolved = await resolveSignedInManager({ currentUser });
+            if (cancelled) return;
+            setSignedIn(resolved);
+        })();
+        return () => { cancelled = true; };
+    }, [isOpen, currentUser, authLoading, featureName]);
+
+    useEffect(() => {
         if (isOpen) {
             setPin('');
             setError('');
@@ -73,18 +182,37 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
             setAttempts(0);
             setChallenge(null);
             setQrStatus('idle');
-            if (loginMethod === 'qr') startChallenge();
+            setScanBusy(false);
         } else {
             clearPoll();
             setChallenge(null);
         }
         return clearPoll;
+    }, [isOpen, featureName]);
+
+    const canScan = !!signedIn?.canApproveWithSession;
+    const resolvedReady = !!signedIn && !authLoading && !!loginMethod;
+
+    useEffect(() => {
+        if (!isOpen || !resolvedReady) return;
+        if (canScan) {
+            setStep('scan');
+            return;
+        }
+        if (loginMethod === 'pin') {
+            setStep('pin');
+            return;
+        }
+        setStep((prev) => (prev === 'qr' ? prev : 'qr'));
+        if (!startingRef.current && qrStatus === 'idle' && !challenge) {
+            startChallenge();
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen, featureName, loginMethod]);
+    }, [isOpen, resolvedReady, canScan, loginMethod, featureName]);
 
     useEffect(() => {
         clearPoll();
-        if (!isOpen || !challenge?.token || qrStatus !== 'pending') return;
+        if (!isOpen || !challenge?.token || qrStatus !== 'pending' || step !== 'qr') return;
 
         const tick = async () => {
             const status = await pollApprovalStatus(challenge.token);
@@ -103,12 +231,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                 const consumed = await consumeApprovalChallenge(challenge.token);
                 if (consumed.ok) {
                     setQrStatus('approved');
-                    onSuccess({
-                        ...consumed.employee,
-                        elevation_token: consumed.elevationToken,
-                        elevation_expires_at: consumed.elevationExpiresAt,
-                    });
-                    onClose();
+                    finishWithElevation(consumed);
                 } else {
                     setQrStatus('error');
                     setError(tr('לא ניתן להשלים את האישור. נסו שוב'));
@@ -119,7 +242,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
         tick();
         pollRef.current = setInterval(tick, 1500);
         return clearPoll;
-    }, [isOpen, challenge, qrStatus, onSuccess, onClose]);
+    }, [isOpen, challenge, qrStatus, step, onSuccess, onClose]);
 
     const handleDigitPress = (digit) => {
         if (isVerifying || locked) return;
@@ -185,6 +308,49 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
         ['7', '8', '9'],
     ];
 
+    const qrPanel = (
+        <div className="mb-4 p-3 bg-slate-50 rounded-xl border border-slate-200 text-center" data-testid="manager-qr-panel">
+            <p className="text-sm font-bold text-slate-800 mb-1">{tr('אשרו במכשיר המנהל')}</p>
+            <p className="text-xs text-slate-500 mb-3">
+                {tr('סירקו את הקוד באפליקציה במכשיר שבו אתם מחוברים כמנהל')}
+            </p>
+            {challenge?.url && qrStatus === 'pending' && (
+                <img
+                    src={qrImageUrl(challenge.url)}
+                    alt={tr('קוד אישור מנהל')}
+                    className="w-[min(180px,32vh)] h-[min(180px,32vh)] mx-auto bg-white rounded-xl"
+                />
+            )}
+            {qrStatus === 'loading' && (
+                <p className="text-xs font-bold text-indigo-600">{tr('מכין קוד...')}</p>
+            )}
+            {qrStatus === 'pending' && (
+                <p className="text-xs font-medium text-slate-500 mt-2">{tr('ממתין לאישור מנהל...')}</p>
+            )}
+            {qrStatus === 'expired' && (
+                <button
+                    type="button"
+                    onClick={startChallenge}
+                    className="mt-2 px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-sm font-bold"
+                >
+                    {tr('הקוד פג. לחצו לרענון')}
+                </button>
+            )}
+            {qrStatus === 'rpc_missing' && (
+                <p className="text-xs font-bold text-amber-700">{tr('אימות מאובטח עדיין לא הופעל בשרת')}</p>
+            )}
+            {qrStatus === 'error' && (
+                <button
+                    type="button"
+                    onClick={startChallenge}
+                    className="mt-2 px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-sm font-bold"
+                >
+                    {tr('שגיאה בהכנת הקוד. לחצו לניסיון נוסף')}
+                </button>
+            )}
+        </div>
+    );
+
     return (
         <AnimatePresence>
             {isOpen && (
@@ -227,100 +393,83 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                             </p>
                         </div>
 
-                        {loginMethod !== 'pin' && (
-                        <div className="mb-4 p-3 bg-slate-50 rounded-xl border border-slate-200 text-center" data-testid="manager-qr-panel">
-                            <p className="text-sm font-bold text-slate-800 mb-1">{tr('אשרו במכשיר המנהל')}</p>
-                            <p className="text-xs text-slate-500 mb-3">
-                                {tr('סירקו את הקוד באפליקציה במכשיר שבו אתם מחוברים כמנהל')}
-                            </p>
-                            {challenge?.url && qrStatus === 'pending' && (
-                                <img
-                                    src={qrImageUrl(challenge.url)}
-                                    alt={tr('קוד אישור מנהל')}
-                                    className="w-[min(180px,32vh)] h-[min(180px,32vh)] mx-auto bg-white rounded-xl"
-                                />
-                            )}
-                            {qrStatus === 'loading' && (
-                                <p className="text-xs font-bold text-indigo-600">{tr('מכין קוד...')}</p>
-                            )}
-                            {qrStatus === 'pending' && (
-                                <p className="text-xs font-medium text-slate-500 mt-2">{tr('ממתין לאישור מנהל...')}</p>
-                            )}
-                            {qrStatus === 'expired' && (
+                        {step === 'scan' && (
+                            <div className="mb-2" data-testid="approve-face-scan">
+                                <p className="text-sm font-bold text-slate-800 text-center mb-1">
+                                    {tr('שלום {0}, מספיק לסרוק את הפנים', signedIn?.manager?.name || tr('מנהל'))}
+                                </p>
+                                <p className="text-xs text-slate-500 text-center mb-3">
+                                    {tr('כי כבר מחוברים במכשיר, אין צורך בקוד SMS')}
+                                </p>
+                                <Suspense fallback={<p className="text-xs text-center text-indigo-600 font-bold">{tr('טוען מצלמה...')}</p>}>
+                                    <FaceScannerReusable
+                                        compact
+                                        autoStart
+                                        showInstructions
+                                        onScanComplete={handleFaceScan}
+                                        onError={(message) => setError(message || tr('לא הצלחנו לפתוח את המצלמה'))}
+                                    />
+                                </Suspense>
+                                {webauthnOk && (
+                                    <button
+                                        type="button"
+                                        onClick={handlePasskey}
+                                        disabled={scanBusy}
+                                        className="mt-3 w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center justify-center gap-2 disabled:opacity-40"
+                                        data-testid="approve-passkey"
+                                    >
+                                        <Fingerprint size={18} />
+                                        {tr('אשר עם טביעת אצבע או זיהוי פנים')}
+                                    </button>
+                                )}
                                 <button
                                     type="button"
-                                    onClick={startChallenge}
-                                    className="mt-2 px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-sm font-bold"
+                                    onClick={showQrFallback}
+                                    disabled={scanBusy}
+                                    className="mt-2 w-full py-2 text-sm font-bold text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1"
+                                    data-testid="approve-qr-fallback"
                                 >
-                                    {tr('הקוד פג. לחצו לרענון')}
+                                    <Camera size={14} />
+                                    {tr('אין זיהוי? סירקו את הקוד במכשיר המנהל')}
                                 </button>
-                            )}
-                            {qrStatus === 'rpc_missing' && (
-                                <p className="text-xs font-bold text-amber-700">
-                                    {tr('אימות מאובטח עדיין לא הופעל בשרת')}
-                                </p>
-                            )}
-                        </div>
-                        )}
-
-                        {loginMethod === 'pin' && (
-                        <p className="text-xs text-center text-slate-400 font-bold mb-3">{tr('הזינו PIN מנהל')}</p>
-                        )}
-
-                        {loginMethod === 'pin' && (<>
-                        <div className="mb-5">
-                            <label className="block text-sm font-bold text-slate-700 mb-3 text-center">
-                                {tr('הכנס PIN (4 ספרות)')}
-                            </label>
-                            <div className="flex justify-center gap-4" dir="ltr">
-                                {[0, 1, 2, 3].map((index) => (
-                                    <div
-                                        key={index}
-                                        className={`w-14 h-14 rounded-xl border-2 flex items-center justify-center transition-all duration-200 ${
-                                            pin.length > index
-                                                ? 'bg-indigo-500 border-indigo-500 scale-105'
-                                                : pin.length === index
-                                                    ? 'border-indigo-400 bg-indigo-50 shadow-md shadow-indigo-100'
-                                                    : 'border-slate-200 bg-slate-50'
-                                        }`}
-                                    >
-                                        {pin.length > index ? (
-                                            <div className="w-3.5 h-3.5 bg-white rounded-full" />
-                                        ) : null}
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        <AnimatePresence>
-                            {error && (
-                                <motion.div
-                                    initial={{ opacity: 0, y: -10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -10 }}
-                                    className="mb-3 p-2.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2"
-                                >
-                                    <AlertCircle size={16} className="text-red-600 shrink-0" />
-                                    <p className="text-sm font-bold text-red-700">{error}</p>
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-
-                        {isVerifying && (
-                            <div className="text-center mb-3">
-                                <div className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 rounded-xl">
-                                    <div className="w-4 h-4 border-2 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
-                                    <span className="text-sm font-bold text-indigo-600">{tr('מאמת...')}</span>
-                                </div>
                             </div>
                         )}
 
-                        <div className="space-y-2" dir="ltr">
-                            {numpadRows.map((row, rowIdx) => (
-                                <div key={rowIdx} className="flex justify-center gap-2">
+                        {step === 'qr' && loginMethod !== 'pin' && qrPanel}
+
+                        {step === 'boot' && (
+                            <p className="text-xs font-bold text-center text-indigo-600 mb-3">{tr('בודק אם המנהל כבר מחובר...')}</p>
+                        )}
+
+                        {error && (
+                            <div className="mb-3 p-2.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2">
+                                <AlertCircle size={16} className="text-red-600 shrink-0" />
+                                <p className="text-sm font-bold text-red-700">{error}</p>
+                            </div>
+                        )}
+
+                        {step === 'pin' && loginMethod === 'pin' && (
+                        <p className="text-sm text-center text-slate-500 mb-3">
+                            {tr('הזינו את קוד המנהל')}
+                        </p>
+                        )}
+                        {step === 'pin' && loginMethod === 'pin' && (<>
+                        <div className="flex justify-center gap-3 mb-4" dir="ltr">
+                            {[0, 1, 2, 3].map((i) => (
+                                <div
+                                    key={i}
+                                    className={`w-4 h-4 rounded-full border-2 ${pin.length > i ? 'bg-indigo-600 border-indigo-600' : 'border-slate-300'}`}
+                                />
+                            ))}
+                        </div>
+
+                        <div className="flex flex-col items-center gap-2">
+                            {numpadRows.map((row) => (
+                                <div key={row.join('')} className="flex gap-2">
                                     {row.map((digit) => (
                                         <button
                                             key={digit}
+                                            type="button"
                                             onClick={() => handleDigitPress(digit)}
                                             disabled={isVerifying || locked}
                                             className="w-20 h-14 bg-slate-100 hover:bg-slate-200 active:bg-indigo-100 active:scale-95 rounded-xl text-2xl font-black text-slate-800 transition-all duration-100 disabled:opacity-40 select-none touch-manipulation"
@@ -330,8 +479,9 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                                     ))}
                                 </div>
                             ))}
-                            <div className="flex justify-center gap-2">
+                            <div className="flex gap-2">
                                 <button
+                                    type="button"
                                     onClick={handleClear}
                                     disabled={isVerifying || locked || pin.length === 0}
                                     className="w-20 h-14 bg-red-50 hover:bg-red-100 active:bg-red-200 active:scale-95 rounded-xl text-sm font-bold text-red-600 transition-all duration-100 disabled:opacity-30 select-none touch-manipulation"
@@ -339,6 +489,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                                     {tr('נקה')}
                                 </button>
                                 <button
+                                    type="button"
                                     onClick={() => handleDigitPress('0')}
                                     disabled={isVerifying || locked}
                                     className="w-20 h-14 bg-slate-100 hover:bg-slate-200 active:bg-indigo-100 active:scale-95 rounded-xl text-2xl font-black text-slate-800 transition-all duration-100 disabled:opacity-40 select-none touch-manipulation"
@@ -346,6 +497,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                                     0
                                 </button>
                                 <button
+                                    type="button"
                                     onClick={handleBackspace}
                                     disabled={isVerifying || locked || pin.length === 0}
                                     className="w-20 h-14 bg-amber-50 hover:bg-amber-100 active:bg-amber-200 active:scale-95 rounded-xl flex items-center justify-center transition-all duration-100 disabled:opacity-30 select-none touch-manipulation"

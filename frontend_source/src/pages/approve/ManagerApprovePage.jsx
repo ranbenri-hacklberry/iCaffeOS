@@ -3,18 +3,20 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Shield, CheckCircle, AlertCircle, Fingerprint, Loader2 } from 'lucide-react';
 import { tr, uiDir } from '@/lib/i18n/tr';
 import { useAuth } from '@/context/AuthContext';
-import { fetchApprovalChallenge, approveApprovalChallenge } from '@/lib/managerApproval';
+import { fetchApprovalChallenge } from '@/lib/managerApproval';
 import { assertPasskey, isWebAuthnAvailable } from '@/lib/webauthnClient';
 import { supabase } from '@/lib/supabase';
 import PhoneOtpForm from '@/components/auth/PhoneOtpForm';
+import FaceScannerReusable from '@/components/maya/FaceScannerReusable';
 import { findEmployeeForAuthUser, linkEmployeeIdentity } from '@/lib/resolveEmployeeSession';
 import { isManagerEmployee } from '@/lib/appVisibility';
+import { resolveSignedInManager, verifyFaceAgainstManager, approveChallengeWithSession } from '@/lib/managerStepUp';
 
 const ManagerApprovePage = () => {
     const [params] = useSearchParams();
     const token = params.get('c') || '';
     const navigate = useNavigate();
-    const { currentUser, login } = useAuth();
+    const { currentUser, login, isLoading: authLoading } = useAuth();
     const [challenge, setChallenge] = useState(null);
     const [error, setError] = useState('');
     const [status, setStatus] = useState('loading');
@@ -36,15 +38,17 @@ const ManagerApprovePage = () => {
                     status: 'pending',
                 });
                 setStatus('pending');
-                setManager({ name: 'רני', access_level: 'owner', role: 'owner' });
+                setManager({ id: 'design-manager', name: 'רני', access_level: 'owner', role: 'owner' });
                 setBooting(false);
                 return;
             }
+            if (authLoading) return;
             if (!token) {
                 setStatus('missing');
                 setBooting(false);
                 return;
             }
+            setBooting(true);
             const result = await fetchApprovalChallenge(token);
             if (cancelled) return;
             if (!result.ok) {
@@ -55,20 +59,15 @@ const ManagerApprovePage = () => {
             setChallenge(result.challenge);
             setStatus(result.challenge.status || 'pending');
 
-            const { data } = await supabase.auth.getSession();
-            const user = data?.session?.user || null;
+            const resolved = await resolveSignedInManager({ currentUser });
             if (cancelled) return;
-            setSessionUser(user);
+            setSessionUser(resolved.sessionUser);
 
-            let employee = currentUser && isManagerEmployee(currentUser) ? currentUser : null;
-            if (!employee && user) {
-                const found = await findEmployeeForAuthUser(supabase, user);
-                if (found.employee && isManagerEmployee(found.employee)) {
-                    employee = found.employee;
-                    linkEmployeeIdentity(supabase, user, found.employee).catch(() => {});
-                    if (!found.employee.auth_user_id) {
-                        supabase.from('employees').update({ auth_user_id: user.id }).eq('id', found.employee.id).then(() => {}).catch(() => {});
-                    }
+            const employee = resolved.canApproveWithSession ? resolved.manager : null;
+            if (employee && resolved.sessionUser) {
+                linkEmployeeIdentity(supabase, resolved.sessionUser, employee).catch(() => {});
+                if (!employee.auth_user_id) {
+                    supabase.from('employees').update({ auth_user_id: resolved.sessionUser.id }).eq('id', employee.id).then(() => {}).catch(() => {});
                 }
             }
             if (!cancelled && employee) {
@@ -76,11 +75,13 @@ const ManagerApprovePage = () => {
                 if (!currentUser) {
                     try { await login(employee); } catch { /* context optional */ }
                 }
+            } else if (!cancelled) {
+                setManager(null);
             }
             if (!cancelled) setBooting(false);
         })();
         return () => { cancelled = true; };
-    }, [token]);
+    }, [token, currentUser, authLoading, designPreview]);
 
     const ensureLinked = async (user, employee) => {
         if (!user?.id || !employee?.id) return;
@@ -103,7 +104,7 @@ const ManagerApprovePage = () => {
             }
             const user = sessionUser || (await supabase.auth.getUser()).data?.user;
             if (user && manager) await ensureLinked(user, manager);
-            const result = await approveApprovalChallenge(token, null);
+            const result = await approveChallengeWithSession(token);
             if (result.ok) {
                 setStatus('approved');
                 return;
@@ -135,10 +136,35 @@ const ManagerApprovePage = () => {
             setManager(found.employee);
             await ensureLinked(user, found.employee);
             try { await login(found.employee); } catch { /* optional */ }
-            const result = await approveApprovalChallenge(token, null);
+            const result = await approveChallengeWithSession(token);
             if (result.ok) setStatus('approved');
             else if (result.reason === 'forbidden') setError(tr('החשבון הזה אומת, אבל אין לו הרשאת מנהל.'));
             else setError(tr('הקוד התקבל, אבל האישור לא הושלם. נסו ללחוץ אשר שוב.'));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleFaceScan = async (embedding) => {
+        if (designPreview) return;
+        setError('');
+        setBusy(true);
+        try {
+            const matched = await verifyFaceAgainstManager({
+                embedding,
+                manager,
+                businessId: manager?.business_id,
+            });
+            if (!matched.ok) {
+                const message = matched.reason === 'mismatch'
+                    ? tr('הסריקה לא תואמת למנהל שמחובר בחשבון')
+                    : matched.reason === 'unavailable'
+                        ? tr('זיהוי הפנים לא זמין כרגע. אפשר לאשר עם טביעת אצבע, או שנשלח קוד בהודעה')
+                        : tr('לא הצלחנו לזהות את הפנים. נסו שוב');
+                setError(message);
+                return;
+            }
+            await completeApproval({ withPasskey: false });
         } finally {
             setBusy(false);
         }
@@ -187,8 +213,19 @@ const ManagerApprovePage = () => {
                         {manager ? (
                             <div className="space-y-3" data-testid="approve-one-tap">
                                 <p className="text-sm text-center text-slate-600">
-                                    {tr('שלום {0}, אפשר לאשר עכשיו.', manager.name || tr('מנהל'))}
+                                    {tr('שלום {0}, מספיק לסרוק את הפנים. אין צורך בקוד SMS.', manager.name || tr('מנהל'))}
                                 </p>
+                                {!designPreview && (
+                                    <div data-testid="approve-face-scan">
+                                        <FaceScannerReusable
+                                            compact
+                                            autoStart
+                                            showInstructions
+                                            onScanComplete={handleFaceScan}
+                                            onError={(message) => setError(message || tr('לא הצלחנו לפתוח את המצלמה'))}
+                                        />
+                                    </div>
+                                )}
                                 {webauthnOk && (
                                     <button
                                         type="button"
