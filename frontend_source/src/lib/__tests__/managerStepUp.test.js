@@ -23,6 +23,7 @@ import {
   approveChallengeWithSession,
   managerHasStoredFace,
   enrollManagerFace,
+  shouldIgnoreSudoBackdropClose,
 } from '@/lib/managerStepUp';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -237,6 +238,11 @@ describe('edit-screen source contracts', () => {
     expect(src).toContain('not_enrolled');
     expect(src).toContain('approve-enroll-face');
     expect(src).toContain('afterVerifiedFallback');
+    expect(src).toContain('requestBackdropClose');
+    expect(src).toContain('shouldIgnoreSudoBackdropClose');
+    expect(src).toContain('enrollScannerReady');
+    expect(src).toContain('managerHasStoredFace');
+    expect(src).toMatch(/useEffect\(\(\) => \{[\s\S]*justOpened[\s\S]*\}, \[isOpen\]\)/);
     const faceFn = src.slice(src.indexOf('const handleFaceScan'), src.indexOf('const handleEnrollFaceScan'));
     expect(faceFn).toContain('verifyFaceAgainstManager');
     expect(faceFn).toContain('completeWithSession');
@@ -266,5 +272,15 @@ describe('edit-screen source contracts', () => {
     expect(pos).toContain('beginElevation');
     expect(item).toContain('useManagerElevation');
     expect(item).toContain('isElevated');
+  });
+});
+
+
+describe('shouldIgnoreSudoBackdropClose', () => {
+  it('blocks a click-through after a fallback so enrollment can stay in the same modal', () => {
+    expect(shouldIgnoreSudoBackdropClose({ pendingFaceEnroll: true, step: 'scan', now: 5, ignoreBackdropUntil: 0 })).toBe(true);
+    expect(shouldIgnoreSudoBackdropClose({ pendingFaceEnroll: false, step: 'enroll_scan', now: 5, ignoreBackdropUntil: 0 })).toBe(true);
+    expect(shouldIgnoreSudoBackdropClose({ pendingFaceEnroll: false, step: 'scan', now: 5, ignoreBackdropUntil: 10 })).toBe(true);
+    expect(shouldIgnoreSudoBackdropClose({ pendingFaceEnroll: false, step: 'scan', now: 20, ignoreBackdropUntil: 10 })).toBe(false);
   });
 });

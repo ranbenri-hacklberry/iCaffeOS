@@ -154,3 +154,17 @@ export async function enrollManagerFace({ client = supabase, managerId, embeddin
     }
     return { ok: true, employee: body || { id: managerId } };
 }
+
+
+/** After a WebAuthn sheet closes, Safari can deliver a click-through that
+ *  would dismiss the sudo modal before the enrollment scan can run. */
+export function shouldIgnoreSudoBackdropClose({
+    pendingFaceEnroll = false,
+    step = '',
+    ignoreBackdropUntil = 0,
+    now = Date.now(),
+} = {}) {
+    if (pendingFaceEnroll || step === 'enroll_scan') return true;
+    if (ignoreBackdropUntil && now < ignoreBackdropUntil) return true;
+    return false;
+}

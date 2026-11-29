@@ -26,6 +26,7 @@ import {
     elevateWithSignedInSession,
     managerHasStoredFace,
     enrollManagerFace,
+    shouldIgnoreSudoBackdropClose,
 } from '@/lib/managerStepUp';
 
 const FaceScannerReusable = lazy(() => import('@/components/maya/FaceScannerReusable'));
@@ -50,8 +51,11 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
     const assertOptionsRef = useRef(null);
     const pendingFaceEnrollRef = useRef(false);
     const pendingElevationRef = useRef(null);
+    const ignoreBackdropUntilRef = useRef(0);
     const [faceEnrollment, setFaceEnrollment] = useState('unknown');
     const [pendingFaceEnroll, setPendingFaceEnroll] = useState(false);
+    const [enrollScannerReady, setEnrollScannerReady] = useState(false);
+    const [enrollSaved, setEnrollSaved] = useState(false);
     const webauthnOk = isWebAuthnAvailable();
 
     const clearPoll = () => {
@@ -87,12 +91,27 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
     const afterVerifiedFallback = (consumed) => {
         if (pendingFaceEnrollRef.current) {
             pendingElevationRef.current = consumed;
+            // Swallow the click-through Safari fires when the passkey sheet closes.
+            ignoreBackdropUntilRef.current = Date.now() + 2000;
             setError('');
+            setEnrollSaved(false);
+            setEnrollScannerReady(false);
             setStep('enroll_scan');
             return true;
         }
         finishWithElevation(consumed);
         return true;
+    };
+
+    const requestBackdropClose = () => {
+        if (shouldIgnoreSudoBackdropClose({
+            pendingFaceEnroll: pendingFaceEnrollRef.current,
+            step,
+            ignoreBackdropUntil: ignoreBackdropUntilRef.current,
+        })) {
+            return;
+        }
+        onClose();
     };
 
     const completeWithSession = async () => {
@@ -171,11 +190,19 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                 setError(message);
                 return { ok: false, reason: saved.reason, message };
             }
+            const stored = await managerHasStoredFace({ managerId: signedIn.manager.id });
+            if (!stored) {
+                const message = tr('השמירה לא נרשמה במערכת. אפשר לנסות שוב או להמשיך בלי סריקה');
+                setError(message);
+                return { ok: false, reason: 'not_stored', message };
+            }
             setFaceEnrollment('stored');
+            setEnrollSaved(true);
             pendingFaceEnrollRef.current = false;
             setPendingFaceEnroll(false);
             const consumed = pendingElevationRef.current;
             if (consumed?.ok || consumed?.elevationToken) {
+                await new Promise((resolve) => setTimeout(resolve, 700));
                 finishWithElevation(consumed);
                 return { ok: true };
             }
@@ -256,8 +283,11 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
         return () => { cancelled = true; };
     }, [isOpen, currentUser, authLoading, featureName]);
 
+    const wasOpenRef = useRef(false);
     useEffect(() => {
-        if (isOpen) {
+        const justOpened = isOpen && !wasOpenRef.current;
+        wasOpenRef.current = isOpen;
+        if (justOpened) {
             setPin('');
             setError('');
             setLocked(false);
@@ -267,14 +297,29 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
             setScanBusy(false);
             setFaceEnrollment('unknown');
             setPendingFaceEnroll(false);
+            setEnrollScannerReady(false);
+            setEnrollSaved(false);
             pendingFaceEnrollRef.current = false;
             pendingElevationRef.current = null;
-        } else {
+            ignoreBackdropUntilRef.current = 0;
+        } else if (!isOpen) {
             clearPoll();
             setChallenge(null);
+            pendingFaceEnrollRef.current = false;
+            pendingElevationRef.current = null;
         }
         return clearPoll;
-    }, [isOpen, featureName]);
+    }, [isOpen]);
+
+    useEffect(() => {
+        if (step !== 'enroll_scan' || enrollSaved) {
+            setEnrollScannerReady(false);
+            return undefined;
+        }
+        // Give Safari (Dock web app) time to release the passkey UI and the camera.
+        const timeout = setTimeout(() => setEnrollScannerReady(true), 700);
+        return () => clearTimeout(timeout);
+    }, [step, enrollSaved]);
 
     const canScan = !!signedIn?.canApproveWithSession;
     const resolvedReady = !!signedIn && !authLoading && !!loginMethod;
@@ -454,7 +499,8 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     className="fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto bg-black/70 backdrop-blur-sm py-4 sm:py-6"
-                    onClick={onClose}
+                    onClick={requestBackdropClose}
+                    data-testid="sudo-backdrop"
                 >
                     <motion.div
                         initial={{ scale: 0.9, opacity: 0 }}
@@ -496,17 +542,28 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                                 <p className="text-xs text-slate-500 text-center mb-3">
                                     {tr('האישור התקבל. יישר את הפנים למצלמה כדי לשמור, ואז ייפתח מסך המנהל')}
                                 </p>
+                                {enrollSaved ? (
+                                    <p className="text-sm font-bold text-emerald-700 text-center py-4" data-testid="approve-face-enrolled">
+                                        {tr('צילום הפנים נשמר. פותחים את מסך המנהל...')}
+                                    </p>
+                                ) : !enrollScannerReady ? (
+                                    <p className="text-sm font-bold text-indigo-700 text-center py-4" data-testid="approve-face-enroll-wait">
+                                        {tr('מכין את המצלמה...')}
+                                    </p>
+                                ) : (
                                 <Suspense fallback={<p className="text-xs text-center text-indigo-600 font-bold">{tr('טוען מצלמה...')}</p>}>
                                     <FaceScannerReusable
+                                        key="enroll-scan"
                                         compact
                                         autoStart
                                         showInstructions
                                         appearance="light"
                                         onScanComplete={handleEnrollFaceScan}
                                         onError={(message) => setError(message || tr('לא הצלחנו לפתוח את המצלמה'))}
-                                        onTimeout={() => setError(tr('לא הצלחנו לצלם בזמן. אפשר לנסות שוב, או לפתוח בלי לשמור פנים'))}
+                                        onTimeout={() => setError(tr('לא הצלחנו לצלם בזמן. אפשר לנסות שוב, או להמשיך בלי לשמור פנים'))}
                                     />
                                 </Suspense>
+                                )}
                                 <button
                                     type="button"
                                     onClick={() => {
