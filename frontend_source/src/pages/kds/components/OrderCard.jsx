@@ -180,7 +180,9 @@ const OrderCard = memo(({
   }, [order.items]);
 
   const cardRef = useRef(null);
+  const itemsAreaRef = useRef(null);
   const [measuredHeight, setMeasuredHeight] = useState(KDS_CARD_MAX_HEIGHT_PX);
+  const [itemsAreaPx, setItemsAreaPx] = useState(null);
 
   useLayoutEffect(() => {
     const el = cardRef.current;
@@ -195,13 +197,27 @@ const OrderCard = memo(({
     return () => ro.disconnect();
   }, []);
 
+  useLayoutEffect(() => {
+    const el = itemsAreaRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const apply = () => {
+      const h = Math.round(el.getBoundingClientRect().height);
+      if (h > 0) setItemsAreaPx(h);
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const layout = useMemo(
     () => planKdsTicketLayout({
       itemCount: unifiedItems.length,
       cardHeight: measuredHeight,
+      itemsAreaPx,
       isHistory,
     }),
-    [unifiedItems.length, measuredHeight, isHistory],
+    [unifiedItems.length, measuredHeight, itemsAreaPx, isHistory],
   );
 
   const visibleItems = unifiedItems.slice(0, layout.visibleCount);
@@ -439,7 +455,7 @@ const OrderCard = memo(({
       </div>
 
       {/* Items Area — two columns when wide; leftover items become +N. */}
-      <div className="z-0 flex-1 min-h-0 overflow-hidden px-3.5 py-1.5">
+      <div ref={itemsAreaRef} className="z-0 flex-1 min-h-0 overflow-hidden px-3.5 py-1.5">
         {layout.isWide ? (
           <div className="flex flex-col h-full min-h-0">
             <div className="flex flex-1 min-h-0 gap-2">

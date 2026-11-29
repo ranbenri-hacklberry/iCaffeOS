@@ -32,6 +32,7 @@ import {
   consumeApprovalChallenge,
   qrImageUrl,
 } from '@/lib/managerApproval';
+import { fetchBusinessLoginMethod, resolveBusinessIdFromLocalUser } from '@/lib/loginMethod';
 
 interface PINPadProps {
   onSuccess: (employee: any, similarity: number) => void;
@@ -50,6 +51,7 @@ export const PINPad: React.FC<PINPadProps> = ({
   const [attempts, setAttempts] = useState<number>(0);
   const [challenge, setChallenge] = useState<{ token: string; url: string } | null>(null);
   const [qrStatus, setQrStatus] = useState<string>('idle');
+  const [loginMethod, setLoginMethod] = useState<string | null>(null);
 
   const MAX_ATTEMPTS = 5;
   const PIN_LENGTH = 4;
@@ -138,6 +140,17 @@ export const PINPad: React.FC<PINPadProps> = ({
 
   useEffect(() => {
     let cancelled = false;
+    (async () => {
+      const { supabase } = await import('@/lib/supabase');
+      const method = await fetchBusinessLoginMethod(supabase, resolveBusinessIdFromLocalUser());
+      if (!cancelled) setLoginMethod(method);
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (loginMethod !== 'qr') return undefined;
+    let cancelled = false;
     let timer: ReturnType<typeof setInterval> | null = null;
 
     const start = async () => {
@@ -187,7 +200,7 @@ export const PINPad: React.FC<PINPadProps> = ({
       cancelled = true;
       if (timer) clearInterval(timer);
     };
-  }, [onSuccess]);
+  }, [onSuccess, loginMethod]);
 
   // Auto-submit when 4 digits entered
   useEffect(() => {
@@ -249,13 +262,14 @@ export const PINPad: React.FC<PINPadProps> = ({
         <div className="inline-flex items-center justify-center w-12 h-12 bg-orange-50 border border-orange-200 rounded-2xl mb-2">
           <Lock className="w-6 h-6 text-orange-500" />
         </div>
-        <h3 className="text-xl font-bold text-slate-900 mb-1">{tr("הזן PIN")}</h3>
+        <h3 className="text-xl font-bold text-slate-900 mb-1">{loginMethod === 'qr' ? tr("אשרו במכשיר המנהל") : tr("הזן PIN")}</h3>
         <p className="text-slate-500 text-xs">
-          {isVerifying ? tr("מאמת...") : tr("הזן 4 ספרות")}
+          {loginMethod === 'qr' ? tr("סירקו את הקוד באפליקציה במכשיר שבו אתם מחוברים כמנהל") : (isVerifying ? tr("מאמת...") : tr("הזן 4 ספרות"))}
         </p>
       </motion.div>
 
 
+      {loginMethod !== 'pin' && (
       <div className="w-full mb-4 p-3 bg-slate-50 rounded-xl border border-slate-200 text-center" data-testid="login-qr-panel">
         <p className="text-sm font-bold text-slate-800 mb-1">{tr("אשרו במכשיר המנהל")}</p>
         <p className="text-xs text-slate-500 mb-2">{tr("סירקו את הקוד באפליקציה במכשיר שבו אתם מחוברים כמנהל")}</p>
@@ -272,8 +286,10 @@ export const PINPad: React.FC<PINPadProps> = ({
           <p className="text-xs font-bold text-slate-600">{tr("הקוד פג. רעננו את המסך")}</p>
         )}
       </div>
+      )}
 
       {/* PIN Display */}
+      {loginMethod === 'pin' && (<>
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -421,6 +437,8 @@ export const PINPad: React.FC<PINPadProps> = ({
       </motion.div>
 
       {/* Switch to Face Recognition */}
+      </>)}
+
       {onSwitchToFace && (
         <motion.button
           initial={{ opacity: 0 }}

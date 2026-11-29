@@ -13,13 +13,16 @@
   min-height: 100%;
 }
 
+/* Wrapper occupies a full zone row so a 368px card cannot leave a sliver of the next ticket. */
 .kds-ticket-scroll .kds-card-item {
-  height: min(368px, 100cqh);
+  height: 100cqh;
   max-height: 100cqh;
+  display: flex;
+  align-items: flex-start;
 }
 
 .kds-ticket-scroll .kds-card-item .kds-card,
 .kds-ticket-scroll > .kds-ticket-grid > .kds-card {
-  height: 100%;
+  height: min(368px, 100%);
   max-height: 100%;
 }

@@ -34,8 +34,11 @@ export const STATION_TONES = {
 };
 
 
-const LiveScreenMiniature = ({ src, title = '' }) => {
+const PREVIEW_LOAD_TIMEOUT_MS = 8000;
+
+const LiveScreenMiniature = ({ src, title = '', onReady, onFallback, visible = true }) => {
     const hostRef = useRef(null);
+    const iframeRef = useRef(null);
     const [scale, setScale] = useState(0.2);
     const vw = 1024;
     const vh = 768;
@@ -54,6 +57,19 @@ const LiveScreenMiniature = ({ src, title = '' }) => {
         return () => ro.disconnect();
     }, []);
 
+    const handleLoad = () => {
+        try {
+            const href = iframeRef.current?.contentWindow?.location?.href || '';
+            if (/\/login(?:[/?#]|$)/.test(href)) {
+                onFallback?.();
+                return;
+            }
+        } catch {
+            // Same-origin is expected; a cross-origin wall still counts as a painted frame.
+        }
+        onReady?.();
+    };
+
     if (!src) return null;
     return (
         <div
@@ -61,16 +77,51 @@ const LiveScreenMiniature = ({ src, title = '' }) => {
             className="absolute inset-0 overflow-hidden pointer-events-none"
             aria-hidden="true"
             data-testid="live-screen-miniature"
+            data-live-state={visible ? 'ready' : 'pending'}
+            style={{ opacity: visible ? 1 : 0, zIndex: visible ? 1 : 0, backgroundColor: '#ffffff' }}
         >
             <iframe
+                ref={iframeRef}
                 src={src}
                 title={title}
                 tabIndex={-1}
-                loading="lazy"
+                loading="eager"
+                onLoad={handleLoad}
+                onError={() => onFallback?.()}
                 className="border-0 origin-top-left bg-white"
-                style={{ width: vw, height: vh, transform: `scale(${scale})` }}
+                style={{ width: vw, height: vh, transform: `scale(${scale})`, backgroundColor: '#ffffff' }}
             />
         </div>
+    );
+};
+
+const StationPreviewLayers = ({ imageUrl, previewSrc, title }) => {
+    const [liveState, setLiveState] = useState(previewSrc ? 'loading' : 'fallback');
+
+    useEffect(() => {
+        if (!previewSrc) {
+            setLiveState('fallback');
+            return undefined;
+        }
+        setLiveState('loading');
+        const timer = setTimeout(() => {
+            setLiveState((current) => (current === 'ready' ? current : 'fallback'));
+        }, PREVIEW_LOAD_TIMEOUT_MS);
+        return () => clearTimeout(timer);
+    }, [previewSrc]);
+
+    const showFallback = liveState !== 'ready';
+    return (
+        <>
+            {showFallback ? <PreviewImage src={imageUrl} alt={title} /> : null}
+            <LiveScreenMiniature
+                src={previewSrc}
+                title={title}
+                visible={liveState === 'ready'}
+                onReady={() => setLiveState('ready')}
+                onFallback={() => setLiveState('fallback')}
+            />
+        </>
     );
 };
 
@@ -119,8 +170,7 @@ const HomeStationTile = ({
                     className="relative w-[40%] max-w-[148px] shrink-0 rounded-xl overflow-hidden border border-slate-200/80 ipad-bezel"
                     style={{ background: palette.fallback, aspectRatio: '4 / 3', boxShadow: 'inset 0 0 0 2px #E2E8F0, inset 0 0 0 5px #F8FAFC' }}
                 >
-                    <PreviewImage src={imageUrl} alt={title} />
-                    <LiveScreenMiniature src={previewSrc} title={title} />
+                    <StationPreviewLayers imageUrl={imageUrl} previewSrc={previewSrc} title={title} />
                 </div>
                 <div className="flex-1 min-w-0 py-1 flex flex-col justify-center" dir={dir}>
                     <div className="flex items-center gap-2">
@@ -165,8 +215,7 @@ const HomeStationTile = ({
                 style={{ background: palette.fallback, boxShadow: 'inset 0 0 0 3px #E2E8F0, inset 0 0 0 8px #F8FAFC' }}
                 data-testid={`home-tile-preview-${tone}`}
             >
-                <PreviewImage src={imageUrl} alt={title} />
-                <LiveScreenMiniature src={previewSrc} title={title} />
+                <StationPreviewLayers imageUrl={imageUrl} previewSrc={previewSrc} title={title} />
             </div>
             <div className={`relative z-10 ${palette.footer} px-5 py-3.5 border-t border-slate-200/70 flex items-start justify-between gap-3`} dir={dir}>
                 <div className="min-w-0 flex items-start gap-3">

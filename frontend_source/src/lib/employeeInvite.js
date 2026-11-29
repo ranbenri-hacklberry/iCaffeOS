@@ -88,6 +88,25 @@ export async function lookupEmployeeInvite(supabase, token) {
     if (!token) return { ok: false, reason: 'missing_token' };
     if (!supabase) return { ok: false, reason: 'no_client' };
     try {
+        const rpc = await supabase.rpc('get_employee_invite_by_token', { p_token: token });
+        if (!rpc.error && rpc.data && typeof rpc.data === 'object') {
+            if (rpc.data.ok) {
+                return {
+                    ok: true,
+                    invite: {
+                        token,
+                        employee_name: rpc.data.employee_name,
+                        masked_phone: rpc.data.masked_phone,
+                        business_name: rpc.data.business_name,
+                    },
+                };
+            }
+            if (rpc.data.reason) return { ok: false, reason: rpc.data.reason };
+        }
+    } catch {
+        // RPC may be unapplied; fall through to a direct table read.
+    }
+    try {
         const { data, error } = await supabase
             .from('employee_invites')
             .select('token, employee_name, phone_e164, status, expires_at, business_id')

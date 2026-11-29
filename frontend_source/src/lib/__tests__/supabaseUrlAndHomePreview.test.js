@@ -67,6 +67,9 @@ describe('preview proxy and chrome', () => {
     const tile = readFileSync(join(here, '../../components/HomeStationTile.jsx'), 'utf8');
     expect(tile).toContain('LiveScreenMiniature');
     expect(tile).toContain('pointer-events-none');
+    expect(tile).toContain("loading=\"eager\"");
+    expect(tile).toContain('PREVIEW_LOAD_TIMEOUT_MS');
+    expect(tile).toContain("liveState === 'ready'");
     const dash = readFileSync(join(here, '../../pages/login/HierarchicalDashboard.jsx'), 'utf8');
     expect(dash).toContain('/?preview=1');
     expect(dash).toContain('/kds?preview=1');

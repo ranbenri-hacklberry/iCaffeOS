@@ -7,6 +7,8 @@ import { fetchApprovalChallenge, approveApprovalChallenge } from '@/lib/managerA
 import { pinFailureMessage } from '@/lib/pinAuth';
 import { requestPhoneOtp, verifyPhoneOtp } from '@/lib/phoneOtp';
 import { assertPasskey, isWebAuthnAvailable, registerPasskey } from '@/lib/webauthnClient';
+import { supabase } from '@/lib/supabase';
+import { fetchBusinessLoginMethod } from '@/lib/loginMethod';
 
 function isManagerRole(user) {
     const level = (user?.access_level || user?.role || '').toLowerCase();
@@ -28,10 +30,12 @@ const ManagerApprovePage = () => {
     const [otpSent, setOtpSent] = useState(false);
     const [authUser, setAuthUser] = useState(null);
     const [passkeyReady, setPasskeyReady] = useState(false);
+    const [loginMethod, setLoginMethod] = useState('qr');
     const webauthnOk = isWebAuthnAvailable();
 
     const sessionIsManager = isManagerRole(currentUser) || isManagerRole(authUser);
-    const needsPin = useMemo(() => !sessionIsManager && !authUser, [sessionIsManager, authUser]);
+    const pinMode = loginMethod === 'pin';
+    const needsPin = useMemo(() => pinMode && !sessionIsManager && !authUser, [pinMode, sessionIsManager, authUser]);
 
     useEffect(() => {
         let cancelled = false;
@@ -48,6 +52,8 @@ const ManagerApprovePage = () => {
             }
             setChallenge(result.challenge);
             setStatus(result.challenge.status || 'pending');
+            const method = await fetchBusinessLoginMethod(supabase, result.challenge.business_id);
+            if (!cancelled) setLoginMethod(method);
         })();
         return () => { cancelled = true; };
     }, [token]);
@@ -162,7 +168,7 @@ const ManagerApprovePage = () => {
                             </div>
                         </div>
 
-                        {!sessionIsManager && !authUser && (
+                        {!pinMode && !sessionIsManager && !authUser && (
                             <div className="mb-4 p-3 rounded-xl border border-indigo-100 bg-indigo-50/50" data-testid="approve-otp-form">
                                 <p className="text-sm font-bold text-slate-800 mb-2 flex items-center gap-2">
                                     <Phone size={16} /> {tr('כניסה עם מספר טלפון')}
@@ -200,7 +206,7 @@ const ManagerApprovePage = () => {
                             </div>
                         )}
 
-                        {authUser && webauthnOk && !passkeyReady && (
+                        {!pinMode && authUser && webauthnOk && !passkeyReady && (
                             <button
                                 type="button"
                                 onClick={handleRegisterPasskey}
@@ -213,7 +219,7 @@ const ManagerApprovePage = () => {
                             </button>
                         )}
 
-                        {webauthnOk && (authUser || passkeyReady) && (
+                        {!pinMode && webauthnOk && (authUser || passkeyReady) && (
                             <button
                                 type="button"
                                 onClick={() => handleApprove({ withPasskey: true })}
@@ -226,12 +232,12 @@ const ManagerApprovePage = () => {
                             </button>
                         )}
 
-                        {!webauthnOk && (
+                        {!pinMode && !webauthnOk && (
                             <p className="text-xs text-slate-500 mb-3">{tr('Passkey דורש HTTPS. בינתיים אפשר לאשר עם OTP או PIN')}</p>
                         )}
 
                         {needsPin && (
-                            <div className="mb-4">
+                            <div className="mb-4" data-testid="approve-pin-form">
                                 <label className="block text-sm font-bold text-slate-700 mb-2">
                                     {currentUser ? tr('אשרו עם PIN מנהל') : tr('או הזינו PIN מנהל')}
                                 </label>

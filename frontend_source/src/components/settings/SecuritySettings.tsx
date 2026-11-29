@@ -83,6 +83,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({ businessId }) => {
 
     const faceEnabled = settings.face_recognition?.enabled || false;
     const faceRequired = settings.face_recognition?.required_for_clockin || false;
+    const loginMethod = settings.login_method === 'pin' ? 'pin' : 'qr';
 
     return (
         <motion.div
@@ -102,6 +103,31 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({ businessId }) => {
             </div>
 
             <div className="space-y-6">
+                <div className="p-4 bg-slate-50 rounded-xl border border-slate-200" data-testid="login-method-setting">
+                    <h4 className="text-slate-900 font-bold mb-1">{tr("שיטת כניסת מנהל")}</h4>
+                    <p className="text-slate-400 text-xs mb-3">{tr("במצב QR מוסתר מקלדת ה-PIN. במצב PIN מוסתר קוד ה-QR. לא מערבבים באותו מסך.")}</p>
+                    <div className="flex gap-2">
+                        <button
+                            type="button"
+                            data-testid="login-method-qr"
+                            aria-pressed={loginMethod === 'qr'}
+                            onClick={() => setSettings({ ...settings, login_method: 'qr' })}
+                            className={`flex-1 py-2.5 rounded-xl text-sm font-bold border transition-colors ${loginMethod === 'qr' ? 'bg-cyan-600 text-white border-cyan-600' : 'bg-white text-slate-700 border-slate-200'}`}
+                        >
+                            {tr("QR + אישור בטלפון")}
+                        </button>
+                        <button
+                            type="button"
+                            data-testid="login-method-pin"
+                            aria-pressed={loginMethod === 'pin'}
+                            onClick={() => setSettings({ ...settings, login_method: 'pin' })}
+                            className={`flex-1 py-2.5 rounded-xl text-sm font-bold border transition-colors ${loginMethod === 'pin' ? 'bg-cyan-600 text-white border-cyan-600' : 'bg-white text-slate-700 border-slate-200'}`}
+                        >
+                            {tr("PIN בלבד")}
+                        </button>
+                    </div>
+                </div>
+
                 {/* Face Recognition Toggle */}
                 <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200">
                     <div className="flex items-center gap-4">

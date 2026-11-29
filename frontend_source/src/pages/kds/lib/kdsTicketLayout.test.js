@@ -22,23 +22,41 @@ describe('planKdsTicketLayout', () => {
   });
 
   it('switches to the 1.5x two-column layout before truncating', () => {
-    const plan = planKdsTicketLayout({ itemCount: 5, cardHeight: 368 });
+    // Facelift rows are ~40px, so a 368px card fits 5 items in one column.
+    // Six items overflow a single column and must go wide before +N.
+    const plan = planKdsTicketLayout({ itemCount: 6, cardHeight: 368 });
     expect(plan.isWide).toBe(true);
     expect(plan.cardWidth).toBe(KDS_WIDE_CARD_WIDTH_PX);
     expect(plan.cardWidth).toBe(Math.round(KDS_CARD_WIDTH_PX * 1.5));
     expect(plan.columns).toBe(2);
     expect(plan.hiddenCount).toBe(0);
-    expect(plan.visibleCount).toBe(5);
+    expect(plan.visibleCount).toBe(6);
     expect(plan.rightCount).toBeGreaterThan(0);
     expect(plan.leftCount).toBeGreaterThan(0);
-    expect(plan.rightCount + plan.leftCount).toBe(5);
+    expect(plan.rightCount + plan.leftCount).toBe(6);
   });
 
-  it('truncates with a hidden count only after the wide layout is used', () => {
+  it('fills a 368px wide card with all 8 facelift rows before showing +N', () => {
     const plan = planKdsTicketLayout({ itemCount: 8, cardHeight: 368 });
     expect(plan.isWide).toBe(true);
+    expect(plan.hiddenCount).toBe(0);
+    expect(plan.visibleCount).toBe(8);
+    expect(plan.rightCount + plan.leftCount).toBe(8);
+  });
+
+  it('shows +N only after both wide columns are actually full', () => {
+    const plan = planKdsTicketLayout({ itemCount: 12, cardHeight: 368 });
+    expect(plan.isWide).toBe(true);
     expect(plan.hiddenCount).toBeGreaterThan(0);
-    expect(plan.visibleCount + plan.hiddenCount).toBe(8);
+    expect(plan.visibleCount).toBeGreaterThanOrEqual(8);
+    expect(plan.visibleCount + plan.hiddenCount).toBe(12);
+  });
+
+  it('uses a measured items area so taller cards reveal more rows', () => {
+    const tight = planKdsTicketLayout({ itemCount: 12, itemsAreaPx: 120, itemRowPx: 40, moreLinePx: 36 });
+    const roomy = planKdsTicketLayout({ itemCount: 12, itemsAreaPx: 240, itemRowPx: 40, moreLinePx: 36 });
+    expect(roomy.isWide).toBe(true);
+    expect(roomy.visibleCount).toBeGreaterThan(tight.visibleCount);
   });
 
   it('still prefers wide tickets in a short iPad zone and keeps the footer reserved', () => {

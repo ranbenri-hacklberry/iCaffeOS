@@ -14,6 +14,7 @@ import {
     consumeApprovalChallenge,
     qrImageUrl,
 } from '@/lib/managerApproval';
+import { fetchBusinessLoginMethod, resolveBusinessIdFromLocalUser } from '@/lib/loginMethod';
 
 const CLIENT_MAX_ATTEMPTS = 5;
 
@@ -25,6 +26,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
     const [attempts, setAttempts] = useState(0);
     const [challenge, setChallenge] = useState(null);
     const [qrStatus, setQrStatus] = useState('idle');
+    const [loginMethod, setLoginMethod] = useState(null);
     const pollRef = useRef(null);
     const startingRef = useRef(false);
 
@@ -50,6 +52,20 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
     };
 
     useEffect(() => {
+        if (!isOpen) {
+            setLoginMethod(null);
+            return undefined;
+        }
+        let cancelled = false;
+        (async () => {
+            const { supabase } = await import('@/lib/supabase');
+            const method = await fetchBusinessLoginMethod(supabase, resolveBusinessIdFromLocalUser());
+            if (!cancelled) setLoginMethod(method);
+        })();
+        return () => { cancelled = true; };
+    }, [isOpen]);
+
+    useEffect(() => {
         if (isOpen) {
             setPin('');
             setError('');
@@ -57,14 +73,14 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
             setAttempts(0);
             setChallenge(null);
             setQrStatus('idle');
-            startChallenge();
+            if (loginMethod === 'qr') startChallenge();
         } else {
             clearPoll();
             setChallenge(null);
         }
         return clearPoll;
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen, featureName]);
+    }, [isOpen, featureName, loginMethod]);
 
     useEffect(() => {
         clearPoll();
@@ -176,7 +192,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm"
+                    className="fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto bg-black/70 backdrop-blur-sm py-4 sm:py-6"
                     onClick={onClose}
                 >
                     <motion.div
@@ -184,7 +200,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                         animate={{ scale: 1, opacity: 1 }}
                         exit={{ scale: 0.9, opacity: 0 }}
                         onClick={(e) => e.stopPropagation()}
-                        className="bg-white rounded-3xl shadow-2xl p-6 max-w-sm w-full mx-4 max-h-[95vh] overflow-y-auto"
+                        className="bg-white rounded-3xl shadow-2xl p-4 sm:p-6 max-w-sm w-full mx-4 my-auto max-h-[min(92dvh,720px)] overflow-y-auto"
                         dir={uiDir()}
                     >
                         <div className="flex items-center justify-between mb-4">
@@ -211,6 +227,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                             </p>
                         </div>
 
+                        {loginMethod !== 'pin' && (
                         <div className="mb-4 p-3 bg-slate-50 rounded-xl border border-slate-200 text-center" data-testid="manager-qr-panel">
                             <p className="text-sm font-bold text-slate-800 mb-1">{tr('אשרו במכשיר המנהל')}</p>
                             <p className="text-xs text-slate-500 mb-3">
@@ -220,7 +237,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                                 <img
                                     src={qrImageUrl(challenge.url)}
                                     alt={tr('קוד אישור מנהל')}
-                                    className="w-[180px] h-[180px] mx-auto bg-white rounded-xl"
+                                    className="w-[min(180px,32vh)] h-[min(180px,32vh)] mx-auto bg-white rounded-xl"
                                 />
                             )}
                             {qrStatus === 'loading' && (
@@ -244,9 +261,13 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                                 </p>
                             )}
                         </div>
+                        )}
 
-                        <p className="text-xs text-center text-slate-400 font-bold mb-3">{tr('או הזינו PIN')}</p>
+                        {loginMethod === 'pin' && (
+                        <p className="text-xs text-center text-slate-400 font-bold mb-3">{tr('הזינו PIN מנהל')}</p>
+                        )}
 
+                        {loginMethod === 'pin' && (<>
                         <div className="mb-5">
                             <label className="block text-sm font-bold text-slate-700 mb-3 text-center">
                                 {tr('הכנס PIN (4 ספרות)')}
@@ -337,6 +358,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                         <p className="text-xs text-center text-slate-400 mt-3">
                             {tr('PIN נכון יאפשר גישה חד-פעמית ללא התנתקות')}
                         </p>
+                        </>)}
                     </motion.div>
                 </motion.div>
             )}

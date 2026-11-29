@@ -250,9 +250,10 @@ const LoginScreen = () => {
                             <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#F97316] mb-2">iCaffeOS</p>
                             <h1 className="text-[22px] font-bold text-[#0F172A] leading-tight">{tr('כניסה למערכת')}</h1>
                             <p className="text-[13px] text-[#64748B] mt-2 leading-relaxed">
-                                {tr('המנהל מזמין לפי שם וטלפון. אחרי הקישור —')}{' '}
+                                {tr('המנהל מזמין לפי שם וטלפון. אחרי הקישור מתחברים עם')}{' '}
                                 <bdi>Google</bdi>
-                                {tr(', אימות טלפון, ואז מפתח גישה.')}
+                                {'. '}
+                                {tr('מאמתים את הטלפון, ואז מוצע מפתח גישה.')}
                             </p>
                         </div>
 
