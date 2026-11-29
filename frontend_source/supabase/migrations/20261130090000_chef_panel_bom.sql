@@ -136,14 +136,35 @@ CREATE TABLE IF NOT EXISTS public.dish_visual_anchors (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   visual_id uuid NOT NULL REFERENCES public.dish_visuals(id) ON DELETE CASCADE,
   recipe_ingredient_id integer NOT NULL REFERENCES public.recipe_ingredients(id) ON DELETE CASCADE,
+  instance_no smallint NOT NULL DEFAULT 1 CHECK (instance_no >= 1 AND instance_no <= 8),
+  show_label boolean NOT NULL DEFAULT true,
   x numeric(6, 5) NOT NULL CHECK (x >= 0 AND x <= 1),
   y numeric(6, 5) NOT NULL CHECK (y >= 0 AND y <= 1),
   label_side text NOT NULL DEFAULT 'end' CHECK (label_side IN ('start', 'end', 'top', 'bottom')),
   placement text NOT NULL DEFAULT 'grid' CHECK (placement IN ('manual', 'grid', 'auto')),
   hidden boolean NOT NULL DEFAULT false,
   updated_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT dish_visual_anchors_visual_ing_key UNIQUE (visual_id, recipe_ingredient_id)
+  CONSTRAINT dish_visual_anchors_visual_ing_inst_key UNIQUE (visual_id, recipe_ingredient_id, instance_no)
 );
+
+ALTER TABLE public.dish_visual_anchors
+  ADD COLUMN IF NOT EXISTS instance_no smallint NOT NULL DEFAULT 1,
+  ADD COLUMN IF NOT EXISTS show_label boolean NOT NULL DEFAULT true;
+
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'dish_visual_anchors_visual_ing_key') THEN
+    ALTER TABLE public.dish_visual_anchors DROP CONSTRAINT dish_visual_anchors_visual_ing_key;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'dish_visual_anchors_instance_no_check') THEN
+    ALTER TABLE public.dish_visual_anchors
+      ADD CONSTRAINT dish_visual_anchors_instance_no_check CHECK (instance_no >= 1 AND instance_no <= 8);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'dish_visual_anchors_visual_ing_inst_key') THEN
+    ALTER TABLE public.dish_visual_anchors
+      ADD CONSTRAINT dish_visual_anchors_visual_ing_inst_key UNIQUE (visual_id, recipe_ingredient_id, instance_no);
+  END IF;
+END $$;
 
 -- Exact column contract of 20261117120000_remote_chef_architecture.sql (master_* FK constraints added when master_* is applied).
 CREATE TABLE IF NOT EXISTS public.assembly_cards (
@@ -865,12 +886,14 @@ BEGIN
       SELECT jsonb_agg(
         jsonb_build_object(
           'recipe_ingredient_id', dva.recipe_ingredient_id,
+          'instance_no', dva.instance_no,
+          'show_label', dva.show_label,
           'x', dva.x,
           'y', dva.y,
           'label_side', dva.label_side,
           'placement', dva.placement,
           'hidden', dva.hidden
-        ) ORDER BY dva.recipe_ingredient_id
+        ) ORDER BY dva.recipe_ingredient_id, dva.instance_no
       )
       FROM public.dish_visual_anchors dva
       WHERE dva.visual_id = dv.id
@@ -897,12 +920,14 @@ BEGIN
       SELECT jsonb_agg(
         jsonb_build_object(
           'recipe_ingredient_id', dva.recipe_ingredient_id,
+          'instance_no', dva.instance_no,
+          'show_label', dva.show_label,
           'x', dva.x,
           'y', dva.y,
           'label_side', dva.label_side,
           'placement', dva.placement,
           'hidden', dva.hidden
-        ) ORDER BY dva.recipe_ingredient_id
+        ) ORDER BY dva.recipe_ingredient_id, dva.instance_no
       )
       FROM public.dish_visual_anchors dva
       WHERE dva.visual_id = dv.id
@@ -1291,17 +1316,20 @@ BEGIN
   FOR v_anchor IN SELECT * FROM jsonb_array_elements(coalesce(p_anchors, '[]'::jsonb))
   LOOP
     INSERT INTO public.dish_visual_anchors (
-      visual_id, recipe_ingredient_id, x, y, label_side, placement, hidden
+      visual_id, recipe_ingredient_id, instance_no, show_label, x, y, label_side, placement, hidden
     ) VALUES (
       v_visual_id,
       (v_anchor->>'recipe_ingredient_id')::integer,
+      coalesce(NULLIF(v_anchor->>'instance_no', '')::smallint, 1),
+      coalesce((v_anchor->>'show_label')::boolean, coalesce(NULLIF(v_anchor->>'instance_no', '')::smallint, 1) = 1),
       (v_anchor->>'x')::numeric,
       (v_anchor->>'y')::numeric,
       coalesce(nullif(v_anchor->>'label_side', ''), 'end'),
       coalesce(nullif(v_anchor->>'placement', ''), 'grid'),
       coalesce((v_anchor->>'hidden')::boolean, false)
     )
-    ON CONFLICT (visual_id, recipe_ingredient_id) DO UPDATE SET
+    ON CONFLICT (visual_id, recipe_ingredient_id, instance_no) DO UPDATE SET
+      show_label = EXCLUDED.show_label,
       x = EXCLUDED.x,
       y = EXCLUDED.y,
       label_side = EXCLUDED.label_side,
@@ -1369,13 +1397,17 @@ BEGIN
     END IF;
   END LOOP;
 
+  DELETE FROM public.dish_visual_anchors WHERE visual_id = p_visual_id;
+
   FOR v_anchor IN SELECT * FROM jsonb_array_elements(coalesce(p_anchors, '[]'::jsonb))
   LOOP
     INSERT INTO public.dish_visual_anchors (
-      visual_id, recipe_ingredient_id, x, y, label_side, placement, hidden, updated_at
+      visual_id, recipe_ingredient_id, instance_no, show_label, x, y, label_side, placement, hidden, updated_at
     ) VALUES (
       p_visual_id,
       (v_anchor->>'recipe_ingredient_id')::integer,
+      coalesce(NULLIF(v_anchor->>'instance_no', '')::smallint, 1),
+      coalesce((v_anchor->>'show_label')::boolean, coalesce(NULLIF(v_anchor->>'instance_no', '')::smallint, 1) = 1),
       (v_anchor->>'x')::numeric,
       (v_anchor->>'y')::numeric,
       coalesce(nullif(v_anchor->>'label_side', ''), 'end'),
@@ -1383,7 +1415,8 @@ BEGIN
       coalesce((v_anchor->>'hidden')::boolean, false),
       now()
     )
-    ON CONFLICT (visual_id, recipe_ingredient_id) DO UPDATE SET
+    ON CONFLICT (visual_id, recipe_ingredient_id, instance_no) DO UPDATE SET
+      show_label = EXCLUDED.show_label,
       x = EXCLUDED.x,
       y = EXCLUDED.y,
       label_side = EXCLUDED.label_side,

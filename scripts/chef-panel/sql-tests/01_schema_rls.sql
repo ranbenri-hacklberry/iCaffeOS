@@ -240,6 +240,36 @@ BEGIN
   END;
   IF NOT v_err THEN RAISE EXCEPTION 'set_inventory_unit_conversion on Biz B item must be rejected'; END IF;
 
+  -- M11: Multi-instance anchors (same recipe_ingredient_id with instance_no 1 & 2, show_label false on secondary)
+  v_res := public.save_dish_anchors(
+    v_vis_id,
+    jsonb_build_array(
+      jsonb_build_object('recipe_ingredient_id', v_ri_id, 'instance_no', 1, 'show_label', true, 'x', 0.25, 'y', 0.5, 'label_side', 'end', 'placement', 'manual'),
+      jsonb_build_object('recipe_ingredient_id', v_ri_id, 'instance_no', 2, 'show_label', false, 'x', 0.65, 'y', 0.7, 'label_side', 'end', 'placement', 'manual')
+    ),
+    NULL, NULL
+  );
+  IF jsonb_array_length(v_res->'card'->'visuals'->'knolling'->'anchors') <> 2 THEN
+    RAISE EXCEPTION 'M11: expected 2 multi-instance anchors in rebuilt card, got %', v_res->'card'->'visuals'->'knolling'->'anchors';
+  END IF;
+  IF (v_res->'card'->'visuals'->'knolling'->'anchors'->1->>'instance_no')::int <> 2
+     OR (v_res->'card'->'visuals'->'knolling'->'anchors'->1->>'show_label')::boolean IS NOT FALSE THEN
+    RAISE EXCEPTION 'M11: secondary instance properties mismatch: %', v_res->'card'->'visuals'->'knolling'->'anchors'->1;
+  END IF;
+
+  -- M11: Cross-business anchor with instance_no=2 still rejected
+  v_err := false;
+  BEGIN
+    PERFORM public.save_dish_anchors(
+      v_vis_id,
+      jsonb_build_array(jsonb_build_object('recipe_ingredient_id', v_ri_b_id, 'instance_no', 2, 'show_label', false, 'x', 0.2, 'y', 0.2)),
+      NULL, NULL
+    );
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM LIKE '%anchor_ingredient_not_in_recipe%' THEN v_err := true; END IF;
+  END;
+  IF NOT v_err THEN RAISE EXCEPTION 'M11: save_dish_anchors with Biz B ingredient (instance_no=2) must be rejected'; END IF;
+
   -- Optimistic concurrency: stale_bom check
   v_err := false;
   BEGIN
