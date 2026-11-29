@@ -171,6 +171,9 @@ describe('edit-screen source contracts', () => {
     expect(src).toContain('verifyFaceAgainstManager');
     expect(src).toContain('canApproveWithSession');
     expect(src).toContain('approve-face-scan');
+    expect(src).toContain('appearance="light"');
+    expect(src).toContain('onTimeout');
+    expect(src).toContain('startAssertOptions');
     expect(src).not.toContain('PhoneOtpForm');
     expect(src).not.toContain('sendOtp');
   });
@@ -184,6 +187,8 @@ describe('edit-screen source contracts', () => {
     expect(src).toContain('PhoneOtpForm');
     expect(src).toContain('isWebAuthnAvailable');
     expect(src).toContain('assertPasskey');
+    expect(src).toContain('appearance="light"');
+    expect(src).toContain('onTimeout');
   });
 
   it('lets an already elevated manager edit the typographic POS without opening the unlock modal', () => {

@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Shield, CheckCircle, AlertCircle, Fingerprint, Loader2 } from 'lucide-react';
 import { tr, uiDir } from '@/lib/i18n/tr';
 import { useAuth } from '@/context/AuthContext';
 import { fetchApprovalChallenge } from '@/lib/managerApproval';
-import { assertPasskey, isWebAuthnAvailable } from '@/lib/webauthnClient';
+import { assertPasskey, isWebAuthnAvailable, startAssertOptions, passkeyErrorMessage } from '@/lib/webauthnClient';
 import { supabase } from '@/lib/supabase';
 import PhoneOtpForm from '@/components/auth/PhoneOtpForm';
 import FaceScannerReusable from '@/components/maya/FaceScannerReusable';
@@ -24,6 +24,7 @@ const ManagerApprovePage = () => {
     const [manager, setManager] = useState(null);
     const [sessionUser, setSessionUser] = useState(null);
     const [booting, setBooting] = useState(true);
+    const assertOptionsRef = useRef(null);
     const designPreview = params.get('design') === '1';
     const webauthnOk = designPreview || isWebAuthnAvailable();
 
@@ -91,14 +92,26 @@ const ManagerApprovePage = () => {
         }
     };
 
+    useEffect(() => {
+        if (!manager || status !== 'pending' || !webauthnOk || designPreview) return undefined;
+        let cancelled = false;
+        startAssertOptions().then((start) => {
+            if (!cancelled) assertOptionsRef.current = start;
+        });
+        return () => { cancelled = true; };
+    }, [manager, status, webauthnOk, designPreview]);
+
     const completeApproval = async ({ withPasskey = false } = {}) => {
         setBusy(true);
         setError('');
         try {
             if (withPasskey) {
-                const asserted = await assertPasskey();
+                const prefetched = assertOptionsRef.current;
+                assertOptionsRef.current = null;
+                const asserted = await assertPasskey(prefetched);
                 if (!asserted.ok) {
-                    setError(tr('לא הצלחנו לאשר עם טביעת אצבע או זיהוי פנים. אפשר לנסות שוב.'));
+                    setError(passkeyErrorMessage(asserted, tr, 'assert'));
+                    startAssertOptions().then((start) => { assertOptionsRef.current = start; });
                     return;
                 }
             }
@@ -215,17 +228,17 @@ const ManagerApprovePage = () => {
                                 <p className="text-sm text-center text-slate-600">
                                     {tr('שלום {0}, מספיק לסרוק את הפנים. אין צורך בקוד SMS.', manager.name || tr('מנהל'))}
                                 </p>
-                                {!designPreview && (
-                                    <div data-testid="approve-face-scan">
-                                        <FaceScannerReusable
-                                            compact
-                                            autoStart
-                                            showInstructions
-                                            onScanComplete={handleFaceScan}
-                                            onError={(message) => setError(message || tr('לא הצלחנו לפתוח את המצלמה'))}
-                                        />
-                                    </div>
-                                )}
+                                <div data-testid="approve-face-scan">
+                                    <FaceScannerReusable
+                                        compact
+                                        autoStart
+                                        showInstructions
+                                        appearance="light"
+                                        onScanComplete={handleFaceScan}
+                                        onError={(message) => setError(message || tr('לא הצלחנו לפתוח את המצלמה'))}
+                                        onTimeout={() => setError(tr('לא הצלחנו לזהות את הפנים בזמן. אפשר לנסות שוב, לאשר עם טביעת אצבע, או שנשלח קוד בהודעה'))}
+                                    />
+                                </div>
                                 {webauthnOk && (
                                     <button
                                         type="button"

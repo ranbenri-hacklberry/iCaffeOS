@@ -19,7 +19,7 @@ import {
     qrImageUrl,
 } from '@/lib/managerApproval';
 import { fetchBusinessLoginMethod, resolveBusinessIdFromLocalUser } from '@/lib/loginMethod';
-import { isWebAuthnAvailable, assertPasskey } from '@/lib/webauthnClient';
+import { isWebAuthnAvailable, assertPasskey, startAssertOptions, passkeyErrorMessage } from '@/lib/webauthnClient';
 import {
     resolveSignedInManager,
     verifyFaceAgainstManager,
@@ -45,6 +45,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
     const [scanBusy, setScanBusy] = useState(false);
     const pollRef = useRef(null);
     const startingRef = useRef(false);
+    const assertOptionsRef = useRef(null);
     const webauthnOk = isWebAuthnAvailable();
 
     const clearPoll = () => {
@@ -129,9 +130,12 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
         setScanBusy(true);
         setError('');
         try {
-            const asserted = await assertPasskey();
+            const prefetched = assertOptionsRef.current;
+            assertOptionsRef.current = null;
+            const asserted = await assertPasskey(prefetched);
             if (!asserted.ok) {
-                setError(tr('לא הצלחנו לאשר עם טביעת אצבע או זיהוי פנים. אפשר לנסות בסריקה או שוב.'));
+                setError(passkeyErrorMessage(asserted, tr, 'assert'));
+                startAssertOptions().then((start) => { assertOptionsRef.current = start; });
                 return;
             }
             await completeWithSession();
@@ -192,6 +196,15 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
 
     const canScan = !!signedIn?.canApproveWithSession;
     const resolvedReady = !!signedIn && !authLoading && !!loginMethod;
+
+    useEffect(() => {
+        if (!isOpen || step !== 'scan' || !webauthnOk) return undefined;
+        let cancelled = false;
+        startAssertOptions().then((start) => {
+            if (!cancelled) assertOptionsRef.current = start;
+        });
+        return () => { cancelled = true; };
+    }, [isOpen, step, webauthnOk]);
 
     useEffect(() => {
         if (!isOpen || !resolvedReady) return;
@@ -406,8 +419,10 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                                         compact
                                         autoStart
                                         showInstructions
+                                        appearance="light"
                                         onScanComplete={handleFaceScan}
                                         onError={(message) => setError(message || tr('לא הצלחנו לפתוח את המצלמה'))}
+                                        onTimeout={() => setError(tr('לא הצלחנו לזהות את הפנים בזמן. אפשר לנסות שוב, לאשר עם טביעת אצבע, או לסרוק את הקוד במכשיר המנהל'))}
                                     />
                                 </Suspense>
                                 {webauthnOk && (
