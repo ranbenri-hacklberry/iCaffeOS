@@ -51,7 +51,7 @@ export const getSmsHookStatus = async () => {
 /** @deprecated use sendLocalSms. Kept so existing callers keep working. */
 export const sendSms = async (phone, message) => {
     const result = await sendLocalSms({ phone, message });
-    if (result.success) _logSms(phone, message, result.dryRun ? 'dry_run' : 'success');
+    if (result.success) _logSms(phone, message, result.dryRun ? 'dry_run' : (result.outcome || 'accepted'));
     else _logSms(phone, message, 'failed', result.error);
     return result;
 };

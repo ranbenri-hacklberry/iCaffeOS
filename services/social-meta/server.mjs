@@ -15,6 +15,7 @@ import { SESSION_COOKIE, UUID_RE, createSessionSigner, parseCookies, createPinLi
 import { createHubStore } from './hubStore.mjs';
 import { createConnectorRegistry } from './registry.mjs';
 import { createHubRouter } from './hubRoutes.mjs';
+import { createHubInboxStore, createHubInboxHandler } from './hubInboxStore.mjs';
 
 const PREFIX = '/api/social/meta';
 const HUB_PREFIX = '/api/social/hub';
@@ -76,7 +77,7 @@ export function createSocialMetaService(opts = {}) {
     env,
     appOrigin,
     mode: 'mock',
-    inboxHandler: opts.inboxHandler || null,
+    inboxHandler: opts.inboxHandler || createHubInboxHandler(createHubInboxStore({ dir: path.join(dataDir, 'inbox'), now })),
     mediaHandler: opts.mediaHandler || null,
     publishHandler: opts.publishHandler || null,
   });
