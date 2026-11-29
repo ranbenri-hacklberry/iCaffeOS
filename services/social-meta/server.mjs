@@ -16,6 +16,7 @@ import { createHubStore } from './hubStore.mjs';
 import { createConnectorRegistry } from './registry.mjs';
 import { createHubRouter } from './hubRoutes.mjs';
 import { createHubInboxStore, createHubInboxHandler } from './hubInboxStore.mjs';
+import { createMediaHubService } from './media/service.mjs';
 
 const PREFIX = '/api/social/meta';
 const HUB_PREFIX = '/api/social/hub';
@@ -71,6 +72,7 @@ export function createSocialMetaService(opts = {}) {
     now,
   });
   const registry = createConnectorRegistry({ store: hubStore, now, env });
+  const mediaService = createMediaHubService({ dir: path.join(dataDir, 'media'), hubStore, now, log });
   const hubRouter = createHubRouter({
     registry,
     store: hubStore,
@@ -78,7 +80,7 @@ export function createSocialMetaService(opts = {}) {
     appOrigin,
     mode: 'mock',
     inboxHandler: opts.inboxHandler || createHubInboxHandler(createHubInboxStore({ dir: path.join(dataDir, 'inbox'), now })),
-    mediaHandler: opts.mediaHandler || null,
+    mediaHandler: opts.mediaHandler || mediaService.handler(),
     publishHandler: opts.publishHandler || null,
   });
 
@@ -202,7 +204,7 @@ export function createSocialMetaService(opts = {}) {
     return json(404, { ok: false, error: 'Not found' });
   }
 
-  return { route, handlers, signer, config: handlers.config, hubStore, registry, hubRouter };
+  return { route, handlers, signer, config: handlers.config, hubStore, registry, hubRouter, mediaService };
 }
 
 export function createSocialMetaServer(service, { maxJson = 64 * 1024, maxMedia = 12 * 1024 * 1024, log = () => {} } = {}) {

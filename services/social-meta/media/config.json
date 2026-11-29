@@ -1,0 +1,45 @@
+{
+  "defaultProvider": "xai",
+  "defaults": {
+    "dailyUsdCap": 3.0,
+    "monthlyUsdCap": 30.0,
+    "maxVideoSeconds": 10,
+    "maxImagesPerDay": 20,
+    "requireManagerForVideo": true
+  },
+  "providers": {
+    "xai": {
+      "connectorId": "media_xai",
+      "baseUrl": "https://api.x.ai/v1",
+      "models": {
+        "image": { "id": "grok-imagine-image-2.0", "pricePerUnitUsd": 0.07, "unit": "image" },
+        "video": { "id": "grok-imagine-video-1.5", "pricePerUnitUsd": 0.05, "unit": "second" },
+        "videoLite": { "id": "grok-imagine-video-1.5-lite", "pricePerUnitUsd": 0.03, "unit": "second" }
+      }
+    },
+    "openai": {
+      "connectorId": "media_openai",
+      "baseUrl": "https://api.openai.com/v1",
+      "models": {
+        "image": { "id": "gpt-image-1", "pricePerUnitUsd": 0.08, "unit": "image" },
+        "video": null
+      }
+    },
+    "google": {
+      "connectorId": "media_google",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "models": {
+        "image": { "id": "imagen-3.0-generate-002", "pricePerUnitUsd": 0.04, "unit": "image" },
+        "video": { "id": "veo-2.0-generate-001", "pricePerUnitUsd": 0.10, "unit": "second" }
+      }
+    },
+    "local_flux": {
+      "connectorId": "media_local_flux",
+      "baseUrl": "http://127.0.0.1:8799",
+      "models": {
+        "image": { "id": "flux.2-klein-9b", "pricePerUnitUsd": 0.0, "unit": "image" },
+        "video": null
+      }
+    }
+  }
+}

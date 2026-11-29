@@ -12,6 +12,7 @@ import { supabase } from '@/lib/supabase';
 import GoogleConnectButton from '@/components/GoogleConnectButton';
 import AccountantAccess from '@/components/settings/AccountantAccess';
 import IntegrationsPanel from '@/components/integrations/IntegrationsPanel';
+import MediaUsagePanel from '@/components/integrations/MediaUsagePanel';
 import ApiValidationSettings from '@/components/settings/ApiValidationSettings';
 import SecuritySettings from '@/components/settings/SecuritySettings';
 import { tr, uiDir, getLang, setLang, LANGUAGES } from '@/lib/i18n/tr';
@@ -202,7 +203,7 @@ const OwnerSettings = () => {
                 {tab === 'customers' && <CustomersManager />}
                 {tab === 'integrations' && (
                   <div className="rounded-2xl bg-white border border-slate-200/90 shadow-facelift p-5" data-testid="settings-integrations-tab">
-                    <IntegrationsPanel />
+                    <IntegrationsPanel usageSlot={<MediaUsagePanel />} />
                   </div>
                 )}
 
@@ -215,7 +216,7 @@ const OwnerSettings = () => {
 
                 {/* Unified Integrations Section (includes WhatsApp, SMS, Social, Reviews, Cloud Media) */}
                 <section className="rounded-2xl bg-white border border-slate-200/90 shadow-facelift p-5" data-testid="settings-integrations-section">
-                  <IntegrationsPanel />
+                  <IntegrationsPanel usageSlot={<MediaUsagePanel />} />
                 </section>
 
                 {/* Google Integration Card */}
