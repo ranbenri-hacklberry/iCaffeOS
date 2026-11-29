@@ -190,6 +190,7 @@ function OrderBottomSheet({
   onReadyItems,
   onDeliverItems,
   stationView,
+  onOpenAssembly,
   theme,
 }) {
   const [allowAdvance, setAllowAdvance] = useState(false);
