@@ -104,20 +104,17 @@ export const sendSms = async (phone, message) => {
  */
 export const getSmsBalance = async () => {
     try {
-        const baseUrl = await resolveUrl();
-        const response = await fetch(`${baseUrl}/api/sms/balance`);
+        // Same-origin preview/dev endpoint (vite plugin). Never call the provider from the browser.
+        const response = await fetch('/api/sms-balance', { headers: { Accept: 'application/json' } });
 
         if (response.ok) {
             const data = await response.json();
-            if (data.success && typeof data.balance === 'number') {
-                console.log('💳 SMS Balance:', data.balance);
-
-                // Dispatch event for UI updates
+            const balance = typeof data.balance === 'number' ? data.balance : Number(data.balance);
+            if (data.success && Number.isFinite(balance)) {
                 if (typeof window !== 'undefined') {
-                    window.dispatchEvent(new CustomEvent('sms-balance-updated', { detail: data.balance }));
+                    window.dispatchEvent(new CustomEvent('sms-balance-updated', { detail: balance }));
                 }
-
-                return data.balance;
+                return balance;
             }
         }
     } catch (err) {

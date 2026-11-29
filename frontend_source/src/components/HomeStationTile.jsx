@@ -34,6 +34,39 @@ export const STATION_TONES = {
 };
 
 
+
+/** Physical iPad chassis around a live miniature or fallback image. */
+export const IpadDeviceFrame = ({ children, className = '', compact = false }) => {
+    return (
+        <div
+            className={`relative flex items-center justify-center ${className}`}
+            data-testid="ipad-device-frame"
+        >
+            <div
+                className={`relative bg-gradient-to-br from-[#3A3A3C] via-[#1C1C1E] to-[#0B0B0D] shadow-[0_12px_28px_rgba(15,23,42,0.28),0_2px_0_rgba(255,255,255,0.12)_inset] ${
+                    compact ? 'rounded-[1.15rem] p-[7px]' : 'rounded-[1.85rem] p-[10px] sm:p-[12px]'
+                }`}
+                style={{
+                    boxShadow: compact
+                        ? '0 8px 18px rgba(15,23,42,.22), inset 0 0 0 1px rgba(255,255,255,.16)'
+                        : '0 16px 36px rgba(15,23,42,.28), inset 0 0 0 1px rgba(255,255,255,.18)',
+                }}
+            >
+                {/* camera */}
+                <div className={`absolute left-1/2 -translate-x-1/2 z-10 rounded-full bg-[#0A0A0A] shadow-inner ${compact ? 'top-[3px] w-1 h-1' : 'top-[5px] w-1.5 h-1.5 sm:w-2 sm:h-2'}`} />
+                <div
+                    className={`relative overflow-hidden bg-white ${compact ? 'rounded-[0.8rem]' : 'rounded-[1.25rem] sm:rounded-[1.35rem]'}`}
+                    style={{ aspectRatio: '4 / 3' }}
+                >
+                    {children}
+                </div>
+                {/* home indicator */}
+                <div className={`mx-auto rounded-full bg-white/25 ${compact ? 'mt-[4px] mb-[1px] h-[2px] w-8' : 'mt-[6px] mb-[1px] h-[3px] w-12 sm:w-16'}`} />
+            </div>
+        </div>
+    );
+};
+
 const PREVIEW_LOAD_TIMEOUT_MS = 8000;
 
 const LiveScreenMiniature = ({ src, title = '', onReady, onFallback, visible = true }) => {
@@ -154,6 +187,8 @@ const HomeStationTile = ({
     icon: Icon,
     stats,
     onClick,
+    onMouseEnter,
+    onFocus,
     imageUrl,
     previewSrc,
     tone = 'pos',
@@ -173,14 +208,17 @@ const HomeStationTile = ({
                 transition={{ duration: 0.3, delay }}
                 whileTap={{ scale: 0.98 }}
                 onClick={onClick}
+                onMouseEnter={onMouseEnter}
+                onFocus={onFocus}
                 className="w-full min-w-0 flex items-stretch gap-3 p-2 rounded-2xl bg-white border border-slate-200/90
                     shadow-[0_1px_2px_rgba(15,23,42,.05)] text-start overflow-hidden"
             >
-                <div
-                    className="relative w-[40%] max-w-[148px] shrink-0 rounded-xl overflow-hidden border border-slate-200/80 ipad-bezel"
-                    style={{ background: palette.fallback, aspectRatio: '4 / 3', boxShadow: 'inset 0 0 0 2px #E2E8F0, inset 0 0 0 5px #F8FAFC' }}
-                >
-                    <StationPreviewLayers imageUrl={imageUrl} previewSrc={previewSrc} title={title} />
+                <div className="relative w-[42%] max-w-[160px] shrink-0">
+                    <IpadDeviceFrame compact>
+                        <div className="absolute inset-0" style={{ background: palette.fallback }}>
+                            <StationPreviewLayers imageUrl={imageUrl} previewSrc={previewSrc} title={title} />
+                        </div>
+                    </IpadDeviceFrame>
                 </div>
                 <div className="flex-1 min-w-0 py-1 flex flex-col justify-center" dir={dir}>
                     <div className="flex items-center gap-2">
@@ -215,17 +253,23 @@ const HomeStationTile = ({
             transition={{ duration: 0.35, delay }}
             whileTap={{ scale: 0.98 }}
             onClick={onClick}
+            onMouseEnter={onMouseEnter}
+            onFocus={onFocus}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.(e); } }}
             className="relative w-full overflow-hidden rounded-[1.75rem] text-start flex flex-col cursor-pointer
                 border border-slate-200/80 bg-white
                 shadow-[0_1px_2px_rgba(15,23,42,.05),0_10px_28px_rgba(15,23,42,.06)]"
         >
             <div
-                className="relative h-44 sm:h-56 overflow-hidden"
-                style={{ background: palette.fallback, boxShadow: 'inset 0 0 0 3px #E2E8F0, inset 0 0 0 8px #F8FAFC' }}
+                className="relative px-5 sm:px-8 pt-5 sm:pt-7 pb-2 flex items-center justify-center"
+                style={{ background: 'linear-gradient(180deg, #F4F1EC 0%, #E8E4DC 100%)' }}
                 data-testid={`home-tile-preview-${tone}`}
             >
-                <StationPreviewLayers imageUrl={imageUrl} previewSrc={previewSrc} title={title} />
+                <IpadDeviceFrame className="w-full max-w-[340px]">
+                    <div className="absolute inset-0" style={{ background: palette.fallback }}>
+                        <StationPreviewLayers imageUrl={imageUrl} previewSrc={previewSrc} title={title} />
+                    </div>
+                </IpadDeviceFrame>
             </div>
             <div className={`relative z-10 ${palette.footer} px-5 py-3.5 border-t border-slate-200/70 flex items-start justify-between gap-3`} dir={dir}>
                 <div className="min-w-0 flex items-start gap-3">

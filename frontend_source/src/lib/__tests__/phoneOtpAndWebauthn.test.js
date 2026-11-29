@@ -48,9 +48,10 @@ describe('unapplied migration contracts', () => {
 describe('approve page source', () => {
   it('offers phone OTP and passkey with OTP fallback', () => {
     const src = readFileSync(join(here, '../../pages/approve/ManagerApprovePage.jsx'), 'utf8');
-    expect(src).toContain('requestPhoneOtp');
-    expect(src).toContain('verifyPhoneOtp');
+    expect(src).toContain('PhoneOtpForm');
+    expect(src).toContain('isManagerEmployee');
     expect(src).toContain('isWebAuthnAvailable');
-    expect(src).toContain('Passkey');
+    expect(src).toContain('assertPasskey');
+    expect(src).not.toMatch(/\bPIN\b/);
   });
 });

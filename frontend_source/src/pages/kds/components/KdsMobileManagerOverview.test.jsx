@@ -168,6 +168,25 @@ describe('KdsMobileManagerOverview', () => {
     expect(onOrderStatusUpdate).not.toHaveBeenCalled();
   });
 
+  it('shows a live elapsed timer on manager tiles and in the order sheet', async () => {
+    renderOverview();
+    const timers = screen.getAllByTestId('kds-tile-timer');
+    expect(timers.length).toBeGreaterThan(0);
+    timers.forEach((el) => {
+      expect(el.textContent).toMatch(/\d[:\d]/);
+    });
+    await userEvent.click(screen.getByTestId('kds-tile-ord-mix'));
+    expect(screen.getByTestId('kds-sheet-timer').textContent).toMatch(/\d[:\d]/);
+  });
+
+  it('renders a finished empty state when a zone has no orders', () => {
+    renderOverview({ currentOrders: [], completedOrders: [] });
+    const empties = screen.getAllByTestId('kds-zone-empty');
+    expect(empties).toHaveLength(2);
+    expect(screen.getByText('אין כרגע הזמנות בהכנה')).toBeInTheDocument();
+    expect(screen.getByText('אין הזמנות')).toBeInTheDocument();
+  });
+
   it('lets the manager advance a stage only after the sheet toggle is turned on', async () => {
     const { onOrderStatusUpdate } = renderOverview();
 

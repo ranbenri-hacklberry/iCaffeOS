@@ -99,7 +99,8 @@ const OrderCard = memo(({
   getSmsStatus,
   isStationView = false,
   isSentLane = false,
-  hasUrgent = false
+  hasUrgent = false,
+  showElapsedTimer = false,
 }) => {
   const [isUpdating, setIsUpdating] = useState(false);
 
@@ -439,7 +440,9 @@ const OrderCard = memo(({
                 <Edit size={14} />
               </button>
             )}
-            <FaceliftTimer order={order} isHistory={isHistory} isReady={isReady} />
+            {showElapsedTimer ? (
+              <FaceliftTimer order={order} isHistory={isHistory} isReady={isReady} />
+            ) : null}
           </div>
             {smsStatus && (
               <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-bold transition-all ${

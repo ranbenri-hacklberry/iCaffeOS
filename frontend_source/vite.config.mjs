@@ -10,6 +10,25 @@ const __dirname = path.dirname(__filename);
 
 export default defineConfig(async ({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  const readQuotedEnvValue = (name) => {
+    const files = [
+      path.resolve(process.cwd(), '.env.local'),
+      path.resolve(process.cwd(), '.env'),
+      path.resolve(process.cwd(), 'supabase/.env'),
+    ];
+    const pattern = new RegExp('^' + name + '\\s*=\\s*(.*)$', 'm');
+    for (const file of files) {
+      if (!fs.existsSync(file)) continue;
+      const match = fs.readFileSync(file, 'utf8').match(pattern);
+      if (!match) continue;
+      let raw = match[1].trim();
+      if ((raw.startsWith("'") && raw.endsWith("'")) || (raw.startsWith('"') && raw.endsWith('"'))) {
+        raw = raw.slice(1, -1);
+      }
+      if (raw) return raw;
+    }
+    return '';
+  };
   const isLite = env.VITE_APP_MODE === 'lite';
   const rootDir = process.cwd();
 
@@ -17,9 +36,75 @@ export default defineConfig(async ({ mode }) => {
     ? 'http://backend:8081'
     : 'http://localhost:8081';
 
+
+  const smsBalancePlugin = () => {
+    const isBalancePath = (req) => {
+      const raw = String(req.url || '').split('?')[0];
+      const url = raw.replace(/https?:\/\/[^/]+/i, '');
+      return url === '/api/sms-balance' || url === '/api/sms/balance';
+    };
+    const handler = async (req, res, next) => {
+      if (req.method !== 'GET' || !isBalancePath(req)) return next();
+      const key = readQuotedEnvValue('GLOBAL_SMS_API_KEY') || readQuotedEnvValue('SMS_API_KEY') || String(env.GLOBAL_SMS_API_KEY || env.SMS_API_KEY || '').trim();
+      if (!key) {
+        res.statusCode = 503;
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(JSON.stringify({ success: false, error: 'not_configured' }));
+        return;
+      }
+      try {
+        const upstream = await fetch('https://sapi.itnewsletter.co.il/api/restApiSms/getBalance', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          body: JSON.stringify({ ApiKey: key }),
+        });
+        const data = await upstream.json();
+        const ok = data?.success === true || data?.success === 'true';
+        const rawBalance = data?.result ?? data?.balance ?? data?.Balance ?? data?.smsBalance;
+        const balance = ok ? Number(rawBalance) : null;
+        console.log('[sms-balance]', JSON.stringify({
+          keyLen: key.length,
+          upstream: upstream.status,
+          ok,
+          fields: data && typeof data === 'object' ? Object.keys(data) : [],
+          resultType: rawBalance === null || rawBalance === undefined ? String(rawBalance) : typeof rawBalance,
+        }));
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(JSON.stringify({
+          success: ok,
+          balance: Number.isFinite(balance) ? balance : null,
+        }));
+      } catch {
+        res.statusCode = 502;
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(JSON.stringify({ success: false }));
+      }
+    };
+    const install = (server) => {
+      const attach = () => {
+        const stack = server.middlewares.stack;
+        if (!stack.some((layer) => layer.handle === handler)) {
+          stack.unshift({ route: '', handle: handler });
+        }
+      };
+      attach();
+      return attach;
+    };
+    return {
+      name: 'sms-balance-endpoint',
+      configureServer: install,
+      configurePreviewServer: install,
+    };
+  };
+
   const plugins = [
     react(),
     tagger(),
+    smsBalancePlugin(),
   ];
 
   const srcPath = path.resolve(__dirname, "./src");
@@ -149,6 +234,11 @@ export default defineConfig(async ({ mode }) => {
           target: "https://sapi.itnewsletter.co.il",
           changeOrigin: true,
           secure: true,
+          // /api/sms-balance must not be rewritten to the provider (prefix clash).
+          bypass(req) {
+            const url = String(req.url || '').split('?')[0];
+            if (url === '/api/sms-balance' || url === '/api/sms/balance') return url;
+          },
           rewrite: (path) => path.replace(/^\/api\/sms/, "/api/restApiSms"),
         },
         "/api": { target: backendTarget, changeOrigin: true, secure: false },
@@ -213,7 +303,7 @@ export default defineConfig(async ({ mode }) => {
         plugins: [],
       },
     },
-    plugins: [react(), tagger()].filter(Boolean),
+    plugins: [react(), tagger(), smsBalancePlugin()].filter(Boolean),
     resolve: {
       alias: aliases,
       dedupe: ['react', 'react-dom'],

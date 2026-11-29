@@ -17,6 +17,9 @@ import PinCodeModal from '../../components/PinCodeModal';
 import { useManagerElevation } from '../../context/ManagerElevationContext';
 import SmsBalanceWidget from '../../components/SmsBalanceWidget';
 import HomeStationTile, { HomeActionCard, HomeAdminRow } from '../../components/HomeStationTile';
+import { isAppVisibleForUser } from '@/lib/appVisibility';
+import { prefetchMenuSnapshot, prefetchPosChunk } from '@/lib/menuCache';
+import { supabase } from '@/lib/supabase';
 import { getHomeScreenPreview } from '../../lib/homeScreenPreviews';
 import { useTranslation } from 'react-i18next';
 
@@ -29,7 +32,8 @@ const HOME_COPY = {
         kdsSub: 'מסך מטבח',
         preparing: 'בהכנה',
         loading: 'טוען...',
-        musicSub: 'ניהול אווירה ופלייליסטים',
+        musicTitle: 'מוזיקה',
+        musicSub: 'RanTunes · אווירה ופלייליסטים',
         playing: 'מתנגן',
         activeCount: 'פעילות',
         tasks: 'הכנות/משימות',
@@ -71,7 +75,8 @@ const HOME_COPY = {
         kdsSub: 'Kitchen display',
         preparing: 'in prep',
         loading: 'Loading...',
-        musicSub: 'Ambience and playlists',
+        musicTitle: 'Music',
+        musicSub: 'RanTunes · ambience and playlists',
         playing: 'Playing',
         activeCount: 'active',
         tasks: 'Prep / tasks',
@@ -113,7 +118,8 @@ const HOME_COPY = {
         kdsSub: 'شاشة المطبخ',
         preparing: 'قيد التحضير',
         loading: 'جارٍ التحميل...',
-        musicSub: 'الأجواء وقوائم التشغيل',
+        musicTitle: 'الموسيقى',
+        musicSub: 'RanTunes · الأجواء وقوائم التشغيل',
         playing: 'قيد التشغيل',
         activeCount: 'نشطة',
         tasks: 'التحضيرات والمهام',
@@ -184,14 +190,19 @@ const HierarchicalDashboard = () => {
     const isAdmin = currentUser?.access_level === 'admin' || currentUser?.role === 'admin';
     const isSuperAdmin = currentUser?.is_super_admin || currentUser?.role === 'super_admin' || currentUser?.user_metadata?.is_super_admin || localStorage.getItem('is_super_admin') === 'true';
 
-    // App visibility helpers
-    const isAppVisible = (appId) => {
-        // Super admins see everything
-        if (isSuperAdmin) return true;
-        // If no preferences saved, show all
-        if (!currentUser?.visible_apps || !Array.isArray(currentUser.visible_apps)) return true;
-        return currentUser.visible_apps.includes(appId);
-    };
+    const isAppVisible = (appId) => isAppVisibleForUser(currentUser, appId);
+
+    useEffect(() => {
+        const biz = currentUser?.business_id || localStorage.getItem('business_id') || localStorage.getItem('businessId');
+        prefetchMenuSnapshot(biz, supabase).catch(() => {});
+        const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 400));
+        const id = idle(() => { prefetchPosChunk().catch(() => {}); });
+        return () => {
+            if (window.cancelIdleCallback && typeof id === 'number') window.cancelIdleCallback(id);
+        };
+    }, [currentUser?.business_id]);
+
+    const prefetchPos = () => { prefetchPosChunk().catch(() => {}); };
 
     const showQrCode = async () => {
         try {
@@ -393,7 +404,7 @@ const HierarchicalDashboard = () => {
                         {isAppVisible('music') && (
                             <HomeStationTile
                                 layout="mobile"
-                                title="iMusic"
+                                title={t.musicTitle}
                                 subtitle={t.musicSub}
                                 icon={Music}
                                 tone="music"
@@ -482,7 +493,7 @@ const HierarchicalDashboard = () => {
                             stats={t.connected}
                             delay={0.1}
                             dir={dir}
-                            onClick={() => handleNavigation('/?new=true', 'kiosk')}
+                            onClick={() => handleNavigation('/?new=true', 'kiosk')} onMouseEnter={prefetchPos} onFocus={prefetchPos}
                         />
                     )}
 
@@ -503,7 +514,7 @@ const HierarchicalDashboard = () => {
 
                     {isAppVisible('music') && (
                         <HomeStationTile
-                            title="iMusic"
+                            title={t.musicTitle}
                             subtitle={t.musicSub}
                             icon={Music}
                             tone="music"

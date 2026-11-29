@@ -3,11 +3,12 @@ import { motion } from 'framer-motion';
 import {
   Monitor, ChefHat, BarChart3, Package, Palette, Coffee, List,
   Truck, Settings, LayoutGrid,
-  CheckCircle, Square, Eye, Save, Loader2
+  CheckCircle, Square, Eye, Save, Loader2, Music
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { tr, trJsx } from '@/lib/i18n/tr';
+import { selectedAppsForEditor, visibleAppsForSave } from '@/lib/appVisibility';
 
 // Define all available apps with their metadata
 const AVAILABLE_APPS = [
@@ -25,6 +26,14 @@ const AVAILABLE_APPS = [
     description: tr("הקלדת הזמנות ומכירה"),
     icon: Monitor,
     color: 'orange',
+    minAccessLevel: null
+  },
+  {
+    id: 'music',
+    name: 'מוזיקה',
+    description: tr("RanTunes — ניהול אווירה ופלייליסטים"),
+    icon: Music,
+    color: 'purple',
     minAccessLevel: null
   },
   {
@@ -156,13 +165,7 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
 
       if (error) throw error;
 
-      // If user has saved preferences, use them. Otherwise, show all available apps
-      if (data?.visible_apps && Array.isArray(data.visible_apps)) {
-        setSelectedApps(data.visible_apps);
-      } else {
-        // Default: all available apps are selected
-        setSelectedApps(availableApps.map(app => app.id));
-      }
+      setSelectedApps(selectedAppsForEditor(data?.visible_apps, availableApps.map(app => app.id)));
     } catch (err) {
       console.error('Error loading app preferences:', err);
       // Default: all available apps
@@ -191,16 +194,16 @@ const AppVisibilitySettings: React.FC<AppVisibilitySettingsProps> = ({
   const handleSave = async () => {
     setIsSaving(true);
     try {
+      const toSave = visibleAppsForSave(selectedApps, availableApps.map(app => app.id));
       const { error } = await supabase
         .from('employees')
-        .update({ visible_apps: selectedApps })
+        .update({ visible_apps: toSave })
         .eq('id', userId);
 
       if (error) throw error;
 
-      // Update auth context immediately
       if (currentUser && currentUser.id === userId) {
-        await login({ ...currentUser, visible_apps: selectedApps });
+        await login({ ...currentUser, visible_apps: toSave });
       }
 
       setSuccessMessage(tr("העדפות האפליקציות נשמרו בהצלחה! ✅"));

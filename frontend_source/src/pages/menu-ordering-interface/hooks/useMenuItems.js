@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
-import { db, menu_cache } from '@/db/database';
+import { db } from '@/db/database';
+import { mapCategoryRows, readMenuSnapshotSync, writeMenuSnapshot } from '@/lib/menuCache';
 
 // Map database categories to frontend category IDs (legacy fallback)
 const CATEGORY_MAP = {};
@@ -12,20 +13,24 @@ const FALLBACK_CATEGORIES = [];
  * Custom hook for menu items management
  */
 export const useMenuItems = (defaultCategory = 'hot-drinks', businessId = null) => {
-    // 🚩 TRACE: Initial State Log
-    const [rawMenuData, setRawMenuData] = useState([]);
-    const [categories, setCategories] = useState([]); // Initialize empty to avoid ghost categories
+    const initialBusinessId = businessId
+        || (typeof localStorage !== 'undefined' && (localStorage.getItem('business_id') || localStorage.getItem('businessId')))
+        || null;
+    const initialSnap = initialBusinessId ? readMenuSnapshotSync(initialBusinessId) : null;
 
-    // Track fetch completion for tighter hydration gate
-    const [categoriesFetched, setCategoriesFetched] = useState(false);
-    const [itemsFetched, setItemsFetched] = useState(false);
+    const [rawMenuData, setRawMenuData] = useState(() => initialSnap?.items || []);
+    const [categories, setCategories] = useState(() => initialSnap?.categories || []);
 
-    if (!categories.length) console.log('🔍 [useMenuItems] Initial categories state: []');
+    const [categoriesFetched, setCategoriesFetched] = useState(() => Boolean(initialSnap?.categories));
+    const [itemsFetched, setItemsFetched] = useState(() => Boolean(initialSnap?.items?.length));
+    const [menuLoading, setMenuLoading] = useState(() => !initialSnap?.items?.length);
+    const [isRefreshing, setIsRefreshing] = useState(false);
 
-    const [menuLoading, setMenuLoading] = useState(true);
-
-    // isHydrated is now derived from both categories and items being definitely fetched
-    const isHydrated = useMemo(() => categoriesFetched && itemsFetched, [categoriesFetched, itemsFetched]);
+    // Hydrated once we have a cache hit or a completed network fetch.
+    const isHydrated = useMemo(
+        () => (categoriesFetched && itemsFetched) || rawMenuData.length > 0,
+        [categoriesFetched, itemsFetched, rawMenuData.length],
+    );
 
     const [error, setError] = useState(null);
     const [activeCategory, setActiveCategory] = useState(defaultCategory);
@@ -71,17 +76,8 @@ export const useMenuItems = (defaultCategory = 'hot-drinks', businessId = null) 
 
             if (data && data.length > 0) {
                 console.log(`✅ [Supabase Direct] Got ${data.length} categories`);
-                setCategories(data.map(cat => ({
-                    id: cat.id,
-                    name: cat.name_he || cat.name,
-                    name_he: cat.name_he,
-                    name_en: cat.name_en,
-                    name_ar: cat.name_ar,
-                    db_name: cat.name,
-                    icon: cat.icon || 'Folder',
-                    position: cat.position
-                })));
-                // Passive backup to Dexie
+                const mapped = mapCategoryRows(data, effectiveId);
+                setCategories(mapped);
                 db.item_category.bulkPut(data.map(d => ({ ...d, business_id: effectiveId }))).catch(() => {});
             }
             setCategoriesFetched(true);
@@ -100,6 +96,10 @@ export const useMenuItems = (defaultCategory = 'hot-drinks', businessId = null) 
             setItemsFetched(true);
             return;
         }
+
+        const hadCache = rawMenuData.length > 0;
+        if (hadCache) setIsRefreshing(true);
+        else setMenuLoading(true);
 
         try {
             console.log('🚀 [Supabase Direct] Fetching menu for business:', effectiveId);
@@ -131,23 +131,26 @@ export const useMenuItems = (defaultCategory = 'hot-drinks', businessId = null) 
                 setRawMenuData(enrichedData);
                 setMenuLoading(false);
                 setItemsFetched(true);
+                setIsRefreshing(false);
+                writeMenuSnapshot(effectiveId, { items: enrichedData, categories });
 
-                // Passive backup to Dexie (fire-and-forget)
-                db.menu_items.bulkPut(cloudData).catch(() => {});
+                db.menu_items.bulkPut(cloudData.map((row) => ({ ...row, business_id: effectiveId }))).catch(() => {});
                 if (cloudInventory) db.prepared_items_inventory.bulkPut(cloudInventory).catch(() => {});
 
                 // Cache images lazily
                 import('@/services/imageSyncService').then(m => m.syncMenuImages(cloudData)).catch(() => {});
             } else {
                 console.warn('⚠️ [Supabase Direct] No items returned');
-                setRawMenuData([]);
+                setRawMenuData(prev => prev.length ? prev : []);
                 setMenuLoading(false);
                 setItemsFetched(true);
+                setIsRefreshing(false);
             }
         } catch (err) {
             console.error('🔥 Fetch Error:', err);
             setMenuLoading(false);
             setItemsFetched(true);
+            setIsRefreshing(false);
         }
     }, [businessId]);
 
@@ -162,6 +165,14 @@ export const useMenuItems = (defaultCategory = 'hot-drinks', businessId = null) 
             console.log('✅ [useMenuItems] isHydrated became TRUE. Categories:', categories.length, 'Items:', rawMenuData.length);
         }
     }, [isHydrated, categories.length, rawMenuData.length]);
+
+
+    useEffect(() => {
+        const id = businessId || (typeof localStorage !== 'undefined' && (localStorage.getItem('business_id') || localStorage.getItem('businessId')));
+        if (id && rawMenuData.length) {
+            writeMenuSnapshot(id, { items: rawMenuData, categories });
+        }
+    }, [businessId, rawMenuData, categories]);
 
     // REAL-TIME INVENTORY SUBSCRIPTION (prepared_items_inventory only)
     useEffect(() => {
@@ -273,8 +284,8 @@ export const useMenuItems = (defaultCategory = 'hot-drinks', businessId = null) 
 
         // 🚀 CRITICAL: DO NOT show categories until hydrated.
         // Avoid "ghost" categories starting with FALLBACK_CATEGORIES.
-        if (!isHydrated || (menuLoading && categories.length === 0)) {
-            return []; // Return empty during initial block
+        if (categories.length === 0) {
+            return [];
         }
 
         const usedCategories = new Set();
@@ -346,7 +357,8 @@ export const useMenuItems = (defaultCategory = 'hot-drinks', businessId = null) 
     return {
         menuItems: itemsForDisplay,
         menuLoading,
-        isHydrated, // Export hydration status
+        isRefreshing,
+        isHydrated,
         error,
         activeCategory,
         filteredItems,

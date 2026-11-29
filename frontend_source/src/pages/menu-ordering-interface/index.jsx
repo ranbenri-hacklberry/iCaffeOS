@@ -43,6 +43,7 @@ const MenuOrderingInterface = () => {
   const {
     menuItems,
     menuLoading,
+    isRefreshing,
     isHydrated,
     error,
     activeCategory,
@@ -59,6 +60,16 @@ const MenuOrderingInterface = () => {
 
   // ── Background Photo Enhancement State ──
   const [enhancingItems, setEnhancingItems] = useState({});  // { [itemId]: 'enhancing' | 'done' }
+
+  useEffect(() => {
+    if ((menuItems && menuItems.length > 0) || (categories && categories.length > 0)) {
+      try {
+        performance.mark('pos-menu-visible');
+        if (!window.__posMenuVisibleAt) window.__posMenuVisibleAt = performance.now();
+      } catch (_) { /* ignore */ }
+    }
+  }, [menuItems, categories]);
+
 
   const startBackgroundEnhancement = useCallback(async (itemId, originalFile, businessIdForUpload) => {
     console.log('🎨 [Background Enhance] Starting for item:', itemId);
@@ -2785,41 +2796,27 @@ const MenuOrderingInterface = () => {
 
   // ... (שאר הקוד נשאר כפי שהוא, כולל ה-return JSX)
 
-  // 🚀 CRITICAL: Block UI until hydrated to prevent "Ghost" categories/items
-  if (menuLoading || !isHydrated) {
-    return (
-      <div className={`min-h-screen flex flex-col items-center justify-center ${isDarkMode ? 'bg-slate-900' : 'bg-slate-50'} gap-8 px-6 transition-all duration-500`} dir={uiDir()}>
-        <div className="relative w-32 h-32 md:w-40 md:h-40">
-          {/* Outer ripples */}
-          <div className="absolute inset-0 bg-orange-500/10 rounded-full animate-[ping_3s_infinite]" />
-          <div className="absolute inset-4 bg-orange-500/20 rounded-full animate-[ping_2s_infinite]" />
+  const hasMenu = (menuItems && menuItems.length > 0) || (categories && categories.length > 0);
+  const showFirstLoadSkeleton = !hasMenu && (menuLoading || !isHydrated);
 
-          {/* Main loader core */}
-          <div className={`absolute inset-8 rounded-full border-2 ${isDarkMode ? 'bg-slate-800 border-orange-500/50 shadow-[0_0_40px_rgba(249,115,22,0.3)]' : 'bg-white border-orange-200 shadow-xl'} flex items-center justify-center overflow-hidden`}>
-            <div className="relative z-10">
-              <Icon name="Coffee" size={32} className="text-orange-500 animate-pulse" />
-            </div>
-            {/* Progress sweep overlay */}
-            <div className="absolute inset-0 border-t-2 border-orange-500 animate-spin duration-[2000ms]" />
-          </div>
-        </div>
-
-        <div className="text-center space-y-3 max-w-xs scale-90 md:scale-100">
-          <h2 className={`text-2xl md:text-3xl font-black tracking-tighter uppercase ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-            {tr("מכינים את התפריט...")}
-          </h2>
-          <div className="flex items-center justify-center gap-2">
-            <div className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-bounce [animation-delay:-0.3s]" />
-            <div className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-bounce [animation-delay:-0.15s]" />
-            <div className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-bounce" />
-          </div>
-          <p className={`text-[10px] font-bold uppercase tracking-[0.3em] ${isDarkMode ? 'text-orange-500/50' : 'text-slate-400'}`}>
-            iCaffeOS v5.2 Smart Ordering
-          </p>
-        </div>
+  // First-ever visit only: inline skeleton inside the POS shell. Never a full-screen blocker.
+  const menuSkeleton = (
+    <div className="px-4 py-6" data-testid="pos-menu-skeleton" dir={uiDir()}>
+      <div className="flex gap-2 mb-4 overflow-hidden">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className={`h-10 w-24 shrink-0 rounded-full animate-pulse ${isDarkMode ? 'bg-slate-800' : 'bg-slate-200'}`} />
+        ))}
       </div>
-    );
-  }
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className={`rounded-2xl overflow-hidden animate-pulse ${isDarkMode ? 'bg-slate-800' : 'bg-slate-200'}`}>
+            <div className="aspect-square" />
+            <div className="h-12" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 
   // Show error state
   if (error) {
@@ -2972,15 +2969,20 @@ const MenuOrderingInterface = () => {
               inline={true}
             />
           ) : (
-            <div className={`flex-1 overflow-y-auto custom-scrollbar ${isRestrictedMode ? 'opacity-50 pointer-events-none' : ''}`}>
+            <div
+              className={`flex-1 overflow-y-auto custom-scrollbar ${isRestrictedMode ? 'opacity-50 pointer-events-none' : ''}`}
+              data-testid={hasMenu ? 'pos-menu-ready' : (showFirstLoadSkeleton ? 'pos-menu-skeleton-wrap' : undefined)}
+            >
+              {showFirstLoadSkeleton ? menuSkeleton : (
               <MenuGrid
                 items={itemsWithCartStock}
                 groupedItems={groupedItems}
                 onAddToCart={handleAddToCart}
-                isLoading={isLoading}
+                isLoading={Boolean(isLoading && !hasMenu)}
                 categories={categories}
                 enhancingItems={enhancingItems}
               />
+              )}
             </div>
           )}
 

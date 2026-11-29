@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { BrowserRouter, HashRouter, Routes as RouterRoutes, Route, useNavigate, useLocation, Navigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import ScrollToTop from "./components/ScrollToTop";
@@ -31,11 +31,13 @@ import PosEntryGuard from "./components/PosEntryGuard";
 import ModeSelectionScreen from "./pages/login/ModeSelectionScreen";
 import HierarchicalDashboard from "./pages/login/HierarchicalDashboard";
 import ConnectPage from "./pages/login/ConnectPage";
-import MenuOrderingInterface from './pages/menu-ordering-interface';
+const MenuOrderingInterface = lazy(() => import('./pages/menu-ordering-interface'));
 import KdsScreen from './pages/kds';
 import KdsDesktopPreview from './pages/kds/KdsDesktopPreview';
 import PosDesktopPreview from './pages/pos/PosDesktopPreview';
 import MusicDesktopPreview from './pages/music/MusicDesktopPreview';
+import KdsMobileOverviewPreview from './pages/kds/KdsMobileOverviewPreview';
+import HomeDesktopPreview from './pages/login/HomeDesktopPreview';
 import DataManagerInterface from './pages/data-manager-interface';
 import SocialPublishing from './pages/social';
 import SuperAdminDashboard from './pages/super-admin';
@@ -280,7 +282,9 @@ const AppRoutes = () => {
       <Route path="/" element={
         <ProtectedRoute>
           <PosEntryGuard>
-            <MenuOrderingInterface />
+            <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" data-testid="pos-chunk-pending" />}>
+              <MenuOrderingInterface />
+            </Suspense>
           </PosEntryGuard>
         </ProtectedRoute>
       } />
@@ -304,6 +308,8 @@ const AppRoutes = () => {
       <Route path="/kds-desktop-preview" element={<PageTransition><KdsDesktopPreview /></PageTransition>} />
       <Route path="/pos-desktop-preview" element={<PageTransition><PosDesktopPreview /></PageTransition>} />
       <Route path="/music-desktop-preview" element={<PageTransition><MusicDesktopPreview /></PageTransition>} />
+      <Route path="/kds-mobile-preview" element={<PageTransition><KdsMobileOverviewPreview /></PageTransition>} />
+      <Route path="/home-desktop-preview" element={<PageTransition><HomeDesktopPreview /></PageTransition>} />
 
       {/* Aliases for KDS */}
       <Route path="/kitchen-display-system-interface" element={<Navigate to="/kds" replace />} />
