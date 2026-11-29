@@ -1,34 +1,116 @@
 /**
- * PinCodeModal - Sudo Mode PIN verification for admin access
- * Allows one-time navigation to admin features without full logout
- * Built-in numeric keypad for iPad/tablet compatibility
+ * PinCodeModal - Sudo Mode manager verification
+ * QR approval on a signed-in manager phone, with PIN as a rate-limited fallback.
+ * Does not query employees.pin_code from the client.
  */
-
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, X, AlertCircle, Shield, Delete } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
 import { tr, uiDir, trJsx } from '@/lib/i18n/tr';
+import { verifyManagerPinSecure, pinFailureMessage } from '@/lib/pinAuth';
+import {
+    createApprovalChallenge,
+    pollApprovalStatus,
+    consumeApprovalChallenge,
+    qrImageUrl,
+} from '@/lib/managerApproval';
+
+const CLIENT_MAX_ATTEMPTS = 5;
 
 const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
     const [pin, setPin] = useState('');
     const [error, setError] = useState('');
     const [isVerifying, setIsVerifying] = useState(false);
+    const [locked, setLocked] = useState(false);
+    const [attempts, setAttempts] = useState(0);
+    const [challenge, setChallenge] = useState(null);
+    const [qrStatus, setQrStatus] = useState('idle');
+    const pollRef = useRef(null);
+    const startingRef = useRef(false);
+
+    const clearPoll = () => {
+        if (pollRef.current) {
+            clearInterval(pollRef.current);
+            pollRef.current = null;
+        }
+    };
+
+    const startChallenge = async () => {
+        if (startingRef.current) return;
+        startingRef.current = true;
+        setQrStatus('loading');
+        const result = await createApprovalChallenge({ purpose: 'sudo', featureName });
+        startingRef.current = false;
+        if (!result.ok) {
+            setQrStatus(result.reason === 'rpc_missing' ? 'rpc_missing' : 'error');
+            return;
+        }
+        setChallenge(result);
+        setQrStatus('pending');
+    };
 
     useEffect(() => {
         if (isOpen) {
             setPin('');
             setError('');
+            setLocked(false);
+            setAttempts(0);
+            setChallenge(null);
+            setQrStatus('idle');
+            startChallenge();
+        } else {
+            clearPoll();
+            setChallenge(null);
         }
-    }, [isOpen]);
+        return clearPoll;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen, featureName]);
+
+    useEffect(() => {
+        clearPoll();
+        if (!isOpen || !challenge?.token || qrStatus !== 'pending') return;
+
+        const tick = async () => {
+            const status = await pollApprovalStatus(challenge.token);
+            if (!status.ok) {
+                if (status.reason === 'rpc_missing') setQrStatus('rpc_missing');
+                return;
+            }
+            if (status.status === 'expired') {
+                setQrStatus('expired');
+                clearPoll();
+                return;
+            }
+            if (status.status === 'approved') {
+                clearPoll();
+                setQrStatus('consuming');
+                const consumed = await consumeApprovalChallenge(challenge.token);
+                if (consumed.ok) {
+                    setQrStatus('approved');
+                    onSuccess({
+                        ...consumed.employee,
+                        elevation_token: consumed.elevationToken,
+                        elevation_expires_at: consumed.elevationExpiresAt,
+                    });
+                    onClose();
+                } else {
+                    setQrStatus('error');
+                    setError(tr('לא ניתן להשלים את האישור. נסו שוב'));
+                }
+            }
+        };
+
+        tick();
+        pollRef.current = setInterval(tick, 1500);
+        return clearPoll;
+    }, [isOpen, challenge, qrStatus, onSuccess, onClose]);
 
     const handleDigitPress = (digit) => {
-        if (isVerifying) return;
+        if (isVerifying || locked) return;
         setError('');
         const newPin = pin + digit;
         if (newPin.length <= 4) {
             setPin(newPin);
-            // Auto-verify when 4 digits entered
             if (newPin.length === 4) {
                 verifyPin(newPin);
             }
@@ -36,13 +118,13 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
     };
 
     const handleBackspace = () => {
-        if (isVerifying) return;
-        setPin(prev => prev.slice(0, -1));
+        if (isVerifying || locked) return;
+        setPin((prev) => prev.slice(0, -1));
         setError('');
     };
 
     const handleClear = () => {
-        if (isVerifying) return;
+        if (isVerifying || locked) return;
         setPin('');
         setError('');
     };
@@ -50,35 +132,37 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
     const verifyPin = async (pinCode) => {
         setIsVerifying(true);
         setError('');
-
         try {
-            // Query for manager/admin users with this PIN
-            const { data: managers, error: queryError } = await supabase
-                .from('employees')
-                .select('id, name, access_level')
-                .eq('pin_code', pinCode)
-                .in('access_level', ['admin', 'manager', 'owner']);
-
-            if (queryError) throw queryError;
-
-            if (managers && managers.length > 0) {
-                // Valid admin PIN - grant access
-                onSuccess(managers[0]);
+            const result = await verifyManagerPinSecure(pinCode);
+            if (result.ok) {
+                onSuccess({
+                    ...result.employee,
+                    elevation_token: result.elevationToken,
+                    elevation_expires_at: result.elevationExpiresAt,
+                });
                 onClose();
-            } else {
-                setError(tr("PIN שגוי או אין הרשאת מנהל"));
-                setPin('');
+                return;
             }
-        } catch (err) {
-            console.error('PIN verification error:', err);
-            setError(tr("שגיאה באימות PIN"));
+            if (result.reason === 'locked' || result.reason === 'rpc_missing') {
+                setLocked(result.reason === 'locked');
+                setError(pinFailureMessage(result, tr));
+                setPin('');
+                return;
+            }
+            const next = attempts + 1;
+            setAttempts(next);
+            if (next >= CLIENT_MAX_ATTEMPTS) {
+                setLocked(true);
+                setError(tr('המערכת נעולה זמנית. נסו שוב מאוחר יותר'));
+            } else {
+                setError(pinFailureMessage(result, tr));
+            }
             setPin('');
         } finally {
             setIsVerifying(false);
         }
     };
 
-    // Numpad layout: 1-9 in grid, bottom row: clear, 0, backspace
     const numpadRows = [
         ['1', '2', '3'],
         ['4', '5', '6'],
@@ -100,17 +184,16 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                         animate={{ scale: 1, opacity: 1 }}
                         exit={{ scale: 0.9, opacity: 0 }}
                         onClick={(e) => e.stopPropagation()}
-                        className="bg-white rounded-3xl shadow-2xl p-6 max-w-sm w-full mx-4"
+                        className="bg-white rounded-3xl shadow-2xl p-6 max-w-sm w-full mx-4 max-h-[95vh] overflow-y-auto"
                         dir={uiDir()}
                     >
-                        {/* Header */}
                         <div className="flex items-center justify-between mb-4">
                             <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center">
                                     <Shield size={20} className="text-indigo-600" />
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-black text-slate-900">{tr("אימות מנהל")}</h3>
+                                    <h3 className="text-lg font-black text-slate-900">{tr('אימות מנהל')}</h3>
                                     <p className="text-xs text-slate-500 font-medium">Sudo Mode</p>
                                 </div>
                             </div>
@@ -122,15 +205,51 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                             </button>
                         </div>
 
-                        {/* Feature Info */}
                         <div className="mb-4 p-3 bg-blue-50 rounded-xl border border-blue-100">
-                            <p className="text-sm font-bold text-blue-900">{trJsx("{0}גישה ל: {1}", <Lock size={14} className="inline ml-1" />, <span className="text-blue-600">{featureName}</span>)}</p>
+                            <p className="text-sm font-bold text-blue-900">
+                                {trJsx('{0}גישה ל: {1}', <Lock size={14} className="inline ml-1" />, <span className="text-blue-600">{featureName}</span>)}
+                            </p>
                         </div>
 
-                        {/* PIN Dots Display */}
+                        <div className="mb-4 p-3 bg-slate-50 rounded-xl border border-slate-200 text-center" data-testid="manager-qr-panel">
+                            <p className="text-sm font-bold text-slate-800 mb-1">{tr('אשרו במכשיר המנהל')}</p>
+                            <p className="text-xs text-slate-500 mb-3">
+                                {tr('סירקו את הקוד באפליקציה במכשיר שבו אתם מחוברים כמנהל')}
+                            </p>
+                            {challenge?.url && qrStatus === 'pending' && (
+                                <img
+                                    src={qrImageUrl(challenge.url)}
+                                    alt={tr('קוד אישור מנהל')}
+                                    className="w-[180px] h-[180px] mx-auto bg-white rounded-xl"
+                                />
+                            )}
+                            {qrStatus === 'loading' && (
+                                <p className="text-xs font-bold text-indigo-600">{tr('מכין קוד...')}</p>
+                            )}
+                            {qrStatus === 'pending' && (
+                                <p className="text-xs font-medium text-slate-500 mt-2">{tr('ממתין לאישור מנהל...')}</p>
+                            )}
+                            {qrStatus === 'expired' && (
+                                <button
+                                    type="button"
+                                    onClick={startChallenge}
+                                    className="mt-2 px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-sm font-bold"
+                                >
+                                    {tr('הקוד פג. לחצו לרענון')}
+                                </button>
+                            )}
+                            {qrStatus === 'rpc_missing' && (
+                                <p className="text-xs font-bold text-amber-700">
+                                    {tr('אימות מאובטח עדיין לא הופעל בשרת')}
+                                </p>
+                            )}
+                        </div>
+
+                        <p className="text-xs text-center text-slate-400 font-bold mb-3">{tr('או הזינו PIN')}</p>
+
                         <div className="mb-5">
                             <label className="block text-sm font-bold text-slate-700 mb-3 text-center">
-                                {tr("הכנס PIN (4 ספרות)")}
+                                {tr('הכנס PIN (4 ספרות)')}
                             </label>
                             <div className="flex justify-center gap-4" dir="ltr">
                                 {[0, 1, 2, 3].map((index) => (
@@ -152,7 +271,6 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                             </div>
                         </div>
 
-                        {/* Error Message */}
                         <AnimatePresence>
                             {error && (
                                 <motion.div
@@ -167,17 +285,15 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                             )}
                         </AnimatePresence>
 
-                        {/* Loading State */}
                         {isVerifying && (
                             <div className="text-center mb-3">
                                 <div className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 rounded-xl">
                                     <div className="w-4 h-4 border-2 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
-                                    <span className="text-sm font-bold text-indigo-600">{tr("מאמת...")}</span>
+                                    <span className="text-sm font-bold text-indigo-600">{tr('מאמת...')}</span>
                                 </div>
                             </div>
                         )}
 
-                        {/* Built-in Numeric Keypad */}
                         <div className="space-y-2" dir="ltr">
                             {numpadRows.map((row, rowIdx) => (
                                 <div key={rowIdx} className="flex justify-center gap-2">
@@ -185,7 +301,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                                         <button
                                             key={digit}
                                             onClick={() => handleDigitPress(digit)}
-                                            disabled={isVerifying}
+                                            disabled={isVerifying || locked}
                                             className="w-20 h-14 bg-slate-100 hover:bg-slate-200 active:bg-indigo-100 active:scale-95 rounded-xl text-2xl font-black text-slate-800 transition-all duration-100 disabled:opacity-40 select-none touch-manipulation"
                                         >
                                             {digit}
@@ -193,25 +309,24 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                                     ))}
                                 </div>
                             ))}
-                            {/* Bottom row: Clear, 0, Backspace */}
                             <div className="flex justify-center gap-2">
                                 <button
                                     onClick={handleClear}
-                                    disabled={isVerifying || pin.length === 0}
+                                    disabled={isVerifying || locked || pin.length === 0}
                                     className="w-20 h-14 bg-red-50 hover:bg-red-100 active:bg-red-200 active:scale-95 rounded-xl text-sm font-bold text-red-600 transition-all duration-100 disabled:opacity-30 select-none touch-manipulation"
                                 >
-                                    {tr("נקה")}
+                                    {tr('נקה')}
                                 </button>
                                 <button
                                     onClick={() => handleDigitPress('0')}
-                                    disabled={isVerifying}
+                                    disabled={isVerifying || locked}
                                     className="w-20 h-14 bg-slate-100 hover:bg-slate-200 active:bg-indigo-100 active:scale-95 rounded-xl text-2xl font-black text-slate-800 transition-all duration-100 disabled:opacity-40 select-none touch-manipulation"
                                 >
                                     0
                                 </button>
                                 <button
                                     onClick={handleBackspace}
-                                    disabled={isVerifying || pin.length === 0}
+                                    disabled={isVerifying || locked || pin.length === 0}
                                     className="w-20 h-14 bg-amber-50 hover:bg-amber-100 active:bg-amber-200 active:scale-95 rounded-xl flex items-center justify-center transition-all duration-100 disabled:opacity-30 select-none touch-manipulation"
                                 >
                                     <Delete size={22} className="text-amber-700" />
@@ -219,9 +334,8 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                             </div>
                         </div>
 
-                        {/* Helper Text */}
                         <p className="text-xs text-center text-slate-400 mt-3">
-                            {tr("PIN נכון יאפשר גישה חד-פעמית ללא התנתקות")}
+                            {tr('PIN נכון יאפשר גישה חד-פעמית ללא התנתקות')}
                         </p>
                     </motion.div>
                 </motion.div>

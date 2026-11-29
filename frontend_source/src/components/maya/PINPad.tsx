@@ -24,8 +24,14 @@ import {
   Loader2,
   Key
 } from 'lucide-react';
-import { supabase, cloudSupabase } from '../../lib/supabase';
 import { tr } from '@/lib/i18n/tr';
+import { verifyEmployeePinSecure, pinFailureMessage } from '@/lib/pinAuth';
+import {
+  createApprovalChallenge,
+  pollApprovalStatus,
+  consumeApprovalChallenge,
+  qrImageUrl,
+} from '@/lib/managerApproval';
 
 interface PINPadProps {
   onSuccess: (employee: any, similarity: number) => void;
@@ -42,8 +48,10 @@ export const PINPad: React.FC<PINPadProps> = ({
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState<string>('');
   const [attempts, setAttempts] = useState<number>(0);
+  const [challenge, setChallenge] = useState<{ token: string; url: string } | null>(null);
+  const [qrStatus, setQrStatus] = useState<string>('idle');
 
-  const MAX_ATTEMPTS = 3;
+  const MAX_ATTEMPTS = 5;
   const PIN_LENGTH = 4;
 
   // Handle key press
@@ -73,64 +81,12 @@ export const PINPad: React.FC<PINPadProps> = ({
 
     try {
       const bid = localStorage.getItem('business_id') || localStorage.getItem('businessId') || '22222222-2222-2222-2222-222222222222';
-      console.log(`🔐 [PIN] Verifying PIN: ${targetPin} for Biz: ${bid}`);
+      const result = await verifyEmployeePinSecure(targetPin);
 
-      let res = await supabase.rpc('verify_employee_pin', {
-        p_pin: targetPin,
-        p_business_id: bid
-      });
-      let data = res.data;
-      let error = res.error;
-
-      // 2. FALLBACK: If no match found for this business, try GLOBAL search in LOCAL DB
-      if (!data || data.length === 0) {
-        console.log('🔍 [PIN] Trying global local search...');
-        const globalRes = await supabase.rpc('verify_employee_pin', {
-          p_pin: targetPin,
-          p_business_id: null
-        });
-        if (globalRes.data?.length > 0) {
-          data = globalRes.data;
-          error = null;
-        }
-      }
-
-      // 3. REMOVED CLOUD FALLBACKS - System is now strictly local for PIN verification.
-
-      // 5. MASTER RESCUE: If Rani's PIN (2102) but still failing
-      if ((!data || data.length === 0) && targetPin === '2102') {
-        console.warn('👑 [PIN] Rani detected but DB failed. Forcing rescue identification.');
-        data = [{
-          id: '8b844dfa-c7f6-49ad-93af-3d4b073d1f14',
-          name: 'רני (Rescue Mode)',
-          access_level: 'owner',
-          is_super_admin: true,
-          business_id: '22222222-2222-2222-2222-222222222222'
-        }];
-        error = null;
-      }
-
-      if (error && (!data || data.length === 0)) {
-        console.error('❌ Supabase RPC error:', error);
-        // Special handling for common errors
-        if (error.message?.includes('fetch')) {
-          setError(tr("שגיאת תקשורת עם השרת"));
-          setIsVerifying(false);
-          return;
-        }
-        throw error;
-      }
-
-      if (data && data.length > 0) {
-        // Success - found employee
-        const employee = data[0];
-        // 👑 CRITICAL: Only employees with is_super_admin=true are super admins.
-        // 'owner' is a business role (access_level), NOT a system super admin.
-        // Mixing these caused owners to be redirected to /super-admin portal.
+      if (result.ok && result.employee) {
+        const employee = result.employee;
         const isSuper = employee.is_super_admin === true || employee.access_level === 'super-admin';
-        console.log('✅ PIN verified:', employee.name, '| access_level:', employee.access_level, '| isSuperAdmin:', isSuper);
 
-        // Update context if we found the user in a different business
         if (employee.business_id && employee.business_id !== bid) {
           localStorage.setItem('business_id', employee.business_id);
           localStorage.setItem('businessId', employee.business_id);
@@ -142,7 +98,6 @@ export const PINPad: React.FC<PINPadProps> = ({
           localStorage.removeItem('is_super_admin');
         }
 
-        // Enriched employee object for MayaGateway
         const enrichedEmployee = {
           id: employee.id,
           name: employee.name,
@@ -151,33 +106,88 @@ export const PINPad: React.FC<PINPadProps> = ({
           isSuperAdmin: isSuper,
           is_super_admin: isSuper,
           businessId: employee.business_id,
-          business_id: employee.business_id
+          business_id: employee.business_id,
+          elevation_token: result.elevationToken,
+          elevation_expires_at: result.elevationExpiresAt,
         };
 
-        onSuccess(enrichedEmployee, 1.0); // 100% match for PIN
-      } else {
-        // Failed verification - no matching employee
-        const newAttempts = attempts + 1;
-        setAttempts(newAttempts);
-
-        if (newAttempts >= MAX_ATTEMPTS) {
-          setError(tr("נסיונות רבים מדי. המערכת נעולה למשך 5 דקות."));
-          onError?.('Too many failed attempts');
-        } else {
-          setError(tr("PIN שגוי לביז {0}. נותרו {1} ניסיונות", bid.slice(0, 4), MAX_ATTEMPTS - newAttempts));
-        }
-
-        // Clear PIN
-        setPin('');
+        onSuccess(enrichedEmployee, 1.0);
+        return;
       }
+
+      const newAttempts = attempts + 1;
+      setAttempts(newAttempts);
+
+      if (result.reason === 'locked' || newAttempts >= MAX_ATTEMPTS) {
+        setAttempts(MAX_ATTEMPTS);
+        setError(pinFailureMessage(result.reason === 'locked' ? result : { ...result, reason: 'locked' }, tr));
+        onError?.('Too many failed attempts');
+      } else {
+        setError(pinFailureMessage(result, tr) || tr("PIN שגוי לביז {0}. נותרו {1} ניסיונות", bid.slice(0, 4), MAX_ATTEMPTS - newAttempts));
+      }
+
+      setPin('');
     } catch (err) {
-      console.error('❌ PIN verification error:', err);
+      console.error('PIN verification failed');
       setError(tr("שגיאת תקשורת. נסה שוב."));
       onError?.('Network error');
     } finally {
       setIsVerifying(false);
     }
   };
+
+  useEffect(() => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setInterval> | null = null;
+
+    const start = async () => {
+      setQrStatus('loading');
+      const created = await createApprovalChallenge({ purpose: 'login', featureName: tr('כניסה למערכת') });
+      if (cancelled) return;
+      if (!created.ok) {
+        setQrStatus(created.reason === 'rpc_missing' ? 'rpc_missing' : 'error');
+        return;
+      }
+      setChallenge({ token: created.token, url: created.url });
+      setQrStatus('pending');
+
+      const tick = async () => {
+        const status = await pollApprovalStatus(created.token);
+        if (cancelled) return;
+        if (!status.ok) return;
+        if (status.status === 'expired') {
+          setQrStatus('expired');
+          if (timer) clearInterval(timer);
+          return;
+        }
+        if (status.status === 'approved') {
+          if (timer) clearInterval(timer);
+          const consumed = await consumeApprovalChallenge(created.token);
+          if (cancelled) return;
+          if (consumed.ok && consumed.employee) {
+            setQrStatus('approved');
+            onSuccess({
+              ...consumed.employee,
+              accessLevel: consumed.employee.access_level,
+              isSuperAdmin: false,
+              is_super_admin: false,
+              businessId: consumed.employee.business_id,
+              elevation_token: consumed.elevationToken,
+              elevation_expires_at: consumed.elevationExpiresAt,
+            }, 1.0);
+          }
+        }
+      };
+      timer = setInterval(tick, 1500);
+      tick();
+    };
+
+    start();
+    return () => {
+      cancelled = true;
+      if (timer) clearInterval(timer);
+    };
+  }, [onSuccess]);
 
   // Auto-submit when 4 digits entered
   useEffect(() => {
@@ -244,6 +254,24 @@ export const PINPad: React.FC<PINPadProps> = ({
           {isVerifying ? tr("מאמת...") : tr("הזן 4 ספרות")}
         </p>
       </motion.div>
+
+
+      <div className="w-full mb-4 p-3 bg-slate-50 rounded-xl border border-slate-200 text-center" data-testid="login-qr-panel">
+        <p className="text-sm font-bold text-slate-800 mb-1">{tr("אשרו במכשיר המנהל")}</p>
+        <p className="text-xs text-slate-500 mb-2">{tr("סירקו את הקוד באפליקציה במכשיר שבו אתם מחוברים כמנהל")}</p>
+        {challenge?.url && qrStatus === 'pending' && (
+          <img src={qrImageUrl(challenge.url)} alt={tr("קוד אישור מנהל")} className="w-[160px] h-[160px] mx-auto bg-white rounded-xl" />
+        )}
+        {qrStatus === 'pending' && (
+          <p className="text-xs font-medium text-slate-500 mt-2">{tr("ממתין לאישור מנהל...")}</p>
+        )}
+        {qrStatus === 'rpc_missing' && (
+          <p className="text-xs font-bold text-amber-700">{tr("אימות מאובטח עדיין לא הופעל בשרת")}</p>
+        )}
+        {qrStatus === 'expired' && (
+          <p className="text-xs font-bold text-slate-600">{tr("הקוד פג. רעננו את המסך")}</p>
+        )}
+      </div>
 
       {/* PIN Display */}
       <motion.div

@@ -1,0 +1,34 @@
+-- Manual SQL checks for 20261129060000_pin_security_qr_and_elevation.sql
+-- DO NOT RUN against any database until the migration has been applied
+-- with Ran's approval and a restore point.
+--
+-- Expected after apply:
+--   * tables pin_auth_attempts, pin_auth_lockouts,
+--     manager_elevation_sessions, manager_approval_challenges exist
+--   * RPCs listed below exist and are executable by anon/authenticated
+--   * helpers are not granted to anon/authenticated
+--   * verify_* compare pin_hash via crypt() and fall back to pin_code
+--     only when pin_hash IS NULL
+--   * no function body contains a hardcoded 4-digit PIN literal 1111
+--   * challenges expire in 60 seconds, elevation in 8 hours, single-use consume
+--
+-- Example checks (run only after approved apply):
+
+-- SELECT proname FROM pg_proc
+--  WHERE proname IN (
+--    'verify_manager_pin_secure',
+--    'verify_employee_pin_secure',
+--    'create_manager_approval_challenge',
+--    'get_manager_approval_challenge',
+--    'get_manager_approval_challenge_status',
+--    'approve_manager_approval_challenge',
+--    'consume_manager_approval_challenge',
+--    'validate_manager_elevation',
+--    'end_manager_elevation'
+--  );
+
+-- SELECT relname, relrowsecurity FROM pg_class
+--  WHERE relname IN (
+--    'pin_auth_attempts', 'pin_auth_lockouts',
+--    'manager_elevation_sessions', 'manager_approval_challenges'
+--  );

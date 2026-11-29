@@ -14,6 +14,7 @@ import {
     Clock, MonitorPlay, Smartphone, Layout, Music, Database, QrCode, Hotel, Building
 } from 'lucide-react';
 import PinCodeModal from '../../components/PinCodeModal';
+import { useManagerElevation } from '../../context/ManagerElevationContext';
 import SmsBalanceWidget from '../../components/SmsBalanceWidget';
 import HomeStationTile, { HomeActionCard, HomeAdminRow } from '../../components/HomeStationTile';
 import { getHomeScreenPreview } from '../../lib/homeScreenPreviews';
@@ -152,6 +153,7 @@ const HOME_COPY = {
 const HierarchicalDashboard = () => {
     const navigate = useNavigate();
     const { currentUser, setMode, logout } = useAuth();
+    const { isElevated, employee: elevatedManager, beginElevation } = useManagerElevation();
     const liveData = useDashboardLiveData(currentUser?.business_id);
     const { i18n } = useTranslation();
     const lang = ((i18n?.language || localStorage.getItem('i18nextLng') || 'he').split('-')[0] || 'he').toLowerCase();
@@ -166,7 +168,6 @@ const HierarchicalDashboard = () => {
     };
 
     const [pinModal, setPinModal] = useState({ isOpen: false, targetRoute: null, featureName: '' });
-    const [sudoAccess, setSudoAccess] = useState(null); // Temporary admin access
     const [isMobile, setIsMobile] = useState(false);
     const [showQrModal, setShowQrModal] = useState(false);
     const [qrPayload, setQrPayload] = useState('');
@@ -236,7 +237,7 @@ const HierarchicalDashboard = () => {
     };
 
     const handleAdminFeature = (route, featureName, modeName) => {
-        if (isAdmin || sudoAccess) {
+        if (isAdmin || isElevated) {
             handleNavigation(route, modeName);
         } else {
             // Require PIN for non-admin users
@@ -244,16 +245,26 @@ const HierarchicalDashboard = () => {
         }
     };
 
-    const handlePinSuccess = (manager) => {
-        setSudoAccess(manager);
-        
+    const handlePinSuccess = async (manager) => {
+        if (manager?.elevation_token) {
+            const started = await beginElevation({
+                elevationToken: manager.elevation_token,
+                elevationExpiresAt: manager.elevation_expires_at,
+                employee: manager,
+            });
+            if (!started) {
+                return;
+            }
+        } else if (!isAdmin) {
+            // No server session — do not grant client-only elevation.
+            return;
+        }
+
         if (pinModal.targetRoute === 'show_qr') {
             showQrCode();
         } else if (pinModal.targetRoute) {
             handleNavigation(pinModal.targetRoute, pinModal.modeName);
         }
-        // Clear sudo access after 5 minutes
-        setTimeout(() => setSudoAccess(null), 5 * 60 * 1000);
     };
 
     // Determine display name — filter out placeholder values like 'Main Terminal'
@@ -290,7 +301,7 @@ const HierarchicalDashboard = () => {
     const taskBadge = !liveData.loading && liveData.tasks.openTasks > 0 ? (
         <><Clock size={12} />{t.openCount(liveData.tasks.openTasks)}</>
     ) : null;
-    const adminLock = !isAdmin && !sudoAccess ? <Lock size={12} /> : null;
+    const adminLock = !isAdmin && !isElevated ? <Lock size={12} /> : null;
     const businessLabel = currentUser?.business_name || 'iCaffe';
 
     const toolBtn = (key, onClick, IconCmp, extra, title) => (
@@ -314,7 +325,7 @@ const HierarchicalDashboard = () => {
             {isSuperAdmin && toolBtn('super', () => navigate('/super-admin'), ShieldAlert, 'bg-rose-50 border-rose-200 text-rose-500 hover:bg-rose-100', t.superAdmin)}
             {isSuperAdmin && toolBtn('dbsync', () => navigate('/super-admin/db'), Database, 'bg-teal-50 border-teal-200 text-teal-600 hover:bg-teal-100', t.dbSync)}
             {toolBtn('qr', () => {
-                if (isAdmin || sudoAccess) showQrCode();
+                if (isAdmin || isElevated) showQrCode();
                 else setPinModal({ isOpen: true, targetRoute: 'show_qr', featureName: t.qr });
             }, QrCode, 'bg-violet-50 border-violet-200 text-violet-500 hover:bg-violet-100', t.qr)}
             {toolBtn('hotel', () => navigate('/hotel/staff'), Hotel, 'bg-emerald-50 border-emerald-200 text-emerald-600 hover:bg-emerald-100', t.hotelStaff)}
@@ -324,19 +335,7 @@ const HierarchicalDashboard = () => {
         </div>
     );
 
-    const sudoBanner = sudoAccess ? (
-        <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.4 }}
-            className={`inline-flex items-center gap-2 px-3 py-1.5 bg-amber-50 border border-amber-200/80 rounded-full ${isMobile ? 'mt-2' : 'mt-4'}`}
-        >
-            <ShieldAlert size={14} className="text-amber-600" />
-            <span className="text-xs font-bold text-amber-800">
-                {t.sudo}: {sudoAccess.name}
-            </span>
-        </motion.div>
-    ) : null;
+    const sudoBanner = null;
 
     return (
         <div
