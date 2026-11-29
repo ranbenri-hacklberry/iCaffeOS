@@ -8,11 +8,13 @@ import {
     RefreshCcw,
     Reply,
     Settings,
-    ShoppingCart
+    ShoppingCart,
+    Sparkles
 } from 'lucide-react';
 import { initialLoad } from '@/services/syncService';
 import { useAuth } from '@/context/AuthContext';
 import UnifiedHeader from '@/components/UnifiedHeader';
+import ManagerModeIndicator from '@/components/ManagerModeIndicator';
 import { tr } from '@/lib/i18n/tr';
 
 const ManagerHeader = ({ activeTab, onTabChange, currentUser, isImpersonating, onLogout }) => {
@@ -68,8 +70,20 @@ const ManagerHeader = ({ activeTab, onTabChange, currentUser, isImpersonating, o
             title={tr("קוקפיט מנהלים")}
             subtitle={isImpersonating ? tr("מצב התחזות מנהל") : tr("ניהול העסק")}
             headerTabs={headerTabs}
+            showMusicPlayer={false}
         >
             <div className="flex items-center gap-2">
+                <ManagerModeIndicator variant="inline" />
+                <button
+                    type="button"
+                    data-testid="maya-manager-open"
+                    onClick={() => window.dispatchEvent(new Event('maya:open'))}
+                    className="group flex items-center justify-center h-9 px-3 rounded-xl transition-all border shadow-sm text-xs font-bold bg-white border-purple-200 text-purple-700 hover:bg-purple-50"
+                    title={tr("מאיה")}
+                >
+                    <Sparkles size={14} />
+                    <span className="mr-1.5">{tr("מאיה")}</span>
+                </button>
                 <button
                     onClick={handleManualSync}
                     disabled={isSyncing}

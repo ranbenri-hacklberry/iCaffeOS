@@ -73,7 +73,7 @@ export default function ScaledLiveStation({ tone = 'pos', title = '', delayMs = 
             data-testid={`scaled-live-station-${tone}`}
             data-live-paused={paused ? 'true' : 'false'}
         >
-            {fallback}
+            {shouldMount ? null : fallback}
             {shouldMount ? (
                 <Suspense fallback={null}>
                     <div

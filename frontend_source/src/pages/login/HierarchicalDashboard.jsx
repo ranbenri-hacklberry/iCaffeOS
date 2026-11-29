@@ -9,9 +9,9 @@ import { useAuth } from '../../context/AuthContext';
 import { useDashboardLiveData } from '../../hooks/useDashboardLiveData';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-    ChefHat, Package, BarChart3, Palette,
+    Package, BarChart3, Palette, ClipboardList, Share2,
     Lock, ShieldAlert, Settings, LogOut, UserCircle,
-    Clock, MonitorPlay, Smartphone, Layout, Music, Database, QrCode, Hotel, Building
+    Layout, Database, QrCode
 } from 'lucide-react';
 import PinCodeModal from '../../components/PinCodeModal';
 import { useManagerElevation } from '../../context/ManagerElevationContext';
@@ -35,8 +35,11 @@ const HOME_COPY = {
         musicTitle: 'iMusic',
         musicSub: 'ניהול אווירה ופלייליסטים',
         playing: 'מתנגן',
+        ready: 'מוכן',
         activeCount: 'פעילות',
         tasks: 'הכנות/משימות',
+        social: 'ניהול סושיאל והודעות',
+        socialSub: 'פרסום לרשתות ויתרת הודעות',
         opening: 'פתיחה',
         preps: 'הכנות',
         closing: 'סגירה',
@@ -77,11 +80,14 @@ const HOME_COPY = {
         kdsSub: 'Kitchen display',
         preparing: 'in prep',
         loading: 'Loading...',
-        musicTitle: 'Music',
+        musicTitle: 'iMusic',
         musicSub: 'RanTunes · ambience and playlists',
         playing: 'Playing',
+        ready: 'Ready',
         activeCount: 'active',
         tasks: 'Prep / tasks',
+        social: 'Social & messages',
+        socialSub: 'Publishing and SMS credits',
         opening: 'opening',
         preps: 'prep',
         closing: 'closing',
@@ -122,11 +128,14 @@ const HOME_COPY = {
         kdsSub: 'شاشة المطبخ',
         preparing: 'قيد التحضير',
         loading: 'جارٍ التحميل...',
-        musicTitle: 'الموسيقى',
+        musicTitle: 'iMusic',
         musicSub: 'RanTunes · الأجواء وقوائم التشغيل',
         playing: 'قيد التشغيل',
+        ready: 'جاهز',
         activeCount: 'نشطة',
         tasks: 'التحضيرات والمهام',
+        social: 'إدارة السوشيال والرسائل',
+        socialSub: 'النشر على الشبكات ورصيد الرسائل',
         opening: 'افتتاح',
         preps: 'تحضيرات',
         closing: 'إغلاق',
@@ -298,19 +307,9 @@ const HierarchicalDashboard = () => {
         : (currentUser?.business_name || currentUser?.name || 'רני')) || 'רני';
 
 
-    const kdsSubtitle = liveData.loading
-        ? t.kdsSub
-        : `${t.kdsSub} · ${t.kitchenLine(liveData.kds.activeOrders, liveData.kds.readyOrders)}`;
-    const kdsStats = liveData.loading
-        ? t.connected
-        : t.kitchenLine(liveData.kds.activeOrders, liveData.kds.readyOrders);
 
-    const taskSubtitle = t.taskLists;
     const inventoryPercent = Number(liveData.inventory?.stockPercent) || 0;
     const inventorySubtitle = t.stockProgress;
-    const taskBadge = !liveData.loading && liveData.tasks.openTasks > 0 ? (
-        <><Clock size={12} />{t.openCount(liveData.tasks.openTasks)}</>
-    ) : null;
     const adminLock = !isAdmin && !isElevated ? <Lock size={12} /> : null;
     const businessLabel = currentUser?.business_name || 'iCaffe';
 
@@ -351,7 +350,8 @@ const HierarchicalDashboard = () => {
                 if (isAdmin || isElevated) showQrCode();
                 else setPinModal({ isOpen: true, targetRoute: 'show_qr', featureName: t.qr });
             }, QrCode, creamBtn, t.qr)}
-            {toolBtn('hotel', () => navigate(isAdmin ? '/hotel/admin' : '/hotel/staff'), Building, mintBtn, isAdmin ? t.hotelAdmin : t.hotelStaff)}
+            {/* Hotel board hidden on the cafe home bar; /hotel routes stay available. */}
+            {isAppVisible('prep') && toolBtn('tasks', () => handleNavigation('/prep', 'prep'), ClipboardList, creamBtn, t.tasks, !liveData.loading && liveData.tasks.openTasks > 0 ? liveData.tasks.openTasks : null)}
             {toolBtn('settings', () => handleAdminFeature('/owner-settings', t.settings, 'owner-settings'), Settings, creamBtn, t.settings)}
             {toolBtn('logout', logout, LogOut, creamBtn, (currentUser?.is_impersonating || localStorage.getItem('original_super_admin')) ? 'חזרה לפורטל הראשי' : t.logout)}
         </div>
@@ -387,12 +387,9 @@ const HierarchicalDashboard = () => {
                             <HomeStationTile
                                 layout="mobile"
                                 title="POS"
-                                subtitle={t.posSub}
-                                icon={MonitorPlay}
                                 tone="pos"
                                 imageUrl={preview.pos}
                                 previewSrc="/pos-desktop-preview"
-                                stats={t.connected}
                                 delay={0.02}
                                 dir={dir}
                                 onClick={() => handleNavigation('/pos?new=true', 'kiosk')}
@@ -418,12 +415,9 @@ const HierarchicalDashboard = () => {
                             <HomeStationTile
                                 layout="mobile"
                                 title="KDS"
-                                subtitle={kdsSubtitle}
-                                icon={Smartphone}
                                 tone="kds"
                                 imageUrl={preview.kds}
                             previewSrc="/kds-desktop-preview"
-                                stats={kdsStats}
                                 delay={0.1}
                                 dir={dir}
                                 onClick={() => { setMode('kds'); navigate('/mobile-kds'); }}
@@ -433,12 +427,9 @@ const HierarchicalDashboard = () => {
                             <HomeStationTile
                                 layout="mobile"
                                 title={t.musicTitle}
-                                subtitle={t.musicSub}
-                                icon={Music}
                                 tone="music"
                                 imageUrl={preview.music}
                             previewSrc="/music-desktop-preview"
-                                stats={t.playing}
                                 delay={0.15}
                                 dir={dir}
                                 onClick={() => handleNavigation('/music', 'music')}
@@ -448,17 +439,14 @@ const HierarchicalDashboard = () => {
 
                     <h2 className="text-xs font-bold text-slate-500 mb-2 px-0.5 tracking-wide">{t.manage}</h2>
                     <div className="rounded-2xl border border-slate-200/90 overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,.04)] mb-4">
-                        {isAppVisible('prep') && (
-                            <HomeAdminRow
-                                title={t.tasks}
-                                subtitle={taskSubtitle}
-                                icon={ChefHat}
-                                tone="music"
-                                dir={dir}
-                                badge={taskBadge}
-                                onClick={() => handleNavigation('/prep', 'prep')}
-                            />
-                        )}
+                        <HomeAdminRow
+                            title={t.social}
+                            subtitle={t.socialSub}
+                            icon={Share2}
+                            tone="music"
+                            dir={dir}
+                            onClick={() => handleNavigation('/social', 'social')}
+                        />
                         {isAppVisible('inventory') && (
                             <HomeAdminRow
                                 title={t.inventory}
@@ -515,12 +503,9 @@ const HierarchicalDashboard = () => {
                     {isAppVisible('kiosk') && (
                         <HomeStationTile
                             title="POS"
-                            subtitle={t.posSub}
-                            icon={MonitorPlay}
                             tone="pos"
                             imageUrl={preview.pos}
                             previewSrc="/pos-desktop-preview"
-                            stats={t.connected}
                             delay={0.1}
                             dir={dir}
                             onClick={() => handleNavigation('/?new=true', 'kiosk')} onMouseEnter={prefetchPos} onFocus={prefetchPos}
@@ -530,12 +515,9 @@ const HierarchicalDashboard = () => {
                     {isAppVisible('kds') && (
                         <HomeStationTile
                             title="KDS"
-                            subtitle={kdsSubtitle}
-                            icon={ChefHat}
                             tone="kds"
                             imageUrl={preview.kds}
                             previewSrc="/kds-desktop-preview"
-                            stats={kdsStats}
                             delay={0.2}
                             dir={dir}
                             onClick={() => handleNavigation('/kds', 'kds')}
@@ -545,12 +527,9 @@ const HierarchicalDashboard = () => {
                     {isAppVisible('music') && (
                         <HomeStationTile
                             title={t.musicTitle}
-                            subtitle={t.musicSub}
-                            icon={Music}
                             tone="music"
                             imageUrl={preview.music}
                             previewSrc="/music-desktop-preview"
-                            stats={t.playing}
                             delay={0.3}
                             dir={dir}
                             onClick={() => handleNavigation('/music', 'music')}
@@ -558,21 +537,19 @@ const HierarchicalDashboard = () => {
                     )}
                 </div>
 
-                <div className={`grid gap-3 sm:gap-4 mb-4 sm:mb-6 ${[isAppVisible('manager'), isAppVisible('prep'), isAppVisible('inventory'), isAppVisible('advanced'), isAppVisible('menu-editor')].filter(Boolean).length === 1
+                <div className={`grid gap-3 sm:gap-4 mb-4 sm:mb-6 ${[true, isAppVisible('manager'), isAppVisible('inventory'), isAppVisible('advanced'), isAppVisible('menu-editor')].filter(Boolean).length === 1
                     ? 'grid-cols-1'
                     : 'grid-cols-2 md:grid-cols-4'
                     }`}>
-                    {isAppVisible('prep') && (
-                        <HomeActionCard
-                            title={t.tasks}
-                            subtitle={taskSubtitle}
-                            icon={ChefHat}
-                            tone="music"
-                            dir={dir}
-                            chevron
-                            onClick={() => handleNavigation('/prep', 'prep')}
-                        />
-                    )}
+                    <HomeActionCard
+                        title={t.social}
+                        subtitle={t.socialSub}
+                        icon={Share2}
+                        tone="music"
+                        dir={dir}
+                        chevron
+                        onClick={() => handleNavigation('/social', 'social')}
+                    />
                     {isAppVisible('inventory') && (
                         <HomeActionCard
                             title={t.inventory}

@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight, Facebook, Instagram, Image as ImageIcon, Link2, CalendarClock, Send, Lock, AlertTriangle,
   CheckCircle2, Loader2, Trash2, PlugZap, RefreshCw, FileText, X, Megaphone, KeyRound, ShieldAlert,
+  MessageSquare, Share2,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
@@ -12,6 +13,8 @@ import {
   publishPost, cancelScheduled, newIdempotencyKey, createSession, endSession,
 } from '@/lib/social/metaSocialClient';
 import { composerProblems, resultLabel, IG_CAPTION_MAX } from '@/lib/social/composerRules';
+import SmsBalanceWidget from '@/components/SmsBalanceWidget';
+import SMSDashboard from '@/components/SMSDashboard';
 
 const DRAFTS_KEY = 'icaffeos_social_drafts_v1';
 const loadDrafts = () => { try { return JSON.parse(localStorage.getItem(DRAFTS_KEY) || '[]'); } catch { return []; } };
@@ -188,6 +191,14 @@ function Preview({ businessName, message, link, imageUrl, targets }) {
 
 export default function SocialPublishing() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const messagesTab = searchParams.get('tab') === 'messages';
+  const setTab = (tab) => {
+    const next = new URLSearchParams(searchParams);
+    if (tab === 'messages') next.set('tab', 'messages');
+    else next.delete('tab');
+    setSearchParams(next, { replace: true });
+  };
   const { currentUser } = useAuth();
   const businessId = currentUser?.business_id;
   const businessName = currentUser?.business_name || currentUser?.businessName || 'iCaffe';
@@ -289,11 +300,45 @@ export default function SocialPublishing() {
           <button onClick={() => navigate('/mode-selection')} className="p-2 hover:bg-slate-100 rounded-full text-slate-700"><ArrowRight size={24} /></button>
           <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-500 to-orange-400 text-white flex items-center justify-center shadow-lg"><Megaphone size={22} /></div>
           <div>
-            <h1 className="text-2xl md:text-3xl font-black text-slate-900">{tr("פרסום לרשתות")}</h1>
-            <p className="text-slate-400 text-sm">{tr("פוסטים לפייסבוק ולאינסטגרם של העסק, עם תצוגה מקדימה ואישור לפני פרסום")}</p>
+            <h1 className="text-2xl md:text-3xl font-black text-slate-900">{tr("ניהול סושיאל והודעות")}</h1>
+            <p className="text-slate-400 text-sm">{messagesTab ? tr("יתרת SMS ותיבת ההודעות") : tr("פוסטים לפייסבוק ולאינסטגרם של העסק, עם תצוגה מקדימה ואישור לפני פרסום")}</p>
           </div>
         </div>
 
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label={tr("ניהול סושיאל והודעות")}>
+          <button type="button" role="tab" aria-selected={!messagesTab} data-testid="social-tab-publish"
+            onClick={() => setTab('publish')}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-bold ${!messagesTab ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`}>
+            <Share2 size={16} /> {tr("פרסום לרשתות")}
+          </button>
+          <button type="button" role="tab" aria-selected={messagesTab} data-testid="social-tab-messages"
+            onClick={() => setTab('messages')}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-bold ${messagesTab ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`}>
+            <MessageSquare size={16} /> {tr("הודעות ויתרת SMS")}
+          </button>
+        </div>
+
+        {messagesTab ? (
+          <div className="space-y-4" data-testid="social-messages-panel">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-black text-lg text-slate-900">{tr("יתרת הודעות")}</h2>
+                <p className="text-sm text-slate-500">{tr("בדיקת קרדיטים ושליחת הודעות מהמסך הקיים")}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <SmsBalanceWidget variant="light" label={tr("יתרת הודעות")} />
+                <button type="button" onClick={() => navigate('/super-admin/sms')}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">
+                  <MessageSquare size={16} /> {tr("פתיחה במסך מלא")}
+                </button>
+              </div>
+            </div>
+            <div className="rounded-2xl border border-slate-200 overflow-hidden min-h-[70vh] bg-white">
+              <SMSDashboard />
+            </div>
+          </div>
+        ) : (
+        <>
         <ConnectionCard status={status} busy={busy} onRefresh={load}
           onPin={(pin) => run('pin', async () => {
             let accessToken = '';
@@ -397,6 +442,8 @@ export default function SocialPublishing() {
             </ul>
           ) : <p className="text-sm text-slate-400">{tr("אין טיוטות שמורות.")}</p>}
         </Card>
+        </>
+        )}
       </div>
 
       {confirming ? (

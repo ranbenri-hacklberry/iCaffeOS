@@ -1,22 +1,31 @@
 {
-  "name": "icaffeos",
+  "name": "iCaffeOS",
   "short_name": "icaffeos",
-  "description": "icaffeos music and management system",
-  "start_url": "/",
+  "description": "iCaffeOS Management Station",
+  "start_url": "/login",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "assets/images/icaffeos_icon.png",
+      "src": "/icon-192.png?v=20261129-dock-v2",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "assets/images/icaffeos_icon.png",
+      "src": "/icon-512.png?v=20261129-dock-v2",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512-maskable.png?v=20261129-dock-v2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

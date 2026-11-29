@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'icaffeos-2026-11-29-imusic-rantunes-v1';
+const CACHE_VERSION = 'icaffeos-20261129-dock-v2';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
 });

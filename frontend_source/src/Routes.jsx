@@ -38,6 +38,7 @@ import PosDesktopPreview from './pages/pos/PosDesktopPreview';
 import MusicDesktopPreview from './pages/music/MusicDesktopPreview';
 import KdsMobileOverviewPreview from './pages/kds/KdsMobileOverviewPreview';
 import HomeDesktopPreview from './pages/login/HomeDesktopPreview';
+import ManagerDashboardPreview from './pages/data-manager-interface/ManagerDashboardPreview';
 import DataManagerInterface from './pages/data-manager-interface';
 import SocialPublishing from './pages/social';
 import SuperAdminDashboard from './pages/super-admin';
@@ -312,6 +313,7 @@ const AppRoutes = () => {
       <Route path="/music-library-preview" element={<PageTransition><MusicPage /></PageTransition>} />
       <Route path="/kds-mobile-preview" element={<PageTransition><KdsMobileOverviewPreview /></PageTransition>} />
       <Route path="/home-desktop-preview" element={<PageTransition><HomeDesktopPreview /></PageTransition>} />
+      <Route path="/manager-dashboard-preview" element={<PageTransition><ManagerDashboardPreview /></PageTransition>} />
 
       {/* Aliases for KDS */}
       <Route path="/kitchen-display-system-interface" element={<Navigate to="/kds" replace />} />

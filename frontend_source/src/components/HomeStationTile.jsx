@@ -291,26 +291,10 @@ const HomeStationTile = ({
                     <StationScreen art={art} live={live} tone={tone} imageUrl={imageUrl} previewSrc={previewSrc} title={title} />
                 </IpadDeviceFrame>
             </div>
-            <div className="relative z-10 px-1 pt-3 flex items-start justify-between gap-3" dir={dir}>
-                <div className="min-w-0 flex items-start gap-2.5">
-                    {Icon ? (
-                        <div className={`p-2.5 ${palette.iconBg} ${palette.iconFg} rounded-2xl shrink-0`}>
-                            <Icon className="w-5 h-5" strokeWidth={2.25} />
-                        </div>
-                    ) : null}
-                    <div className="min-w-0">
-                        <h2 className="text-2xl sm:text-[2rem] font-extrabold text-[#1C1917] leading-tight truncate">{title}</h2>
-                        {subtitle ? (
-                            <p className="text-sm font-medium text-[#7C7166] mt-0.5 truncate">{subtitle}</p>
-                        ) : null}
-                    </div>
+            <div className="relative z-10 px-1 pt-3 w-full flex justify-center" data-testid={`home-tile-caption-${tone}`}>
+                <div className="w-full max-w-[360px] px-1 text-center" dir="ltr">
+                    <h2 className="text-2xl sm:text-[2rem] font-extrabold text-[#1C1917] leading-tight truncate">{title}</h2>
                 </div>
-                {stats ? (
-                    <span className={`shrink-0 mt-1 px-3 py-1 rounded-full border text-[11px] font-bold inline-flex items-center gap-1.5 ${palette.chip}`}>
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                        {stats}
-                    </span>
-                ) : null}
             </div>
         </motion.div>
     );

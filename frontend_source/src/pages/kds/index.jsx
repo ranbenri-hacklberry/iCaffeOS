@@ -23,6 +23,7 @@ import { useKDSDataLocal as useKDSData } from '@/pages/kds/hooks/useKDSDataLocal
 import { getBackendApiUrl } from '@/utils/apiUtils';
 import KdsMobileManagerOverview from '@/pages/kds/components/KdsMobileManagerOverview';
 import useIsMobileKds from '@/pages/kds/hooks/useIsMobileKds';
+import { useHomeLivePreview } from '@/components/home-live/HomeLivePreviewContext';
 import '@/pages/kds/kds-ticket-grid.css';
 import { persistStationView } from '@/pages/kds/lib/kdsMobileOverview';
 
@@ -528,7 +529,9 @@ const KdsScreen = () => {
   );
   const location = useLocation();
   const isMobileKdsRoute = location.pathname.startsWith('/mobile-kds');
-  const isMobileOverview = useIsMobileKds() || isMobileKdsRoute;
+  const isMobileKdsViewport = useIsMobileKds();
+  const { isLivePreview } = useHomeLivePreview();
+  const isMobileOverview = !isLivePreview && (isMobileKdsViewport || isMobileKdsRoute);
   const handleStationViewChange = useCallback((station) => {
     persistStationView(station);
     setStationView(station);

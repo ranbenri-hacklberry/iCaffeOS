@@ -61,6 +61,7 @@ interface MayaOverlayProps {
     needsClockIn?: boolean;           // 🆕 NEW
     isClockedIn?: boolean;             // 🆕 NEW
     onClockInComplete?: (role: string, eventId: string) => void; // 🆕 NEW
+    forceEnabled?: boolean;            // opt in on a single screen (Maya is otherwise disabled)
 }
 
 interface Message {
@@ -91,7 +92,7 @@ interface AutomationLog {
 // Routes where Maya should be visible
 const ALLOWED_ROUTES = {
     // Manager screens (for all users)
-    manager: ['/', '/kds', '/manager', '/orders', '/kitchen', '/shift', '/staff', '/menu-ordering-interface'],
+    manager: ['/', '/kds', '/manager', '/orders', '/kitchen', '/shift', '/staff', '/menu-ordering-interface', '/data-manager-interface'],
     // Owner/Admin screens
     owner: ['/data', '/super-admin', '/owner-settings', '/analytics', '/marketing']
 };
@@ -103,13 +104,14 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
     onLogout = null,
     needsClockIn = false,           // 🆕 NEW
     isClockedIn = false,             // 🆕 NEW
-    onClockInComplete = null         // 🆕 NEW
+    onClockInComplete = null,        // 🆕 NEW
+    forceEnabled = false,
 }) => {
     const auth = useSafeAuth(); // Safely get auth - won't crash outside AuthProvider
     const location = useSafeLocation(); // Safely get location - won't crash outside Router
 
-    // DISABLED MAYA AT USER REQUEST
-    return null;
+    // Disabled globally at user request; the mobile manager screen can opt back in.
+    if (!forceEnabled) return null;
 
     // Use passed employee OR fallback to current auth user
     const activeEmployee = employee || auth.currentUser;
@@ -155,6 +157,15 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
     // UI State
     const [isOpen, setIsOpen] = useState(false);
     const [isMinimized, setIsMinimized] = useState(false);
+
+    useEffect(() => {
+        const open = () => {
+            setIsOpen(true);
+            setIsMinimized(false);
+        };
+        window.addEventListener('maya:open', open);
+        return () => window.removeEventListener('maya:open', open);
+    }, []);
     const [position] = useState({ x: 20, y: 20 });
     const [unreadCount, setUnreadCount] = useState(0);
 
@@ -756,8 +767,8 @@ export const MayaOverlay: React.FC<MayaOverlayProps> = ({
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     };
 
-    // Don't render if not on allowed route
-    if (!shouldShow()) {
+    // Don't render if not on allowed route (opt-in screens can force it)
+    if (!forceEnabled && !shouldShow()) {
         return null;
     }
 

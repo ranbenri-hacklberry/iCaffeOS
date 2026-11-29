@@ -15,9 +15,11 @@ import ConnectionStatusBar from '@/components/ConnectionStatusBar';
 import MiniMusicPlayer from '@/components/music/MiniMusicPlayer';
 import { useAuth } from '@/context/AuthContext';
 import ManagerHeader from '@/components/manager/ManagerHeader';
+import ManagerModeIndicator from '@/components/ManagerModeIndicator';
 import BusinessInfoBar from '@/components/BusinessInfoBar';
-import { LogOut } from 'lucide-react';
+import { LogOut, Sparkles } from 'lucide-react';
 import { uiDir } from '@/lib/i18n/tr';
+import MayaOverlay from '@/components/maya/MayaOverlay';
 
 const ManagerDashboard = () => {
   const navigate = useNavigate();
@@ -146,6 +148,20 @@ const ManagerDashboard = () => {
         onLogout={handleLogout}
       />
 
+      {isMobile && (
+        <div className="px-3 pt-2 flex items-center gap-2">
+          <ManagerModeIndicator variant="inline" />
+          <button
+            type="button"
+            data-testid="maya-manager-open-mobile"
+            onClick={() => window.dispatchEvent(new Event('maya:open'))}
+            className="flex-1 h-11 rounded-2xl bg-white border border-purple-200 text-purple-700 font-bold text-sm shadow-sm flex items-center justify-center gap-2"
+          >
+            <Sparkles size={16} />
+            מאיה
+          </button>
+        </div>
+      )}
       <main className="flex-1 overflow-y-auto bg-slate-50">
         <AnimatePresence mode="wait">
           <motion.div
@@ -171,7 +187,7 @@ const ManagerDashboard = () => {
         </AnimatePresence>
       </main>
 
-
+      <MayaOverlay forceEnabled />
     </div>
   );
 };

@@ -20,3 +20,15 @@
   height: calc(100% - 64px) !important;
   max-height: calc(100% - 64px) !important;
 }
+
+/* Home KDS miniature: one ticket row per zone, no wrap, opaque so fallback cannot bleed through. */
+.home-live-viewport [data-testid="scaled-live-station-kds"],
+.home-live-viewport {
+  background: #F8FAFC;
+}
+.home-live-viewport .kds-ticket-grid {
+  flex-wrap: nowrap !important;
+}
+.home-live-viewport .kds-ticket-scroll {
+  overflow: hidden !important;
+}

@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 /** Local Studio iCaffe business — used only on the design preview route. */
 export const LOCAL_ICAFFE_BUSINESS_ID = '22222222-2222-2222-2222-222222222222';
 
-const PREVIEW_OWNER = {
+export const PREVIEW_OWNER = {
     id: 'preview-owner',
     name: 'רני',
     access_level: 'owner',
