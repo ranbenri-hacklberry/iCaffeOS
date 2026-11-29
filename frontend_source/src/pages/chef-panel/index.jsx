@@ -12,6 +12,7 @@ import {
   setInventoryUnitConversion,
 } from '@/lib/chefPanel/api';
 import DishEditor from './DishEditor';
+import VisualsPanel from './VisualsPanel';
 
 const EMPTY_DRAFT = {
   recipeId: null,
@@ -337,6 +338,29 @@ export default function ChefPanelPage({ embedded = false }) {
             onReload={() => selectedMenuItem && fetchSelectedDish(selectedMenuItem.id)}
             onSaveConversion={handleSaveConversion}
             onInventoryCreated={handleInventoryCreated}
+            visualsSection={
+              selectedMenuItem ? (
+                <VisualsPanel
+                  businessId={businessId}
+                  menuItem={selectedMenuItem}
+                  draft={draft}
+                  demoMode={demoMode}
+                  onVisualsUpdated={(kind, visualObj) => {
+                    const updater = (prev) => ({
+                      ...prev,
+                      visuals: { ...(prev.visuals || {}), [kind]: visualObj },
+                    });
+                    setDraft(updater);
+                    setBaseline(updater);
+                  }}
+                  onMenuPhotoUpdated={(imgUrl) => {
+                    setMenuItems((prev) =>
+                      prev.map((m) => (m.id === selectedMenuItem.id ? { ...m, image_url: imgUrl } : m))
+                    );
+                  }}
+                />
+              ) : null
+            }
           />
         </main>
       </div>
