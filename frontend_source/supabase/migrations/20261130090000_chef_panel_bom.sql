@@ -41,6 +41,24 @@ END $$;
 CREATE INDEX IF NOT EXISTS recipe_ingredients_recipe_sort_idx
   ON public.recipe_ingredients (recipe_id, sort_order);
 
+DO $$
+DECLARE
+  v_dups text;
+BEGIN
+  SELECT string_agg(format('(recipe_id=%s, inventory_item_id=%s, count=%s)', recipe_id, inventory_item_id, cnt), ', ')
+  INTO v_dups
+  FROM (
+    SELECT recipe_id, inventory_item_id, count(*) AS cnt
+    FROM public.recipe_ingredients
+    GROUP BY 1, 2
+    HAVING count(*) > 1
+  ) s;
+
+  IF v_dups IS NOT NULL THEN
+    RAISE EXCEPTION 'Duplicate (recipe_id, inventory_item_id) rows prevent unique index creation: %', v_dups;
+  END IF;
+END $$;
+
 CREATE UNIQUE INDEX IF NOT EXISTS recipe_ingredients_recipe_inv_uidx
   ON public.recipe_ingredients (recipe_id, inventory_item_id);
 
@@ -165,6 +183,7 @@ CREATE TABLE IF NOT EXISTS public.inventory_deductions (
   inventory_item_id integer NOT NULL REFERENCES public.inventory_items(id) ON DELETE CASCADE,
   source text NOT NULL CHECK (source IN ('recipe', 'modifier')),
   qty_stock_net numeric NOT NULL,
+  qty_stock_requested numeric,
   qty_base numeric(12, 3),
   base_unit text,
   bom_version integer,
@@ -172,6 +191,9 @@ CREATE TABLE IF NOT EXISTS public.inventory_deductions (
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT inventory_deductions_line_key UNIQUE (order_item_id, inventory_item_id, source)
 );
+
+ALTER TABLE public.inventory_deductions
+  ADD COLUMN IF NOT EXISTS qty_stock_requested numeric;
 
 CREATE INDEX IF NOT EXISTS inventory_deductions_order_idx
   ON public.inventory_deductions (order_id);
@@ -184,16 +206,51 @@ CREATE TABLE IF NOT EXISTS public.inventory_deduction_events (
   inventory_item_id integer,
   source text,
   delta_stock numeric NOT NULL,
-  reason text NOT NULL CHECK (reason IN ('new', 'edit', 'cancel', 'bom_unresolved')),
+  requested_delta_stock numeric,
+  floored boolean NOT NULL DEFAULT false,
+  reason text NOT NULL CHECK (reason IN ('new', 'edit', 'cancel', 'bom_unresolved', 'inventory_ref_invalid', 'floored')),
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.inventory_deduction_events
+  ADD COLUMN IF NOT EXISTS requested_delta_stock numeric,
+  ADD COLUMN IF NOT EXISTS floored boolean NOT NULL DEFAULT false;
+
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'inventory_deduction_events_reason_check') THEN
+    ALTER TABLE public.inventory_deduction_events DROP CONSTRAINT inventory_deduction_events_reason_check;
+  END IF;
+  ALTER TABLE public.inventory_deduction_events
+    ADD CONSTRAINT inventory_deduction_events_reason_check
+    CHECK (reason IN ('new', 'edit', 'cancel', 'bom_unresolved', 'inventory_ref_invalid', 'floored'));
+END $$;
 
 CREATE INDEX IF NOT EXISTS inventory_deduction_events_order_idx
   ON public.inventory_deduction_events (order_id, created_at DESC);
 
-CREATE UNIQUE INDEX IF NOT EXISTS orders_external_ref_uidx
-  ON public.orders ((metadata->>'external_ref'))
-  WHERE metadata ? 'external_ref';
+CREATE TABLE IF NOT EXISTS public.inventory_deduction_errors (
+  id bigserial PRIMARY KEY,
+  business_id uuid,
+  order_id uuid,
+  order_item_id uuid,
+  inventory_item_id integer,
+  sqlstate text,
+  message text,
+  context text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS inventory_deduction_errors_order_idx
+  ON public.inventory_deduction_errors (order_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS public.chef_panel_migration_backup (
+  kind text NOT NULL,
+  name text NOT NULL,
+  definition text NOT NULL,
+  captured_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (kind, name)
+);
 
 -- ---------------------------------------------------------------------------
 -- 3. Unit normalization & conversion helpers
@@ -470,6 +527,66 @@ CREATE TRIGGER trg_recipe_ingredients_bom_biu
 --    NOTE: Do NOT alter RLS on orders, order_items, menu_items, inventory_items.
 -- ---------------------------------------------------------------------------
 
+-- Capture pre-migration RLS state and legacy permissive policies before changing them (B1 + M5)
+INSERT INTO public.chef_panel_migration_backup (kind, name, definition)
+SELECT 'rls_state', c.relname, c.relrowsecurity::text
+FROM pg_class c
+JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'public'
+  AND c.relname IN ('recipes', 'recipe_ingredients')
+ON CONFLICT (kind, name) DO NOTHING;
+
+DO $$
+DECLARE
+  v_pol RECORD;
+  v_roles text;
+  v_cmd text;
+  v_def text;
+BEGIN
+  FOR v_pol IN
+    SELECT schemaname, tablename, policyname, permissive, roles, cmd, qual, with_check
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename IN ('recipes', 'recipe_ingredients')
+      AND policyname IN (
+        'Allow All Authenticated Recipes',
+        'Allow All Authenticated Ingredients',
+        'recipe_ingredients_access'
+      )
+  LOOP
+    v_roles := CASE
+      WHEN v_pol.roles IS NULL OR array_length(v_pol.roles, 1) IS NULL OR 'public' = ANY(v_pol.roles)
+        THEN 'PUBLIC'
+      ELSE array_to_string(ARRAY(SELECT quote_ident(r) FROM unnest(v_pol.roles) AS r), ', ')
+    END;
+    v_cmd := CASE WHEN v_pol.cmd = 'ALL' THEN 'ALL' ELSE v_pol.cmd END;
+    v_def := format(
+      'CREATE POLICY %I ON %I.%I AS %s FOR %s TO %s',
+      v_pol.policyname,
+      v_pol.schemaname,
+      v_pol.tablename,
+      CASE WHEN v_pol.permissive = 'RESTRICTIVE' THEN 'RESTRICTIVE' ELSE 'PERMISSIVE' END,
+      v_cmd,
+      v_roles
+    );
+    IF v_pol.qual IS NOT NULL THEN
+      v_def := v_def || format(' USING (%s)', v_pol.qual);
+    END IF;
+    IF v_pol.with_check IS NOT NULL THEN
+      v_def := v_def || format(' WITH CHECK (%s)', v_pol.with_check);
+    END IF;
+    v_def := v_def || ';';
+
+    INSERT INTO public.chef_panel_migration_backup (kind, name, definition)
+    VALUES ('policy', v_pol.tablename || '.' || v_pol.policyname, v_def)
+    ON CONFLICT (kind, name) DO NOTHING;
+  END LOOP;
+END $$;
+
+DROP POLICY IF EXISTS "Allow All Authenticated Recipes" ON public.recipes;
+DROP POLICY IF EXISTS "Allow All Authenticated Ingredients" ON public.recipe_ingredients;
+DROP POLICY IF EXISTS recipe_ingredients_access ON public.recipe_ingredients;
+
 ALTER TABLE public.recipes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.recipe_ingredients ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.recipe_steps ENABLE ROW LEVEL SECURITY;
@@ -478,6 +595,8 @@ ALTER TABLE public.dish_visual_anchors ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.assembly_cards ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.inventory_deductions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.inventory_deduction_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.inventory_deduction_errors ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.chef_panel_migration_backup ENABLE ROW LEVEL SECURITY;
 
 -- recipes
 DROP POLICY IF EXISTS chef_panel_recipes_select ON public.recipes;
@@ -599,6 +718,38 @@ DROP POLICY IF EXISTS chef_panel_deduction_events_select ON public.inventory_ded
 CREATE POLICY chef_panel_deduction_events_select ON public.inventory_deduction_events
   FOR SELECT TO authenticated
   USING (public.chef_panel_is_member(business_id));
+
+DROP POLICY IF EXISTS chef_panel_deduction_errors_select ON public.inventory_deduction_errors;
+CREATE POLICY chef_panel_deduction_errors_select ON public.inventory_deduction_errors
+  FOR SELECT TO authenticated
+  USING (public.chef_panel_is_member(business_id));
+
+-- Defensive guard (B1): fail migration if any unknown permissive qual=true policy remains on recipes or recipe_ingredients
+DO $$
+DECLARE
+  v_rem RECORD;
+BEGIN
+  FOR v_rem IN
+    SELECT tablename, policyname, permissive, roles, cmd, qual, with_check
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename IN ('recipes', 'recipe_ingredients')
+      AND policyname NOT LIKE 'chef_panel_%'
+  LOOP
+    RAISE NOTICE 'Non-chef_panel policy on public.%: % (permissive=%, roles=%, cmd=%, qual=%, with_check=%)',
+      v_rem.tablename, v_rem.policyname, v_rem.permissive, v_rem.roles, v_rem.cmd, v_rem.qual, v_rem.with_check;
+
+    IF v_rem.permissive = 'PERMISSIVE'
+       AND (
+         lower(btrim(coalesce(v_rem.qual, ''))) = 'true'
+         OR lower(btrim(coalesce(v_rem.with_check, ''))) = 'true'
+         OR (v_rem.qual IS NULL AND v_rem.with_check IS NULL)
+       ) THEN
+      RAISE EXCEPTION 'Unsafe permissive policy "%" on public.% would defeat tenant RLS',
+        v_rem.policyname, v_rem.tablename;
+    END IF;
+  END LOOP;
+END $$;
 
 -- ---------------------------------------------------------------------------
 -- 7. Assembly card builder + Chef Panel RPCs
@@ -787,6 +938,7 @@ BEGIN
     'ingredients', v_ingredients,
     'visuals', v_visuals
   );
+  v_card := v_card - ARRAY['cost', 'unit_cost', 'cost_per_unit', 'price', 'supplier', 'supplier_id'];
 
   INSERT INTO public.assembly_cards (
     business_id, menu_item_id, master_recipe_id, master_version_id,
@@ -843,6 +995,51 @@ BEGIN
   IF NOT FOUND OR v_menu_biz <> p_business_id THEN
     RAISE EXCEPTION 'menu_item_not_found' USING ERRCODE = 'P0002';
   END IF;
+
+  -- Validate recipe yield_percent & every ingredient / step upfront before writing (H2)
+  IF p_payload ? 'yield_percent' AND NULLIF(p_payload->>'yield_percent', '') IS NOT NULL THEN
+    IF (p_payload->>'yield_percent')::numeric <= 0 OR (p_payload->>'yield_percent')::numeric > 100 THEN
+      RAISE EXCEPTION 'invalid_recipe_yield_percent' USING ERRCODE = '22023';
+    END IF;
+  END IF;
+
+  FOR v_ing IN SELECT * FROM jsonb_array_elements(coalesce(p_payload->'ingredients', '[]'::jsonb))
+  LOOP
+    v_inv_id := NULLIF(v_ing->>'inventory_item_id', '')::integer;
+    IF v_inv_id IS NULL OR NOT EXISTS (
+      SELECT 1 FROM public.inventory_items ii
+      WHERE ii.id = v_inv_id AND ii.business_id = p_business_id
+    ) THEN
+      RAISE EXCEPTION 'inventory_item_not_in_business:%', coalesce(v_inv_id::text, 'null') USING ERRCODE = '42501';
+    END IF;
+
+    IF coalesce(v_ing->>'base_unit', '') NOT IN ('g', 'ml', 'unit') THEN
+      RAISE EXCEPTION 'invalid_base_unit:%', coalesce(v_ing->>'base_unit', 'null') USING ERRCODE = '22023';
+    END IF;
+
+    IF NULLIF(v_ing->>'qty_base', '') IS NULL OR (v_ing->>'qty_base')::numeric < 0 THEN
+      RAISE EXCEPTION 'invalid_qty_base' USING ERRCODE = '22023';
+    END IF;
+
+    IF v_ing ? 'yield_percent' AND NULLIF(v_ing->>'yield_percent', '') IS NOT NULL THEN
+      IF (v_ing->>'yield_percent')::numeric <= 0 OR (v_ing->>'yield_percent')::numeric > 100 THEN
+        RAISE EXCEPTION 'invalid_yield_percent' USING ERRCODE = '22023';
+      END IF;
+    END IF;
+
+    IF v_ing ? 'waste_percent' AND NULLIF(v_ing->>'waste_percent', '') IS NOT NULL THEN
+      IF (v_ing->>'waste_percent')::numeric < 0 OR (v_ing->>'waste_percent')::numeric >= 100 THEN
+        RAISE EXCEPTION 'invalid_waste_percent' USING ERRCODE = '22023';
+      END IF;
+    END IF;
+  END LOOP;
+
+  FOR v_step IN SELECT * FROM jsonb_array_elements(coalesce(p_payload->'steps', '[]'::jsonb))
+  LOOP
+    IF coalesce(nullif(v_step->>'phase', ''), 'prep') NOT IN ('prep', 'assembly') THEN
+      RAISE EXCEPTION 'invalid_step_phase:%', coalesce(v_step->>'phase', '') USING ERRCODE = '22023';
+    END IF;
+  END LOOP;
 
   SELECT id, bom_version
   INTO v_recipe_id, v_bom_version
@@ -1010,6 +1207,9 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
+  v_menu_biz uuid;
+  v_latest_recipe_id integer;
+  v_anchor_ri_id integer;
   v_visual_id uuid;
   v_anchor jsonb;
   v_card jsonb;
@@ -1018,13 +1218,52 @@ BEGIN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
   END IF;
 
+  SELECT business_id INTO v_menu_biz
+  FROM public.menu_items
+  WHERE id = p_menu_item_id;
+
+  IF NOT FOUND OR v_menu_biz <> p_business_id THEN
+    RAISE EXCEPTION 'menu_item_not_found' USING ERRCODE = 'P0002';
+  END IF;
+
   IF p_kind NOT IN ('knolling', 'plated') THEN
     RAISE EXCEPTION 'invalid_visual_kind' USING ERRCODE = '22023';
   END IF;
 
+  IF p_image_url IS NULL
+     OR length(p_image_url) = 0
+     OR length(p_image_url) > 8388608
+     OR NOT (
+       p_image_url ~ '^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=\s]+$'
+       OR p_image_url ~ '^https://[^/\s]+/storage/v1/object/'
+     ) THEN
+    RAISE EXCEPTION 'invalid_image_url' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT r.id INTO v_latest_recipe_id
+  FROM public.recipes r
+  WHERE r.menu_item_id = p_menu_item_id
+    AND r.business_id = p_business_id
+  ORDER BY r.id DESC
+  LIMIT 1;
+
+  FOR v_anchor IN SELECT * FROM jsonb_array_elements(coalesce(p_anchors, '[]'::jsonb))
+  LOOP
+    v_anchor_ri_id := NULLIF(v_anchor->>'recipe_ingredient_id', '')::integer;
+    IF v_anchor_ri_id IS NULL OR v_latest_recipe_id IS NULL OR NOT EXISTS (
+      SELECT 1 FROM public.recipe_ingredients ri
+      WHERE ri.id = v_anchor_ri_id
+        AND ri.recipe_id = v_latest_recipe_id
+        AND ri.business_id = p_business_id
+    ) THEN
+      RAISE EXCEPTION 'anchor_ingredient_not_in_recipe:%', coalesce(v_anchor_ri_id::text, 'null') USING ERRCODE = '42501';
+    END IF;
+  END LOOP;
+
   UPDATE public.dish_visuals
   SET is_current = false
   WHERE menu_item_id = p_menu_item_id
+    AND business_id = p_business_id
     AND kind = p_kind
     AND is_current = true;
 
@@ -1092,6 +1331,8 @@ SET search_path = public
 AS $$
 DECLARE
   v_vis RECORD;
+  v_latest_recipe_id integer;
+  v_anchor_ri_id integer;
   v_anchor jsonb;
   v_card jsonb;
 BEGIN
@@ -1107,6 +1348,26 @@ BEGIN
   IF NOT public.can_edit_bom_with_elevation(v_vis.business_id, p_elevation_token, p_device_id) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
   END IF;
+
+  SELECT r.id INTO v_latest_recipe_id
+  FROM public.recipes r
+  WHERE r.menu_item_id = v_vis.menu_item_id
+    AND r.business_id = v_vis.business_id
+  ORDER BY r.id DESC
+  LIMIT 1;
+
+  FOR v_anchor IN SELECT * FROM jsonb_array_elements(coalesce(p_anchors, '[]'::jsonb))
+  LOOP
+    v_anchor_ri_id := NULLIF(v_anchor->>'recipe_ingredient_id', '')::integer;
+    IF v_anchor_ri_id IS NULL OR v_latest_recipe_id IS NULL OR NOT EXISTS (
+      SELECT 1 FROM public.recipe_ingredients ri
+      WHERE ri.id = v_anchor_ri_id
+        AND ri.recipe_id = v_latest_recipe_id
+        AND ri.business_id = v_vis.business_id
+    ) THEN
+      RAISE EXCEPTION 'anchor_ingredient_not_in_recipe:%', coalesce(v_anchor_ri_id::text, 'null') USING ERRCODE = '42501';
+    END IF;
+  END LOOP;
 
   FOR v_anchor IN SELECT * FROM jsonb_array_elements(coalesce(p_anchors, '[]'::jsonb))
   LOOP
@@ -1281,8 +1542,42 @@ BEGIN
 END;
 $$;
 
+-- Legacy single-ingredient link reader (L2): matches legacy recipe_id = menu_item_id scoped by inventory_items.business_id (no costs)
+CREATE OR REPLACE FUNCTION public.get_legacy_recipe_links(
+  p_business_id uuid,
+  p_menu_item_id integer
+) RETURNS TABLE (
+  inventory_item_id integer
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF p_business_id IS NULL OR p_menu_item_id IS NULL THEN
+    RETURN;
+  END IF;
+
+  IF auth.uid() IS NOT NULL THEN
+    IF NOT public.chef_panel_is_member(p_business_id) THEN
+      RAISE EXCEPTION 'Not authorized to read legacy recipe links for business %', p_business_id
+        USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
+  RETURN QUERY
+  SELECT DISTINCT ri.inventory_item_id
+  FROM public.recipe_ingredients ri
+  JOIN public.inventory_items ii ON ii.id = ri.inventory_item_id
+  WHERE ri.recipe_id = p_menu_item_id
+    AND ii.business_id = p_business_id
+  ORDER BY ri.inventory_item_id;
+END;
+$$;
+
 -- ---------------------------------------------------------------------------
--- 8. Idempotent Delta Inventory Deduction v2 (D3)
+-- 8. Idempotent Delta Inventory Deduction v2 (D3 + B2 + B3 + M1 + M2)
 -- ---------------------------------------------------------------------------
 
 CREATE OR REPLACE FUNCTION public.deduct_inventory_for_order_v2(
@@ -1296,6 +1591,7 @@ AS $$
 DECLARE
   v_order RECORD;
   v_business_id uuid;
+  v_order_cancelled boolean := false;
   v_oi RECORD;
   v_mod jsonb;
   v_inhibited integer[];
@@ -1307,13 +1603,18 @@ DECLARE
   v_effective_base numeric;
   v_stock_qty numeric;
   v_rec RECORD;
+  v_curr_stock numeric;
+  v_requested_delta numeric;
+  v_applied_delta numeric;
+  v_new_ledger_net numeric;
+  v_floored boolean;
   v_applied jsonb := '[]'::jsonb;
   v_unresolved jsonb := '[]'::jsonb;
   v_unchanged integer := 0;
   v_reason text;
 BEGIN
   -- Serialize concurrent retries / offline replays / edits on the same order
-  SELECT id, business_id
+  SELECT id, business_id, order_status
   INTO v_order
   FROM public.orders
   WHERE id = p_order_id
@@ -1324,6 +1625,7 @@ BEGIN
   END IF;
 
   v_business_id := coalesce(p_business_id, v_order.business_id);
+  v_order_cancelled := lower(coalesce(v_order.order_status, '')) IN ('cancelled', 'void', 'refunded');
 
   CREATE TEMP TABLE IF NOT EXISTS _tmp_desired_deductions (
     order_item_id uuid NOT NULL,
@@ -1337,170 +1639,269 @@ BEGIN
   ) ON COMMIT DROP;
   TRUNCATE _tmp_desired_deductions;
 
-  FOR v_oi IN
-    SELECT oi.id, oi.menu_item_id, oi.quantity, oi.mods, oi.item_status
-    FROM public.order_items oi
-    WHERE oi.order_id = p_order_id
-      AND (oi.business_id = v_business_id OR oi.business_id IS NULL)
-  LOOP
-    -- Cancelled lines contribute 0 desired stock (so delta reverses prior ledger deduction)
-    IF v_oi.item_status = 'cancelled' OR coalesce(v_oi.quantity, 0) <= 0 THEN
-      CONTINUE;
-    END IF;
+  -- Whole-order cancel/void leaves _tmp_desired_deductions empty so all lines reverse to 0 (B3)
+  IF NOT v_order_cancelled THEN
+    FOR v_oi IN
+      SELECT oi.id, oi.menu_item_id, oi.quantity, oi.mods, oi.item_status
+      FROM public.order_items oi
+      WHERE oi.order_id = p_order_id
+        AND (oi.business_id = v_business_id OR oi.business_id IS NULL)
+    LOOP
+      -- Cancelled lines contribute 0 desired stock (so delta reverses prior ledger deduction)
+      IF v_oi.item_status = 'cancelled' OR coalesce(v_oi.quantity, 0) <= 0 THEN
+        CONTINUE;
+      END IF;
 
-    v_inhibited := '{}';
+      v_inhibited := '{}';
 
-    -- A. Modifiers
-    IF v_oi.mods IS NOT NULL AND jsonb_typeof(v_oi.mods) = 'array' AND jsonb_array_length(v_oi.mods) > 0 THEN
-      FOR v_mod IN SELECT * FROM jsonb_array_elements(v_oi.mods)
-      LOOP
-        IF jsonb_typeof(v_mod) <> 'object' THEN
-          CONTINUE;
-        END IF;
+      -- A. Modifiers
+      IF v_oi.mods IS NOT NULL AND jsonb_typeof(v_oi.mods) = 'array' AND jsonb_array_length(v_oi.mods) > 0 THEN
+        FOR v_mod IN SELECT * FROM jsonb_array_elements(v_oi.mods)
+        LOOP
+          IF jsonb_typeof(v_mod) <> 'object' THEN
+            CONTINUE;
+          END IF;
 
-        IF NULLIF(v_mod->>'inhibits_ingredient_id', '') ~ '^\d+$' THEN
-          v_inhibits_id := (v_mod->>'inhibits_ingredient_id')::integer;
-          v_inhibited := array_append(v_inhibited, v_inhibits_id);
-        END IF;
+          IF NULLIF(v_mod->>'inhibits_ingredient_id', '') ~ '^\d+$' THEN
+            v_inhibits_id := (v_mod->>'inhibits_ingredient_id')::integer;
+            v_inhibited := array_append(v_inhibited, v_inhibits_id);
+          END IF;
 
-        IF NULLIF(v_mod->>'inventory_item_id', '') ~ '^\d+$' THEN
-          v_mod_inv_id := (v_mod->>'inventory_item_id')::integer;
-          v_stock_qty := coalesce(NULLIF(v_mod->>'quantity', '')::numeric, 1.0) * v_oi.quantity;
-          INSERT INTO _tmp_desired_deductions (
-            order_item_id, inventory_item_id, source, qty_stock, qty_base, base_unit, bom_version
-          ) VALUES (
-            v_oi.id, v_mod_inv_id, 'modifier', v_stock_qty, NULL, NULL, NULL
-          )
-          ON CONFLICT (order_item_id, inventory_item_id, source) DO UPDATE SET
-            qty_stock = _tmp_desired_deductions.qty_stock + EXCLUDED.qty_stock;
-        END IF;
-      END LOOP;
-    END IF;
+          IF NULLIF(v_mod->>'inventory_item_id', '') ~ '^\d+$' THEN
+            v_mod_inv_id := (v_mod->>'inventory_item_id')::integer;
 
-    -- B. Latest BOM recipe for this menu_item & business
-    SELECT r.id, coalesce(r.bom_version, 1)
-    INTO v_recipe_id, v_bom_version
-    FROM public.recipes r
-    WHERE r.menu_item_id = v_oi.menu_item_id
-      AND r.business_id = v_business_id
-    ORDER BY r.id DESC
-    LIMIT 1;
+            -- B2: verify inventory_item exists and belongs to this business before inserting
+            IF NOT EXISTS (
+              SELECT 1 FROM public.inventory_items ii
+              WHERE ii.id = v_mod_inv_id AND ii.business_id = v_business_id
+            ) THEN
+              INSERT INTO public.inventory_deduction_events (
+                business_id, order_id, order_item_id, inventory_item_id, source, delta_stock, reason
+              ) VALUES (
+                v_business_id, p_order_id, v_oi.id, v_mod_inv_id, 'modifier', 0, 'inventory_ref_invalid'
+              );
+              v_unresolved := v_unresolved || jsonb_build_array(jsonb_build_object(
+                'order_item_id', v_oi.id,
+                'inventory_item_id', v_mod_inv_id,
+                'source', 'modifier',
+                'reason', 'inventory_ref_invalid'
+              ));
+              CONTINUE;
+            END IF;
 
-    IF v_recipe_id IS NOT NULL THEN
-      FOR v_ing IN
-        SELECT ri.id AS ri_id, ri.inventory_item_id, ri.qty_base, ri.base_unit,
-               ri.quantity_used, ri.yield_percent, ri.waste_percent
-        FROM public.recipe_ingredients ri
-        WHERE ri.recipe_id = v_recipe_id
-      LOOP
-        IF v_ing.inventory_item_id = ANY(v_inhibited) THEN
-          CONTINUE;
-        END IF;
+            v_stock_qty := coalesce(NULLIF(v_mod->>'quantity', '')::numeric, 1.0) * v_oi.quantity;
+            INSERT INTO _tmp_desired_deductions (
+              order_item_id, inventory_item_id, source, qty_stock, qty_base, base_unit, bom_version
+            ) VALUES (
+              v_oi.id, v_mod_inv_id, 'modifier', v_stock_qty, NULL, NULL, NULL
+            )
+            ON CONFLICT (order_item_id, inventory_item_id, source) DO UPDATE SET
+              qty_stock = _tmp_desired_deductions.qty_stock + EXCLUDED.qty_stock;
+          END IF;
+        END LOOP;
+      END IF;
 
-        IF v_ing.qty_base IS NOT NULL AND v_ing.base_unit IS NOT NULL THEN
-          v_effective_base := v_ing.qty_base
-            / (coalesce(v_ing.yield_percent, 100.0) / 100.0)
-            * (1.0 + coalesce(v_ing.waste_percent, 0.0) / 100.0);
-          v_stock_qty := public.to_stock_units(v_effective_base, v_ing.base_unit, v_ing.inventory_item_id);
+      -- B. Latest BOM recipe for this menu_item & business
+      SELECT r.id, coalesce(r.bom_version, 1)
+      INTO v_recipe_id, v_bom_version
+      FROM public.recipes r
+      WHERE r.menu_item_id = v_oi.menu_item_id
+        AND r.business_id = v_business_id
+      ORDER BY r.id DESC
+      LIMIT 1;
 
-          IF v_stock_qty IS NULL THEN
+      IF v_recipe_id IS NOT NULL THEN
+        FOR v_ing IN
+          SELECT ri.id AS ri_id, ri.inventory_item_id, ri.qty_base, ri.base_unit,
+                 ri.quantity_used, ri.yield_percent, ri.waste_percent
+          FROM public.recipe_ingredients ri
+          WHERE ri.recipe_id = v_recipe_id
+        LOOP
+          IF v_ing.inventory_item_id = ANY(v_inhibited) THEN
+            CONTINUE;
+          END IF;
+
+          -- B2: verify inventory_item exists and belongs to this business
+          IF NOT EXISTS (
+            SELECT 1 FROM public.inventory_items ii
+            WHERE ii.id = v_ing.inventory_item_id AND ii.business_id = v_business_id
+          ) THEN
             INSERT INTO public.inventory_deduction_events (
               business_id, order_id, order_item_id, inventory_item_id, source, delta_stock, reason
             ) VALUES (
-              v_business_id, p_order_id, v_oi.id, v_ing.inventory_item_id, 'recipe', 0, 'bom_unresolved'
+              v_business_id, p_order_id, v_oi.id, v_ing.inventory_item_id, 'recipe', 0, 'inventory_ref_invalid'
             );
             v_unresolved := v_unresolved || jsonb_build_array(jsonb_build_object(
               'order_item_id', v_oi.id,
               'inventory_item_id', v_ing.inventory_item_id,
-              'base_unit', v_ing.base_unit,
-              'qty_base', v_ing.qty_base
+              'source', 'recipe',
+              'reason', 'inventory_ref_invalid'
             ));
             CONTINUE;
           END IF;
 
-          v_stock_qty := v_stock_qty * v_oi.quantity;
-        ELSE
-          v_effective_base := NULL;
-          v_stock_qty := coalesce(v_ing.quantity_used, 0) * v_oi.quantity;
-        END IF;
+          IF v_ing.qty_base IS NOT NULL AND v_ing.base_unit IS NOT NULL THEN
+            v_effective_base := v_ing.qty_base
+              / (coalesce(v_ing.yield_percent, 100.0) / 100.0)
+              * (1.0 + coalesce(v_ing.waste_percent, 0.0) / 100.0);
+            v_stock_qty := public.to_stock_units(v_effective_base, v_ing.base_unit, v_ing.inventory_item_id);
 
-        INSERT INTO _tmp_desired_deductions (
-          order_item_id, inventory_item_id, source, qty_stock, qty_base, base_unit, bom_version
-        ) VALUES (
-          v_oi.id, v_ing.inventory_item_id, 'recipe', v_stock_qty,
-          CASE WHEN v_effective_base IS NOT NULL THEN round(v_effective_base * v_oi.quantity, 3) ELSE NULL END,
-          v_ing.base_unit,
-          v_bom_version
-        )
-        ON CONFLICT (order_item_id, inventory_item_id, source) DO UPDATE SET
-          qty_stock = _tmp_desired_deductions.qty_stock + EXCLUDED.qty_stock;
-      END LOOP;
-    END IF;
-  END LOOP;
+            IF v_stock_qty IS NULL THEN
+              INSERT INTO public.inventory_deduction_events (
+                business_id, order_id, order_item_id, inventory_item_id, source, delta_stock, reason
+              ) VALUES (
+                v_business_id, p_order_id, v_oi.id, v_ing.inventory_item_id, 'recipe', 0, 'bom_unresolved'
+              );
+              v_unresolved := v_unresolved || jsonb_build_array(jsonb_build_object(
+                'order_item_id', v_oi.id,
+                'inventory_item_id', v_ing.inventory_item_id,
+                'base_unit', v_ing.base_unit,
+                'qty_base', v_ing.qty_base
+              ));
+              CONTINUE;
+            END IF;
 
-  -- C. Apply deltas against ledger
+            v_stock_qty := v_stock_qty * v_oi.quantity;
+          ELSE
+            v_effective_base := NULL;
+            v_stock_qty := coalesce(v_ing.quantity_used, 0) * v_oi.quantity;
+          END IF;
+
+          INSERT INTO _tmp_desired_deductions (
+            order_item_id, inventory_item_id, source, qty_stock, qty_base, base_unit, bom_version
+          ) VALUES (
+            v_oi.id, v_ing.inventory_item_id, 'recipe', v_stock_qty,
+            CASE WHEN v_effective_base IS NOT NULL THEN round(v_effective_base * v_oi.quantity, 3) ELSE NULL END,
+            v_ing.base_unit,
+            v_bom_version
+          )
+          ON CONFLICT (order_item_id, inventory_item_id, source) DO UPDATE SET
+            qty_stock = _tmp_desired_deductions.qty_stock + EXCLUDED.qty_stock;
+        END LOOP;
+      END IF;
+    END LOOP;
+  END IF;
+
+  -- C. Apply deltas against ledger (M2: filter inventory_deductions by order_id via CTE before join;
+  --    M1: track actual applied delta so floored stock only returns what was actually taken)
   FOR v_rec IN
+    WITH order_ledger AS MATERIALIZED (
+      SELECT id, order_item_id, inventory_item_id, source, qty_stock_net, qty_stock_requested
+      FROM public.inventory_deductions
+      WHERE order_id = p_order_id
+    )
     SELECT
       coalesce(d.order_item_id, l.order_item_id) AS order_item_id,
       coalesce(d.inventory_item_id, l.inventory_item_id) AS inventory_item_id,
       coalesce(d.source, l.source) AS source,
       coalesce(d.qty_stock, 0) AS desired_stock,
       coalesce(l.qty_stock_net, 0) AS ledger_stock,
+      l.qty_stock_requested AS ledger_requested_stock,
       (l.id IS NULL) AS is_new_ledger,
       d.qty_base,
       d.base_unit,
       d.bom_version
     FROM _tmp_desired_deductions d
-    FULL OUTER JOIN public.inventory_deductions l
-      ON l.order_id = p_order_id
-     AND l.order_item_id = d.order_item_id
+    FULL OUTER JOIN order_ledger l
+      ON l.order_item_id = d.order_item_id
      AND l.inventory_item_id = d.inventory_item_id
      AND l.source = d.source
-    WHERE d.order_item_id IS NOT NULL OR l.order_id = p_order_id
+    ORDER BY 2, 1, 3
   LOOP
-    IF v_rec.desired_stock = v_rec.ledger_stock THEN
+    v_requested_delta := v_rec.desired_stock - v_rec.ledger_stock;
+
+    IF v_requested_delta = 0 THEN
+      IF NOT v_rec.is_new_ledger AND v_rec.ledger_requested_stock IS DISTINCT FROM v_rec.desired_stock THEN
+        UPDATE public.inventory_deductions
+        SET qty_stock_requested = v_rec.desired_stock,
+            updated_at = now()
+        WHERE order_item_id = v_rec.order_item_id
+          AND inventory_item_id = v_rec.inventory_item_id
+          AND source = v_rec.source;
+      END IF;
       v_unchanged := v_unchanged + 1;
       CONTINUE;
     END IF;
 
-    v_stock_qty := v_rec.desired_stock - v_rec.ledger_stock;
+    SELECT current_stock
+    INTO v_curr_stock
+    FROM public.inventory_items
+    WHERE id = v_rec.inventory_item_id
+      AND business_id = v_business_id
+    FOR UPDATE;
 
-    UPDATE public.inventory_items
-    SET current_stock = GREATEST(0, coalesce(current_stock, 0) - v_stock_qty),
-        last_updated = now()
-    WHERE id = v_rec.inventory_item_id;
+    IF NOT FOUND THEN
+      INSERT INTO public.inventory_deduction_events (
+        business_id, order_id, order_item_id, inventory_item_id, source, delta_stock, reason
+      ) VALUES (
+        v_business_id, p_order_id, v_rec.order_item_id, v_rec.inventory_item_id, v_rec.source, 0, 'inventory_ref_invalid'
+      );
+      CONTINUE;
+    END IF;
+
+    v_curr_stock := GREATEST(0, coalesce(v_curr_stock, 0));
+
+    IF v_requested_delta > 0 THEN
+      v_applied_delta := LEAST(v_requested_delta, v_curr_stock);
+      v_floored := (v_applied_delta < v_requested_delta);
+    ELSE
+      v_applied_delta := v_requested_delta;
+      v_floored := false;
+    END IF;
+
+    -- Idempotent second call when stock is still 0 after already recording requested qty: no-op
+    IF v_applied_delta = 0 AND NOT v_rec.is_new_ledger AND v_rec.ledger_requested_stock IS NOT DISTINCT FROM v_rec.desired_stock THEN
+      v_unchanged := v_unchanged + 1;
+      CONTINUE;
+    END IF;
+
+    v_new_ledger_net := GREATEST(0, v_rec.ledger_stock + v_applied_delta);
+
+    IF v_applied_delta <> 0 THEN
+      UPDATE public.inventory_items
+      SET current_stock = GREATEST(0, coalesce(current_stock, 0) - v_applied_delta),
+          last_updated = now()
+      WHERE id = v_rec.inventory_item_id
+        AND business_id = v_business_id;
+    END IF;
 
     INSERT INTO public.inventory_deductions (
       business_id, order_id, order_item_id, inventory_item_id, source,
-      qty_stock_net, qty_base, base_unit, bom_version, updated_at
+      qty_stock_net, qty_stock_requested, qty_base, base_unit, bom_version, updated_at
     ) VALUES (
       v_business_id, p_order_id, v_rec.order_item_id, v_rec.inventory_item_id, v_rec.source,
-      v_rec.desired_stock, v_rec.qty_base, v_rec.base_unit, v_rec.bom_version, now()
+      v_new_ledger_net, v_rec.desired_stock, v_rec.qty_base, v_rec.base_unit, v_rec.bom_version, now()
     )
     ON CONFLICT (order_item_id, inventory_item_id, source) DO UPDATE SET
       qty_stock_net = EXCLUDED.qty_stock_net,
+      qty_stock_requested = EXCLUDED.qty_stock_requested,
       qty_base = coalesce(EXCLUDED.qty_base, public.inventory_deductions.qty_base),
       base_unit = coalesce(EXCLUDED.base_unit, public.inventory_deductions.base_unit),
       bom_version = coalesce(EXCLUDED.bom_version, public.inventory_deductions.bom_version),
       updated_at = now();
 
     v_reason := CASE
+      WHEN v_floored THEN 'floored'
       WHEN v_rec.is_new_ledger THEN 'new'
       WHEN v_rec.desired_stock = 0 THEN 'cancel'
       ELSE 'edit'
     END;
 
     INSERT INTO public.inventory_deduction_events (
-      business_id, order_id, order_item_id, inventory_item_id, source, delta_stock, reason
+      business_id, order_id, order_item_id, inventory_item_id, source,
+      delta_stock, requested_delta_stock, floored, reason
     ) VALUES (
-      v_business_id, p_order_id, v_rec.order_item_id, v_rec.inventory_item_id, v_rec.source, v_stock_qty, v_reason
+      v_business_id, p_order_id, v_rec.order_item_id, v_rec.inventory_item_id, v_rec.source,
+      v_applied_delta, v_requested_delta, v_floored, v_reason
     );
 
     v_applied := v_applied || jsonb_build_array(jsonb_build_object(
       'order_item_id', v_rec.order_item_id,
       'inventory_item_id', v_rec.inventory_item_id,
       'source', v_rec.source,
-      'delta_stock', v_stock_qty,
+      'delta_stock', v_applied_delta,
+      'requested_delta_stock', v_requested_delta,
+      'floored', v_floored,
       'reason', v_reason
     ));
   END LOOP;
@@ -1513,7 +1914,7 @@ BEGIN
 END;
 $$;
 
--- Legacy wrapper so any existing caller becomes idempotent
+-- Legacy wrapper so any existing caller becomes idempotent and never fails callers on data errors (B2)
 CREATE OR REPLACE FUNCTION public.deduct_inventory_for_order(
   p_order_id uuid,
   p_business_id uuid
@@ -1523,13 +1924,94 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  PERFORM public.deduct_inventory_for_order_v2(p_order_id, p_business_id);
+  BEGIN
+    PERFORM public.deduct_inventory_for_order_v2(p_order_id, p_business_id);
+  EXCEPTION WHEN OTHERS THEN
+    INSERT INTO public.inventory_deduction_errors (
+      business_id, order_id, sqlstate, message, context, created_at
+    ) VALUES (
+      p_business_id, p_order_id, SQLSTATE, SQLERRM, 'deduct_inventory_for_order', now()
+    );
+    RAISE WARNING 'deduct_inventory_for_order failed for order %: %', p_order_id, SQLERRM;
+  END;
 END;
 $$;
 
+-- Whole-order cancel & un-cancel trigger on public.orders (B3)
+CREATE OR REPLACE FUNCTION public.orders_bom_status_deduct_au()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  BEGIN
+    PERFORM public.deduct_inventory_for_order_v2(NEW.id, NEW.business_id);
+  EXCEPTION WHEN OTHERS THEN
+    INSERT INTO public.inventory_deduction_errors (
+      business_id, order_id, sqlstate, message, context, created_at
+    ) VALUES (
+      NEW.business_id, NEW.id, SQLSTATE, SQLERRM, 'trg_orders_bom_status_deduct', now()
+    );
+    RAISE WARNING 'orders_bom_status_deduct_au failed for order %: %', NEW.id, SQLERRM;
+  END;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_orders_bom_status_deduct ON public.orders;
+CREATE TRIGGER trg_orders_bom_status_deduct
+  AFTER UPDATE OF order_status ON public.orders
+  FOR EACH ROW
+  WHEN (
+    NEW.order_status IS DISTINCT FROM OLD.order_status
+    AND (
+      lower(coalesce(NEW.order_status, '')) IN ('cancelled', 'void', 'refunded')
+      OR lower(coalesce(OLD.order_status, '')) IN ('cancelled', 'void', 'refunded')
+    )
+  )
+  EXECUTE FUNCTION public.orders_bom_status_deduct_au();
+
+-- Line-item edit/cancel trigger outside submit_order_v3 (B3)
+CREATE OR REPLACE FUNCTION public.order_items_bom_deduct_au()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  BEGIN
+    PERFORM public.deduct_inventory_for_order_v2(NEW.order_id, NEW.business_id);
+  EXCEPTION WHEN OTHERS THEN
+    INSERT INTO public.inventory_deduction_errors (
+      business_id, order_id, order_item_id, sqlstate, message, context, created_at
+    ) VALUES (
+      NEW.business_id, NEW.order_id, NEW.id, SQLSTATE, SQLERRM, 'trg_order_items_bom_deduct', now()
+    );
+    RAISE WARNING 'order_items_bom_deduct_au failed for order %: %', NEW.order_id, SQLERRM;
+  END;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_order_items_bom_deduct ON public.order_items;
+CREATE TRIGGER trg_order_items_bom_deduct
+  AFTER UPDATE OF item_status, quantity, mods ON public.order_items
+  FOR EACH ROW
+  WHEN (
+    coalesce(current_setting('chef_panel.in_submit_order_v3', true), '') <> 'on'
+    AND (
+      NEW.item_status IS DISTINCT FROM OLD.item_status
+      OR NEW.quantity IS DISTINCT FROM OLD.quantity
+      OR NEW.mods IS DISTINCT FROM OLD.mods
+    )
+  )
+  EXECUTE FUNCTION public.order_items_bom_deduct_au();
+
 -- Based verbatim on deployed submit_order_v3 on scarlet-zodiac (2026-11-29), adding:
 --   1. p_metadata persisted on INSERT into orders (for external_ref dedupe)
---   2. PERFORM public.deduct_inventory_for_order_v2(v_order_id, v_business_id) for new & edited orders
+--   2. PERFORM public.deduct_inventory_for_order_v2(v_order_id, v_business_id) wrapped in BEGIN..EXCEPTION (B2)
+--      so deduction errors log cleanly and never roll back the POS order
 CREATE OR REPLACE FUNCTION public.submit_order_v3(
   p_customer_phone text DEFAULT NULL::text,
   p_customer_name text DEFAULT NULL::text,
@@ -1593,6 +2075,9 @@ BEGIN
         ELSE 'in_progress'
     END;
 
+    -- Suppress per-row order_items trigger while submit_order_v3 batches item updates (re-enabled before step 5)
+    PERFORM set_config('chef_panel.in_submit_order_v3', 'on', true);
+
     -- 2. Create/Update Order
     IF p_edit_mode THEN
         v_order_id := p_order_id;
@@ -1628,10 +2113,8 @@ BEGIN
         v_item_qty   := (v_item->>'quantity')::int;
         v_item_price := (v_item->>'price')::numeric;
 
-        -- Read course_stage from payload (default 1)
         v_item_course_stage := COALESCE(NULLIF(v_item->>'course_stage', '')::int, 1);
 
-        -- Read item_status from payload; only force 'held' if payload didn't provide one
         v_item_status := NULLIF(v_item->>'item_status', '');
         IF v_item_status IS NULL THEN
             IF v_item_course_stage >= 2 THEN
@@ -1641,7 +2124,6 @@ BEGIN
             END IF;
         END IF;
 
-        -- Count Hot Drinks
         IF (v_item->>'is_hot_drink')::boolean = true OR (v_item->>'is_hot_drink') = 'true' THEN
             v_new_points_count := v_new_points_count + COALESCE(v_item_qty, 1);
         END IF;
@@ -1684,8 +2166,19 @@ BEGIN
         END LOOP;
     END IF;
 
-    -- 5. Idempotent delta inventory deduction (new orders and edits)
-    PERFORM public.deduct_inventory_for_order_v2(v_order_id, v_business_id);
+    PERFORM set_config('chef_panel.in_submit_order_v3', 'off', true);
+
+    -- 5. Idempotent delta inventory deduction (B2: isolated inner savepoint never fails the POS order)
+    BEGIN
+        PERFORM public.deduct_inventory_for_order_v2(v_order_id, v_business_id);
+    EXCEPTION WHEN OTHERS THEN
+        INSERT INTO public.inventory_deduction_errors (
+            business_id, order_id, sqlstate, message, context, created_at
+        ) VALUES (
+            v_business_id, v_order_id, SQLSTATE, SQLERRM, 'submit_order_v3', now()
+        );
+        RAISE WARNING 'deduct_inventory_for_order_v2 failed for order %: %', v_order_id, SQLERRM;
+    END;
 
     -- Return full object
     RETURN jsonb_build_object(
@@ -1697,6 +2190,7 @@ BEGIN
     );
 
 EXCEPTION WHEN OTHERS THEN
+    PERFORM set_config('chef_panel.in_submit_order_v3', 'off', true);
     RETURN jsonb_build_object(
         'success', false,
         'error', SQLERRM,
@@ -1717,7 +2211,10 @@ REVOKE ALL ON FUNCTION public.create_inventory_item_for_bom(uuid, text, text, te
 REVOKE ALL ON FUNCTION public.rebuild_assembly_card(integer) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.get_assembly_cards_for_sync(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.get_recipe_lines_for_menu_item(uuid, integer) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.get_legacy_recipe_links(uuid, integer) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.deduct_inventory_for_order_v2(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.orders_bom_status_deduct_au() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.order_items_bom_deduct_au() FROM PUBLIC;
 
 GRANT EXECUTE ON FUNCTION public.save_dish_bom(uuid, integer, jsonb, integer, text, text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.save_dish_visual(uuid, integer, text, text, jsonb, jsonb, text, text) TO authenticated, service_role;
@@ -1727,4 +2224,5 @@ GRANT EXECUTE ON FUNCTION public.create_inventory_item_for_bom(uuid, text, text,
 GRANT EXECUTE ON FUNCTION public.rebuild_assembly_card(integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_assembly_cards_for_sync(uuid) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.get_recipe_lines_for_menu_item(uuid, integer) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_legacy_recipe_links(uuid, integer) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.deduct_inventory_for_order_v2(uuid, uuid) TO service_role;

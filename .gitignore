@@ -11,6 +11,7 @@ server.log
 *.sql
 !supabase/migrations/*.sql
 !supabase/cloud-pending/*.sql
+!scripts/chef-panel/sql-tests/*.sql
 *.db
 *.sqlite
 remote_db_dump.sql

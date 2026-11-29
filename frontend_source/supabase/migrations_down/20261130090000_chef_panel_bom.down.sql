@@ -1,7 +1,40 @@
 -- Rollback for 20261130090000_chef_panel_bom.sql
--- Reverses only objects added by 20261130090000_chef_panel_bom.sql and restores deployed submit_order_v3 + deduct_inventory_for_order.
+-- =============================================================================
+-- WARNING — DESTRUCTIVE DATA LOSS GUARD (M5):
+-- Rolling back drops recipe_steps, dish_visuals, dish_visual_anchors,
+-- assembly_cards, inventory_deductions, inventory_deduction_events,
+-- inventory_deduction_errors, and all Chef Panel BOM columns on
+-- recipes / recipe_ingredients / inventory_items.
+-- If any BOM rows/visuals/ledgers exist, this rollback ABORTS unless you run:
+--   SET chef_panel.allow_data_loss = 'on';
+-- before executing this file in the same session.
+-- =============================================================================
 
 SET lock_timeout = '5s';
+
+DO $$
+DECLARE
+  v_has_data boolean := false;
+BEGIN
+  IF to_regclass('public.recipe_steps') IS NOT NULL AND EXISTS (SELECT 1 FROM public.recipe_steps LIMIT 1) THEN
+    v_has_data := true;
+  ELSIF to_regclass('public.dish_visuals') IS NOT NULL AND EXISTS (SELECT 1 FROM public.dish_visuals LIMIT 1) THEN
+    v_has_data := true;
+  ELSIF to_regclass('public.assembly_cards') IS NOT NULL AND EXISTS (SELECT 1 FROM public.assembly_cards LIMIT 1) THEN
+    v_has_data := true;
+  ELSIF to_regclass('public.inventory_deductions') IS NOT NULL AND EXISTS (SELECT 1 FROM public.inventory_deductions LIMIT 1) THEN
+    v_has_data := true;
+  ELSIF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'recipe_ingredients' AND column_name = 'qty_base'
+  ) THEN
+    EXECUTE 'SELECT EXISTS (SELECT 1 FROM public.recipe_ingredients WHERE qty_base IS NOT NULL LIMIT 1)' INTO v_has_data;
+  END IF;
+
+  IF v_has_data AND coalesce(current_setting('chef_panel.allow_data_loss', true), '') <> 'on' THEN
+    RAISE EXCEPTION 'Rollback aborted (M5): Chef Panel BOM data exists. Take a backup and run SET chef_panel.allow_data_loss = ''on''; to proceed.';
+  END IF;
+END $$;
 
 -- 1. Restore deployed submit_order_v3 verbatim (scarlet-zodiac 2026-11-29)
 CREATE OR REPLACE FUNCTION public.submit_order_v3(
@@ -225,8 +258,14 @@ END LOOP;
 END;
 $function$;
 
--- 3. Drop added functions, triggers, RLS policies, realtime entry, tables, indexes, and columns
+-- 3. Drop added triggers, functions, RLS policies, restore pre-migration RLS + legacy policies, drop tables & columns
+DROP TRIGGER IF EXISTS trg_orders_bom_status_deduct ON public.orders;
+DROP TRIGGER IF EXISTS trg_order_items_bom_deduct ON public.order_items;
+DROP FUNCTION IF EXISTS public.orders_bom_status_deduct_au();
+DROP FUNCTION IF EXISTS public.order_items_bom_deduct_au();
+
 DROP FUNCTION IF EXISTS public.deduct_inventory_for_order_v2(uuid, uuid);
+DROP FUNCTION IF EXISTS public.get_legacy_recipe_links(uuid, integer);
 DROP FUNCTION IF EXISTS public.get_recipe_lines_for_menu_item(uuid, integer);
 DROP FUNCTION IF EXISTS public.get_assembly_cards_for_sync(uuid);
 DROP FUNCTION IF EXISTS public.create_inventory_item_for_bom(uuid, text, text, text, text, numeric, text, text);
@@ -248,8 +287,38 @@ DROP POLICY IF EXISTS chef_panel_ri_insert ON public.recipe_ingredients;
 DROP POLICY IF EXISTS chef_panel_ri_update ON public.recipe_ingredients;
 DROP POLICY IF EXISTS chef_panel_ri_delete ON public.recipe_ingredients;
 
-ALTER TABLE public.recipes DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.recipe_ingredients DISABLE ROW LEVEL SECURITY;
+DO $$
+DECLARE
+  v_rls RECORD;
+  v_pol RECORD;
+BEGIN
+  IF to_regclass('public.chef_panel_migration_backup') IS NOT NULL THEN
+    -- Restore exact pre-migration relrowsecurity on recipes & recipe_ingredients
+    FOR v_rls IN
+      SELECT name, definition FROM public.chef_panel_migration_backup WHERE kind = 'rls_state'
+    LOOP
+      IF v_rls.definition = 'true' THEN
+        EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', v_rls.name);
+      ELSE
+        EXECUTE format('ALTER TABLE public.%I DISABLE ROW LEVEL SECURITY', v_rls.name);
+      END IF;
+    END LOOP;
+
+    -- Restore dropped legacy policies verbatim
+    FOR v_pol IN
+      SELECT name, definition FROM public.chef_panel_migration_backup WHERE kind = 'policy'
+    LOOP
+      BEGIN
+        EXECUTE v_pol.definition;
+      EXCEPTION WHEN duplicate_object THEN
+        NULL;
+      END;
+    END LOOP;
+  ELSE
+    ALTER TABLE public.recipes DISABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.recipe_ingredients DISABLE ROW LEVEL SECURITY;
+  END IF;
+END $$;
 
 DO $$
 BEGIN
@@ -263,14 +332,14 @@ BEGIN
   END IF;
 END $$;
 
+DROP TABLE IF EXISTS public.chef_panel_migration_backup;
+DROP TABLE IF EXISTS public.inventory_deduction_errors;
 DROP TABLE IF EXISTS public.inventory_deduction_events;
 DROP TABLE IF EXISTS public.inventory_deductions;
 DROP TABLE IF EXISTS public.assembly_cards;
 DROP TABLE IF EXISTS public.dish_visual_anchors;
 DROP TABLE IF EXISTS public.dish_visuals;
 DROP TABLE IF EXISTS public.recipe_steps;
-
-DROP INDEX IF EXISTS public.orders_external_ref_uidx;
 DROP INDEX IF EXISTS public.recipe_ingredients_recipe_inv_uidx;
 DROP INDEX IF EXISTS public.recipe_ingredients_recipe_sort_idx;
 
