@@ -9,6 +9,8 @@
 
 import {
     extractString,
+    isDisplayableModifierLabel,
+    visibleModifierLabel,
     parseModifiers,
     getModifierColor,
     buildStructuredModifiers,
@@ -37,9 +39,9 @@ describe('extractString', () => {
         expect(extractString({ name: 'לאטה' })).toBe('לאטה');
     });
 
-    it('falls back to JSON.stringify for unknown objects', () => {
-        const result = extractString({ foo: 'bar' });
-        expect(result).toContain('foo');
+    it('returns empty string for objects without a name field', () => {
+        expect(extractString({ foo: 'bar' })).toBe('');
+        expect(extractString({ value_name: undefined })).toBe('');
     });
 });
 
@@ -64,6 +66,15 @@ describe('parseModifiers', () => {
     it('extracts strings from objects in array', () => {
         const mods = [{ he: 'סויה' }, { name: 'קר' }];
         expect(parseModifiers(mods)).toEqual(['סויה', 'קר']);
+    });
+
+    it('drops undefined/null labels and internal KDS markers', () => {
+        expect(parseModifiers([undefined, null, { value_name: undefined }, 'סויה', '__KDS_OVERRIDE__', 'undefined'])).toEqual(['סויה']);
+        expect(parseModifiers('["__KDS_OVERRIDE__", "רותח"]')).toEqual(['רותח']);
+        expect(isDisplayableModifierLabel('undefined')).toBe(false);
+        expect(isDisplayableModifierLabel('__KDS_OVER_RIDE__')).toBe(false);
+        expect(visibleModifierLabel({ text: undefined })).toBe('');
+        expect(visibleModifierLabel({ value_name: 'חלב סויה' })).toBe('חלב סויה');
     });
 });
 

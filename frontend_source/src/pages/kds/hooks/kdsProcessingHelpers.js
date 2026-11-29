@@ -105,11 +105,29 @@ export const filterStaleOrders = (orders) => {
  * @param {string|object|null} val - Value to extract string from
  * @returns {string} - Extracted string or empty string
  */
+export const isDisplayableModifierLabel = (label) => {
+    if (label == null) return false;
+    const text = String(label).trim();
+    if (!text) return false;
+    const lower = text.toLowerCase();
+    if (lower === 'undefined' || lower === 'null' || lower === 'nan') return false;
+    if (/__KDS[_-]?OVER[_-]?RIDE__/i.test(text) || /KDS_OVERRIDE/i.test(text) || /kds overide/i.test(text)) return false;
+    return true;
+};
+
+export const visibleModifierLabel = (mod) => {
+    const text = extractString(mod);
+    return isDisplayableModifierLabel(text) ? text : '';
+};
+
 export const extractString = (val) => {
-    if (!val) return '';
+    if (val == null || val === '') return '';
     if (typeof val === 'string') return val;
     if (typeof val === 'object') {
-        return val.he || val.name || val.text || val.value_name || val.valueName || val.en || JSON.stringify(val);
+        const raw = val.he || val.name || val.text || val.value_name || val.valueName || val.en || val.label;
+        if (typeof raw === 'string') return raw;
+        if (raw != null && typeof raw !== 'object') return String(raw);
+        return '';
     }
     return String(val);
 };
@@ -128,17 +146,14 @@ export const parseModifiers = (mods) => {
         if (Array.isArray(parsed)) {
             return parsed
                 .map(m => extractString(m))
-                .filter(Boolean)
-                // 🛡️ HIDE INTERNAL FLAGS: Filter out __KDS_OVERRIDE__ from display
-                .filter(m => !m.includes('__KDS_OVERRIDE__') && !m.includes('KDS_OVERRIDE'));
+                .filter(isDisplayableModifierLabel);
         }
         return [];
     } catch (e) {
         // If JSON parse fails, try to extract as-is
         if (typeof mods === 'string' && mods.length > 0) {
             // Also filter here just in case
-            if (mods.includes('__KDS_OVERRIDE__')) return [];
-            return [mods];
+            return isDisplayableModifierLabel(mods) ? [mods] : [];
         }
         return [];
     }
@@ -171,12 +186,13 @@ export const getModifierColor = (modName) => {
  * @returns {array} - Structured modifiers with text and color
  */
 export const buildStructuredModifiers = (modsArray, notes = null) => {
-    const result = modsArray.map(mod => {
-        if (typeof mod === 'object' && mod.is_note) {
-            return { text: mod.name, color: 'mod-color-purple', isNote: true };
+    const result = modsArray.flatMap(mod => {
+        if (typeof mod === 'object' && (mod.is_note || mod.isNote)) {
+            const text = visibleModifierLabel(mod);
+            return text ? [{ text, color: 'mod-color-purple', isNote: true }] : [];
         }
-        const modName = extractString(mod);
-        return { text: modName, color: getModifierColor(modName), isNote: false };
+        const modName = visibleModifierLabel(mod);
+        return modName ? [{ text: modName, color: getModifierColor(modName), isNote: false }] : [];
     });
 
     if (notes) {

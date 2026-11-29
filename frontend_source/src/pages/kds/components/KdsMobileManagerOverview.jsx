@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Clock } from 'lucide-react';
 import { tr, uiDir } from '@/lib/i18n/tr';
 import { useTheme } from '@/context/ThemeContext';
+import { visibleModifierLabel } from '@/pages/kds/hooks/kdsProcessingHelpers';
 import {
   KDS_CHECKER_STATION,
   KDS_FACELIFT,
@@ -37,7 +38,7 @@ function useOverviewTheme() {
   const dark = Boolean(theme.isDarkMode);
   return {
     dark,
-    page: dark ? 'bg-slate-950 text-slate-100' : 'bg-[#F4F6F9] text-slate-900',
+    page: dark ? 'bg-slate-950 text-slate-100' : 'bg-[#F8FAFC] text-slate-900',
     header: dark
       ? 'border-slate-800 bg-slate-900/95'
       : 'border-slate-200/80 bg-white/95',
@@ -262,7 +263,7 @@ function OrderBottomSheet({
                       {(item.modifiers || []).length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           {(item.modifiers || []).map((mod, i) => {
-                            const text = typeof mod === 'object' ? (mod.text || mod.name) : String(mod);
+                            const text = visibleModifierLabel(mod);
                             if (!text) return null;
                             const isNote = typeof mod === 'object' && (mod.isNote || mod.is_note);
                             return (

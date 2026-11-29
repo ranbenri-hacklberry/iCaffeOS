@@ -6,6 +6,7 @@ import { Clock, CheckCircle, RotateCcw, AlertTriangle, LayoutGrid, Check, Plus, 
 import { useAuth } from '@/context/AuthContext';
 import KDSPaymentModal from '@/pages/kds/components/KDSPaymentModal';
 import { tr, uiDir, uiLocale } from '@/lib/i18n/tr';
+import { parseModifiers, visibleModifierLabel } from '@/pages/kds/hooks/kdsProcessingHelpers';
 
 // --- Shared Helpers ---
 const isDrink = (item) => {
@@ -98,9 +99,9 @@ const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPayme
     const isUnpaidDelivered = order.type === 'unpaid_delivered';
 
     const getStatusStyles = (status) => {
-        if (isDelayedCard) return 'bg-gray-50 border border-gray-200 opacity-95';
-        if (isUnpaidDelivered) return 'border-2 border-blue-500 shadow-md bg-blue-50/30';
-        return 'bg-white border border-gray-200 shadow-sm hover:border-gray-300';
+        if (isDelayedCard) return 'opacity-95';
+        if (isUnpaidDelivered) return 'ring-1 ring-slate-300';
+        return '';
     };
 
     const orderStatusLower = (order.orderStatus || '').toLowerCase();
@@ -146,10 +147,11 @@ const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPayme
                     {item.modifiers && item.modifiers.length > 0 && (
                         <span className="inline-flex flex-wrap gap-1 mr-1">
                             {item.modifiers.map((mod, i) => {
-                                const modText = typeof mod === 'object' ? mod.text : String(mod);
-                                const isNote = typeof mod === 'object' && mod.isNote;
+                                const modText = visibleModifierLabel(mod);
+                                if (!modText) return null;
+                                const isNote = typeof mod === 'object' && (mod.isNote || mod.is_note);
                                 return (
-                                    <span key={i} className={`text-xs px-1.5 rounded border leading-tight ${isNote ? 'bg-purple-50 text-purple-700 border-purple-100 italic' : getModColor(modText)}`}>
+                                    <span key={i} className={`text-[11px] font-bold px-2 py-0.5 rounded-full leading-tight ${isNote ? 'bg-slate-100 text-slate-500 italic' : 'bg-[#F1F5F9] text-[#334155]'}`}>
                                         {modText}
                                     </span>
                                 );
@@ -194,7 +196,7 @@ const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPayme
                     </div>
                 </div>
                 <div className="text-left flex flex-col items-end shrink-0 ml-2 gap-1.5">
-                    <div className="flex items-center gap-1.5 text-gray-500 bg-gray-50 px-2 py-1 rounded-md border border-gray-100">
+                    <div className="flex items-center gap-1.5 text-slate-500">
                         <Clock size={14} />
                         <span className="text-sm font-mono font-bold">{order.timestamp}</span>
                     </div>
@@ -421,20 +423,15 @@ const ManagerKDS = () => {
     };
 
     const formatItem = (item) => {
-        let modsArray = [];
-        if (item.mods) {
-            try {
-                const parsed = typeof item.mods === 'string' ? JSON.parse(item.mods) : item.mods;
-                if (Array.isArray(parsed)) modsArray = parsed.map(m => typeof m === 'object' ? m.value_name : m);
-            } catch (e) { }
-        }
-        if (item.notes) modsArray.push({ text: item.notes, isNote: true });
+        const modifiers = parseModifiers(item.mods).map((text) => ({ text }));
+        const note = visibleModifierLabel(item.notes);
+        if (note) modifiers.push({ text: note, isNote: true });
 
         return {
             category: item.menu_items?.category,
             name: item.menu_items?.name,
             quantity: item.quantity,
-            modifiers: modsArray.map(m => typeof m === 'object' ? m : { text: String(m) }),
+            modifiers,
             status: item.item_status,
             is_hot_drink: item.menu_items?.is_hot_drink,
             price: item.price
@@ -595,58 +592,52 @@ const ManagerKDS = () => {
     });
 
     return (
-        <div className="h-full flex flex-col bg-gray-100" dir={uiDir()}>
-            {/* Header with Back Button */}
-            <div className="bg-slate-900 px-4 py-3 flex items-center justify-between shrink-0">
+        <div className="h-screen min-h-screen flex flex-col bg-[#F8FAFC] font-heebo" dir={uiDir()} data-testid="manager-kds-typographic">
+            {/* Header */}
+            <div className="bg-white border-b border-[#E2E8F0] px-4 h-14 md:h-16 flex items-center justify-between shrink-0">
                 <button
                     onClick={() => navigate('/mode-selection')}
-                    className="flex items-center gap-1 text-white/80 hover:text-white transition-colors"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-800 transition-colors"
                 >
                     <ChevronRight size={20} />
                     <span className="text-sm font-bold">{tr("חזרה")}</span>
                 </button>
-                <h1 className="text-white font-black text-lg">{tr("צפייה בהזמנות")}</h1>
-                <div className="w-16" /> {/* Spacer for centering */}
-            </div>
-
-            {/* Business Info Bar */}
-            <div className="bg-slate-800 px-4 py-1.5 flex items-center justify-between shrink-0">
-                <div className="flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-400 shadow-[0_0_4px_rgba(34,197,94,0.6)]" />
-                    <span className="text-[10px] font-bold text-green-400">{businessName || tr("לא מחובר")}</span>
+                <h1 className="text-slate-900 font-black text-base md:text-lg">{tr("צפייה בהזמנות")}</h1>
+                <div className="flex items-center gap-1.5 min-w-0 justify-end">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                    <span className="text-xs md:text-sm font-bold text-slate-800 truncate">{businessName || tr("עמדה")} · {tr("פתוח")}</span>
                 </div>
-                <span className="text-[10px] text-slate-500 font-mono">{appVersion || 'v1.0'}</span>
             </div>
 
-            {/* Tab Switcher - Modern Mobile Design */}
-            <div className="p-3 sticky top-0 z-20 bg-gray-100/90 backdrop-blur-sm">
-                <div className="flex bg-white p-1.5 rounded-2xl shadow-sm border border-gray-200">
+            {/* Typographic segment tabs */}
+            <div className="px-4 py-3 sticky top-0 z-20 bg-[#F8FAFC]/95 border-b border-[#E2E8F0]">
+                <div className="flex gap-2">
                     <button
                         onClick={() => setStatusTab('prep')}
-                        className={`flex-1 py-3.5 text-sm font-black rounded-xl transition-all flex items-center justify-center gap-1.5 ${statusTab === 'prep' ? 'bg-blue-600 text-white shadow-md' : 'text-gray-400 hover:bg-gray-50'}`}
+                        className={`flex-1 h-11 text-sm font-bold rounded-full border transition-all flex items-center justify-center gap-1.5 ${statusTab === 'prep' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-[#E2E8F0] hover:border-slate-300'}`}
                     >
-                        <LayoutGrid size={18} strokeWidth={2.5} />
-                        <span>{tr("הכנה (")}{orders.filter(o => o.statusGroup === 'prep').length})</span>
+                        <LayoutGrid size={16} strokeWidth={2.25} />
+                        <span>{tr("הכנה")} {orders.filter(o => o.statusGroup === 'prep').length}</span>
                     </button>
                     <button
                         onClick={() => setStatusTab('ready')}
-                        className={`flex-1 py-3.5 text-sm font-black rounded-xl transition-all flex items-center justify-center gap-1.5 ${statusTab === 'ready' ? 'bg-green-600 text-white shadow-md' : 'text-gray-400 hover:bg-gray-50'}`}
+                        className={`flex-1 h-11 text-sm font-bold rounded-full border transition-all flex items-center justify-center gap-1.5 ${statusTab === 'ready' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-[#E2E8F0] hover:border-slate-300'}`}
                     >
-                        <CheckCircle size={18} strokeWidth={2.5} />
-                        <span>{tr("מוכן (")}{orders.filter(o => o.statusGroup === 'ready' || (o.orderStatus === 'completed' && !o.isPaid)).length})</span>
+                        <CheckCircle size={16} strokeWidth={2.25} />
+                        <span>{tr("מוכן")} {orders.filter(o => o.statusGroup === 'ready' || (o.orderStatus === 'completed' && !o.isPaid)).length}</span>
                     </button>
                     <button
                         onClick={() => { setStatusTab('payments'); fetchPendingPayments(); }}
-                        className={`flex-1 py-3.5 text-sm font-black rounded-xl transition-all flex items-center justify-center gap-1.5 ${statusTab === 'payments' ? 'bg-amber-500 text-white shadow-md' : 'text-gray-400 hover:bg-gray-50'}`}
+                        className={`flex-1 h-11 text-sm font-bold rounded-full border transition-all flex items-center justify-center gap-1.5 ${statusTab === 'payments' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-[#E2E8F0] hover:border-slate-300'}`}
                     >
-                        <CreditCard size={18} strokeWidth={2.5} />
-                        <span>{tr("תשלום (")}{pendingPayments.length})</span>
+                        <CreditCard size={16} strokeWidth={2.25} />
+                        <span>{tr("תשלום")} {pendingPayments.length}</span>
                     </button>
                 </div>
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-3">
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
                 {statusTab === 'payments' ? (
                     // Payment Verification Tab
                     pendingPayments.length === 0 ? (
@@ -717,7 +708,7 @@ const ManagerKDS = () => {
                         <span>{tr("אין הזמנות בסטטוס זה")}</span>
                     </div>
                 ) : (
-                    <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-3 pb-20 items-stretch">
+                    <motion.div layout className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 pb-20 items-stretch">
                         <AnimatePresence mode="popLayout">
                             {displayedOrders.map(order => (
                                 <motion.div
@@ -745,7 +736,7 @@ const ManagerKDS = () => {
             {/* Refresh Button */}
             <button
                 onClick={fetchKDS}
-                className="fixed bottom-6 left-6 p-4 bg-blue-600 text-white rounded-full shadow-lg shadow-blue-600/30 hover:bg-blue-700 active:scale-90 transition-all z-20"
+                className="fixed bottom-6 left-6 p-3.5 bg-slate-900 text-white rounded-full shadow-[0_4px_14px_rgba(15,23,42,.18)] hover:bg-slate-800 active:scale-95 transition-all z-20"
             >
                 <RotateCcw size={20} className={loading ? 'animate-spin' : ''} />
             </button>

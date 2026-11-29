@@ -29,6 +29,7 @@ const ConnectivityStatus = ({ mode = 'fixed', invert = false, forceShow = false,
         location.pathname.startsWith('/dexie-admin') ||
         location.pathname.startsWith('/prep') ||
         location.pathname.startsWith('/kds') ||
+        location.pathname.startsWith('/mobile-kds') ||
         location.pathname.startsWith('/inventory') ||
         location.pathname === '/' ||
         location.pathname === '/music' ||

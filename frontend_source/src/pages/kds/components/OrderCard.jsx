@@ -11,6 +11,7 @@ import { Clock, Edit, RotateCcw, Flame, Truck, Phone, MapPin, Package, Check, Ch
 import { sortItems } from '@/utils/kdsUtils';
 import { getShortName, getModColorClass } from '@/config/modifierShortNames';
 import { tr } from '@/lib/i18n/tr';
+import { visibleModifierLabel } from '@/pages/kds/hooks/kdsProcessingHelpers';
 import {
   KDS_CARD_MAX_HEIGHT_PX,
   planKdsTicketLayout,
@@ -321,21 +322,14 @@ const OrderCard = memo(({
 
                 const visibleMods = item.modifiers
                   .map(mod => {
-                    const resolvedName = typeof mod === 'string' ? mod : (mod.text || mod.valueName || mod.value_name || mod.name || mod.label || '');
+                    const resolvedName = visibleModifierLabel(mod);
                     return {
-                      ...mod,
+                      ...(typeof mod === 'object' && mod ? mod : {}),
                       fullName: resolvedName,
                       shortName: getShortName(resolvedName)
                     };
                   })
-                  .filter(mod => {
-                    const nameLower = (typeof mod.fullName === 'string' ? mod.fullName.toLowerCase() : '');
-                    // Filter out hidden functional modifiers
-                    if (nameLower.includes('kds_override') || nameLower.includes('kds overide') || nameLower.includes('__kds_over')) {
-                      return false;
-                    }
-                    return mod.fullName;
-                  });
+                  .filter(mod => Boolean(mod.fullName));
 
                 return (
                   <div className="flex flex-col">

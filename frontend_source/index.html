@@ -24,7 +24,7 @@
       // Register Service Worker for PWA Android support
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
-          navigator.serviceWorker.register('/sw.js?v=20261129-typo-v3').then(function(registration) {
+          navigator.serviceWorker.register('/sw.js?v=20261129-typo-kds-v3').then(function(registration) {
             console.log('SW registered: ', registration.scope);
           }, function(err) {
             console.log('SW registration failed: ', err);
