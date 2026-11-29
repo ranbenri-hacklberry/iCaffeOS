@@ -14,6 +14,7 @@ import YouTubePage from './pages/youtube';
 import StampaPortal from './pages/stampa/StampaPortal';
 import { useTranslation } from 'react-i18next';
 import './i18n';
+import { isHomePreviewMode } from './lib/homePreviewMode';
 
 const isStandaloneRanTunes = import.meta.env.VITE_STANDALONE_RANTUNES === 'true';
 const isCustomerStampaApp = import.meta.env.VITE_CUSTOMER_STAMPA_APP === 'true' || import.meta.env.VITE_CUSTOMER_LOYALTY_APP === 'true';
@@ -116,9 +117,11 @@ function AppContent() {
 }
 
 function App() {
-  const [isInitializing, setIsInitializing] = React.useState(true);
+  const skipBoot = typeof window !== 'undefined' && isHomePreviewMode();
+  const [isInitializing, setIsInitializing] = React.useState(!skipBoot);
 
   React.useEffect(() => {
+    if (skipBoot) return undefined;
     async function bootApp() {
       // 1. Resolve active endpoint (local or remote)
       await initActiveEndpoint();
@@ -128,7 +131,7 @@ function App() {
       setIsInitializing(false);
     }
     bootApp();
-  }, []);
+  }, [skipBoot]);
 
   if (isInitializing) {
     return (

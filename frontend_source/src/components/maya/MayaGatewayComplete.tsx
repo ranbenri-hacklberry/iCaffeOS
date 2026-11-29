@@ -21,6 +21,7 @@ import { Loader2, ShieldAlert, Clock, UserCheck, Key, Camera } from 'lucide-reac
 import { supabase } from '../../lib/supabase';
 import { getBackendApiUrl } from '../../utils/apiUtils';
 import { tr } from '@/lib/i18n/tr';
+import { loginMethodFromSettings } from '@/lib/loginMethod';
 
 interface MayaGatewayProps {
   forceOpen?: boolean;
@@ -39,7 +40,8 @@ export const MayaGateway: React.FC<MayaGatewayProps> = ({
   const [config, setConfig] = useState({
     faceEnabled: false,
     faceRequiredForClockin: false,
-    loading: true
+    loading: true,
+    loginMethod: 'qr' as 'qr' | 'pin'
   });
 
   // Load business settings on mount
@@ -58,7 +60,8 @@ export const MayaGateway: React.FC<MayaGatewayProps> = ({
         setConfig({
           faceEnabled: faceSettings.enabled === true,
           faceRequiredForClockin: faceSettings.required_for_clockin === true,
-          loading: false
+          loading: false,
+          loginMethod: loginMethodFromSettings(data?.settings)
         });
 
         // Initialize auth state based on config
@@ -264,7 +267,7 @@ export const MayaGateway: React.FC<MayaGatewayProps> = ({
                   <div>
                     <h3 className="text-base sm:text-lg font-bold text-slate-900">{tr("כניסה למערכת")}</h3>
                     <p className="text-[10px] sm:text-xs text-slate-500">
-                      {config.loading ? tr("טוען הגדרות...") : (mayaAuth.authState === 'SCANNING' ? tr("מזהה פנים...") : tr("הזן קוד PIN"))}
+                      {config.loading ? tr("טוען הגדרות...") : (mayaAuth.authState === 'SCANNING' ? tr("מזהה פנים...") : (config.loginMethod === 'qr' ? tr("סרקו את הקוד בטלפון כדי להיכנס") : tr("הזן קוד PIN")))}
                     </p>
                   </div>
                 </div>

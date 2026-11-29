@@ -42,9 +42,11 @@ describe('resolveLocalSupabaseUrl', () => {
 });
 
 describe('isHomePreviewMode', () => {
-  it('is true only with ?preview=1', () => {
-    expect(isHomePreviewMode({ location: { search: '?preview=1' } })).toBe(true);
-    expect(isHomePreviewMode({ location: { search: '' } })).toBe(false);
+  it('is true with ?preview=1 or a public *-desktop-preview path', () => {
+    expect(isHomePreviewMode({ location: { search: '?preview=1', pathname: '/' } })).toBe(true);
+    expect(isHomePreviewMode({ location: { search: '', pathname: '/kds-desktop-preview' } })).toBe(true);
+    expect(isHomePreviewMode({ location: { search: '', pathname: '/pos-desktop-preview' } })).toBe(true);
+    expect(isHomePreviewMode({ location: { search: '', pathname: '/mode-selection' } })).toBe(false);
   });
 });
 
@@ -63,7 +65,15 @@ describe('preview proxy and chrome', () => {
     expect(src).toContain('isHomePreviewMode');
   });
 
-  it('embeds live POS/KDS/iMusic miniatures on the home tiles', () => {
+  it('exposes public desktop previews for home miniatures', () => {
+    const routes = readFileSync(join(here, '../../Routes.jsx'), 'utf8');
+    expect(routes).toContain('/pos-desktop-preview');
+    expect(routes).toContain('/kds-desktop-preview');
+    expect(routes).toContain('/music-desktop-preview');
+    expect(routes).not.toMatch(/path="\/pos-desktop-preview"[^\n]*ProtectedRoute/);
+  });
+
+    it('embeds live POS/KDS/iMusic miniatures on the home tiles', () => {
     const tile = readFileSync(join(here, '../../components/HomeStationTile.jsx'), 'utf8');
     expect(tile).toContain('LiveScreenMiniature');
     expect(tile).toContain('pointer-events-none');
@@ -71,8 +81,18 @@ describe('preview proxy and chrome', () => {
     expect(tile).toContain('PREVIEW_LOAD_TIMEOUT_MS');
     expect(tile).toContain("liveState === 'ready'");
     const dash = readFileSync(join(here, '../../pages/login/HierarchicalDashboard.jsx'), 'utf8');
-    expect(dash).toContain('/?preview=1');
-    expect(dash).toContain('/kds?preview=1');
-    expect(dash).toContain('/music?preview=1');
+    expect(dash).toContain('/pos-desktop-preview');
+    expect(dash).toContain('/kds-desktop-preview');
+    expect(dash).toContain('/music-desktop-preview');
+  });
+});
+
+describe('HomeStationTile miniature scale', () => {
+  it('pins the iframe to physical top-left so RTL home does not clip the scaled preview', () => {
+    const src = readFileSync(join(here, '../../components/HomeStationTile.jsx'), 'utf8');
+    expect(src).toContain("dir=\"ltr\"");
+    expect(src).toContain("transformOrigin: 'top left'");
+    expect(src).toContain('position: \'absolute\'');
+    expect(src).toContain('left: 0');
   });
 });

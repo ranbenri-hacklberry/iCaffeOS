@@ -4,9 +4,11 @@ let activeConfig = null;
 let activeEndpoint = null;
 
 export async function initActiveEndpoint() {
-    // Tailscale 100.x preview: stay on same origin. Skip the LAN 192.168.1.10
-    // /health probe (it waits up to 1.5s, then used to fall back to a remote URL).
-    if (typeof window !== 'undefined' && window.location.hostname.startsWith('100.')) {
+    // Tailscale 100.x and *.ts.net preview: stay on same origin. Skip the LAN
+    // 192.168.1.10 /health probe (it waits up to 1.5s, then used to fall back
+    // to a different remote host).
+    const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+    if (hostname.startsWith('100.') || hostname.endsWith('.ts.net')) {
         const origin = window.location.origin;
         activeConfig = {
             tenant_id: localStorage.getItem('business_id') || '11111111-1111-1111-1111-111111111111',

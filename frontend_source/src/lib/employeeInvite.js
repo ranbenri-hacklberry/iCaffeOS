@@ -157,9 +157,35 @@ export async function sendInviteSms({ phone, name, link, sendSms }) {
     return { ok: !!result?.success, dryRun: false, masked, error: result?.error };
 }
 
-export async function signInWithGoogle(supabase, { redirectTo } = {}) {
+export function isGoogleProviderEnabled(settings) {
+    return settings?.external?.google === true;
+}
+
+export async function fetchAuthProviderSettings(supabase, fetcher = fetch) {
+    const base = supabase?.supabaseUrl || (typeof window !== 'undefined' ? `${window.location.origin}/supabase-api` : '');
+    if (!base || typeof fetcher !== 'function') return null;
+    const key = supabase?.supabaseKey || supabase?.anonKey || '';
+    try {
+        const res = await fetcher(`${String(base).replace(/\/$/, '')}/auth/v1/settings`, {
+            headers: {
+                Accept: 'application/json',
+                ...(key ? { apikey: key, Authorization: `Bearer ${key}` } : {}),
+            },
+        });
+        if (!res?.ok) return null;
+        return await res.json();
+    } catch {
+        return null;
+    }
+}
+
+export async function signInWithGoogle(supabase, { redirectTo, fetcher = fetch } = {}) {
     if (!supabase?.auth?.signInWithOAuth) {
         return { ok: false, reason: 'no_client' };
+    }
+    const settings = await fetchAuthProviderSettings(supabase, fetcher);
+    if (!isGoogleProviderEnabled(settings)) {
+        return { ok: false, reason: 'provider_disabled' };
     }
     const redirect = redirectTo || (typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined);
     const { data, error } = await supabase.auth.signInWithOAuth({
@@ -167,6 +193,7 @@ export async function signInWithGoogle(supabase, { redirectTo } = {}) {
         options: {
             redirectTo: redirect,
             queryParams: { prompt: 'select_account' },
+            skipBrowserRedirect: false,
         },
     });
     if (error) {

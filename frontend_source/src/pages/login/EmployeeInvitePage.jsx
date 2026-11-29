@@ -4,7 +4,7 @@ import { Loader2, AlertTriangle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { tr, uiDir } from '@/lib/i18n/tr';
 import LanguageSwitcher from '@/components/settings/LanguageSwitcher';
-import { lookupEmployeeInvite, maskPhone, signInWithGoogle } from '@/lib/employeeInvite';
+import { fetchAuthProviderSettings, isGoogleProviderEnabled, lookupEmployeeInvite, maskPhone, signInWithGoogle } from '@/lib/employeeInvite';
 import { requestPhoneOtp, verifyPhoneOtp } from '@/lib/phoneOtp';
 import { isWebAuthnAvailable, registerPasskey } from '@/lib/webauthnClient';
 
@@ -45,6 +45,18 @@ const EmployeeInvitePage = () => {
         return () => { cancelled = true; };
     }, [token]);
 
+    useEffect(() => {
+        let cancelled = false;
+        (async () => {
+            const settings = await fetchAuthProviderSettings(supabase);
+            if (cancelled) return;
+            if (!isGoogleProviderEnabled(settings)) {
+                setError(tr('כניסה עם Google עדיין לא הופעלה במערכת הזו'));
+            }
+        })();
+        return () => { cancelled = true; };
+    }, []);
+
     const handleGoogle = async () => {
         setBusy(true);
         setError('');
@@ -52,7 +64,7 @@ const EmployeeInvitePage = () => {
             redirectTo: `${window.location.origin}/invite?t=${encodeURIComponent(token)}`,
         });
         if (!result.ok) {
-            setError(tr('התחברות עם Google עדיין לא מופעלת בסביבה המקומית. לא נוצר Client חדש.'));
+            setError(tr('כניסה עם Google עדיין לא הופעלה במערכת הזו'));
             setBusy(false);
         }
     };
@@ -142,7 +154,7 @@ const EmployeeInvitePage = () => {
                                     <span>{reasonText}</span>
                                 </div>
                             )}
-                            {error && <p className="text-sm text-center text-red-600">{error}</p>}
+                            {error && <p className="text-sm text-center text-red-600" data-testid="google-provider-unavailable" role="alert">{error}</p>}
                             {info && <p className="text-sm text-center text-emerald-700">{info}</p>}
 
                             {!session && (

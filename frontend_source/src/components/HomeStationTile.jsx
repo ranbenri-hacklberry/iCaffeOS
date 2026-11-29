@@ -76,9 +76,10 @@ const LiveScreenMiniature = ({ src, title = '', onReady, onFallback, visible = t
             ref={hostRef}
             className="absolute inset-0 overflow-hidden pointer-events-none"
             aria-hidden="true"
+            dir="ltr"
             data-testid="live-screen-miniature"
             data-live-state={visible ? 'ready' : 'pending'}
-            style={{ opacity: visible ? 1 : 0, zIndex: visible ? 1 : 0, backgroundColor: '#ffffff' }}
+            style={{ direction: 'ltr', opacity: visible ? 1 : 0, zIndex: visible ? 1 : 0, backgroundColor: '#ffffff' }}
         >
             <iframe
                 ref={iframeRef}
@@ -88,8 +89,17 @@ const LiveScreenMiniature = ({ src, title = '', onReady, onFallback, visible = t
                 loading="eager"
                 onLoad={handleLoad}
                 onError={() => onFallback?.()}
-                className="border-0 origin-top-left bg-white"
-                style={{ width: vw, height: vh, transform: `scale(${scale})`, backgroundColor: '#ffffff' }}
+                className="border-0 bg-white"
+                style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: vw,
+                    height: vh,
+                    transform: `scale(${scale})`,
+                    transformOrigin: 'top left',
+                    backgroundColor: '#ffffff',
+                }}
             />
         </div>
     );

@@ -118,3 +118,36 @@ describe('login and invite page source', () => {
     }
   });
 });
+
+describe('Google provider preflight', () => {
+  it('does not start an OAuth redirect when GoTrue says Google is disabled', async () => {
+    const { isGoogleProviderEnabled, signInWithGoogle } = await import('../employeeInvite');
+    expect(isGoogleProviderEnabled({ external: { google: false } })).toBe(false);
+    expect(isGoogleProviderEnabled({ external: { google: true } })).toBe(true);
+    const signInWithOAuth = vi.fn();
+    const supabase = {
+      supabaseUrl: 'http://127.0.0.1:54321',
+      supabaseKey: 'anon',
+      auth: { signInWithOAuth },
+    };
+    const fetcher = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ external: { google: false } }),
+    }));
+    const result = await signInWithGoogle(supabase, { fetcher });
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('provider_disabled');
+    expect(signInWithOAuth).not.toHaveBeenCalled();
+  });
+
+  it('keeps the user on login and invite with a Hebrew inline message', () => {
+    const login = readFileSync(join(here, '../../pages/login/LoginScreen.jsx'), 'utf8');
+    const invite = readFileSync(join(here, '../../pages/login/EmployeeInvitePage.jsx'), 'utf8');
+    expect(login).toContain('fetchAuthProviderSettings');
+    expect(login).toContain('כניסה עם Google עדיין לא הופעלה במערכת הזו');
+    expect(login).toContain('google-provider-unavailable');
+    expect(invite).toContain('fetchAuthProviderSettings');
+    expect(invite).toContain('כניסה עם Google עדיין לא הופעלה במערכת הזו');
+    expect(invite).toContain('google-provider-unavailable');
+  });
+});

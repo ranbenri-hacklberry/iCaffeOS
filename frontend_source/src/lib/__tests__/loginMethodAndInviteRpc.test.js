@@ -32,6 +32,12 @@ describe('login_method', () => {
     expect(modal).toContain("loginMethod === 'pin'");
     expect(modal).toContain('max-h-[min(92dvh,720px)]');
 
+    const maya = readFileSync(join(frontend, 'src/components/maya/MayaGatewayComplete.tsx'), 'utf8');
+    expect(maya).toContain('loginMethodFromSettings');
+    expect(maya).toContain('סרקו את הקוד בטלפון כדי להיכנס');
+    const gateway = readFileSync(join(frontend, 'src/components/LoginGateway.tsx'), 'utf8');
+    expect(gateway).toContain('חזור לכניסת QR');
+
     const approve = readFileSync(join(frontend, 'src/pages/approve/ManagerApprovePage.jsx'), 'utf8');
     expect(approve).toContain('pinMode');
     expect(approve).toContain('approve-pin-form');

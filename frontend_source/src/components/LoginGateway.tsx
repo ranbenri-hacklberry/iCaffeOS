@@ -10,6 +10,8 @@ import LoginScreen from '@/pages/login/LoginScreen';
 import { useAuth } from '@/context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { tr, uiDir } from '@/lib/i18n/tr';
+import { supabase } from '@/lib/supabase';
+import { fetchBusinessLoginMethod, resolveBusinessIdFromLocalUser } from '@/lib/loginMethod';
 
 export const LoginGateway: React.FC = () => {
   const { currentUser, deviceMode } = useAuth();
@@ -39,8 +41,18 @@ export const LoginGateway: React.FC = () => {
     window.location.protocol === 'file:';
 
   const [useRemoteLogin, setUseRemoteLogin] = React.useState(false);
+  const [loginMethod, setLoginMethod] = React.useState('qr');
 
-  console.log('🔐 LoginGateway:', { isLocalNetwork, isElectronApp, useRemoteLogin });
+  React.useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const method = await fetchBusinessLoginMethod(supabase, resolveBusinessIdFromLocalUser());
+      if (!cancelled) setLoginMethod(method);
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  console.log('🔐 LoginGateway:', { isLocalNetwork, isElectronApp, useRemoteLogin, loginMethod });
 
   if ((isLocalNetwork || isElectronApp) && !useRemoteLogin) {
     // רשת מקומית → כניסה עם PIN (בלבד)
@@ -59,7 +71,7 @@ export const LoginGateway: React.FC = () => {
             onClick={() => setUseRemoteLogin(false)}
             className="fixed bottom-4 right-4 text-slate-500 hover:text-slate-900 text-[10px] transition-colors z-[10000]"
           >
-            {tr("חזור לכניסת PIN")}
+            {loginMethod === 'qr' ? tr("חזור לכניסת QR") : tr("חזור לכניסת PIN")}
           </button>
         )}
       </div>

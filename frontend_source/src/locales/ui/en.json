@@ -3783,5 +3783,8 @@
   "QR + אישור בטלפון": "QR + phone approval",
   "PIN בלבד": "PIN only",
   "במצב QR מוסתר מקלדת ה-PIN. במצב PIN מוסתר קוד ה-QR. לא מערבבים באותו מסך.": "In QR mode the PIN pad is hidden. In PIN mode the QR code is hidden. The two methods are never shown together.",
-  "מאמתים את הטלפון, ואז מוצע מפתח גישה.": "Then the phone is verified, and a passkey is offered."
+  "מאמתים את הטלפון, ואז מוצע מפתח גישה.": "Then the phone is verified, and a passkey is offered.",
+  "סרקו את הקוד בטלפון כדי להיכנס": "Scan the code on your phone to sign in",
+  "חזור לכניסת QR": "Back to QR sign-in",
+  "כניסה עם Google עדיין לא הופעלה במערכת הזו": "Sign-in with Google is not enabled on this system yet"
 }

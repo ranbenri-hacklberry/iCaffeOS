@@ -34,6 +34,8 @@ import ConnectPage from "./pages/login/ConnectPage";
 import MenuOrderingInterface from './pages/menu-ordering-interface';
 import KdsScreen from './pages/kds';
 import KdsDesktopPreview from './pages/kds/KdsDesktopPreview';
+import PosDesktopPreview from './pages/pos/PosDesktopPreview';
+import MusicDesktopPreview from './pages/music/MusicDesktopPreview';
 import DataManagerInterface from './pages/data-manager-interface';
 import SocialPublishing from './pages/social';
 import SuperAdminDashboard from './pages/super-admin';
@@ -300,6 +302,8 @@ const AppRoutes = () => {
       } />
       {/* Public layout preview with the wide 2-column ticket mock. Not a production route. */}
       <Route path="/kds-desktop-preview" element={<PageTransition><KdsDesktopPreview /></PageTransition>} />
+      <Route path="/pos-desktop-preview" element={<PageTransition><PosDesktopPreview /></PageTransition>} />
+      <Route path="/music-desktop-preview" element={<PageTransition><MusicDesktopPreview /></PageTransition>} />
 
       {/* Aliases for KDS */}
       <Route path="/kitchen-display-system-interface" element={<Navigate to="/kds" replace />} />

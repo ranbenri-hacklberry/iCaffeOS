@@ -211,7 +211,8 @@ export const shouldIncludeItem = (item, fallbackMenuItem = null) => {
     }
 
     // 🛡️ ROUTING LOGIC:
-    if (kdsLogic === 'GRAB_AND_GO') return false;
+    // A POS/kiosk __KDS_OVERRIDE__ flag must still send Grab-and-Go items to the KDS.
+    if (kdsLogic === 'GRAB_AND_GO') return hasOverride;
     if (kdsLogic === 'CONDITIONAL') return hasOverride;
 
     // Default to show (MADE_TO_ORDER)
@@ -245,15 +246,12 @@ export const processOrderItems = (order, menuMap) => {
             const kdsLogic = menuItemData?.kds_routing_logic || 'MADE_TO_ORDER';
 
             let isPrepRequired = true;
-            if (kdsLogic === 'GRAB_AND_GO') isPrepRequired = false;
-            else if (kdsLogic === 'CONDITIONAL') {
-                const mods = item.mods;
-                let hasOverride = false;
-                if (typeof mods === 'string' && mods.includes('__KDS_OVER_RIDE__')) hasOverride = true;
-                if (typeof mods === 'string' && mods.includes('__KDS_OVERRIDE__')) hasOverride = true;
-                else if (Array.isArray(mods) && mods.some(m => String(m).includes('__KDS_OVERRIDE__'))) hasOverride = true;
-                isPrepRequired = hasOverride;
-            }
+            const mods = item.mods;
+            let hasOverride = false;
+            if (typeof mods === 'string' && mods.includes('__KDS_OVERRIDE__')) hasOverride = true;
+            else if (Array.isArray(mods) && mods.some(m => String(m).includes('__KDS_OVERRIDE__'))) hasOverride = true;
+            if (kdsLogic === 'GRAB_AND_GO') isPrepRequired = hasOverride;
+            else if (kdsLogic === 'CONDITIONAL') isPrepRequired = hasOverride;
 
             // Visual Status Normalization
             let itemStatus = item.item_status;
@@ -301,14 +299,15 @@ export const processOrderItems = (order, menuMap) => {
 export const groupItemsByStatus = (items) => {
     return items.reduce((acc, item) => {
         let groupKey;
+        const status = item.status || item.item_status;
 
         // 🎯 SHOKO FIX: If item is 'held', it is a "DELAYED" item (Second Course)
         // We want to make sure it appears as its own card or stays in the active view
-        if (item.status === 'held') {
+        if (status === 'held') {
             groupKey = 'delayed';
-        } else if (item.status === 'new' || item.status === 'pending') {
+        } else if (status === 'new' || status === 'pending') {
             groupKey = 'new';
-        } else if (item.status === 'ready' || item.status === 'completed') {
+        } else if (status === 'ready' || status === 'completed') {
             groupKey = 'ready';
         } else {
             // covers: in_progress, prep_started, etc.

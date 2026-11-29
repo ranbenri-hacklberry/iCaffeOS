@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import VirtualKeyboard from '../../components/ui/VirtualKeyboard';
 import { tr, uiDir } from '@/lib/i18n/tr';
 import LanguageSwitcher from '../../components/settings/LanguageSwitcher';
-import { signInWithGoogle } from '@/lib/employeeInvite';
+import { fetchAuthProviderSettings, isGoogleProviderEnabled, signInWithGoogle } from '@/lib/employeeInvite';
 import { requestPhoneOtp, verifyPhoneOtp } from '@/lib/phoneOtp';
 import { isWebAuthnAvailable, registerPasskey } from '@/lib/webauthnClient';
 
@@ -34,6 +34,7 @@ const LoginScreen = () => {
     const [error, setError] = useState('');
     const [info, setInfo] = useState('');
     const [googleSession, setGoogleSession] = useState(null);
+    const [googleUnavailable, setGoogleUnavailable] = useState(false);
     const [otpStep, setOtpStep] = useState(false);
     const [otpPhone, setOtpPhone] = useState('');
     const [otpCode, setOtpCode] = useState('');
@@ -87,6 +88,19 @@ const LoginScreen = () => {
         };
     }, []);
 
+    useEffect(() => {
+        let cancelled = false;
+        (async () => {
+            const settings = await fetchAuthProviderSettings(supabase);
+            if (cancelled) return;
+            if (!isGoogleProviderEnabled(settings)) {
+                setGoogleUnavailable(true);
+                setError(tr('כניסה עם Google עדיין לא הופעלה במערכת הזו'));
+            }
+        })();
+        return () => { cancelled = true; };
+    }, []);
+
     const handleGoogle = async () => {
         setIsLoading(true);
         setError('');
@@ -95,7 +109,8 @@ const LoginScreen = () => {
             redirectTo: `${window.location.origin}/login`,
         });
         if (!result.ok) {
-            setError(tr('התחברות עם Google עדיין לא מופעלת בסביבה המקומית. לא נוצר Client חדש.'));
+            setGoogleUnavailable(true);
+            setError(tr('כניסה עם Google עדיין לא הופעלה במערכת הזו'));
             setIsLoading(false);
             return;
         }
@@ -338,7 +353,11 @@ const LoginScreen = () => {
                                         {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><GoogleMark /><span>{tr('המשך עם')} <bdi>Google</bdi></span></>}
                                     </button>
                                     {error && (
-                                        <div className="flex items-start gap-2 text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
+                                        <div
+                                            className="flex items-start gap-2 text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2"
+                                            data-testid="google-provider-unavailable"
+                                            role="alert"
+                                        >
                                             <AlertTriangle size={16} className="mt-0.5 shrink-0" />
                                             <span>{error}</span>
                                         </div>
