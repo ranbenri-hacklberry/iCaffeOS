@@ -16,6 +16,8 @@ import { useAuth } from '@/context/AuthContext';
 import { isDrink, isHotDrink, sortItems, groupOrderItems } from '@/utils/kdsUtils';
 import OrderCard from '@/pages/kds/components/OrderCard';
 import OrderEditModal from '@/pages/kds/components/OrderEditModal';
+import VisualAssemblyCard from '@/pages/kds/components/VisualAssemblyCard';
+import useAssemblyCard from '@/pages/kds/hooks/useAssemblyCard';
 import DateScroller from '@/pages/kds/components/DateScroller';
 import ConnectionStatusBar from '@/components/ConnectionStatusBar';
 import BusinessInfoBar from '@/components/BusinessInfoBar';
@@ -594,6 +596,8 @@ const KdsScreen = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const navigate = useNavigate();
   const [historyInfoModal, setHistoryInfoModal] = useState({ isOpen: false, orderNumber: null });
+  const [assemblyTarget, setAssemblyTarget] = useState(null);
+  const { cardRecord: assemblyCardRecord } = useAssemblyCard(assemblyTarget?.menuItemId ?? null);
 
   useEffect(() => {
     localStorage.setItem('kds_viewMode', viewMode);
@@ -849,6 +853,7 @@ const KdsScreen = () => {
                                 glowClass={newOrderIds.has(order.id) ? (isLiteMode ? 'border-2 border-orange-400' : 'glow-active') : ''}
                                 onOrderStatusUpdate={handleStatusUpdate}
                                 onPaymentCollected={handlePaymentCollected}
+                                onOpenAssembly={(menuId, item) => setAssemblyTarget({ menuItemId: menuId, name: item?.name || '' })}
                                 onFireItems={handleFireItems}
                                 onReadyItems={handleReadyItems}
                                 onDeliverItems={handleDeliverItems}
@@ -1051,6 +1056,14 @@ const KdsScreen = () => {
         onClose={handleCloseEditModal}
         onRefresh={fetchOrders}
         onToggleEarlyDelivered={handleToggleEarlyDelivered}
+      />
+
+      <VisualAssemblyCard
+        isOpen={Boolean(assemblyTarget)}
+        onClose={() => setAssemblyTarget(null)}
+        cardRecord={assemblyCardRecord}
+        dishNameFallback={assemblyTarget?.name || ''}
+        variant="kds"
       />
     </div>
   );

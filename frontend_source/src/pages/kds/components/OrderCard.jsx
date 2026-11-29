@@ -97,6 +97,7 @@ const OrderCard = memo(({
   onEditOrder,
   onCancelOrder,
   onRefresh,
+  onOpenAssembly,
   getSmsStatus,
   isStationView = false,
   isSentLane = false,
@@ -311,7 +312,10 @@ const OrderCard = memo(({
                   return (
                     <div className="flex flex-col">
                       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-right leading-normal whitespace-normal break-words">
-                        <span className={`font-bold ${isEarlyDelivered ? 'text-[#0F172A]' : 'text-[#0F172A]'} ${nameSizeClass}`}>
+                        <span
+                          onClick={onOpenAssembly && item.menuItemId ? (e) => { e.stopPropagation(); onOpenAssembly(item.menuItemId, item); } : undefined}
+                          className={`font-bold ${isEarlyDelivered ? 'text-[#0F172A]' : 'text-[#0F172A]'} ${nameSizeClass} ${onOpenAssembly && item.menuItemId ? 'cursor-pointer' : ''}`}
+                        >
                           {getIcon(item.name)} {item.name}
                         </span>
 
@@ -334,7 +338,10 @@ const OrderCard = memo(({
                 return (
                   <div className="flex flex-col">
                     <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-right leading-normal whitespace-normal break-words">
-                      <span className={`font-bold ${isEarlyDelivered ? 'text-[#0F172A]' : 'text-[#0F172A]'} ${nameSizeClass}`}>
+                      <span
+                        onClick={onOpenAssembly && item.menuItemId ? (e) => { e.stopPropagation(); onOpenAssembly(item.menuItemId, item); } : undefined}
+                        className={`font-bold ${isEarlyDelivered ? 'text-[#0F172A]' : 'text-[#0F172A]'} ${nameSizeClass} ${onOpenAssembly && item.menuItemId ? 'cursor-pointer' : ''}`}
+                      >
                         {getIcon(item.name)} {item.name}
                       </span>
 
@@ -353,7 +360,7 @@ const OrderCard = memo(({
         </div>
       </div>
     );
-  }, [isHistory, isReady, order.type, onReadyItems, order.id, isKanban]);
+  }, [isHistory, isReady, order.type, onReadyItems, order.id, isKanban, onOpenAssembly]);
 
   // Detect item addition (merge) for flash effect
   const prevItemsLength = React.useRef(order.items?.length || 0);

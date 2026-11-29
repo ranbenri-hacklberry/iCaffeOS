@@ -804,6 +804,58 @@ export const triggerCloudToLocalSync = async (businessId, { onProgress, clearLoc
  * Uses standard sync for config tables and specialized RPC sync for orders
  * @param {string} businessId - The business ID to filter data
  */
+
+/**
+ * Sync Assembly Cards for KDS via SECURITY DEFINER RPC (bulkPut, never clears local cache).
+ * Pre-fetches remote image URLs into cached_images when present.
+ */
+export const syncAssemblyCards = async (businessId) => {
+    if (!businessId) return { success: false, count: 0 };
+    try {
+        const { data, error } = await supabase.rpc('get_assembly_cards_for_sync', {
+            p_business_id: businessId
+        });
+        if (error) {
+            const msg = String(error.message || '');
+            if (error.code === 'PGRST202' || error.code === '42883' || msg.includes('get_assembly_cards_for_sync')) {
+                return { success: true, count: 0, skipped: true };
+            }
+            console.warn('⚠️ [Sync] assembly_cards RPC error:', msg);
+            return { success: false, count: 0, error: msg };
+        }
+        const rows = Array.isArray(data) ? data : [];
+        if (rows.length > 0 && db.assembly_cards) {
+            await db.assembly_cards.bulkPut(rows);
+            // Best-effort prefetch of non-data-URL images into cached_images
+            if (db.cached_images && typeof fetch === 'function') {
+                for (const row of rows) {
+                    const urls = [
+                        row.plating_media_url,
+                        row.card?.visuals?.knolling?.image_url,
+                        row.card?.visuals?.plated?.image_url,
+                    ].filter((u) => typeof u === 'string' && u && !u.startsWith('data:'));
+                    for (const url of urls) {
+                        try {
+                            const cached = await db.cached_images.get(url);
+                            if (cached?.blob) continue;
+                            const res = await fetch(url, { mode: 'cors' });
+                            if (!res.ok) continue;
+                            const blob = await res.blob();
+                            await db.cached_images.put({ url, blob, contentType: blob.type, cached_at: new Date().toISOString() });
+                        } catch {
+                            // ignore offline / CORS prefetch error
+                        }
+                    }
+                }
+            }
+        }
+        return { success: true, count: rows.length };
+    } catch (err) {
+        console.warn('⚠️ [Sync] syncAssemblyCards exception:', err?.message || err);
+        return { success: false, count: 0 };
+    }
+};
+
 export const initialLoad = async (businessId, onProgress = null) => {
     if (!isOnline()) {
         console.log('⏸️ Device is offline - using cached data');
@@ -861,6 +913,9 @@ export const initialLoad = async (businessId, onProgress = null) => {
     // The server already has the full history, the tablet just needs today's/recent data to start.
     const ordersResult = await syncOrders(businessId);
     results['orders'] = ordersResult;
+
+    // 2b. Sync Chef Assembly Cards (non-blocking if unapplied)
+    results['assembly_cards'] = await syncAssemblyCards(businessId);
 
     if (onProgress) {
         const orderCount = ordersResult.ordersCount || 0;
@@ -1025,7 +1080,7 @@ export const subscribeToOrderItems = (businessId, onUpdate) => {
  * Updates Dexie immediately when remote changes detected
  * Respects local pending changes to prevent overwrites (Last-Write-Wins check)
  */
-export const subscribeToAllChanges = (businessId, tables = ['orders', 'order_items', 'menu_items', 'customers', 'employees', 'discounts', 'ingredients']) => {
+export const subscribeToAllChanges = (businessId, tables = ['orders', 'order_items', 'menu_items', 'customers', 'employees', 'discounts', 'ingredients', 'assembly_cards']) => {
     const subscriptions = [];
 
     // Cleanup any existing? usually this is called once on mount
