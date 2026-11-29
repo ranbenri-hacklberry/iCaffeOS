@@ -92,4 +92,3 @@ export default function History({ posts = [], onCancel, onRetry }) {
     </div>
   );
 }
-EOF'
