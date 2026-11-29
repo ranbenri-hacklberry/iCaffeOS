@@ -92,7 +92,7 @@ describe('login and invite page source', () => {
     expect(src).toContain('google-login-button');
     expect(src).toContain('justify-center');
     // email/password form exists only behind the ?dev=1 flag
-    expect(src).toContain('showDevFallback && !otpStep');
+    expect(src).toContain('showDevFallback && !booting && !otpStep');
     expect(src).toContain('dev-admin-fallback');
   });
 

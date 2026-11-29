@@ -57,7 +57,7 @@ describe('PhoneOtpForm', () => {
     const input = screen.getByTestId('phone-otp-form-code-input');
     fireEvent.change(input, { target: { value: '123456' } });
     await waitFor(() => expect(verifyPhoneOtp).toHaveBeenCalledTimes(1));
-    expect(verifyPhoneOtp).toHaveBeenCalledWith('0501234567', '123456');
+    expect(verifyPhoneOtp).toHaveBeenCalledWith('0501234567', '123456', 'sms');
     await waitFor(() => expect(onVerified).toHaveBeenCalled());
 
     vi.clearAllMocks();
@@ -69,7 +69,7 @@ describe('PhoneOtpForm', () => {
     const again = screen.getByTestId('phone-otp-form-code-input');
     fireEvent.paste(again, { clipboardData: { getData: () => '98 76 54' } });
     await waitFor(() => expect(verifyPhoneOtp).toHaveBeenCalledTimes(1));
-    expect(verifyPhoneOtp).toHaveBeenCalledWith('0501234567', '987654');
+    expect(verifyPhoneOtp).toHaveBeenCalledWith('0501234567', '987654', 'sms');
   });
 
   it('login and invite screens use the human copy and two-step form', () => {

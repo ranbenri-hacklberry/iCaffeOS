@@ -219,58 +219,190 @@ async function finishRegister(req: Request, body: Record<string, unknown>) {
     backed_up: (info as { credentialBackedUp?: boolean }).credentialBackedUp ?? null,
   });
   if (error) return json({ ok: false, reason: 'store_failed' }, 500);
-  return json({ ok: true });
+  console.info(`[webauthn] registered credential employee=${employeeId || 'none'}`);
+  return json({ ok: true, employee_id: employeeId });
+}
+
+function normalizePhoneE164(input: string) {
+  const raw = String(input || '').trim();
+  const digits = raw.replace(/[^\d+]/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('+')) {
+    const rest = digits.slice(1).replace(/\D/g, '');
+    return rest ? `+${rest}` : '';
+  }
+  const d = digits.replace(/\D/g, '');
+  if (d.startsWith('972')) return `+${d}`;
+  if (d.startsWith('0') && d.length >= 9) return `+972${d.slice(1)}`;
+  if (d.length === 9 && d.startsWith('5')) return `+972${d}`;
+  return d ? `+${d}` : '';
+}
+
+function phonesMatch(a: string, b: string) {
+  const left = normalizePhoneE164(a);
+  const right = normalizePhoneE164(b);
+  return Boolean(left && right && left === right);
+}
+
+async function findEmployeeRow(supabase: ReturnType<typeof adminClient>, user: { id: string; phone?: string; email?: string }) {
+  const { data: byId } = await supabase
+    .from('employees')
+    .select('id, auth_user_id, phone, whatsapp_phone, email')
+    .eq('auth_user_id', user.id)
+    .maybeSingle();
+  if (byId) return byId;
+  const { data: rows } = await supabase
+    .from('employees')
+    .select('id, auth_user_id, phone, whatsapp_phone, email, is_active')
+    .eq('is_active', true);
+  const list = rows || [];
+  if (user.phone) {
+    const byPhone = list.find((row) => phonesMatch(row.phone, user.phone || '') || phonesMatch(row.whatsapp_phone, user.phone || ''));
+    if (byPhone) return byPhone;
+  }
+  if (user.email) {
+    const email = String(user.email).trim().toLowerCase();
+    const byEmail = list.find((row) => String(row.email || '').trim().toLowerCase() === email);
+    if (byEmail) return byEmail;
+  }
+  return null;
+}
+
+async function linkIdentity(req: Request, _body: Record<string, unknown>) {
+  const auth = await requireUser(req);
+  if (!auth.ok) return json({ ok: false, reason: auth.reason }, 401);
+  const employee = await findEmployeeRow(auth.supabase, {
+    id: auth.user.id,
+    phone: auth.user.phone,
+    email: auth.user.email,
+  });
+  if (!employee) return json({ ok: false, reason: 'employee_not_found' }, 404);
+
+  const phoneE164 = normalizePhoneE164(auth.user.phone || employee.phone || employee.whatsapp_phone || '');
+  const { error: upsertError } = await auth.supabase.from('employee_auth_identities').upsert({
+    employee_id: employee.id,
+    auth_user_id: auth.user.id,
+    phone_e164: phoneE164 || null,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: 'employee_id' });
+  if (upsertError) {
+    console.error('[webauthn] link identity upsert failed');
+    return json({ ok: false, reason: 'store_failed' }, 500);
+  }
+  if (!employee.auth_user_id || employee.auth_user_id === auth.user.id) {
+    await auth.supabase.from('employees').update({ auth_user_id: auth.user.id }).eq('id', employee.id);
+  }
+  await auth.supabase
+    .from('webauthn_credentials')
+    .update({ employee_id: employee.id })
+    .eq('auth_user_id', auth.user.id)
+    .is('employee_id', null);
+  console.info(`[webauthn] linked employee`);
+  return json({ ok: true, employee_id: employee.id });
+}
+
+async function issueEmailSession(supabase: ReturnType<typeof adminClient>, userId: string) {
+  const { data, error } = await supabase.auth.admin.getUserById(userId);
+  if (error || !data?.user?.email) return {};
+  const link = await supabase.auth.admin.generateLink({ type: 'magiclink', email: data.user.email });
+  const hashed = link.data?.properties?.hashed_token;
+  if (link.error || !hashed) return {};
+  return { token_hash: hashed, email: data.user.email };
+}
+
+function challengeFromAssertion(response: Record<string, unknown> | undefined) {
+  const inner = (response?.response || response || {}) as { clientDataJSON?: string };
+  const encoded = inner.clientDataJSON;
+  if (!encoded || typeof encoded !== 'string') return '';
+  try {
+    const json = JSON.parse(new TextDecoder().decode(fromBase64Url(encoded))) as { challenge?: string };
+    return String(json.challenge || '');
+  } catch {
+    return '';
+  }
+}
+
+async function consumeChallengeByValue(supabase: ReturnType<typeof adminClient>, challenge: string, rpId: string) {
+  if (!challenge) return null;
+  const { data, error } = await supabase
+    .from('webauthn_challenges')
+    .select('id, challenge, rp_id, expires_at, consumed_at, auth_user_id')
+    .eq('kind', 'assert')
+    .eq('challenge', challenge)
+    .is('consumed_at', null)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error || !data) return null;
+  if (data.rp_id && data.rp_id !== rpId) return null;
+  if (new Date(data.expires_at).getTime() < Date.now()) return null;
+  await supabase.from('webauthn_challenges').update({ consumed_at: new Date().toISOString() }).eq('id', data.id);
+  return data;
 }
 
 async function startAssert(req: Request, body: Record<string, unknown>) {
-  const auth = await requireUser(req);
-  if (!auth.ok) return json({ ok: false, reason: auth.reason }, 401);
   const ctx = resolveRpAndOrigin(body as { rpId?: string; origin?: string });
   if (!ctx.ok) return json({ ok: false, reason: ctx.reason }, 400);
+  const supabase = adminClient();
+  const auth = await requireUser(req);
 
-  const { data: existing } = await auth.supabase
-    .from('webauthn_credentials')
-    .select('credential_id, transports')
-    .eq('auth_user_id', auth.user.id);
+  let allowCredentials: { id: string; type: 'public-key'; transports?: string[] }[] | undefined;
+  let authUserId: string | null = null;
+  if (auth.ok) {
+    authUserId = auth.user.id;
+    const { data: existing } = await supabase
+      .from('webauthn_credentials')
+      .select('credential_id, transports')
+      .eq('auth_user_id', auth.user.id);
+    allowCredentials = (existing || []).map((row) => ({
+      id: row.credential_id,
+      type: 'public-key' as const,
+      transports: row.transports || undefined,
+    }));
+  }
 
   const options = await generateAuthenticationOptions({
     rpID: ctx.rpId,
     userVerification: 'preferred',
-    allowCredentials: (existing || []).map((row) => ({
-      id: row.credential_id,
-      type: 'public-key' as const,
-      transports: row.transports || undefined,
-    })),
+    allowCredentials,
   });
 
-  await storeChallenge(auth.supabase, {
-    auth_user_id: auth.user.id,
+  await supabase.from('webauthn_challenges').insert({
+    auth_user_id: authUserId,
     kind: 'assert',
     challenge: options.challenge,
     rp_id: ctx.rpId,
+    expires_at: new Date(Date.now() + CHALLENGE_TTL_MS).toISOString(),
   });
 
   return json({ ok: true, options });
 }
 
 async function finishAssert(req: Request, body: Record<string, unknown>) {
-  const auth = await requireUser(req);
-  if (!auth.ok) return json({ ok: false, reason: auth.reason }, 401);
   const ctx = resolveRpAndOrigin(body as { rpId?: string; origin?: string });
   if (!ctx.ok) return json({ ok: false, reason: ctx.reason }, 400);
-  const challengeRow = await consumeChallenge(auth.supabase, auth.user.id, 'assert');
-  if (!challengeRow) return json({ ok: false, reason: 'challenge_expired' }, 400);
+  const supabase = adminClient();
+  const auth = await requireUser(req);
 
   const response = body.response as { id?: string; rawId?: string };
   const credentialId = response?.id || response?.rawId;
   if (!credentialId) return json({ ok: false, reason: 'missing_credential' }, 400);
 
-  const { data: cred } = await auth.supabase
+  let challengeRow = null;
+  if (auth.ok) {
+    challengeRow = await consumeChallenge(supabase, auth.user.id, 'assert');
+  }
+  if (!challengeRow) {
+    challengeRow = await consumeChallengeByValue(supabase, challengeFromAssertion(body.response as Record<string, unknown>), ctx.rpId);
+  }
+  if (!challengeRow) return json({ ok: false, reason: 'challenge_expired' }, 400);
+
+  let credQuery = supabase
     .from('webauthn_credentials')
-    .select('id, credential_id, public_key, sign_count, transports')
-    .eq('auth_user_id', auth.user.id)
-    .eq('credential_id', credentialId)
-    .maybeSingle();
+    .select('id, auth_user_id, employee_id, credential_id, public_key, sign_count, transports')
+    .eq('credential_id', credentialId);
+  if (auth.ok) credQuery = credQuery.eq('auth_user_id', auth.user.id);
+  const { data: cred } = await credQuery.maybeSingle();
   if (!cred) return json({ ok: false, reason: 'unknown_credential' }, 400);
 
   const verification = await verifyAuthenticationResponse({
@@ -289,7 +421,7 @@ async function finishAssert(req: Request, body: Record<string, unknown>) {
   if (!verification.verified) return json({ ok: false, reason: 'verification_failed' }, 400);
 
   const info = verification.authenticationInfo || ({} as { newCounter?: number });
-  await auth.supabase
+  await supabase
     .from('webauthn_credentials')
     .update({
       sign_count: info.newCounter ?? cred.sign_count,
@@ -297,7 +429,9 @@ async function finishAssert(req: Request, body: Record<string, unknown>) {
     })
     .eq('id', cred.id);
 
-  return json({ ok: true });
+  const sessionBits = auth.ok ? {} : await issueEmailSession(supabase, cred.auth_user_id);
+  console.info('[webauthn] assertion verified');
+  return json({ ok: true, ...sessionBits });
 }
 
 serve(async (req) => {
@@ -309,6 +443,7 @@ serve(async (req) => {
     if (action === 'finish_register') return await finishRegister(req, body);
     if (action === 'start_assert') return await startAssert(req, body);
     if (action === 'finish_assert') return await finishAssert(req, body);
+    if (action === 'link_identity') return await linkIdentity(req, body);
     return json({ ok: false, reason: 'unknown_action' }, 400);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'error';

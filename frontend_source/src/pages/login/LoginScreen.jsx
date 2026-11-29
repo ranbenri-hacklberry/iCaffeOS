@@ -10,7 +10,8 @@ import { tr, uiDir } from '@/lib/i18n/tr';
 import LanguageSwitcher from '../../components/settings/LanguageSwitcher';
 import { fetchAuthProviderSettings, isGoogleProviderEnabled, signInWithGoogle } from '@/lib/employeeInvite';
 import PhoneOtpForm from '@/components/auth/PhoneOtpForm';
-import { isWebAuthnAvailable, registerPasskey } from '@/lib/webauthnClient';
+import { isWebAuthnAvailable, registerPasskey, assertPasskey } from '@/lib/webauthnClient';
+import { findEmployeeForAuthUser, linkEmployeeIdentity, resolveLoginGate } from '@/lib/resolveEmployeeSession';
 
 const GoogleMark = () => (
     <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -37,6 +38,8 @@ const LoginScreen = () => {
     const [googleUnavailable, setGoogleUnavailable] = useState(false);
     const [otpStep, setOtpStep] = useState(false);
     const [passkeyOffered, setPasskeyOffered] = useState(false);
+    const [pendingEmployee, setPendingEmployee] = useState(null);
+    const [booting, setBooting] = useState(true);
 
     const [matchedEmployees, setMatchedEmployees] = useState([]);
     const [showSelector, setShowSelector] = useState(false);
@@ -67,18 +70,33 @@ const LoginScreen = () => {
     useEffect(() => {
         let cancelled = false;
         (async () => {
+            setBooting(true);
             const { data } = await supabase.auth.getSession();
             if (cancelled) return;
-            if (data?.session?.user) {
-                setGoogleSession(data.session);
-                setOtpStep(true);
+            if (data?.session?.user) setGoogleSession(data.session);
+            const gate = await resolveLoginGate(supabase, data?.session);
+            if (cancelled) return;
+            if (gate.step === 'enter') {
+                setPendingEmployee(gate.employee);
+                setBooting(false);
+                await finalizeLogin(gate.employee);
+                return;
             }
+            if (gate.step === 'otp') setOtpStep(true);
+            if (gate.step === 'unlinked') {
+                setError(tr('הטלפון אומת, אבל לא מצאנו עובד משויך למספר הזה.'));
+            }
+            setBooting(false);
         })();
-        const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-            if (session?.user) {
-                setGoogleSession(session);
-                setOtpStep(true);
+        const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+            if (event === 'SIGNED_OUT') {
+                setGoogleSession(null);
+                setOtpStep(false);
+                setPasskeyOffered(false);
+                setPendingEmployee(null);
+                return;
             }
+            if (session?.user) setGoogleSession(session);
         });
         return () => {
             cancelled = true;
@@ -115,9 +133,17 @@ const LoginScreen = () => {
         // Redirect is handled by the provider when configured.
     };
 
-    const handleOtpVerified = () => {
+    const handleOtpVerified = async (result) => {
         setError('');
         setInfo('');
+        const user = result?.user || (await supabase.auth.getUser()).data?.user;
+        const found = await findEmployeeForAuthUser(supabase, user);
+        if (!found.employee) {
+            setError(tr('הטלפון אומת, אבל לא מצאנו עובד משויך למספר הזה.'));
+            return;
+        }
+        setPendingEmployee(found.employee);
+        linkEmployeeIdentity(supabase, user, found.employee).catch(() => {});
         setPasskeyOffered(true);
     };
 
@@ -137,7 +163,50 @@ const LoginScreen = () => {
             return;
         }
         setInfo(tr('נשמר. בפעם הבאה אפשר להיכנס עם טביעת אצבע או זיהוי פנים.'));
-        navigate('/mode-selection');
+        if (pendingEmployee) await finalizeLogin(pendingEmployee);
+        else navigate('/mode-selection');
+    };
+
+    const handleSkipPasskey = async () => {
+        if (pendingEmployee) await finalizeLogin(pendingEmployee);
+        else navigate('/mode-selection');
+    };
+
+    const handlePasskeyLogin = async () => {
+        setIsLoading(true);
+        setError('');
+        const result = await assertPasskey();
+        if (!result.ok) {
+            setIsLoading(false);
+            if (result.reason === 'insecure_or_unavailable') {
+                setError(tr('כדי להיכנס עם טביעת אצבע צריך חיבור מאובטח (HTTPS).'));
+            } else if (result.reason === 'not_authenticated') {
+                setError(tr('יש להיכנס פעם אחת עם Google או עם קוד, ואז אפשר להשתמש בטביעת האצבע.'));
+            } else {
+                setError(tr('לא הצלחנו להיכנס עם טביעת האצבע. אפשר להמשיך עם Google.'));
+            }
+            return;
+        }
+        if (result.token_hash && result.email) {
+            const { error: verifyError } = await supabase.auth.verifyOtp({
+                type: 'email',
+                token_hash: result.token_hash,
+                email: result.email,
+            });
+            if (verifyError) {
+                setIsLoading(false);
+                setError(tr('לא הצלחנו להיכנס עם טביעת האצבע. אפשר להמשיך עם Google.'));
+                return;
+            }
+        }
+        const { data } = await supabase.auth.getSession();
+        const found = await findEmployeeForAuthUser(supabase, data?.session?.user);
+        setIsLoading(false);
+        if (!found.employee) {
+            setError(tr('הטלפון אומת, אבל לא מצאנו עובד משויך למספר הזה.'));
+            return;
+        }
+        await finalizeLogin(found.employee);
     };
 
     const handleLogin = async (e) => {
@@ -248,7 +317,9 @@ const LoginScreen = () => {
                             </p>
                         </div>
 
-                        <AnimatePresence mode="wait">
+                        {booting ? (
+                            <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-[#F97316]" /></div>
+                        ) : <AnimatePresence mode="wait">
                             {showSelector ? (
                                 <motion.div
                                     key="selector"
@@ -288,7 +359,7 @@ const LoginScreen = () => {
                                     >
                                         {isLoading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : tr('כן, לשמור טביעת אצבע או זיהוי פנים')}
                                     </button>
-                                    <button type="button" onClick={() => navigate('/mode-selection')} className="w-full text-center text-sm text-[#64748B] hover:text-[#0F172A]">
+                                    <button type="button" onClick={handleSkipPasskey} className="w-full text-center text-sm text-[#64748B] hover:text-[#0F172A]" data-testid="login-passkey-skip">
                                         {tr('לא עכשיו')}
                                     </button>
                                 </motion.div>
@@ -317,14 +388,25 @@ const LoginScreen = () => {
                                             <span>{error}</span>
                                         </div>
                                     )}
+                                    {isWebAuthnAvailable() && (
+                                        <button
+                                            type="button"
+                                            onClick={handlePasskeyLogin}
+                                            disabled={isLoading}
+                                            data-testid="login-passkey-assert"
+                                            className="w-full h-[52px] rounded-xl border border-[#E2E8F0] text-[#0F172A] font-semibold hover:bg-[#F8FAFC] disabled:opacity-60"
+                                        >
+                                            {tr('היכנס עם טביעת אצבע או זיהוי פנים')}
+                                        </button>
+                                    )}
                                     {googleSession?.user?.email && (
                                         <p className="text-xs text-center text-[#64748B]">{googleSession.user.email}</p>
                                     )}
                                 </motion.div>
                             )}
-                        </AnimatePresence>
+                        </AnimatePresence>}
 
-                        {showDevFallback && !otpStep && !passkeyOffered && !showSelector && (
+                        {showDevFallback && !booting && !otpStep && !passkeyOffered && !showSelector && (
                             <form onSubmit={handleLogin} className="mt-8 pt-6 border-t border-dashed border-[#E2E8F0] space-y-4" data-testid="dev-admin-fallback">
                                 <p className="text-[11px] text-center text-[#94A3B8]">{tr('מצב פיתוח / מנהל מערכת — מוסתר ללא ?dev=1')}</p>
                                 <div className="relative">

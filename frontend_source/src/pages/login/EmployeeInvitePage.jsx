@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2, AlertTriangle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { tr, uiDir } from '@/lib/i18n/tr';
@@ -7,6 +7,8 @@ import LanguageSwitcher from '@/components/settings/LanguageSwitcher';
 import { fetchAuthProviderSettings, isGoogleProviderEnabled, lookupEmployeeInvite, maskPhone, signInWithGoogle } from '@/lib/employeeInvite';
 import PhoneOtpForm from '@/components/auth/PhoneOtpForm';
 import { isWebAuthnAvailable, registerPasskey } from '@/lib/webauthnClient';
+import { useAuth } from '@/context/AuthContext';
+import { findEmployeeForAuthUser, linkEmployeeIdentity } from '@/lib/resolveEmployeeSession';
 
 const GoogleMark = () => (
     <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -19,7 +21,10 @@ const GoogleMark = () => (
 
 const EmployeeInvitePage = () => {
     const [searchParams] = useSearchParams();
+    const navigate = useNavigate();
+    const { login } = useAuth();
     const token = searchParams.get('t') || '';
+    const [pendingEmployee, setPendingEmployee] = useState(null);
     const [loading, setLoading] = useState(true);
     const [invite, setInvite] = useState(null);
     const [reason, setReason] = useState('');
@@ -67,9 +72,25 @@ const EmployeeInvitePage = () => {
         }
     };
 
-    const handleOtpVerified = () => {
+    const enterWithEmployee = async (employee) => {
+        if (!employee) {
+            navigate('/mode-selection');
+            return;
+        }
+        await login(employee);
+        if (employee.is_super_admin) navigate('/super-admin');
+        else navigate('/mode-selection');
+    };
+
+    const handleOtpVerified = async (result) => {
         setError('');
         setInfo('');
+        const user = result?.user || (await supabase.auth.getUser()).data?.user;
+        const found = await findEmployeeForAuthUser(supabase, user);
+        if (found.employee) {
+            setPendingEmployee(found.employee);
+            linkEmployeeIdentity(supabase, user, found.employee).catch(() => {});
+        }
         setOtpVerified(true);
     };
 
@@ -89,6 +110,7 @@ const EmployeeInvitePage = () => {
             return;
         }
         setInfo(tr('נשמר. בפעם הבאה אפשר להיכנס עם טביעת אצבע או זיהוי פנים.'));
+        await enterWithEmployee(pendingEmployee);
     };
 
     const reasonText = {
@@ -170,7 +192,7 @@ const EmployeeInvitePage = () => {
                                     >
                                         {busy ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : tr('כן, לשמור טביעת אצבע או זיהוי פנים')}
                                     </button>
-                                    <a href="/mode-selection" className="block w-full text-center text-sm text-[#64748B] hover:text-[#0F172A]">{tr('לא עכשיו')}</a>
+                                    <button type="button" onClick={() => enterWithEmployee(pendingEmployee)} className="block w-full text-center text-sm text-[#64748B] hover:text-[#0F172A]">{tr('לא עכשיו')}</button>
                                 </div>
                             )}
                         </div>

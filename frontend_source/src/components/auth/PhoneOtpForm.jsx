@@ -27,6 +27,7 @@ export default function PhoneOtpForm({
     const [info, setInfo] = useState('');
     const submittingRef = useRef(false);
     const codeRef = useRef(null);
+    const verifyTypeRef = useRef('sms');
 
     useEffect(() => {
         if (step === 'code') {
@@ -48,6 +49,11 @@ export default function PhoneOtpForm({
                 : tr('לא הצלחנו לשלוח את הקוד כרגע. נסו שוב בעוד רגע.'));
             return;
         }
+        verifyTypeRef.current = result.verifyType || 'sms';
+        if (result.alreadyConfirmed) {
+            onVerified?.(result);
+            return;
+        }
         setCode('');
         setStep('code');
         setInfo('');
@@ -59,7 +65,7 @@ export default function PhoneOtpForm({
         submittingRef.current = true;
         setBusy(true);
         setError('');
-        const result = await verifyPhoneOtp(phone, token);
+        const result = await verifyPhoneOtp(phone, token, verifyTypeRef.current);
         setBusy(false);
         if (!result.ok) {
             submittingRef.current = false;
