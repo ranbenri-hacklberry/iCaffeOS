@@ -33,6 +33,7 @@ import HierarchicalDashboard from "./pages/login/HierarchicalDashboard";
 import ConnectPage from "./pages/login/ConnectPage";
 import MenuOrderingInterface from './pages/menu-ordering-interface';
 import KdsScreen from './pages/kds';
+import KdsDesktopPreview from './pages/kds/KdsDesktopPreview';
 import DataManagerInterface from './pages/data-manager-interface';
 import SocialPublishing from './pages/social';
 import SuperAdminDashboard from './pages/super-admin';
@@ -297,6 +298,8 @@ const AppRoutes = () => {
           <KdsScreen />
         </ProtectedRoute>
       } />
+      {/* Public layout preview with the wide 2-column ticket mock. Not a production route. */}
+      <Route path="/kds-desktop-preview" element={<PageTransition><KdsDesktopPreview /></PageTransition>} />
 
       {/* Aliases for KDS */}
       <Route path="/kitchen-display-system-interface" element={<Navigate to="/kds" replace />} />
