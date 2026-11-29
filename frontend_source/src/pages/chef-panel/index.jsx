@@ -49,12 +49,14 @@ export default function ChefPanelPage({ embedded = false }) {
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [loadError, setLoadError] = useState('');
   const [pendingSwitchId, setPendingSwitchId] = useState(null);
 
   const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(baseline), [draft, baseline]);
 
   const refreshWorkspace = useCallback(async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const ws = await loadChefWorkspace(businessId);
       setDemoMode(ws.demoMode);
@@ -66,6 +68,12 @@ export default function ChefPanelPage({ embedded = false }) {
         if (routeMenuId && ws.menuItems.some((m) => m.id === Number(routeMenuId))) return Number(routeMenuId);
         return ws.menuItems[0]?.id ?? null;
       });
+    } catch (err) {
+      setDemoMode(false);
+      setMenuItems([]);
+      setInventoryItems([]);
+      setRecipeSummaries({});
+      setLoadError(err?.message || tr('שגיאה בטעינת פאנל השף'));
     } finally {
       setLoading(false);
     }
@@ -231,6 +239,28 @@ export default function ChefPanelPage({ embedded = false }) {
         </div>
       )}
 
+      {loadError && !loading && (
+        <div
+          data-testid="chef-panel-load-error"
+          role="alert"
+          className="max-w-2xl mx-auto my-8 rounded-2xl bg-red-50 border border-red-200 p-6 text-center space-y-3"
+        >
+          <div className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-red-100 text-red-700 mx-auto">
+            <AlertTriangle size={22} />
+          </div>
+          <h2 className="text-base font-extrabold text-red-900">{tr('שגיאה בטעינת פאנל השף')}</h2>
+          <p className="text-xs text-red-700 font-medium">{loadError}</p>
+          <button
+            type="button"
+            onClick={refreshWorkspace}
+            className="min-h-touch px-5 py-2 rounded-xl bg-red-700 text-white text-sm font-bold hover:bg-red-800 transition"
+          >
+            {tr('נסה שוב')}
+          </button>
+        </div>
+      )}
+
+      {!loadError && (
       <div className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 md:grid-cols-[320px_1fr] gap-4 items-start">
         {/* Start Pane: Dish List */}
         <aside className={`${mobileShowEditor ? 'hidden md:block' : 'block'} rounded-2xl bg-white border border-slate-200/90 shadow-facelift p-3.5 space-y-3`}>
@@ -364,6 +394,8 @@ export default function ChefPanelPage({ embedded = false }) {
           />
         </main>
       </div>
+
+      )}
 
       <ConfirmationModal
         isOpen={pendingSwitchId !== null}

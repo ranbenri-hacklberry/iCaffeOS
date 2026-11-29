@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import DeconstructedDishView, { computeGridAnchors, autoPlaceAnchors } from '../DeconstructedDishView';
+import DeconstructedDishView, { computeGridAnchors, autoPlaceAnchors, resolveLabelLayouts } from '../DeconstructedDishView';
 
 describe('DeconstructedDishView.jsx', () => {
   const baseIngredients = [
@@ -114,5 +114,150 @@ describe('DeconstructedDishView.jsx', () => {
     expect(screen.getByAltText('תמונת מנה').getAttribute('src')).toBe('data:image/webp;base64,PLATED');
     expect(screen.getByText('הצג כמויות')).toBeInTheDocument();
     expect(await autoPlaceAnchors(null, baseIngredients)).toBeNull();
+  });
+
+
+  it('M10: resolves overlapping label boxes inside container bounds at 1280 (800px stage) and 390 (330px stage)', () => {
+    // 9 densely clustered sabich ingredients around center
+    const crowdedItems = Array.from({ length: 9 }, (_, i) => ({
+      key: `${i + 1}:1`,
+      id: i + 1,
+      instanceNo: 1,
+      showLabel: true,
+      labelText: `מרכיב מספר ${i + 1} — 50 גרם`,
+      x: 0.45 + (i % 3) * 0.04,
+      y: 0.45 + Math.floor(i / 3) * 0.04,
+      labelSide: i % 2 === 0 ? 'end' : 'start',
+    }));
+
+    for (const [w, h] of [[800, 600], [330, 248]]) {
+      const layouts = resolveLabelLayouts(crowdedItems, w, h, {});
+      const boxes = Object.values(layouts).map((pos) => ({
+        left: pos.leftPx,
+        right: pos.leftPx + pos.widthPx,
+        top: pos.topPx,
+        bottom: pos.topPx + pos.heightPx,
+      }));
+      expect(boxes).toHaveLength(9);
+
+      // Every label strictly inside bounds
+      for (const box of boxes) {
+        expect(box.left).toBeGreaterThanOrEqual(6);
+        expect(box.right).toBeLessThanOrEqual(w - 6);
+        expect(box.top).toBeGreaterThanOrEqual(6);
+        expect(box.bottom).toBeLessThanOrEqual(h - 6);
+      }
+
+      // No two resolved label rects intersect
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i];
+          const b = boxes[j];
+          const intersects = !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
+          expect(intersects).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('M10: enters mobile numbered-dots + live legend mode below 640px via ResizeObserver', () => {
+    const origRO = globalThis.ResizeObserver;
+    let triggerResize;
+    globalThis.ResizeObserver = class {
+      constructor(cb) { triggerResize = cb; }
+      observe(target) {
+        triggerResize?.([{ target, contentRect: { width: 330, height: 248 } }]);
+      }
+      disconnect() {}
+    };
+
+    try {
+      const { rerender } = render(
+        <DeconstructedDishView
+          imageUrl="data:image/webp;base64,KNOLLING"
+          dishName="קערת סביח"
+          ingredients={baseIngredients}
+          anchors={[
+            { recipe_ingredient_id: 1, instance_no: 1, show_label: true, x: 0.2, y: 0.5 },
+            { recipe_ingredient_id: 2, instance_no: 1, show_label: true, x: 0.8, y: 0.5 },
+          ]}
+        />
+      );
+
+      // No overlapping pill overlays in mobile mode; legend & numbered dots rendered instead
+      expect(screen.queryByTestId('callout-1')).not.toBeInTheDocument();
+      const dot1 = screen.getByTestId('dot-1');
+      expect(dot1.className).toContain('min-w-[28px]');
+      expect(dot1.textContent).toBe('1');
+
+      const legend = screen.getByTestId('deconstructed-legend');
+      expect(legend).toHaveTextContent('טחינה גולמית — 60 גרם');
+      expect(legend).toHaveTextContent('עלי רוקט — 25 גרם (אופציונלי)');
+
+      // Clicking dot 2 highlights legend row 2
+      fireEvent.pointerDown(screen.getByTestId('dot-2'));
+      expect(screen.getByTestId('legend-row-2').className).toContain('border-[#F97316]');
+
+      // Live BOM quantity update reflects immediately in legend
+      rerender(
+        <DeconstructedDishView
+          imageUrl="data:image/webp;base64,KNOLLING"
+          dishName="קערת סביח"
+          ingredients={[
+            { ...baseIngredients[0], qty_base: 95 },
+            baseIngredients[1],
+          ]}
+          anchors={[
+            { recipe_ingredient_id: 1, instance_no: 1, show_label: true, x: 0.2, y: 0.5 },
+            { recipe_ingredient_id: 2, instance_no: 1, show_label: true, x: 0.8, y: 0.5 },
+          ]}
+        />
+      );
+      expect(screen.getByTestId('deconstructed-legend')).toHaveTextContent('טחינה גולמית — 95 גרם');
+    } finally {
+      globalThis.ResizeObserver = origRO;
+    }
+  });
+
+  it('M11: supports multi-instance anchors with secondary show_label=false dot and editor add/toggle', () => {
+    const onAnchorsChange = vi.fn();
+    render(
+      <DeconstructedDishView
+        imageUrl="data:image/webp;base64,KNOLLING"
+        dishName="קערת סביח"
+        ingredients={[baseIngredients[0]]}
+        anchors={[
+          { recipe_ingredient_id: 1, instance_no: 1, show_label: true, x: 0.25, y: 0.5 },
+          { recipe_ingredient_id: 1, instance_no: 2, show_label: false, x: 0.7, y: 0.7 },
+        ]}
+        mode="edit"
+        onAnchorsChange={onAnchorsChange}
+      />
+    );
+
+    // Primary renders callout pill; secondary renders outlined dot without callout pill
+    expect(screen.getByTestId('dot-1')).toBeInTheDocument();
+    expect(screen.getByTestId('dot-1-2')).toBeInTheDocument();
+    expect(screen.getByTestId('callout-1')).toBeInTheDocument();
+    expect(screen.queryByTestId('callout-1-2')).not.toBeInTheDocument();
+    // Draggable dot uses touch-none
+    expect(screen.getByTestId('dot-1').className).toContain('touch-none');
+
+    // Add a 3rd instance spot
+    fireEvent.click(screen.getByRole('button', { name: /הוסף מיקום נוסף טחינה גולמית/ }));
+    expect(onAnchorsChange).toHaveBeenLastCalledWith(
+      expect.arrayContaining([
+        expect.objectContaining({ recipe_ingredient_id: 1, instance_no: 3, show_label: false }),
+      ])
+    );
+
+    // Toggle secondary instance label
+    const noLabelBtns = screen.getAllByRole('button', { name: 'ללא תווית' });
+    fireEvent.click(noLabelBtns[0]);
+    expect(onAnchorsChange).toHaveBeenLastCalledWith(
+      expect.arrayContaining([
+        expect.objectContaining({ recipe_ingredient_id: 1, instance_no: 2, show_label: true }),
+      ])
+    );
   });
 });

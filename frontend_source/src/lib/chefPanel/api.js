@@ -5,7 +5,7 @@ import { inferItemBaseUnit } from '@/lib/bom/units';
 
 const DEMO_STORAGE_KEY = 'icaffeos_chef_panel_demo_v1';
 
-function isMissingMigrationError(err) {
+export function isMissingMigrationError(err) {
   if (!err) return false;
   const code = String(err.code || '');
   const msg = String(err.message || '');
@@ -15,7 +15,7 @@ function isMissingMigrationError(err) {
     code === 'PGRST202' ||
     code === 'PGRST205' ||
     msg.includes('Could not find the function') ||
-    msg.includes('does not exist')
+    /relation\s+"?[\w.]+"?\s+does not exist/i.test(msg)
   );
 }
 
@@ -131,11 +131,9 @@ export async function loadChefWorkspace(businessId) {
       supabase.from('dish_visuals').select('id, menu_item_id, kind, is_current').eq('business_id', businessId).eq('is_current', true),
     ]);
 
-    if (invRes.error && isMissingMigrationError(invRes.error)) {
-      throw invRes.error;
-    }
-    if (visRes.error && isMissingMigrationError(visRes.error)) {
-      throw visRes.error;
+    const firstErr = menuRes.error || invRes.error || recRes.error || visRes.error;
+    if (firstErr) {
+      throw firstErr;
     }
 
     const menuItems = menuRes.data || [];
@@ -146,10 +144,11 @@ export async function loadChefWorkspace(businessId) {
     const recipeIds = recipes.map((r) => r.id);
     let riList = [];
     if (recipeIds.length > 0) {
-      const { data: riData } = await supabase
+      const { data: riData, error: riError } = await supabase
         .from('recipe_ingredients')
         .select('id, recipe_id, inventory_item_id, qty_base, base_unit')
         .in('recipe_id', recipeIds);
+      if (riError) throw riError;
       riList = riData || [];
     }
 
@@ -169,7 +168,7 @@ export async function loadChefWorkspace(businessId) {
     return { demoMode: false, menuItems, inventoryItems, recipeSummaries };
   } catch (err) {
     if (!isMissingMigrationError(err)) {
-      console.warn('ChefPanel falling back to demo mode:', err?.message || err);
+      throw err;
     }
     const demo = getDemoStore(businessId);
     // Keep real menu/inventory items if they loaded before missing migration error
@@ -202,6 +201,17 @@ export async function loadChefWorkspace(businessId) {
       ),
     };
   }
+}
+
+function normalizeAnchorPayload(anchors = []) {
+  return (anchors || []).map((a) => {
+    const inst = Number(a.instance_no || 1);
+    return {
+      ...a,
+      instance_no: inst,
+      show_label: typeof a.show_label === 'boolean' ? a.show_label : inst === 1,
+    };
+  });
 }
 
 export async function loadDishDetails(businessId, menuItemId, inventoryItems = [], demoMode = false) {
@@ -292,11 +302,13 @@ export async function loadDishDetails(businessId, menuItemId, inventoryItems = [
     for (const v of visList) {
       visuals[v.kind] = {
         ...v,
-        anchors: (anchors || []).filter((a) => a.visual_id === v.id).map((a) => ({
-          ...a,
-          x: Number(a.x),
-          y: Number(a.y),
-        })),
+        anchors: normalizeAnchorPayload(
+          (anchors || []).filter((a) => a.visual_id === v.id).map((a) => ({
+            ...a,
+            x: Number(a.x),
+            y: Number(a.y),
+          }))
+        ),
       };
     }
   }
@@ -391,7 +403,7 @@ export async function saveDishVisual({ businessId, menuItemId, kind, imageUrl, m
       image_url: imageUrl,
       ...meta,
       is_current: true,
-      anchors: (anchors || []).map((a) => ({ ...a, visual_id: visualId })),
+      anchors: normalizeAnchorPayload(anchors).map((a) => ({ ...a, visual_id: visualId })),
     };
     persistDemoStore();
     return { visual_id: visualId, card: null };
@@ -403,7 +415,7 @@ export async function saveDishVisual({ businessId, menuItemId, kind, imageUrl, m
     p_kind: kind,
     p_image_url: imageUrl,
     p_meta: meta || {},
-    p_anchors: anchors || [],
+    p_anchors: normalizeAnchorPayload(anchors),
     ...authMeta(),
   });
   if (error) throw error;
@@ -415,7 +427,7 @@ export async function saveDishAnchors({ businessId, menuItemId, kind = 'knolling
     const demo = getDemoStore(businessId);
     const cur = demo.boms[menuItemId];
     if (cur?.visuals?.[kind]) {
-      cur.visuals[kind].anchors = anchors;
+      cur.visuals[kind].anchors = normalizeAnchorPayload(anchors);
       persistDemoStore();
     }
     return { ok: true };
@@ -423,7 +435,7 @@ export async function saveDishAnchors({ businessId, menuItemId, kind = 'knolling
 
   const { data, error } = await supabase.rpc('save_dish_anchors', {
     p_visual_id: visualId,
-    p_anchors: anchors,
+    p_anchors: normalizeAnchorPayload(anchors),
     ...authMeta(),
   });
   if (error) throw error;

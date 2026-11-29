@@ -903,6 +903,7 @@ const KdsScreen = () => {
                                   onCancelOrder={handleCancelOrder}
                                   onRefresh={fetchOrders}
                                   getSmsStatus={getSmsStatus}
+                                  onOpenAssembly={(menuId, item) => setAssemblyTarget({ menuItemId: menuId, name: item?.name || '' })}
                                 />
                               </CardWrapper>
                             );
@@ -961,6 +962,7 @@ const KdsScreen = () => {
                             isStationView={isStationMode}
                             onPaymentCollected={!isStationMode ? handlePaymentCollected : undefined}
                             onEditOrder={!isStationMode ? handleEditOrder : undefined}
+                            onOpenAssembly={(menuId, item) => setAssemblyTarget({ menuItemId: menuId, name: item?.name || '' })}
                           />
                         </CardWrapper>
                       );

@@ -22,6 +22,9 @@ export default function VisualAssemblyCard({
   const [checkedIds, setCheckedIds] = useState(() => new Set());
   const [changedIds, setChangedIds] = useState(() => new Set());
   const prevQtysRef = useRef(new Map());
+  const prevFocusRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const wasOpenRef = useRef(false);
 
   const payload = cardRecord?.card || null;
   const steps = payload?.steps || [];
@@ -63,6 +66,29 @@ export default function VisualAssemblyCard({
     setCheckedIds(new Set());
   }, [cardRecord?.menu_item_id, isOpen]);
 
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      prevFocusRef.current = document.activeElement;
+      setTimeout(() => closeBtnRef.current?.focus?.(), 0);
+    } else if (!isOpen && wasOpenRef.current) {
+      const target = prevFocusRef.current;
+      prevFocusRef.current = null;
+      if (target && typeof target.focus === 'function' && target.isConnected !== false) {
+        setTimeout(() => target.focus(), 0);
+      }
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   const currentStep = steps[stepIdx] || null;
   const updatedAgoLabel = useMemo(() => formatMinutesAgo(cardRecord?.updated_at), [cardRecord?.updated_at]);
 
@@ -93,7 +119,9 @@ export default function VisualAssemblyCard({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5 font-heebo"
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[90] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5 font-heebo"
       dir={uiDir()}
       data-testid="visual-assembly-card"
       onClick={onClose}
@@ -141,6 +169,7 @@ export default function VisualAssemblyCard({
           </div>
 
           <button
+            ref={closeBtnRef}
             type="button"
             aria-label={tr('סגור')}
             onClick={onClose}

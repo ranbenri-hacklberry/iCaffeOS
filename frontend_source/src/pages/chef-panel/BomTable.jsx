@@ -187,9 +187,9 @@ export default function BomTable({
                     : 'border-slate-200 bg-white'
                 }`}
               >
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+                <div className="grid grid-cols-1 lg:grid-cols-[auto_minmax(150px,1fr)_auto_90px_68px_68px_auto_auto] gap-2 items-center">
                   {/* Drag / reorder */}
-                  <div className="lg:col-span-1 flex items-center gap-1">
+                  <div className="flex items-center gap-1 shrink-0">
                     <span className="cursor-grab text-slate-400 p-1" title={tr('גרור לשינוי סדר')}>
                       <GripVertical size={18} />
                     </span>
@@ -216,7 +216,7 @@ export default function BomTable({
                   </div>
 
                   {/* Ingredient select */}
-                  <div className="lg:col-span-3 min-w-0">
+                  <div className="min-w-0">
                     <label className="block text-[11px] font-bold text-slate-500 mb-1">
                       {tr('רכיב מלאי')}
                     </label>
@@ -230,7 +230,7 @@ export default function BomTable({
                   </div>
 
                   {/* Quantity input + stepper */}
-                  <div className="lg:col-span-3">
+                  <div className="shrink-0">
                     <label className="block text-[11px] font-bold text-slate-500 mb-1">
                       {tr('כמות')} ({formatQtyHe(qty, baseUnit)})
                     </label>
@@ -246,7 +246,7 @@ export default function BomTable({
                           const v = e.target.value === '' ? 0 : Math.max(0, Number(e.target.value));
                           updateLine(index, { qty_base: Number.isFinite(v) ? v : 0, quantity: Number.isFinite(v) ? v : 0 });
                         }}
-                        className="w-24 min-h-touch px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-[#1C1917] tabular-nums focus:outline-none focus:border-[#F97316]"
+                        className="w-20 min-h-touch px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-[#1C1917] tabular-nums focus:outline-none focus:border-[#F97316]"
                       />
                       <SmartStepper
                         size="mini"
@@ -259,7 +259,7 @@ export default function BomTable({
                   </div>
 
                   {/* Unit */}
-                  <div className="lg:col-span-2">
+                  <div className="min-w-0">
                     <label className="block text-[11px] font-bold text-slate-500 mb-1">
                       {tr('יחידה')}
                     </label>
@@ -277,41 +277,45 @@ export default function BomTable({
                     </select>
                   </div>
 
-                  {/* Yield / Waste / Optional */}
-                  <div className="lg:col-span-2 grid grid-cols-3 gap-1.5 items-center">
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-500 mb-0.5">{tr('תפוקה %')}</label>
-                      <input
-                        type="number"
-                        min="1"
-                        max="100"
-                        value={line.yield_percent ?? 100}
-                        onChange={(e) => updateLine(index, { yield_percent: Math.min(100, Math.max(1, Number(e.target.value) || 100)) })}
-                        className="w-full h-9 px-2 rounded-lg border border-slate-200 text-xs font-bold tabular-nums"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-500 mb-0.5">{tr('פחת %')}</label>
-                      <input
-                        type="number"
-                        min="0"
-                        max="99"
-                        value={line.waste_percent ?? 0}
-                        onChange={(e) => updateLine(index, { waste_percent: Math.min(99, Math.max(0, Number(e.target.value) || 0)) })}
-                        className="w-full h-9 px-2 rounded-lg border border-slate-200 text-xs font-bold tabular-nums"
-                      />
-                    </div>
-                    <div className="pt-4 flex justify-center">
-                      <Checkbox
-                        checked={Boolean(line.is_optional)}
-                        onChange={(e) => updateLine(index, { is_optional: e.target.checked })}
-                        label={tr('אופצ׳')}
-                      />
-                    </div>
+                  {/* Yield */}
+                  <div className="min-w-[68px]" data-testid={`bom-yield-cell-${index}`}>
+                    <label className="block text-[10px] font-bold text-slate-500 mb-0.5 whitespace-nowrap">{tr('תפוקה %')}</label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="100"
+                      aria-label={`${tr('תפוקה %')} ${line.display_name_he || line.name}`}
+                      value={line.yield_percent ?? 100}
+                      onChange={(e) => updateLine(index, { yield_percent: Math.min(100, Math.max(1, Number(e.target.value) || 100)) })}
+                      className="w-full min-w-[68px] h-9 px-2 rounded-lg border border-slate-200 bg-white text-xs font-bold tabular-nums text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    />
+                  </div>
+
+                  {/* Waste */}
+                  <div className="min-w-[68px]" data-testid={`bom-waste-cell-${index}`}>
+                    <label className="block text-[10px] font-bold text-slate-500 mb-0.5 whitespace-nowrap">{tr('פחת %')}</label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="99"
+                      aria-label={`${tr('פחת %')} ${line.display_name_he || line.name}`}
+                      value={line.waste_percent ?? 0}
+                      onChange={(e) => updateLine(index, { waste_percent: Math.min(99, Math.max(0, Number(e.target.value) || 0)) })}
+                      className="w-full min-w-[68px] h-9 px-2 rounded-lg border border-slate-200 bg-white text-xs font-bold tabular-nums text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    />
+                  </div>
+
+                  {/* Optional checkbox in dedicated non-overlapping cell */}
+                  <div className="pt-3 flex items-center justify-start lg:justify-center shrink-0 min-w-[70px] px-1 whitespace-nowrap" data-testid={`bom-optional-cell-${index}`}>
+                    <Checkbox
+                      checked={Boolean(line.is_optional)}
+                      onChange={(e) => updateLine(index, { is_optional: e.target.checked })}
+                      label={tr('אופצ׳')}
+                    />
                   </div>
 
                   {/* Line cost & delete */}
-                  <div className="lg:col-span-1 flex items-center justify-between lg:justify-end gap-2">
+                  <div className="flex items-center justify-between lg:justify-end gap-2 shrink-0 min-w-[92px]" data-testid={`bom-cost-cell-${index}`}>
                     <span className="text-xs font-extrabold text-slate-700 tabular-nums">
                       {lineCost != null ? `₪${lineCost.toFixed(2)}` : '—'}
                     </span>

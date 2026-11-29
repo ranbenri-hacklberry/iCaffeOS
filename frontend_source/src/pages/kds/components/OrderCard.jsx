@@ -7,7 +7,7 @@
 
 
 import React, { useState, useEffect, useLayoutEffect, useCallback, memo, useMemo, useRef } from 'react';
-import { Clock, Edit, RotateCcw, Flame, Truck, Phone, MapPin, Package, Check, CheckCircle, Box, CreditCard, MessageCircle } from 'lucide-react';
+import { Clock, Edit, RotateCcw, Flame, Truck, Phone, MapPin, Package, Check, CheckCircle, Box, CreditCard, MessageCircle, ChefHat } from 'lucide-react';
 import { sortItems } from '@/utils/kdsUtils';
 import { getShortName, getModColorClass } from '@/config/modifierShortNames';
 import { tr } from '@/lib/i18n/tr';
@@ -313,11 +313,25 @@ const OrderCard = memo(({
                     <div className="flex flex-col">
                       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-right leading-normal whitespace-normal break-words">
                         <span
-                          onClick={onOpenAssembly && item.menuItemId ? (e) => { e.stopPropagation(); onOpenAssembly(item.menuItemId, item); } : undefined}
-                          className={`font-bold ${isEarlyDelivered ? 'text-[#0F172A]' : 'text-[#0F172A]'} ${nameSizeClass} ${onOpenAssembly && item.menuItemId ? 'cursor-pointer' : ''}`}
+                          className={`font-bold ${isEarlyDelivered ? 'text-[#0F172A]' : 'text-[#0F172A]'} ${nameSizeClass}`}
                         >
                           {getIcon(item.name)} {item.name}
                         </span>
+                        {onOpenAssembly && item.menuItemId && (
+                          <button
+                            type="button"
+                            data-testid="kds-open-assembly-btn"
+                            aria-label={`${tr('כרטיס הרכבה')} ${item.name}`}
+                            title={tr('כרטיס הרכבה')}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onOpenAssembly(item.menuItemId, item);
+                            }}
+                            className="inline-flex items-center justify-center w-6 h-6 rounded-md text-slate-400 hover:text-[#EA580C] hover:bg-orange-50 transition shrink-0"
+                          >
+                            <ChefHat size={14} />
+                          </button>
+                        )}
 
                       </div>
                     </div>
@@ -339,11 +353,25 @@ const OrderCard = memo(({
                   <div className="flex flex-col">
                     <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-right leading-normal whitespace-normal break-words">
                       <span
-                        onClick={onOpenAssembly && item.menuItemId ? (e) => { e.stopPropagation(); onOpenAssembly(item.menuItemId, item); } : undefined}
-                        className={`font-bold ${isEarlyDelivered ? 'text-[#0F172A]' : 'text-[#0F172A]'} ${nameSizeClass} ${onOpenAssembly && item.menuItemId ? 'cursor-pointer' : ''}`}
+                        className={`font-bold ${isEarlyDelivered ? 'text-[#0F172A]' : 'text-[#0F172A]'} ${nameSizeClass}`}
                       >
                         {getIcon(item.name)} {item.name}
                       </span>
+                        {onOpenAssembly && item.menuItemId && (
+                          <button
+                            type="button"
+                            data-testid="kds-open-assembly-btn"
+                            aria-label={`${tr('כרטיס הרכבה')} ${item.name}`}
+                            title={tr('כרטיס הרכבה')}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onOpenAssembly(item.menuItemId, item);
+                            }}
+                            className="inline-flex items-center justify-center w-6 h-6 rounded-md text-slate-400 hover:text-[#EA580C] hover:bg-orange-50 transition shrink-0"
+                          >
+                            <ChefHat size={14} />
+                          </button>
+                        )}
 
 
                       {visibleMods.map((mod, i) => (
