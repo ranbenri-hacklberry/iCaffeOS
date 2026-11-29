@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import HomeStationArt from '@/components/HomeStationArt';
+import ScaledLiveStation from '@/components/home-live/ScaledLiveStation';
 
 export const STATION_TONES = {
     pos: {
@@ -182,6 +183,29 @@ const PreviewImage = ({ src, alt = '' }) => {
     );
 };
 
+const LIVE_TONES = new Set(['pos', 'kds', 'music']);
+const LIVE_STAGGER = { pos: 0, kds: 160, music: 280 };
+
+const StationScreen = ({ art, live, tone, imageUrl, previewSrc, title }) => {
+    const palette = STATION_TONES[tone] || STATION_TONES.pos;
+    const showLive = live && LIVE_TONES.has(tone);
+    return (
+        <div className="absolute inset-0" style={{ background: palette.fallback }}>
+            {art && !showLive ? <HomeStationArt tone={tone} /> : null}
+            {showLive ? (
+                <ScaledLiveStation
+                    tone={tone}
+                    title={title}
+                    delayMs={LIVE_STAGGER[tone] || 0}
+                    fallback={imageUrl ? <PreviewImage src={imageUrl} alt={title} /> : null}
+                />
+            ) : !art ? (
+                <StationPreviewLayers imageUrl={imageUrl} previewSrc={previewSrc} title={title} />
+            ) : null}
+        </div>
+    );
+};
+
 const HomeStationTile = ({
     title,
     subtitle,
@@ -192,7 +216,8 @@ const HomeStationTile = ({
     onFocus,
     imageUrl,
     previewSrc,
-    art = true,
+    art = false,
+    live = true,
     tone = 'pos',
     delay = 0,
     dir = 'rtl',
@@ -217,9 +242,7 @@ const HomeStationTile = ({
             >
                 <div className="relative w-[42%] max-w-[160px] shrink-0">
                     <IpadDeviceFrame compact>
-                        <div className="absolute inset-0" style={{ background: palette.fallback }}>
-                            {art ? <HomeStationArt tone={tone} /> : <StationPreviewLayers imageUrl={imageUrl} previewSrc={previewSrc} title={title} />}
-                        </div>
+                        <StationScreen art={art} live={live} tone={tone} imageUrl={imageUrl} previewSrc={previewSrc} title={title} />
                     </IpadDeviceFrame>
                 </div>
                 <div className="flex-1 min-w-0 py-1 flex flex-col justify-center" dir={dir}>
@@ -265,9 +288,7 @@ const HomeStationTile = ({
                 data-testid={`home-tile-preview-${tone}`}
             >
                 <IpadDeviceFrame className="w-full max-w-[360px]">
-                    <div className="absolute inset-0" style={{ background: palette.fallback }}>
-                        {art ? <HomeStationArt tone={tone} /> : <StationPreviewLayers imageUrl={imageUrl} previewSrc={previewSrc} title={title} />}
-                    </div>
+                    <StationScreen art={art} live={live} tone={tone} imageUrl={imageUrl} previewSrc={previewSrc} title={title} />
                 </IpadDeviceFrame>
             </div>
             <div className="relative z-10 px-1 pt-3 flex items-start justify-between gap-3" dir={dir}>
