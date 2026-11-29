@@ -146,9 +146,15 @@ async function employeeIdForUser(supabase: ReturnType<typeof adminClient>, authU
 
 async function startRegister(req: Request, body: Record<string, unknown>) {
   const auth = await requireUser(req);
-  if (!auth.ok) return json({ ok: false, reason: auth.reason }, 401);
+  if (!auth.ok) {
+    console.info(`[webauthn] start_register failed reason=${auth.reason}`);
+    return json({ ok: false, reason: auth.reason }, 401);
+  }
   const ctx = resolveRpAndOrigin(body as { rpId?: string; origin?: string });
-  if (!ctx.ok) return json({ ok: false, reason: ctx.reason }, 400);
+  if (!ctx.ok) {
+    console.info(`[webauthn] start_register failed reason=${ctx.reason}`);
+    return json({ ok: false, reason: ctx.reason }, 400);
+  }
 
   const { data: existing } = await auth.supabase
     .from('webauthn_credentials')
@@ -180,6 +186,7 @@ async function startRegister(req: Request, body: Record<string, unknown>) {
     rp_id: ctx.rpId,
   });
 
+  console.info(`[webauthn] start_register ok rpId=${ctx.rpId}`);
   return json({ ok: true, options });
 }
 
@@ -198,7 +205,10 @@ async function finishRegister(req: Request, body: Record<string, unknown>) {
     expectedRPID: challengeRow.rp_id || ctx.rpId,
     requireUserVerification: false,
   });
-  if (!verification.verified) return json({ ok: false, reason: 'verification_failed' }, 400);
+  if (!verification.verified) {
+    console.info('[webauthn] verification_failed');
+    return json({ ok: false, reason: 'verification_failed' }, 400);
+  }
 
   const info = verification.registrationInfo || ({} as Record<string, unknown>);
   const credential = (info as { credential?: { id?: string; publicKey?: Uint8Array; counter?: number; transports?: string[] } }).credential;
@@ -418,7 +428,10 @@ async function finishAssert(req: Request, body: Record<string, unknown>) {
       transports: cred.transports || undefined,
     },
   } as never);
-  if (!verification.verified) return json({ ok: false, reason: 'verification_failed' }, 400);
+  if (!verification.verified) {
+    console.info('[webauthn] verification_failed');
+    return json({ ok: false, reason: 'verification_failed' }, 400);
+  }
 
   const info = verification.authenticationInfo || ({} as { newCounter?: number });
   await supabase
@@ -448,6 +461,8 @@ serve(async (req) => {
   } catch (error) {
     const message = error instanceof Error ? error.message : 'error';
     const reason = message === 'missing_service_role' ? 'misconfigured' : 'error';
+    const name = error instanceof Error ? error.name : 'Error';
+    console.info(`[webauthn] handler error reason=${reason} name=${name}`);
     return json({ ok: false, reason }, reason === 'misconfigured' ? 500 : 400);
   }
 });

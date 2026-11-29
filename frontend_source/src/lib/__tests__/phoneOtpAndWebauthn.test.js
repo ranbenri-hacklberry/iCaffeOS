@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import { describe, expect, it } from 'vitest';
 import { normalizePhoneE164 } from '../phoneOtp';
 import { getWebAuthnRpId, isSecureAppContext, isWebAuthnAvailable } from '../secureContext';
+import { isAllowedWebAuthnOrigin, resolveWebAuthnRpId } from '../webauthnRp';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -53,5 +54,13 @@ describe('approve page source', () => {
     expect(src).toContain('isWebAuthnAvailable');
     expect(src).toContain('assertPasskey');
     expect(src).not.toMatch(/\bPIN\b/);
+  });
+});
+
+describe('Tailscale preview WebAuthn origin', () => {
+  it('allows https://max.tail9a5357.ts.net:4028 and uses the hostname as rpId', () => {
+    expect(isAllowedWebAuthnOrigin('https://max.tail9a5357.ts.net:4028')).toBe(true);
+    expect(resolveWebAuthnRpId('max.tail9a5357.ts.net')).toBe('max.tail9a5357.ts.net');
+    expect(getWebAuthnRpId({ location: { hostname: 'max.tail9a5357.ts.net' } })).toBe('max.tail9a5357.ts.net');
   });
 });

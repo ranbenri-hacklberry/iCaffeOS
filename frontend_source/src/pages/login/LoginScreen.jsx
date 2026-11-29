@@ -10,7 +10,7 @@ import { tr, uiDir } from '@/lib/i18n/tr';
 import LanguageSwitcher from '../../components/settings/LanguageSwitcher';
 import { fetchAuthProviderSettings, isGoogleProviderEnabled, signInWithGoogle } from '@/lib/employeeInvite';
 import PhoneOtpForm from '@/components/auth/PhoneOtpForm';
-import { isWebAuthnAvailable, registerPasskey, assertPasskey } from '@/lib/webauthnClient';
+import { isWebAuthnAvailable, registerPasskey, assertPasskey, startRegisterOptions, startAssertOptions, passkeyErrorMessage } from '@/lib/webauthnClient';
 import { findEmployeeForAuthUser, linkEmployeeIdentity, resolveLoginGate } from '@/lib/resolveEmployeeSession';
 
 const GoogleMark = () => (
@@ -48,6 +48,8 @@ const LoginScreen = () => {
     const [activeField, setActiveField] = useState(null);
     const emailRef = useRef(null);
     const passwordRef = useRef(null);
+    const registerOptionsRef = useRef(null);
+    const assertOptionsRef = useRef(null);
 
     React.useEffect(() => {
         if (currentUser) {
@@ -147,24 +149,45 @@ const LoginScreen = () => {
         setPasskeyOffered(true);
     };
 
+    useEffect(() => {
+        if (!passkeyOffered || !isWebAuthnAvailable()) return undefined;
+        let cancelled = false;
+        startRegisterOptions().then((start) => {
+            if (!cancelled) registerOptionsRef.current = start;
+        });
+        return () => { cancelled = true; };
+    }, [passkeyOffered]);
+
+    useEffect(() => {
+        if (passkeyOffered || otpStep || !isWebAuthnAvailable()) return undefined;
+        let cancelled = false;
+        startAssertOptions().then((start) => {
+            if (!cancelled) assertOptionsRef.current = start;
+        });
+        return () => { cancelled = true; };
+    }, [passkeyOffered, otpStep]);
+
     const handleRegisterPasskey = async () => {
         setIsLoading(true);
         setError('');
-        const result = await registerPasskey();
+        const prefetched = registerOptionsRef.current;
+        registerOptionsRef.current = null;
+        const result = await registerPasskey(prefetched);
         setIsLoading(false);
-        if (!result.ok) {
-            if (result.reason === 'insecure_or_unavailable') {
-                setError(tr('כדי לשמור טביעת אצבע צריך חיבור מאובטח (HTTPS).'));
-            } else if (['migration_not_applied', 'rpc_missing'].includes(result.reason)) {
-                setInfo(tr('מפתח הגישה יוצע אחרי שההגירה תאושר ותוחל.'));
-            } else {
-                setError(tr('לא הצלחנו לשמור את טביעת האצבע כרגע.'));
-            }
+        if (result.ok || result.reason === 'already_registered') {
+            setInfo(result.reason === 'already_registered'
+                ? passkeyErrorMessage(result, tr, 'register')
+                : tr('נשמר. בפעם הבאה אפשר להיכנס עם טביעת אצבע או זיהוי פנים.'));
+            if (pendingEmployee) await finalizeLogin(pendingEmployee);
+            else navigate('/mode-selection');
             return;
         }
-        setInfo(tr('נשמר. בפעם הבאה אפשר להיכנס עם טביעת אצבע או זיהוי פנים.'));
-        if (pendingEmployee) await finalizeLogin(pendingEmployee);
-        else navigate('/mode-selection');
+        if (['migration_not_applied', 'rpc_missing'].includes(result.reason)) {
+            setInfo(passkeyErrorMessage(result, tr, 'register'));
+        } else {
+            setError(passkeyErrorMessage(result, tr, 'register'));
+        }
+        startRegisterOptions().then((start) => { registerOptionsRef.current = start; });
     };
 
     const handleSkipPasskey = async () => {
@@ -175,16 +198,13 @@ const LoginScreen = () => {
     const handlePasskeyLogin = async () => {
         setIsLoading(true);
         setError('');
-        const result = await assertPasskey();
+        const prefetched = assertOptionsRef.current;
+        assertOptionsRef.current = null;
+        const result = await assertPasskey(prefetched);
         if (!result.ok) {
             setIsLoading(false);
-            if (result.reason === 'insecure_or_unavailable') {
-                setError(tr('כדי להיכנס עם טביעת אצבע צריך חיבור מאובטח (HTTPS).'));
-            } else if (result.reason === 'not_authenticated') {
-                setError(tr('יש להיכנס פעם אחת עם Google או עם קוד, ואז אפשר להשתמש בטביעת האצבע.'));
-            } else {
-                setError(tr('לא הצלחנו להיכנס עם טביעת האצבע. אפשר להמשיך עם Google.'));
-            }
+            setError(passkeyErrorMessage(result, tr, 'assert'));
+            startAssertOptions().then((start) => { assertOptionsRef.current = start; });
             return;
         }
         if (result.token_hash && result.email) {
