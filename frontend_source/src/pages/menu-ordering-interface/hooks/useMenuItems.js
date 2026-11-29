@@ -125,9 +125,10 @@ export const useMenuItems = (defaultCategory = 'hot-drinks', businessId = null) 
             // Always fetch from Supabase first — it's local, fast, and authoritative
             const [{ data: cloudData, error: menuError }, { data: cloudInventory }] = await Promise.all([
                 supabase.from('menu_items')
-                    .select('id, name, english_name, name_ar, price, sale_price, category, category_id, is_hot_drink, kds_routing_logic, allow_notes, is_in_stock, description, modifiers, image_url, inventory_settings, is_deleted, kds_station, production_area, display_kds')
+                    .select('id, name, english_name, name_ar, price, sale_price, category, category_id, is_hot_drink, kds_routing_logic, allow_notes, is_in_stock, is_visible_pos, description, modifiers, image_url, inventory_settings, is_deleted, kds_station, production_area, display_kds')
                     .eq('business_id', effectiveId)
                     .not('is_deleted', 'eq', true)
+                    .or('is_visible_pos.is.null,is_visible_pos.eq.true')
                     .order('id', { ascending: true }),
                 supabase.from('prepared_items_inventory')
                     .select('item_id, current_stock')
@@ -244,6 +245,8 @@ export const useMenuItems = (defaultCategory = 'hot-drinks', businessId = null) 
         const seen = new Set();
         return rawMenuData
             .filter(item => {
+                // Hidden from POS (is_visible_pos=false). Missing/null stays visible.
+                if (item.is_visible_pos === false) return false;
                 if (seen.has(item.id)) return false;
                 seen.add(item.id);
                 return true;
