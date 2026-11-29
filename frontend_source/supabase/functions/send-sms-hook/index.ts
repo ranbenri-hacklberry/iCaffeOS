@@ -1,16 +1,20 @@
 // GoTrue Send SMS Hook -> GlobalSMS.
-// Never logs the OTP, API key, or raw phone. Default is dry-run.
+// Never logs the OTP, API key, or raw phone.
+// Real send is on only when OTP_SMS_DRY_RUN=0; otherwise dry-run (safe default).
+// Limits: 60s cooldown per phone, 3/15min per phone, 10/hour global, 30/day global
+// (daily cap counts dry_run=false rows only). No one-shot real-send cap.
 // GLOBAL_SMS_API_KEY in supabase/.env MUST be single-quoted: the key contains
 // # and $, and an unquoted env value is truncated (errDesc "e 1" from GlobalSMS).
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { Webhook } from 'https://esm.sh/standardwebhooks@1.0.0';
 
-const APPROVED_TEST_DIGITS = '972548317887';
 const PER_PHONE_COOLDOWN_MS = 60 * 1000;
 const PER_PHONE_WINDOW_MS = 15 * 60 * 1000;
 const PER_PHONE_WINDOW_MAX = 3;
 const GLOBAL_HOUR_MAX = 10;
+const GLOBAL_DAY_MAX = 30;
+const GLOBAL_DAY_MS = 24 * 60 * 60 * 1000;
 
 function json(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -38,10 +42,6 @@ function maskPhone(phone: string) {
   const d = digitsOf(phone);
   if (d.length < 4) return '***';
   return `***${d.slice(-4)}`;
-}
-
-function isApprovedTestPhone(phone: string) {
-  return digitsOf(phone) === APPROVED_TEST_DIGITS || digitsOf(phone) === `0${APPROVED_TEST_DIGITS.slice(3)}`;
 }
 
 async function sha256Hex(value: string) {
@@ -95,17 +95,19 @@ async function rateLimit(admin: ReturnType<typeof createClient>, phoneHash: stri
   if ((count || 0) >= GLOBAL_HOUR_MAX) {
     return { ok: false, reason: 'global_hour' };
   }
-  return { ok: true };
-}
-
-async function realSendCount(admin: ReturnType<typeof createClient>) {
-  const { count, error } = await admin
+  const { count: dayCount, error: dayErr } = await admin
     .from('otp_sms_send_log')
     .select('id', { count: 'exact', head: true })
     .eq('dry_run', false)
-    .eq('outcome', 'sent');
-  if (error) throw new Error('real_send_count_failed');
-  return count || 0;
+    .gte('created_at', new Date(now - GLOBAL_DAY_MS).toISOString());
+  if (dayErr) {
+    console.error('[send-sms-hook] daily rate-limit read failed');
+    return { ok: false, reason: 'rate_limit_store' };
+  }
+  if ((dayCount || 0) >= GLOBAL_DAY_MAX) {
+    return { ok: false, reason: 'global_day' };
+  }
+  return { ok: true };
 }
 
 async function logSend(
@@ -159,7 +161,7 @@ async function sendGlobalSms(phone: string, message: string) {
 async function probeBalance() {
   const apiKey = Deno.env.get('GLOBAL_SMS_API_KEY') || '';
   const base = (Deno.env.get('GLOBAL_SMS_API_URL') || 'https://sapi.itnewsletter.co.il/api/restApiSms').replace(/\/$/, '');
-  console.info(`[send-sms-hook] boot keyLen=${apiKey.length} originatorLen=${(Deno.env.get('GLOBAL_SMS_ORIGINATOR') || '').length} urlSet=${Boolean(base)}`);
+  console.info(`[send-sms-hook] boot keyLen=${apiKey.length} originatorLen=${(Deno.env.get('GLOBAL_SMS_ORIGINATOR') || '').length} urlSet=${Boolean(base)} dryRun=${Deno.env.get('OTP_SMS_DRY_RUN') !== '0'} dayCap=${GLOBAL_DAY_MAX}`);
   if (!apiKey) return;
   try {
     const res = await fetch(`${base}/getBalance`, {
@@ -195,7 +197,6 @@ serve(async (req) => {
   if (!phone || !otp) return hookError(400, 'missing_phone_or_otp');
 
   const dryRunEnv = Deno.env.get('OTP_SMS_DRY_RUN') !== '0';
-  const allowOneReal = Deno.env.get('OTP_SMS_ALLOW_ONE_REAL') === '1';
   const supabaseUrl = Deno.env.get('SUPABASE_URL') || 'http://127.0.0.1:54321';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
   if (!serviceKey) return hookError(500, 'missing_service_role');
@@ -209,34 +210,22 @@ serve(async (req) => {
     return hookError(429, 'rate_limited');
   }
 
-  const wantReal = !dryRunEnv && allowOneReal;
-  if (wantReal) {
-    if (!isApprovedTestPhone(phone)) {
-      await logSend(admin, phoneHash, true, 'blocked:not_approved_number');
-      console.info(`[send-sms-hook] real send blocked for ${maskPhone(phone)} (not the approved test number)`);
-      return hookError(403, 'number_not_allowed');
-    }
-    const already = await realSendCount(admin);
-    if (already >= 1) {
-      await logSend(admin, phoneHash, true, 'blocked:one_real_cap');
-      console.info('[send-sms-hook] hard cap: one real SMS already sent');
-      return hookError(429, 'real_send_cap');
-    }
-    const message = `הקוד שלך ל-iCaffeOS: ${otp}`;
-    try {
-      await sendGlobalSms(phone, message);
-    } catch (err) {
-      const hint = err instanceof Error ? err.message.replace(/provider_failed:?/, '').slice(0, 120) : '';
-      await logSend(admin, phoneHash, false, 'provider_error');
-      console.error(`[send-sms-hook] provider error for ${maskPhone(phone)} ${hint}`);
-      return hookError(500, 'provider_error');
-    }
-    await logSend(admin, phoneHash, false, 'sent');
-    console.info(`[send-sms-hook] REAL sent to ${maskPhone(phone)}`);
+  if (dryRunEnv) {
+    await logSend(admin, phoneHash, true, 'dry_run');
+    console.info(`[send-sms-hook] dry-run; not sent to ${maskPhone(phone)}`);
     return json({});
   }
 
-  await logSend(admin, phoneHash, true, 'dry_run');
-  console.info(`[send-sms-hook] dry-run; not sent to ${maskPhone(phone)}`);
+  const message = `הקוד שלך ל-iCaffeOS: ${otp}`;
+  try {
+    await sendGlobalSms(phone, message);
+  } catch (err) {
+    const hint = err instanceof Error ? err.message.replace(/provider_failed:?/, '').slice(0, 120) : '';
+    await logSend(admin, phoneHash, false, 'provider_error');
+    console.error(`[send-sms-hook] provider error for ${maskPhone(phone)} ${hint}`);
+    return hookError(500, 'provider_error');
+  }
+  await logSend(admin, phoneHash, false, 'sent');
+  console.info(`[send-sms-hook] REAL sent to ${maskPhone(phone)}`);
   return json({});
 });
