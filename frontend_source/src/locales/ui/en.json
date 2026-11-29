@@ -3693,5 +3693,12 @@
  "תיאורים קצרים": "Short descriptions",
  "שמות באנגלית": "English names",
  "שמות בערבית": "Arabic names",
- "בדיקת מחירים וכפילויות": "Price and duplicate check"
+ "בדיקת מחירים וכפילויות": "Price and duplicate check",
+  "מבט-על למנהל": "Manager overview",
+  "צפייה בלבד": "View only",
+  "אפשר עדכון שלב": "Allow stage update",
+  "העבר למוכן": "Mark as ready",
+  "אין הזמנות באזור זה": "No orders in this area",
+  "אין הערות": "No notes",
+  "הזמנה {0}": "Order {0}"
 }

@@ -21,6 +21,9 @@ import ConnectionStatusBar from '@/components/ConnectionStatusBar';
 import BusinessInfoBar from '@/components/BusinessInfoBar';
 import { useKDSDataLocal as useKDSData } from '@/pages/kds/hooks/useKDSDataLocal';
 import { getBackendApiUrl } from '@/utils/apiUtils';
+import KdsMobileManagerOverview from '@/pages/kds/components/KdsMobileManagerOverview';
+import useIsMobileKds from '@/pages/kds/hooks/useIsMobileKds';
+import { persistStationView } from '@/pages/kds/lib/kdsMobileOverview';
 
 // Simple Error Boundary for KDS
 class KDSErrorBoundary extends React.Component {
@@ -443,7 +446,7 @@ const Header = ({
       ]}
       leftTabContent={
         viewMode === 'active' && availableStations && (
-          <div className="relative group shrink-0 h-9 md:h-10">
+          <div className="relative group shrink-0 h-9 md:h-10 hidden md:block">
             <button className="flex items-center gap-2 px-3 md:px-4 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-700 hover:text-slate-900 font-bold transition-all h-full text-xs md:text-sm shadow-sm justify-between">
               <span>
                 {stationView === 'Checker' ? tr("צ׳קר") :
@@ -522,6 +525,11 @@ const KdsScreen = () => {
   const [stationView, setStationView] = useState(
     () => localStorage.getItem('kds_station_view') || 'Checker'
   );
+  const isMobileOverview = useIsMobileKds();
+  const handleStationViewChange = useCallback((station) => {
+    persistStationView(station);
+    setStationView(station);
+  }, []);
 
   useEffect(() => {
     console.log('%c[KDS-UI] 🖥️ Rendering KDS Screen...', 'color: #8b5cf6; font-weight: bold;', {
@@ -740,7 +748,7 @@ const KdsScreen = () => {
           showPending={showPending}
           setShowPending={setShowPending}
           stationView={stationView}
-          setStationView={setStationView}
+          setStationView={handleStationViewChange}
           availableStations={availableStations}
         />
 
@@ -749,6 +757,21 @@ const KdsScreen = () => {
             const filteredCurrentOrders = showPending
               ? currentOrders
               : currentOrders.filter(o => o.status !== 'pending');
+
+            if (isMobileOverview) {
+              return (
+                <KdsMobileManagerOverview
+                  currentOrders={filteredCurrentOrders}
+                  completedOrders={completedOrders}
+                  availableStations={availableStations}
+                  stationView={stationView}
+                  setStationView={handleStationViewChange}
+                  onOrderStatusUpdate={handleStatusUpdate}
+                  onReadyItems={handleReadyItems}
+                  onDeliverItems={handleDeliverItems}
+                />
+              );
+            }
 
             // Station-based filtering
             const isStationMode = stationView !== 'Checker';

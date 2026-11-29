@@ -46,3 +46,8 @@ scripts/grok_*.py
 # any local env files (keep examples tracked)
 .env*
 !.env.example
+
+# Local KDS mobile overview preview / screenshots (regenerable)
+kds-preview-static/
+kds-mobile-screenshots/
+kds-screenshot-tools/
