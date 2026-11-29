@@ -11,6 +11,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { assertLoopback, buildMapPrompt, buildEnrichPrompt, chatJson, schemas, sanitizeMapping, sanitizeEnrichment, visualPhrase, LLM_LIMITS } from './llm.mjs';
 import { createImageQueue, buildImagePrompt, IMAGE_SIZES } from './images.mjs';
+import { prepareDishVisualJob } from './dishVisuals.mjs';
 import { createBgRemover } from './bgremove.mjs';
 import { createLimiter } from './limits.mjs';
 
@@ -163,6 +164,32 @@ export function createMenuImportService(opts = {}) {
         const cats = Array.isArray(body.existingCategories) ? body.existingCategories.slice(0, 30).map((c) => str(String(c), 60)) : [];
         const out = await llmRun(() => chatJson({ ollamaUrl, model, fetchImpl, timeoutMs: cfg.llmTimeoutMs, numPredict: 4096, prompt: buildEnrichPrompt({ rows, existingCategories: cats, want }), schema: schemas.enrich }));
         return reply(200, { ...sanitizeEnrichment(out.json, rows, want), model, ms: out.ms });
+      }
+
+      // ---- chef dish visual generation ----
+      if (route === '/dish-visual' && req.method === 'POST') {
+        let body;
+        try { body = JSON.parse((await readBody(req, 20 * 1024)).toString('utf8') || '{}'); } catch (e) { return reply(e.code === 'too_large' ? 413 : 400, { error: e.code === 'too_large' ? 'too_large' : 'bad_json' }); }
+        const g = limiter.hit('img:global', cfg.globalImgPerHour, 3600_000);
+        if (!g.ok) return reply(429, { error: 'rate_limited_global', retryAfterSec: g.retryAfterSec }, { 'retry-after': String(g.retryAfterSec) });
+        const c = limiter.hit(`img:${key}`, cfg.perClientImgPerHour * (local ? 10 : 1), 3600_000);
+        if (!c.ok) return reply(429, { error: 'rate_limited', retryAfterSec: c.retryAfterSec }, { 'retry-after': String(c.retryAfterSec) });
+        let prep;
+        try { prep = prepareDishVisualJob(body); } catch (e) { return reply(400, { error: e.message || 'bad_request' }); }
+        try {
+          const job = images.enqueue({ prompt: prep.prompt, size: prep.size, seed: prep.seed, owner: key });
+          return reply(202, {
+            id: job.id,
+            job,
+            kind: prep.kind,
+            prompt: prep.prompt,
+            seed: prep.seed,
+            workflowHash: prep.workflowHash,
+            grid: prep.grid,
+          });
+        } catch (e) {
+          return reply(e.code === 'queue_full' ? 429 : 503, { error: e.code || 'failed' });
+        }
       }
 
       // ---- image generation ----

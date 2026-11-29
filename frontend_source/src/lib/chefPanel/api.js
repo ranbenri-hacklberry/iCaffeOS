@@ -484,3 +484,23 @@ export async function createInventoryItemForBom({ businessId, name, category, un
   if (error) throw error;
   return data;
 }
+
+
+export async function updateMenuItemPhoto({ businessId, menuItemId, imageUrl, demoMode }) {
+  if (demoMode || !businessId) {
+    const demo = getDemoStore(businessId);
+    const m = demo.menuItems.find((x) => Number(x.id) === Number(menuItemId));
+    if (m) {
+      m.image_url = imageUrl;
+      persistDemoStore();
+    }
+    return { ok: true };
+  }
+  const { error } = await supabase
+    .from("menu_items")
+    .update({ image_url: imageUrl })
+    .eq("id", menuItemId)
+    .eq("business_id", businessId);
+  if (error) throw error;
+  return { ok: true };
+}
