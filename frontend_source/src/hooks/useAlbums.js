@@ -1,6 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
+import * as rantunes from '@/services/rantunesCatalog';
+
+let rantunesProbe = { at: 0, ok: null };
+async function usingRantunes() {
+    const now = Date.now();
+    if (rantunesProbe.ok !== null && now - rantunesProbe.at < 15000) return rantunesProbe.ok;
+    const ok = await rantunes.rantunesAvailable();
+    rantunesProbe = { at: now, ok };
+    return ok;
+}
 
 export const useAlbums = () => {
     const { currentUser } = useAuth();
@@ -33,6 +43,13 @@ export const useAlbums = () => {
 
     // Fetch Favorites (Songs rated 5)
     const fetchFavoritesSongs = useCallback(async () => {
+        if (await usingRantunes()) {
+            try {
+                return await rantunes.fetchSongs({ favorites: true });
+            } catch (err) {
+                console.error('Error fetching RanTunes favorites:', err);
+            }
+        }
         if (!currentUser?.id) return [];
         try {
             const { data: rated, error: rErr } = await supabase
@@ -49,7 +66,7 @@ export const useAlbums = () => {
                 .select('*')
                 .in('id', songIds);
             if (sErr) throw sErr;
-            return songs || [];
+            return (songs || []).map((s) => rantunes.mapSong(s));
         } catch (err) {
             console.error('Error fetching favorites:', err);
             return [];
@@ -59,6 +76,10 @@ export const useAlbums = () => {
     // Fetch all artists dynamically from music_songs list
     const fetchArtists = useCallback(async () => {
         try {
+            if (await usingRantunes()) {
+                setArtists(await rantunes.fetchArtists());
+                return;
+            }
             const { data, error } = await supabase
                 .from('music_songs')
                 .select('artist_name')
@@ -77,9 +98,13 @@ export const useAlbums = () => {
         }
     }, []);
 
-    // Fetch all albums dynamically from music_songs list
+    // Fetch all albums from RanTunes when the proxy is up, otherwise derive from Supabase.
     const fetchAlbums = useCallback(async () => {
         try {
+            if (await usingRantunes()) {
+                setAlbums(await rantunes.fetchAlbums());
+                return;
+            }
             const { data, error } = await supabase
                 .from('music_songs')
                 .select('album_name, artist_name, album_artist, thumbnail_url')
@@ -115,7 +140,20 @@ export const useAlbums = () => {
                 .select('*')
                 .order('name');
             if (error) throw error;
-            setPlaylists(data || []);
+            let lists = data || [];
+            // Prefer any playlists the RanTunes server itself exposes; merge by id.
+            if (await usingRantunes()) {
+                try {
+                    const remote = await rantunes.fetchPlaylists();
+                    if (remote.length) {
+                        const seen = new Set(remote.map((p) => p.id));
+                        lists = [...remote, ...lists.filter((p) => !seen.has(p.id))];
+                    }
+                } catch (e) {
+                    console.warn('RanTunes playlists unavailable, using local lists', e);
+                }
+            }
+            setPlaylists(lists);
         } catch (err) {
             console.error('Error fetching playlists:', err);
             setError(err.message);
@@ -259,7 +297,18 @@ export const useAlbums = () => {
                 };
             }).filter(Boolean);
             const ratingMap = await fetchRatingsMap(songs.map(s => s.id).filter(Boolean));
-            return songs.map(s => ({ ...s, myRating: ratingMap.get(s.id) || 0 }));
+            const rated = songs.map(s => ({ ...s, myRating: ratingMap.get(s.id) || 0 }));
+            if (await usingRantunes()) {
+                try {
+                    const remote = await rantunes.fetchAllSongsCached();
+                    const byPath = new Map(remote.filter((s) => s.file_path).map((s) => [s.file_path, s]));
+                    return rated.map((s) => rantunes.enrichSongFromRantunes(s, byPath));
+                } catch (e) {
+                    console.warn('Could not enrich playlist songs from RanTunes', e);
+                    return rated.map((s) => rantunes.mapSong(s));
+                }
+            }
+            return rated;
         } catch (err) {
             console.error('Error fetching playlist songs:', err);
             setError(err.message);
@@ -273,6 +322,9 @@ export const useAlbums = () => {
     const fetchAlbumSongs = useCallback(async (albumId) => {
         try {
             setIsLoading(true);
+            if (await usingRantunes() && rantunes.isUuid(albumId)) {
+                return await rantunes.fetchSongs({ albumId });
+            }
             let cleanAlbumName = albumId;
             let albumArtist = null;
             if (albumId?.startsWith('album:')) {
@@ -311,6 +363,11 @@ export const useAlbums = () => {
     const fetchAllSongs = useCallback(async () => {
         try {
             setIsLoading(true);
+            if (await usingRantunes()) {
+                const songs = await rantunes.fetchSongs({ all: true });
+                setSongs(songs);
+                return songs;
+            }
             const { data, error } = await supabase
                 .from('music_songs')
                 .select('*')
@@ -331,6 +388,13 @@ export const useAlbums = () => {
     const fetchArtistSongs = useCallback(async (artistName) => {
         try {
             setIsLoading(true);
+            if (await usingRantunes()) {
+                if (rantunes.isUuid(artistName)) {
+                    return await rantunes.fetchSongs({ artistId: artistName });
+                }
+                const all = await rantunes.fetchSongs({ all: true });
+                return all.filter((s) => (s.artist_name || s.artist?.name) === artistName);
+            }
             const { data, error } = await supabase
                 .from('music_songs')
                 .select('*')
@@ -445,8 +509,16 @@ export const useAlbums = () => {
         reorderPlaylistSongs,
 
         isMusicDriveConnected: true,
-        diskStatus: { mounted: true, path: '/Volumes/RanTunesBackup' },
-        checkMusicDriveConnection: useCallback(async () => true, []),
+        diskStatus: { mounted: true, path: '/Volumes/RANTUNES' },
+        checkMusicDriveConnection: useCallback(async () => {
+            if (!(await usingRantunes())) return true;
+            try {
+                const status = await rantunes.fetchDiskStatus();
+                return !!status?.externalDisk || !!status?.activeDirectory;
+            } catch {
+                return false;
+            }
+        }, []),
         refreshAll: async () => {
             await fetchArtists();
             await fetchAlbums();

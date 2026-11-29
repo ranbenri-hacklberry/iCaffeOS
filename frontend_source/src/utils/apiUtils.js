@@ -74,18 +74,20 @@ export const getCortexApiUrl = () => {
 export const getCoverUrl = (localPath, id) => {
     if (!localPath && !id) return null;
     if (localPath?.startsWith('http') || localPath?.startsWith('blob:')) return localPath;
-
-    const MUSIC_API_URL = getBackendApiUrl();
+    // Same-origin RanTunes proxy (HTTPS preview -> loopback :8080).
+    if (localPath?.startsWith('/rantunes-api/')) return localPath;
 
     if (localPath?.startsWith('/api/music/cover') || localPath?.startsWith('/music/cover')) {
-        // Normalize to ensure /api/music prefix
         const cleanPath = localPath.startsWith('/music') ? `/api${localPath}` : localPath;
-        return `${MUSIC_API_URL}${cleanPath}`;
+        return `/rantunes-api${cleanPath}`;
     }
 
-    let url = `${MUSIC_API_URL}/api/music/cover?`;
-    if (localPath) url += `path=${encodeURIComponent(localPath)}`;
-    if (id) url += `${localPath ? '&' : ''}id=${id}`;
-    return url;
+    if (localPath) {
+        return `/rantunes-api/api/music/cover?path=${encodeURIComponent(localPath)}`;
+    }
+    if (id) {
+        return `/rantunes-api/api/music/cover/album/${id}`;
+    }
+    return null;
 };
 
