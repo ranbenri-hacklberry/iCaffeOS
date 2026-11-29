@@ -163,7 +163,7 @@ export async function deleteConversation(phone) {
 // Utility Functions
 // ============================================
 
-function normalizePhone(phone) {
+export function normalizePhone(phone) {
     if (!phone) return '';
 
     // Remove all non-digit characters except +

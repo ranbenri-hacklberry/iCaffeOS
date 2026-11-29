@@ -13,8 +13,7 @@ import {
   publishPost, cancelScheduled, newIdempotencyKey, createSession, endSession,
 } from '@/lib/social/metaSocialClient';
 import { composerProblems, resultLabel, IG_CAPTION_MAX } from '@/lib/social/composerRules';
-import SmsBalanceWidget from '@/components/SmsBalanceWidget';
-import SMSDashboard from '@/components/SMSDashboard';
+import SocialInbox from '@/pages/social/SocialInbox';
 
 const DRAFTS_KEY = 'icaffeos_social_drafts_v1';
 const loadDrafts = () => { try { return JSON.parse(localStorage.getItem(DRAFTS_KEY) || '[]'); } catch { return []; } };
@@ -320,22 +319,7 @@ export default function SocialPublishing() {
 
         {messagesTab ? (
           <div className="space-y-4" data-testid="social-messages-panel">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-black text-lg text-slate-900">{tr("יתרת הודעות")}</h2>
-                <p className="text-sm text-slate-500">{tr("בדיקת קרדיטים ושליחת הודעות מהמסך הקיים")}</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <SmsBalanceWidget variant="light" label={tr("יתרת הודעות")} />
-                <button type="button" onClick={() => navigate('/super-admin/sms')}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">
-                  <MessageSquare size={16} /> {tr("פתיחה במסך מלא")}
-                </button>
-              </div>
-            </div>
-            <div className="rounded-2xl border border-slate-200 overflow-hidden min-h-[70vh] bg-white">
-              <SMSDashboard />
-            </div>
+            <SocialInbox />
           </div>
         ) : (
         <>

@@ -5,6 +5,7 @@ import react from "@vitejs/plugin-react";
 import tagger from "@dhiwise/component-tagger";
 import fs from 'node:fs';
 import { rantunesProxyPlugin } from './vite-plugin-rantunes-proxy.js';
+import { smsLocalSendPlugin } from './vite-plugin-sms-local-send.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -305,7 +306,7 @@ export default defineConfig(async ({ mode }) => {
         plugins: [],
       },
     },
-    plugins: [react(), tagger(), smsBalancePlugin(), rantunesProxyPlugin()].filter(Boolean),
+    plugins: [react(), tagger(), smsBalancePlugin(), smsLocalSendPlugin(env), rantunesProxyPlugin()].filter(Boolean),
     resolve: {
       alias: aliases,
       dedupe: ['react', 'react-dom'],

@@ -41,6 +41,7 @@ import HomeDesktopPreview from './pages/login/HomeDesktopPreview';
 import ManagerDashboardPreview from './pages/data-manager-interface/ManagerDashboardPreview';
 import DataManagerInterface from './pages/data-manager-interface';
 import SocialPublishing from './pages/social';
+import SocialPreview from './pages/social/SocialPreview';
 import SuperAdminDashboard from './pages/super-admin';
 import SuperAdminPortal from './pages/super-admin/SuperAdminPortal';
 import DatabaseExplorer from './pages/super-admin/DatabaseExplorer';
@@ -314,6 +315,7 @@ const AppRoutes = () => {
       <Route path="/kds-mobile-preview" element={<PageTransition><KdsMobileOverviewPreview /></PageTransition>} />
       <Route path="/home-desktop-preview" element={<PageTransition><HomeDesktopPreview /></PageTransition>} />
       <Route path="/manager-dashboard-preview" element={<PageTransition><ManagerDashboardPreview /></PageTransition>} />
+      <Route path="/social-preview" element={<PageTransition><SocialPreview /></PageTransition>} />
 
       {/* Aliases for KDS */}
       <Route path="/kitchen-display-system-interface" element={<Navigate to="/kds" replace />} />

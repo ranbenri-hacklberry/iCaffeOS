@@ -14,10 +14,12 @@ import {
     formatTimestamp,
     createOrUpdateContact,
     updateContactName,
-    searchMessages
+    searchMessages,
+    updateMessageStatus,
 } from '../../db/smsDatabase';
 import { useNavigate } from 'react-router-dom';
 import { tr, uiDir } from '@/lib/i18n/tr';
+import { sendLocalSms, getSmsHookStatus } from '@/services/smsService';
 
 // Icons
 const SearchIcon = () => (
@@ -32,21 +34,6 @@ const SendIcon = () => (
     </svg>
 );
 
-const SignalIcon = ({ strength }) => {
-    const bars = Math.ceil((strength / 100) * 4);
-    return (
-        <div className="flex items-end gap-0.5 h-4">
-            {[1, 2, 3, 4].map(i => (
-                <div
-                    key={i}
-                    className={`w-1 rounded-sm transition-all ${i <= bars ? 'bg-green-500' : 'bg-gray-600'
-                        }`}
-                    style={{ height: `${i * 25}%` }}
-                />
-            ))}
-        </div>
-    );
-};
 
 const CheckIcon = ({ double }) => (
     <svg className="w-4 h-4 inline ml-1" viewBox="0 0 24 24" fill="currentColor">
@@ -73,9 +60,7 @@ const BackIcon = () => (
     </svg>
 );
 
-// WebSocket connection
-const SMS_WS_URL = 'ws://localhost:8085';
-const SMS_API_URL = 'http://localhost:8085/api/sms';
+// Deprecated 8085 modem/tunnel is not used. Status + send go through the Studio local hook.
 
 export default function SMSDashboard() {
     // State
@@ -86,27 +71,22 @@ export default function SMSDashboard() {
     const [newMessage, setNewMessage] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
     const [isConnected, setIsConnected] = useState(false);
-    const [signalStrength, setSignalStrength] = useState(0);
+    const [hookDryRun, setHookDryRun] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
     const [showNewChat, setShowNewChat] = useState(false);
     const [newChatPhone, setNewChatPhone] = useState('');
     const [newChatName, setNewChatName] = useState('');
 
     // Refs
-    const wsRef = useRef(null);
     const messagesEndRef = useRef(null);
     const inputRef = useRef(null);
 
-    // Load contacts on mount
+    // Load contacts on mount and probe the local SMS hook (never the old 8085 tunnel).
     useEffect(() => {
         loadContacts();
-        connectWebSocket();
-
-        return () => {
-            if (wsRef.current) {
-                wsRef.current.close();
-            }
-        };
+        checkHookStatus();
+        const timer = setInterval(checkHookStatus, 15000);
+        return () => clearInterval(timer);
     }, []);
 
     // Load messages when contact changes
@@ -130,103 +110,16 @@ export default function SMSDashboard() {
         }
     }, [selectedContact]);
 
-    // WebSocket connection
-    const connectWebSocket = useCallback(() => {
+    const checkHookStatus = async () => {
         try {
-            wsRef.current = new WebSocket(SMS_WS_URL);
-
-            wsRef.current.onopen = () => {
-                console.log('📱 SMS WebSocket connected');
-                setIsConnected(true);
-                checkModemStatus();
-            };
-
-            wsRef.current.onmessage = async (event) => {
-                const data = JSON.parse(event.data);
-                handleWebSocketMessage(data);
-            };
-
-            wsRef.current.onclose = () => {
-                console.log('📱 SMS WebSocket disconnected');
-                setIsConnected(false);
-                // Reconnect after 5 seconds
-                setTimeout(connectWebSocket, 5000);
-            };
-
-            wsRef.current.onerror = (error) => {
-                console.error('WebSocket error:', error);
-                setIsConnected(false);
-            };
-        } catch (error) {
-            console.error('WebSocket connection error:', error);
-            setTimeout(connectWebSocket, 5000);
-        }
-    }, []);
-
-    // Handle WebSocket messages
-    const handleWebSocketMessage = async (data) => {
-        switch (data.type) {
-            case 'connected':
-                console.log('Connected to SMS gateway');
-                break;
-
-            case 'modem_status':
-                setIsConnected(data.status === 'ready');
-                if (data.signal) setSignalStrength(data.signal);
-                break;
-
-            case 'signal_update':
-                setSignalStrength(data.signal);
-                break;
-
-            case 'new_sms':
-                // Add incoming message to database
-                await addMessage({
-                    phone: data.message.from,
-                    type: 'incoming',
-                    content: data.message.content,
-                    timestamp: data.message.timestamp,
-                    status: 'received'
-                });
-
-                // Refresh if viewing this conversation
-                if (selectedContact?.phone === data.message.from) {
-                    loadMessages(data.message.from);
-                }
-
-                // Refresh contacts list
-                loadContacts();
-                break;
-
-            case 'sms_sent':
-                // Update local state
-                if (selectedContact?.phone === data.message.to) {
-                    loadMessages(data.message.to);
-                }
-                loadContacts();
-                break;
+            const st = await getSmsHookStatus();
+            setIsConnected(st?.ok !== false && st?.error !== 'unreachable');
+            setHookDryRun(st?.dryRun !== false);
+        } catch {
+            setIsConnected(false);
         }
     };
 
-    // Check modem status
-    const checkModemStatus = async () => {
-        try {
-            const response = await fetch(`${SMS_API_URL}/status`);
-            const data = await response.json();
-            setIsConnected(data.ready);
-            setSignalStrength(data.signal || 0);
-        } catch (error) {
-            console.error('Error checking modem status:', error);
-        }
-    };
-
-    // Load contacts from database
-    const loadContacts = async () => {
-        const contactsList = await getContacts();
-        setContacts(contactsList);
-    };
-
-    // Load messages for a contact
     const loadMessages = async (phone) => {
         const messagesList = await getMessages(phone);
         setMessages(messagesList);
@@ -240,9 +133,10 @@ export default function SMSDashboard() {
         const messageContent = newMessage.trim();
         setNewMessage('');
 
+        let messageId = null;
         try {
             // Add to local database first (optimistic update)
-            await addMessage({
+            messageId = await addMessage({
                 phone: selectedContact.phone,
                 type: 'outgoing',
                 content: messageContent,
@@ -250,30 +144,25 @@ export default function SMSDashboard() {
                 status: 'sending'
             });
 
-            // Refresh messages
-            loadMessages(selectedContact.phone);
+            await loadMessages(selectedContact.phone);
 
-            // Send via API
-            const response = await fetch(`${SMS_API_URL}/send`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    phone: selectedContact.phone,
-                    message: messageContent
-                })
-            });
-
-            if (!response.ok) {
-                throw new Error('Failed to send SMS');
+            const result = await sendLocalSms({ phone: selectedContact.phone, message: messageContent });
+            if (messageId) {
+                await updateMessageStatus(messageId, result.success ? (result.dryRun ? 'dry_run' : 'sent') : 'failed');
+            }
+            if (!result.success) {
+                console.error('SMS hook declined:', result.error);
             }
 
-            // Refresh after send
-            loadMessages(selectedContact.phone);
-            loadContacts();
+            await loadMessages(selectedContact.phone);
+            await loadContacts();
 
         } catch (error) {
             console.error('Error sending message:', error);
-            // Could update message status to 'failed' here
+            if (messageId) {
+                try { await updateMessageStatus(messageId, 'failed'); } catch { /* ignore */ }
+                await loadMessages(selectedContact.phone);
+            }
         }
 
         setIsLoading(false);
@@ -312,21 +201,21 @@ export default function SMSDashboard() {
     );
 
     return (
-        <div className="flex h-screen bg-gray-900 text-white overflow-hidden" dir={uiDir()}>
+        <div className="flex h-screen bg-[#F8FAFC] text-slate-900 overflow-hidden" dir={uiDir()}>
             {/* Sidebar - Contact List */}
             <motion.div
-                className="w-80 bg-gray-800 border-l border-gray-700 flex flex-col"
+                className="w-80 bg-white border-l border-slate-200 flex flex-col"
                 initial={{ x: 100 }}
                 animate={{ x: 0 }}
                 transition={{ duration: 0.3 }}
             >
                 {/* Header */}
-                <div className="p-4 border-b border-gray-700">
+                <div className="p-4 border-b border-slate-200">
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
                             <button
                                 onClick={() => navigate('/super-admin')}
-                                className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                                className="p-2 hover:bg-slate-100 rounded-lg transition-colors text-slate-700"
                             >
                                 <BackIcon />
                             </button>
@@ -336,8 +225,8 @@ export default function SMSDashboard() {
                             </h1>
                         </div>
                         <div className="flex items-center gap-3">
-                            <SignalIcon strength={signalStrength} />
-                            <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-red-500'}`} />
+                            {hookDryRun ? <span className="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5">{tr("מצב בדיקה")}</span> : null}
+                            <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-emerald-500' : 'bg-rose-500'}`} title={isConnected ? 'hook' : 'offline'} />
                         </div>
                     </div>
 
@@ -348,16 +237,16 @@ export default function SMSDashboard() {
                             placeholder={tr("חיפוש...")}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full bg-gray-700 rounded-lg px-4 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            className="w-full bg-white border border-slate-200 rounded-lg px-4 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-orange-400 text-slate-900"
                         />
-                        <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                        <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                     </div>
                 </div>
 
                 {/* New Chat Button */}
                 <button
                     onClick={() => setShowNewChat(true)}
-                    className="m-3 p-3 bg-purple-600 hover:bg-purple-700 rounded-lg flex items-center justify-center gap-2 transition-colors"
+                    className="m-3 p-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl flex items-center justify-center gap-2 transition-colors font-bold"
                 >
                     <PlusIcon />
                     {tr("שיחה חדשה")}
@@ -378,7 +267,7 @@ export default function SMSDashboard() {
                     </AnimatePresence>
 
                     {filteredContacts.length === 0 && (
-                        <div className="p-4 text-center text-gray-500">
+                        <div className="p-4 text-center text-slate-400">
                             {tr("אין שיחות")}
                         </div>
                     )}
@@ -386,35 +275,30 @@ export default function SMSDashboard() {
             </motion.div>
 
             {/* Main Chat Area */}
-            <div className="flex-1 flex flex-col bg-gray-900">
+            <div className="flex-1 flex flex-col bg-[#F8FAFC]">
                 {selectedContact ? (
                     <>
                         {/* Chat Header */}
-                        <div className="p-4 bg-gray-800 border-b border-gray-700 flex items-center gap-4">
+                        <div className="p-4 bg-white border-b border-slate-200 flex items-center gap-4">
                             <button
                                 onClick={() => setSelectedContact(null)}
-                                className="lg:hidden p-2 hover:bg-gray-700 rounded-lg"
+                                className="lg:hidden p-2 hover:bg-slate-100 rounded-lg text-slate-700"
                             >
                                 <BackIcon />
                             </button>
 
-                            <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xl font-bold">
+                            <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-slate-700 text-white rounded-full flex items-center justify-center text-xl font-bold">
                                 {selectedContact.name?.charAt(0) || '?'}
                             </div>
 
                             <div className="flex-1">
                                 <h2 className="font-bold">{selectedContact.name}</h2>
-                                <p className="text-sm text-gray-400">{formatPhoneDisplay(selectedContact.phone)}</p>
+                                <p className="text-sm text-slate-500">{formatPhoneDisplay(selectedContact.phone)}</p>
                             </div>
                         </div>
 
                         {/* Messages */}
-                        <div
-                            className="flex-1 overflow-y-auto p-4 space-y-2"
-                            style={{
-                                backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234a5568' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
-                            }}
-                        >
+                        <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-[#F8FAFC]">
                             <AnimatePresence>
                                 {messages.map((message, index) => (
                                     <MessageBubble
@@ -428,7 +312,7 @@ export default function SMSDashboard() {
                         </div>
 
                         {/* Input Area */}
-                        <div className="p-4 bg-gray-800 border-t border-gray-700">
+                        <div className="p-4 bg-white border-t border-slate-200">
                             <div className="flex items-end gap-3">
                                 <textarea
                                     ref={inputRef}
@@ -437,7 +321,7 @@ export default function SMSDashboard() {
                                     onKeyPress={handleKeyPress}
                                     placeholder={tr("הקלד הודעה...")}
                                     rows={1}
-                                    className="flex-1 bg-gray-700 rounded-lg px-4 py-3 resize-none focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    className="flex-1 bg-white border border-slate-200 rounded-lg px-4 py-3 resize-none focus:outline-none focus:ring-2 focus:ring-orange-400 text-slate-900"
                                     style={{ maxHeight: '120px' }}
                                 />
 
@@ -446,9 +330,9 @@ export default function SMSDashboard() {
                                     disabled={!newMessage.trim() || isLoading}
                                     whileHover={{ scale: 1.05 }}
                                     whileTap={{ scale: 0.95 }}
-                                    className={`p-3 rounded-full transition-colors ${newMessage.trim()
-                                        ? 'bg-purple-600 hover:bg-purple-700'
-                                        : 'bg-gray-700 cursor-not-allowed'
+                                    className={`p-3 rounded-full transition-colors text-white ${newMessage.trim()
+                                        ? 'bg-slate-900 hover:bg-slate-800'
+                                        : 'bg-slate-300 cursor-not-allowed'
                                         }`}
                                 >
                                     {isLoading ? (
@@ -462,8 +346,8 @@ export default function SMSDashboard() {
                     </>
                 ) : (
                     /* Empty State */
-                    <div className="flex-1 flex flex-col items-center justify-center text-gray-500">
-                        <div className="w-24 h-24 bg-gray-800 rounded-full flex items-center justify-center mb-4">
+                    <div className="flex-1 flex flex-col items-center justify-center text-slate-500">
+                        <div className="w-24 h-24 bg-white border border-slate-200 rounded-full flex items-center justify-center mb-4 text-slate-400">
                             <PhoneIcon className="w-12 h-12" />
                         </div>
                         <h2 className="text-xl font-bold mb-2">{tr("ברוכים הבאים ל-SMS")}</h2>
@@ -483,7 +367,7 @@ export default function SMSDashboard() {
                         onClick={() => setShowNewChat(false)}
                     >
                         <motion.div
-                            className="bg-gray-800 rounded-xl p-6 w-96 max-w-[90vw]"
+                            className="bg-white border border-slate-200 rounded-2xl p-6 w-96 max-w-[90vw] text-slate-900"
                             initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.9, opacity: 0 }}
@@ -493,39 +377,39 @@ export default function SMSDashboard() {
 
                             <div className="space-y-4">
                                 <div>
-                                    <label className="block text-sm text-gray-400 mb-1">{tr("מספר טלפון")}</label>
+                                    <label className="block text-sm text-slate-500 mb-1">{tr("מספר טלפון")}</label>
                                     <input
                                         type="tel"
                                         value={newChatPhone}
                                         onChange={(e) => setNewChatPhone(e.target.value)}
                                         placeholder="050-000-0000"
-                                        className="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                        className="w-full bg-white border border-slate-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-400 text-slate-900"
                                         dir="ltr"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm text-gray-400 mb-1">{tr("שם (אופציונלי)")}</label>
+                                    <label className="block text-sm text-slate-500 mb-1">{tr("שם (אופציונלי)")}</label>
                                     <input
                                         type="text"
                                         value={newChatName}
                                         onChange={(e) => setNewChatName(e.target.value)}
                                         placeholder={tr("שם איש הקשר")}
-                                        className="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                        className="w-full bg-white border border-slate-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-400 text-slate-900"
                                     />
                                 </div>
 
                                 <div className="flex gap-3 mt-6">
                                     <button
                                         onClick={() => setShowNewChat(false)}
-                                        className="flex-1 px-4 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors"
+                                        className="flex-1 px-4 py-3 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors font-bold text-slate-700"
                                     >
                                         {tr("ביטול")}
                                     </button>
                                     <button
                                         onClick={handleStartNewChat}
                                         disabled={!newChatPhone.trim()}
-                                        className="flex-1 px-4 py-3 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg transition-colors"
+                                        className="flex-1 px-4 py-3 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl transition-colors font-bold"
                                     >
                                         {tr("התחל שיחה")}
                                     </button>
@@ -560,11 +444,11 @@ function ContactItem({ contact, isSelected, onClick, index }) {
             exit={{ opacity: 0, x: -50 }}
             transition={{ delay: index * 0.05 }}
             onClick={onClick}
-            className={`p-4 border-b border-gray-700 cursor-pointer transition-colors hover:bg-gray-700 ${isSelected ? 'bg-gray-700' : ''
+            className={`p-4 border-b border-slate-200 cursor-pointer transition-colors hover:bg-slate-50 ${isSelected ? 'bg-slate-50' : ''
                 }`}
         >
             <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xl font-bold flex-shrink-0">
+                <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-slate-700 text-white rounded-full flex items-center justify-center text-xl font-bold flex-shrink-0">
                     {contact.name?.charAt(0) || '?'}
                 </div>
 
@@ -572,19 +456,19 @@ function ContactItem({ contact, isSelected, onClick, index }) {
                     <div className="flex items-center justify-between">
                         <h3 className="font-bold truncate">{contact.name}</h3>
                         {lastMessage && (
-                            <span className="text-xs text-gray-500">
+                            <span className="text-xs text-slate-400">
                                 {formatTimestamp(lastMessage.timestamp)}
                             </span>
                         )}
                     </div>
 
                     <div className="flex items-center justify-between">
-                        <p className="text-sm text-gray-400 truncate">
+                        <p className="text-sm text-slate-500 truncate">
                             {lastMessage?.content || tr("אין הודעות")}
                         </p>
 
                         {contact.unreadCount > 0 && (
-                            <span className="bg-purple-600 text-xs rounded-full px-2 py-0.5 min-w-[20px] text-center">
+                            <span className="bg-slate-900 text-white text-xs rounded-full px-2 py-0.5 min-w-[20px] text-center">
                                 {contact.unreadCount}
                             </span>
                         )}
@@ -614,19 +498,22 @@ function MessageBubble({ message, index }) {
         >
             <div
                 className={`max-w-[70%] rounded-2xl px-4 py-2 ${isOutgoing
-                    ? 'bg-purple-600 rounded-br-sm'
-                    : 'bg-gray-700 rounded-bl-sm'
+                    ? 'bg-slate-900 text-white rounded-br-sm'
+                    : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
                     }`}
             >
                 <p className="whitespace-pre-wrap break-words">{message.content}</p>
 
-                <div className={`flex items-center justify-end gap-1 mt-1 text-xs ${isOutgoing ? 'text-purple-200' : 'text-gray-400'
+                <div className={`flex items-center justify-end gap-1 mt-1 text-xs ${isOutgoing ? 'text-white/70' : 'text-slate-400'
                     }`}>
                     <span>{formatTimestamp(message.timestamp)}</span>
 
                     {isOutgoing && (
-                        <span className={message.status === 'sent' ? 'text-blue-400' : ''}>
-                            <CheckIcon double={message.status === 'delivered' || message.status === 'read'} />
+                        <span className={message.status === 'sent' ? 'text-sky-300' : ''}>
+                            {message.status === 'dry_run' ? tr("בדיקה · לא נשלח")
+                              : message.status === 'failed' ? tr("נכשל")
+                              : message.status === 'sending' ? tr("שולח…")
+                              : <CheckIcon double={message.status === 'delivered' || message.status === 'read'} />}
                         </span>
                     )}
                 </div>

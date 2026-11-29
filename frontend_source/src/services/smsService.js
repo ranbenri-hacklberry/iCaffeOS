@@ -1,7 +1,5 @@
-import { resolveUrl } from '@/utils/apiUtils';
 import { supabase } from '@/lib/supabase';
 
-// 📝 Internal helper: log SMS attempt to local DB (fire-and-forget)
 const _logSms = (phone, message, status, error = null) => {
     supabase.from('sms_queue').insert({
         phone,
@@ -15,98 +13,52 @@ const _logSms = (phone, message, status, error = null) => {
     });
 };
 
-// SMS Service - Cloud Function Proxy (Production)
-// Production endpoint for sending SMS via Google Cloud Function
-// Production endpoint for sending SMS via Google Cloud Function
-export const CLOUD_FUNCTION_URL = 'https://us-central1-repos-477613.cloudfunctions.net/sendSms';
-
-// Use Cloud Function for all SMS sending (set to true for production)
-export const USE_CLOUD_FUNCTION = true;
-
 /**
- * Send SMS to a recipient with retry logic.
- * @param {string} phone - Phone number (e.g., "0501234567")
- * @param {string} message - Message content
- * @returns {Promise<{success: boolean, error?: string, data?: any}>}
+ * Send (or dry-run) an SMS through the Studio local hook.
+ * The server defaults to dry-run unless SMS_DRY_RUN=0.
+ * Never sends provider credentials from the browser.
  */
-export const sendSms = async (phone, message) => {
-    // 1. Validation
-    const cleanPhone = phone?.replace(/\D/g, '');
-    if (!cleanPhone || cleanPhone.length !== 10 || !cleanPhone.startsWith('05')) {
-        console.log('🚫 SMS skipped: Invalid or missing phone number', { phone, cleanPhone });
-        return { success: true, skipped: true };
+export const sendLocalSms = async ({ phone, message, dryRun } = {}) => {
+    const cleanPhone = String(phone || '').replace(/\D/g, '');
+    if (!cleanPhone || !String(message || '').trim()) {
+        return { success: false, error: 'invalid_request' };
     }
+    const body = { phone: cleanPhone, message: String(message).trim() };
+    if (dryRun === false) body.dryRun = false;
+    if (dryRun === true) body.dryRun = true;
+    const response = await fetch('/api/sms/local-send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.ok === false) {
+        return { success: false, error: data.error || `http_${response.status}`, dryRun: !!data.dryRun, data };
+    }
+    return { success: true, dryRun: !!data.dryRun, outcome: data.outcome, data };
+};
 
-    const maxRetries = 3;
-    let attempt = 0;
-
-    while (attempt < maxRetries) {
-        attempt++;
-        try {
-            console.log(`📨 [SMS Attempt ${attempt}/${maxRetries}] Posting to Vite Proxy for ${phone}...`);
-            
-            // Use RELATIVE URL so it goes through the Vite proxy
-            // /api/sms → proxied to https://api.globalsms.co.il/sms/
-            let targetUrl = '/api/sms/sendSmsToRecipients';
-
-            const response = await fetch(targetUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json; charset=utf-8'
-                },
-                signal: AbortSignal.timeout(5000), // 5s timeout
-                body: JSON.stringify({
-                    ApiKey: '5v$YW#4k2Dn@w96306$H#S7cMp@8t$6R',
-                    txtOriginator: '0548317887',
-                    destinations: cleanPhone,
-                    txtSMSmessage: message,
-                    dteToDeliver: '',
-                    txtAddInf: ''
-                })
-            });
-
-            if (!response.ok) {
-                // If it's a server error (5xx), we might want to retry. 
-                // If it's a client error (4xx), it's probably a permanent failure.
-                if (response.status >= 500) {
-                    throw new Error(`Gateway Server Error: ${response.status}`);
-                } else {
-                    const errorData = await response.json();
-                    return { success: false, error: errorData.error || `Client Error: ${response.status}` };
-                }
-            }
-
-            const data = await response.json();
-            console.log(`✅ SMS Dispatched (Attempt ${attempt}):`, data);
-            _logSms(cleanPhone, message, 'success');
-            return { success: true, data };
-            
-        } catch (err) {
-            console.error(`❌ SMS attempt ${attempt} failed:`, err.message);
-            
-            if (attempt < maxRetries) {
-                const delay = attempt * 2000; // 2s, 4s... backoff
-                console.log(`⏳ Waiting ${delay}ms before next retry...`);
-                await new Promise(resolve => setTimeout(resolve, delay));
-            } else {
-                _logSms(cleanPhone, message, 'failed', err.message);
-                return { success: false, error: `Failed after ${maxRetries} attempts: ${err.message}` };
-            }
-        }
+export const getSmsHookStatus = async () => {
+    try {
+        const response = await fetch('/api/sms/local-send/status', { headers: { Accept: 'application/json' } });
+        if (!response.ok) return { ok: false, dryRun: true };
+        return await response.json();
+    } catch {
+        return { ok: false, dryRun: true, error: 'unreachable' };
     }
 };
 
+/** @deprecated use sendLocalSms. Kept so existing callers keep working. */
+export const sendSms = async (phone, message) => {
+    const result = await sendLocalSms({ phone, message });
+    if (result.success) _logSms(phone, message, result.dryRun ? 'dry_run' : 'success');
+    else _logSms(phone, message, 'failed', result.error);
+    return result;
+};
 
-/**
- * Check the remaining SMS balance.
- * Uses local backend proxy if available.
- * @returns {Promise<number|null>} Balance amount or null if failed
- */
 export const getSmsBalance = async () => {
     try {
-        // Same-origin preview/dev endpoint (vite plugin). Never call the provider from the browser.
         const response = await fetch('/api/sms-balance', { headers: { Accept: 'application/json' } });
-
         if (response.ok) {
             const data = await response.json();
             const balance = typeof data.balance === 'number' ? data.balance : Number(data.balance);
@@ -122,15 +74,3 @@ export const getSmsBalance = async () => {
     }
     return null;
 };
-
-// Deprecated internal helper - kept for reference if needed, but sendSms now handles logic directly
-const sendSmsViaCloudFunction = async (phone, message) => {
-    return sendSms(phone, message);
-};
-
-// ---------------------------------------------------------------------
-// NOTE: The older direct‑API implementation (sendSmsDirectly) and related
-// constants (API_KEY, API_URL, SENDER_NUMBER) have been removed to avoid
-// exposing secrets in client‑side code. All SMS traffic should now go
-// through the secure Cloud Function.
-// ---------------------------------------------------------------------
