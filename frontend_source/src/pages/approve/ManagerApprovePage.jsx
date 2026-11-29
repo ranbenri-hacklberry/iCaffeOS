@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Shield, CheckCircle, AlertCircle, Lock } from 'lucide-react';
+import { Shield, CheckCircle, AlertCircle, Lock, Fingerprint, Phone } from 'lucide-react';
 import { tr, uiDir } from '@/lib/i18n/tr';
 import { useAuth } from '@/context/AuthContext';
 import { fetchApprovalChallenge, approveApprovalChallenge } from '@/lib/managerApproval';
 import { pinFailureMessage } from '@/lib/pinAuth';
+import { requestPhoneOtp, verifyPhoneOtp } from '@/lib/phoneOtp';
+import { assertPasskey, isWebAuthnAvailable, registerPasskey } from '@/lib/webauthnClient';
 
 function isManagerRole(user) {
     const level = (user?.access_level || user?.role || '').toLowerCase();
@@ -21,8 +23,15 @@ const ManagerApprovePage = () => {
     const [status, setStatus] = useState('loading');
     const [pin, setPin] = useState('');
     const [busy, setBusy] = useState(false);
+    const [phone, setPhone] = useState('');
+    const [otpCode, setOtpCode] = useState('');
+    const [otpSent, setOtpSent] = useState(false);
+    const [authUser, setAuthUser] = useState(null);
+    const [passkeyReady, setPasskeyReady] = useState(false);
+    const webauthnOk = isWebAuthnAvailable();
 
-    const needsPin = useMemo(() => !isManagerRole(currentUser), [currentUser]);
+    const sessionIsManager = isManagerRole(currentUser) || isManagerRole(authUser);
+    const needsPin = useMemo(() => !sessionIsManager && !authUser, [sessionIsManager, authUser]);
 
     useEffect(() => {
         let cancelled = false;
@@ -43,10 +52,63 @@ const ManagerApprovePage = () => {
         return () => { cancelled = true; };
     }, [token]);
 
-    const handleApprove = async () => {
+    const handleSendOtp = async () => {
         setBusy(true);
         setError('');
         try {
+            const result = await requestPhoneOtp(phone);
+            if (!result.ok) {
+                setError(tr('לא הצלחנו לשלוח קוד. בדקו את המספר ונסו שוב'));
+                return;
+            }
+            setOtpSent(true);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleVerifyOtp = async () => {
+        setBusy(true);
+        setError('');
+        try {
+            const result = await verifyPhoneOtp(phone, otpCode);
+            if (!result.ok) {
+                setError(tr('קוד חד-פעמי שגוי או שפג תוקפו'));
+                return;
+            }
+            setAuthUser(result.user || { phone: true });
+            setOtpSent(false);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleRegisterPasskey = async () => {
+        setBusy(true);
+        setError('');
+        try {
+            const result = await registerPasskey();
+            if (!result.ok) {
+                setError(tr('לא ניתן לשמור Passkey כרגע. אפשר להמשיך עם OTP'));
+                return;
+            }
+            setPasskeyReady(true);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleApprove = async ({ withPasskey = false } = {}) => {
+        setBusy(true);
+        setError('');
+        try {
+            if (withPasskey) {
+                const asserted = await assertPasskey();
+                if (!asserted.ok) {
+                    setError(tr('האישור עם Passkey נכשל. נסו OTP או PIN'));
+                    return;
+                }
+            }
             const result = await approveApprovalChallenge(token, needsPin ? (pin || null) : null);
             if (result.ok) {
                 setStatus('approved');
@@ -65,7 +127,7 @@ const ManagerApprovePage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4 font-heebo" dir={uiDir()}>
+        <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4 font-heebo" dir={uiDir()} data-testid="manager-approve-page">
             <div className="bg-white rounded-3xl shadow-xl p-6 max-w-md w-full border border-slate-200">
                 <div className="flex items-center gap-3 mb-4">
                     <div className="w-12 h-12 bg-indigo-100 rounded-2xl flex items-center justify-center">
@@ -100,10 +162,78 @@ const ManagerApprovePage = () => {
                             </div>
                         </div>
 
+                        {!sessionIsManager && !authUser && (
+                            <div className="mb-4 p-3 rounded-xl border border-indigo-100 bg-indigo-50/50" data-testid="approve-otp-form">
+                                <p className="text-sm font-bold text-slate-800 mb-2 flex items-center gap-2">
+                                    <Phone size={16} /> {tr('כניסה עם מספר טלפון')}
+                                </p>
+                                <input
+                                    type="tel"
+                                    autoComplete="tel"
+                                    value={phone}
+                                    onChange={(e) => setPhone(e.target.value)}
+                                    placeholder={tr('מספר טלפון')}
+                                    className="w-full rounded-xl border border-slate-200 px-4 py-3 mb-2"
+                                    aria-label={tr('מספר טלפון')}
+                                />
+                                {otpSent && (
+                                    <input
+                                        type="password"
+                                        inputMode="numeric"
+                                        autoComplete="one-time-code"
+                                        maxLength={8}
+                                        value={otpCode}
+                                        onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                                        placeholder={tr('קוד חד-פעמי')}
+                                        className="w-full rounded-xl border border-slate-200 px-4 py-3 mb-2 text-center tracking-[0.4em]"
+                                        aria-label={tr('קוד חד-פעמי')}
+                                    />
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={otpSent ? handleVerifyOtp : handleSendOtp}
+                                    disabled={busy}
+                                    className="w-full py-2.5 rounded-xl bg-white border border-indigo-200 text-indigo-700 font-bold disabled:opacity-40"
+                                >
+                                    {otpSent ? tr('אימות הקוד') : tr('שליחת קוד ב-SMS')}
+                                </button>
+                            </div>
+                        )}
+
+                        {authUser && webauthnOk && !passkeyReady && (
+                            <button
+                                type="button"
+                                onClick={handleRegisterPasskey}
+                                disabled={busy}
+                                className="w-full mb-3 py-2.5 rounded-xl bg-slate-900 text-white font-bold flex items-center justify-center gap-2 disabled:opacity-40"
+                                data-testid="register-passkey"
+                            >
+                                <Fingerprint size={16} />
+                                {tr('שמירת Passkey (Face ID)')}
+                            </button>
+                        )}
+
+                        {webauthnOk && (authUser || passkeyReady) && (
+                            <button
+                                type="button"
+                                onClick={() => handleApprove({ withPasskey: true })}
+                                disabled={busy}
+                                className="w-full mb-3 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center justify-center gap-2 disabled:opacity-40"
+                                data-testid="assert-passkey"
+                            >
+                                <Fingerprint size={16} />
+                                {tr('אישור עם Face ID / Passkey')}
+                            </button>
+                        )}
+
+                        {!webauthnOk && (
+                            <p className="text-xs text-slate-500 mb-3">{tr('Passkey דורש HTTPS. בינתיים אפשר לאשר עם OTP או PIN')}</p>
+                        )}
+
                         {needsPin && (
                             <div className="mb-4">
                                 <label className="block text-sm font-bold text-slate-700 mb-2">
-                                    {currentUser ? tr('אשרו עם PIN מנהל') : tr('התחברו כמנהל כדי לאשר, או הזינו PIN מנהל')}
+                                    {currentUser ? tr('אשרו עם PIN מנהל') : tr('או הזינו PIN מנהל')}
                                 </label>
                                 <input
                                     type="password"
@@ -127,8 +257,8 @@ const ManagerApprovePage = () => {
 
                         <button
                             type="button"
-                            onClick={handleApprove}
-                            disabled={busy || (needsPin && pin.length < 4)}
+                            onClick={() => handleApprove({ withPasskey: false })}
+                            disabled={busy || (needsPin && pin.length < 4 && !authUser)}
                             className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold disabled:opacity-40 flex items-center justify-center gap-2"
                         >
                             <Lock size={16} />
