@@ -3,6 +3,7 @@ import { fileURLToPath } from "url";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tagger from "@dhiwise/component-tagger";
+import fs from 'node:fs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -241,6 +242,14 @@ export default defineConfig(async ({ mode }) => {
         'Cache-Control': 'no-store, no-cache, must-revalidate',
       },
       proxy: previewProxy,
+      // Optional Tailscale HTTPS: set ICAFFEOS_PREVIEW_CERT / ICAFFEOS_PREVIEW_KEY
+      // to PEM paths outside the repo (e.g. ~/certs). Never commit those files.
+      https: (process.env.ICAFFEOS_PREVIEW_CERT && process.env.ICAFFEOS_PREVIEW_KEY)
+        ? {
+            cert: fs.readFileSync(process.env.ICAFFEOS_PREVIEW_CERT),
+            key: fs.readFileSync(process.env.ICAFFEOS_PREVIEW_KEY),
+          }
+        : undefined,
     },
   };
 });
