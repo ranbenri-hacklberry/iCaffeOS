@@ -67,7 +67,8 @@ const ModeSelectionScreen = () => {
             kanban: '/kanban',
             driver: '/driver',
             'owner-settings': '/owner-settings',
-            'menu-editor': '/menu-editor'
+            'menu-editor': '/menu-editor',
+            'mobile-kds': '/mobile-kds'
         };
         const target = routes[mode] || '/';
         console.log('ð Navigating to:', target);

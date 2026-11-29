@@ -43,7 +43,6 @@ import SocialPublishing from './pages/social';
 import SuperAdminDashboard from './pages/super-admin';
 import SuperAdminPortal from './pages/super-admin/SuperAdminPortal';
 import DatabaseExplorer from './pages/super-admin/DatabaseExplorer';
-import ManagerKDS from './components/manager/ManagerKDS';
 import InventoryPage from './pages/inventory';
 import PrepPage from './pages/prep';
 import MusicPage from './pages/music';
@@ -316,7 +315,7 @@ const AppRoutes = () => {
 
       <Route path="/mobile-kds" element={
         <ProtectedRoute>
-          <ManagerKDS />
+          <KdsScreen />
         </ProtectedRoute>
       } />
 

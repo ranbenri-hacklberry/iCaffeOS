@@ -526,7 +526,9 @@ const KdsScreen = () => {
   const [stationView, setStationView] = useState(
     () => localStorage.getItem('kds_station_view') || 'Checker'
   );
-  const isMobileOverview = useIsMobileKds();
+  const location = useLocation();
+  const isMobileKdsRoute = location.pathname.startsWith('/mobile-kds');
+  const isMobileOverview = useIsMobileKds() || isMobileKdsRoute;
   const handleStationViewChange = useCallback((station) => {
     persistStationView(station);
     setStationView(station);
@@ -565,7 +567,6 @@ const KdsScreen = () => {
     }
   };
 
-  const location = useLocation();
   const [viewMode, setViewMode] = useState(() => {
     const isNavigationState = !!(location.state?.viewMode);
     if (isNavigationState) return location.state.viewMode;
