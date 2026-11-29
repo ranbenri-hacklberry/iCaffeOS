@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Flame, Sparkles, Plus, Utensils } from 'lucide-react';
+import { Flame, Sparkles, Utensils } from 'lucide-react';
 import { useCachedImage } from '@/hooks/useCachedImage';
 import { useTheme } from '@/context/ThemeContext';
 import { tr, uiDir } from '@/lib/i18n/tr';
@@ -110,7 +110,7 @@ const MenuItemCard = ({ item, onAddToCart, enhancingStatus, variant = 'typograph
             </div>
           ) : null}
         </div>
-        <div className="p-3 flex flex-col flex-1">
+        <div className="px-4 py-3 flex flex-col flex-1">
         <div className="flex items-start justify-between gap-2">
           <h3 className={`text-base font-extrabold leading-tight ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
             {item?.name}
@@ -130,16 +130,13 @@ const MenuItemCard = ({ item, onAddToCart, enhancingStatus, variant = 'typograph
             {item.inventory_settings?.prepType === 'defrost' ? tr("מופשרים:") : tr("מוכנים:")} {item.current_stock}
           </div>
         ) : null}
-        <div className="mt-auto flex items-center justify-between pt-2">
+        <div className="mt-auto pt-3">
           <div className="flex flex-col">
             {item?.originalPrice ? (
               <span className="text-[11px] line-through text-slate-400">₪{item.originalPrice}</span>
             ) : null}
             <span className={`text-sm font-black ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>₪{item?.price}</span>
           </div>
-          <span className={`w-8 h-8 rounded-xl text-white flex items-center justify-center ${unavailable ? 'bg-slate-300' : 'bg-orange-500'}`}>
-            <Plus size={16} />
-          </span>
         </div>
         {unavailable ? (
           <div className={`mt-2 text-[11px] font-bold ${isDarkMode ? 'text-rose-300' : 'text-rose-600'}`}>{tr("לא זמין")}</div>

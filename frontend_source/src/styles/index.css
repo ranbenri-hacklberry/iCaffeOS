@@ -199,6 +199,16 @@ body {
   }
 }
 
+/* Typographic POS: 4 columns and more air, never the dense 5-up override */
+.typographic-menu-grid {
+  gap: 1.25rem !important;
+}
+@media (min-width: 1024px) {
+  .typographic-menu-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
 /* On very wide and tall screens, ensure square ratio is restored */
 @media (min-width: 1270px) and (min-height: 851px) {
   .compact-card-ratio {

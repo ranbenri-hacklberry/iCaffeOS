@@ -14,8 +14,8 @@ const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = n
 
   if (isLoading) {
     return (
-      <div className="p-4">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 responsive-menu-grid">
+      <div className="p-5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 typographic-menu-grid">
           {Array.from({ length: 10 })?.map((_, index) => (
             <motion.div
               key={`skeleton-${index}`}
@@ -30,9 +30,8 @@ const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = n
                   <div className={`aspect-[4/3] ${isDarkMode ? 'bg-slate-700/40' : 'bg-slate-100'}`} />
                   <div className="p-3 space-y-2">
                     <div className={`h-4 rounded w-3/4 ${isDarkMode ? 'bg-slate-600/50' : 'bg-slate-200'}`} />
-                    <div className="flex justify-between items-center pt-2">
+                    <div className="pt-2">
                       <div className={`h-4 rounded w-10 ${isDarkMode ? 'bg-slate-600/50' : 'bg-slate-200'}`} />
-                      <div className={`h-8 w-8 rounded-xl ${isDarkMode ? 'bg-slate-600/50' : 'bg-slate-200'}`} />
                     </div>
                   </div>
                 </>
@@ -73,7 +72,7 @@ const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = n
   // If we have grouped items, render each group in its own row
   if (groupedItems && groupedItems.length > 0) {
     return (
-      <div className="p-4 space-y-4">
+      <div className="p-5 space-y-5">
         {groupedItems.map((group, groupIndex) => (
           <div key={group.title || groupIndex}>
             {/* Group Title - optional */}
@@ -83,7 +82,7 @@ const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = n
               </h3>
             )}
               {/* Items in this group */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 responsive-menu-grid">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 typographic-menu-grid">
               {group.items?.map((item) => (
                 <MenuItemCard
                   key={item?.id}
@@ -103,7 +102,7 @@ const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = n
   // Default: flat list
   return (
     <div className="p-4">
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 responsive-menu-grid">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 typographic-menu-grid">
         {items?.map((item) => (
           <MenuItemCard
             key={item?.id}

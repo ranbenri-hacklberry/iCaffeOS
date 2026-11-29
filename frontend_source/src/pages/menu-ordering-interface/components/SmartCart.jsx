@@ -269,14 +269,14 @@ const SmartCart = ({
     const statusConfig = useMemo(() => {
         // עגלה ריקה באמת (לא בעריכה של הזמנה קיימת)
         if (cartItems.length === 0 && !isEditMode) return {
-            text: tr("העגלה ריקה"),
+            text: tr("תשלום"),
             subtext: tr("הוסף פריטים כדי להמשיך"),
-            color: isDarkMode ? 'bg-slate-800/50 text-slate-500' : 'bg-gray-100 text-gray-400',
+            color: isDarkMode ? 'bg-slate-800/50 text-slate-500' : 'bg-[#F8FAFC] text-slate-400',
             buttonColor: isDarkMode
-                ? 'bg-slate-800 text-slate-600 cursor-not-allowed border border-slate-700'
-                : 'bg-gray-200 text-gray-400 cursor-not-allowed',
+                ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                : 'bg-slate-100 text-slate-400 cursor-not-allowed',
             icon: ShoppingBag,
-            amount: null
+            amount: 0
         };
 
         if (isCancelOrder) return {
@@ -311,7 +311,7 @@ const SmartCart = ({
             text: tr("לתשלום"),
             subtext: tr("השלמת הזמנה"),
             color: 'bg-white',
-            buttonColor: 'bg-orange-500 hover:bg-orange-600 text-white shadow-orange-200',
+            buttonColor: 'bg-[#16A34A] hover:bg-[#15803D] text-white',
             amount: effectiveTotal,
             icon: CreditCard
         };
@@ -322,8 +322,8 @@ const SmartCart = ({
             subtext: hasChanges ? tr("לחץ לשמירת שינויים") : tr("ללא שינוי במחיר"),
             color: 'bg-white',
             buttonColor: hasChanges
-                ? 'bg-orange-500 hover:bg-orange-600 text-white shadow-orange-200'
-                : 'bg-gray-200 text-gray-400 cursor-not-allowed',
+                ? 'bg-[#16A34A] hover:bg-[#15803D] text-white'
+                : 'bg-slate-100 text-slate-400 cursor-not-allowed',
             amount: effectiveTotal,
             icon: originalIsPaid ? Check : Edit2
         };
@@ -332,7 +332,7 @@ const SmartCart = ({
             text: tr("לתשלום"),
             subtext: tr("{0} פריטים", itemCount),
             color: 'bg-white',
-            buttonColor: 'bg-orange-500 hover:bg-orange-600 text-white shadow-orange-200',
+            buttonColor: 'bg-[#16A34A] hover:bg-[#15803D] text-white',
             amount: effectiveTotal,
             icon: ArrowRight
         };
@@ -371,8 +371,14 @@ const SmartCart = ({
     return (
         <div className={`flex flex-col h-full ${isDarkMode ? 'bg-slate-900' : 'bg-white'} ${className}`}>
             {/* Header */}
-            <div className={`p-4 border-b ${isDarkMode ? 'border-slate-800 bg-slate-900 shadow-black/20' : 'border-gray-100 bg-white shadow-sm'} z-10 shadow-sm transition-colors duration-300`}>
-                {/* Single row header with wrap support for small screens */}
+            <div className={`px-4 py-3 border-b ${isDarkMode ? 'border-slate-800 bg-slate-900' : 'border-[#E2E8F0] bg-white'} z-10 transition-colors duration-300`}>
+                <div className="flex items-center gap-2 mb-3">
+                    <ShoppingCart size={18} className={isDarkMode ? 'text-slate-400' : 'text-slate-500'} />
+                    <h2 className={`text-lg font-black ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{tr("ההזמנה")}</h2>
+                    {orderNumber ? (
+                        <span className={`ms-auto text-sm font-bold ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>#{orderNumber}</span>
+                    ) : null}
+                </div>
                 <div className="flex items-center gap-2 flex-wrap">
 
                     {/* Logic: If name is 'Anonymous Guest', treat as no customer */}
@@ -397,7 +403,10 @@ const SmartCart = ({
                                         {onAddCustomerDetails && (
                                             <button
                                                 onClick={() => onAddCustomerDetails('phone-then-name')}
-                                                className="px-3 py-2 rounded-lg bg-orange-500 text-white shadow-sm hover:bg-orange-600 transition-all font-bold text-sm flex items-center gap-1.5 flex-grow justify-center sm:flex-grow-0"
+                                                className={`px-3 py-1.5 rounded-full border transition-all font-bold text-sm flex items-center gap-1.5 ${isDarkMode
+                                                    ? 'bg-slate-900 text-slate-200 border-slate-600 hover:bg-slate-800'
+                                                    : 'bg-white text-slate-700 border-[#E2E8F0] hover:border-slate-300 hover:bg-slate-50'
+                                                    }`}
                                             >
                                                 <Phone size={16} />
                                                 <span>{tr("טלפון")}</span>
@@ -408,9 +417,9 @@ const SmartCart = ({
                                         {isAnonymous && onAddCustomerDetails && (
                                             <button
                                                 onClick={() => onAddCustomerDetails('name')}
-                                                className={`px-3 py-2 rounded-lg border transition-all font-bold text-sm flex items-center gap-1.5 flex-grow justify-center sm:flex-grow-0 ${isDarkMode
-                                                    ? 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
-                                                    : 'bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200'
+                                                className={`px-3 py-1.5 rounded-full border transition-all font-bold text-sm flex items-center gap-1.5 ${isDarkMode
+                                                    ? 'bg-slate-900 text-slate-300 border-slate-600 hover:bg-slate-800'
+                                                    : 'bg-white text-slate-700 border-[#E2E8F0] hover:border-slate-300 hover:bg-slate-50'
                                                     }`}
                                             >
                                                 <User size={16} />
@@ -462,11 +471,11 @@ const SmartCart = ({
                                     {onToggleSoldierDiscount && !isRestrictedMode && (
                                         <button
                                             onClick={onToggleSoldierDiscount}
-                                            className={`px-3 py-2 rounded-lg font-bold text-sm flex items-center gap-1.5 transition-all text-nowrap ${soldierDiscountEnabled
-                                                ? 'bg-blue-600 text-white shadow-sm'
+                                            className={`px-3 py-1.5 rounded-full font-bold text-sm flex items-center gap-1.5 transition-all text-nowrap border ${soldierDiscountEnabled
+                                                ? (isDarkMode ? 'bg-white text-slate-900 border-white' : 'bg-slate-900 text-white border-slate-900')
                                                 : isDarkMode
-                                                    ? 'bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700'
-                                                    : 'bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100'
+                                                    ? 'bg-slate-900 text-slate-400 border-slate-600 hover:bg-slate-800'
+                                                    : 'bg-white text-slate-700 border-[#E2E8F0] hover:border-slate-300 hover:bg-slate-50'
                                                 }`}
                                         >
                                             <span>🎖️</span>
@@ -543,10 +552,8 @@ const SmartCart = ({
             {/* Cart Items */}
             <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
                 {cartItems.length === 0 ? (
-                    <div className="h-full flex flex-col items-center justify-center text-center opacity-60">
-                        <ShoppingBag size={48} className={isDarkMode ? 'text-slate-700 mb-4' : 'text-gray-300 mb-4'} />
-                        <p className={isDarkMode ? 'text-slate-400 font-medium' : 'text-gray-500 font-medium'}>{tr("העגלה ריקה")}</p>
-                        <p className={isDarkMode ? 'text-slate-500 text-sm' : 'text-gray-400 text-sm'}>{tr("התחל להוסיף פריטים מהתפריט")}</p>
+                    <div className="h-full flex flex-col items-center justify-center text-center">
+                        <p className={`text-sm font-medium ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>{tr("העגלה ריקה")}</p>
                     </div>
                 ) : (
                     <div className="space-y-1">
@@ -597,7 +604,7 @@ const SmartCart = ({
             </div>
 
             {/* Footer / Action Area */}
-            <div className={`p-4 border-t shadow-[0_-4px_20px_rgba(0,0,0,0.05)] transition-colors duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-200'
+            <div className={`p-4 border-t transition-colors duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-[#E2E8F0]'
                 }`}>
 
                 {/* Refund Note - only show if there are items */}
@@ -630,23 +637,22 @@ const SmartCart = ({
                     </div>
                 )}
 
+                <div className="flex items-center justify-between mb-3">
+                    <span className={`text-sm font-bold ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{tr("סה״כ")}</span>
+                    <span className={`text-xl font-black ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{formatPrice(effectiveTotal)}</span>
+                </div>
+
                 {/* Main Action Button */}
                 <button
                     onClick={handleAction}
                     disabled={isDisabled}
-                    className={`w-full py-4 rounded-xl font-bold text-lg shadow-lg transition-all active:scale-[0.98] flex items-center justify-between px-6 ${statusConfig.buttonColor}`}
+                    data-testid="pos-pay-button"
+                    className={`w-full h-[52px] rounded-xl font-bold text-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2 px-6 ${statusConfig.buttonColor}`}
                 >
-                    <div className="flex items-center gap-2">
-                        <span>{statusConfig.text}</span>
-                        {statusConfig.paymentLabel && (
-                            <span className="text-xs bg-white text-orange-600 px-2 py-0.5 rounded-lg border border-orange-100 shadow-sm">
-                                {statusConfig.paymentLabel}
-                            </span>
-                        )}
-                    </div>
-                    {statusConfig.amount !== null && (
-                        <span className="bg-white/20 px-2 py-0.5 rounded text-base">
-                            {formatPrice(statusConfig.amount)}
+                    <span>{statusConfig.text}</span>
+                    {statusConfig.paymentLabel && (
+                        <span className="text-xs bg-white/90 text-slate-700 px-2 py-0.5 rounded-lg">
+                            {statusConfig.paymentLabel}
                         </span>
                     )}
                 </button>

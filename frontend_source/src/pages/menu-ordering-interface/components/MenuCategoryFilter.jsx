@@ -123,8 +123,8 @@ const MenuCategoryFilter = ({
   };
 
   return (
-    <div className={`sticky top-0 z-20 ${isDarkMode ? 'bg-slate-900/95 border-slate-800' : 'bg-white/95 border-gray-100'} backdrop-blur-sm border-b shadow-sm font-heebo transition-colors duration-300`}>
-      <div className="px-1.5 sm:px-4 py-2 sm:py-3">
+    <div className={`sticky top-0 z-20 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-[#F8FAFC] border-[#E2E8F0]'} border-b font-heebo transition-colors duration-300`}>
+      <div className="px-3 sm:px-5 py-3">
         <div className="flex items-center gap-2 sm:gap-3" dir={uiDir()}>
 
           {/* Edit Mode Toggle — right side (first in RTL) */}
@@ -132,14 +132,14 @@ const MenuCategoryFilter = ({
             <button
               onClick={onToggleEditMode}
               title={isEditMode ? tr("סיים עריכה") : tr("ערוך קטגוריות")}
-              className={`shrink-0 flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-200 text-xs font-bold whitespace-nowrap
+              className={`shrink-0 flex items-center justify-center w-9 h-9 rounded-full border transition-all duration-200 text-xs font-bold whitespace-nowrap
                 ${isEditMode
                   ? (isDarkMode
-                    ? 'bg-orange-500/20 text-orange-400 border-2 border-orange-500 shadow-lg shadow-orange-500/10'
-                    : 'bg-orange-100 text-orange-600 border-2 border-orange-400 shadow-lg shadow-orange-200')
+                    ? 'bg-slate-800 text-white border-slate-500'
+                    : 'bg-slate-900 text-white border-slate-900')
                   : (isDarkMode
-                    ? 'border-2 border-slate-700 text-slate-400 hover:border-slate-500 hover:text-slate-300 hover:bg-slate-800/50'
-                    : 'border-2 border-slate-200 text-slate-400 hover:border-slate-400 hover:text-slate-600 hover:bg-slate-50')
+                    ? 'border-[#334155] text-slate-400 hover:border-slate-500 hover:text-slate-300 hover:bg-slate-800/50'
+                    : 'border-[#E2E8F0] bg-white text-slate-400 hover:border-slate-400 hover:text-slate-600 hover:bg-white')
                 }
               `}
             >
@@ -150,10 +150,10 @@ const MenuCategoryFilter = ({
           {/* ── Categories pills — touch-draggable in edit mode ── */}
           <div className="flex-1 flex items-center overflow-x-auto scrollbar-hide">
             <div
-              className={`flex items-center gap-1 p-1 rounded-xl min-w-max mx-auto transition-all duration-300 ${
+              className={`flex items-center gap-2 min-w-max mx-auto transition-all duration-300 ${
                 isEditMode
-                  ? (isDarkMode ? 'bg-orange-900/20 border border-dashed border-orange-500/40' : 'bg-orange-50 border border-dashed border-orange-300')
-                  : (isDarkMode ? 'bg-slate-800' : 'bg-gray-100')
+                  ? (isDarkMode ? 'p-1 rounded-xl bg-slate-800/60 border border-dashed border-slate-500' : 'p-1 rounded-xl bg-white border border-dashed border-slate-300')
+                  : ''
               }`}
               style={isEditMode ? { touchAction: 'none' } : undefined}
             >
@@ -178,7 +178,7 @@ const MenuCategoryFilter = ({
                       onMouseDown={(e) => { if (isEditMode) { e.preventDefault(); initDrag(index, e.clientX); } }}
                       onClick={() => handleCategoryClick(category)}
                       className={`
-                        flex items-center gap-1 sm:gap-1.5 px-2 py-2 sm:px-3 sm:py-3 rounded-lg text-xs xs:text-sm sm:text-[15px] font-bold whitespace-nowrap relative select-none
+                        flex items-center gap-1 sm:gap-1.5 px-3 py-1.5 rounded-full text-sm font-bold whitespace-nowrap relative select-none border
                         transition-all duration-200
                         ${isBeingDragged
                           ? (isDarkMode
@@ -193,8 +193,8 @@ const MenuCategoryFilter = ({
                                 ? 'text-orange-300 hover:bg-orange-900/30 border border-dashed border-orange-500/50 mx-0.5 cursor-grab active:cursor-grabbing'
                                 : 'text-orange-600 hover:bg-orange-100 border border-dashed border-orange-400/60 mx-0.5 cursor-grab active:cursor-grabbing')
                               : (isActive
-                                ? 'bg-orange-600 text-white shadow-lg shadow-orange-500/20'
-                                : (isDarkMode ? 'text-slate-400 hover:text-white hover:bg-slate-700/50' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'))
+                                ? (isDarkMode ? 'bg-white text-slate-900 border-white' : 'bg-slate-900 text-white border-slate-900')
+                                : (isDarkMode ? 'bg-slate-900 text-slate-400 border-slate-700 hover:text-white hover:border-slate-500' : 'bg-white text-slate-600 border-[#E2E8F0] hover:text-slate-800 hover:border-slate-300'))
                         }
                       `}
                     >

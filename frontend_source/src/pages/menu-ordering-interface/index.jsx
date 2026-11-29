@@ -2807,22 +2807,21 @@ const MenuOrderingInterface = () => {
 
   // First-ever visit only: inline skeleton inside the POS shell. Never a full-screen blocker.
   const menuSkeleton = (
-    <div className="px-4 py-6" data-testid="pos-menu-skeleton" dir={uiDir()}>
-      <div className="flex gap-2 mb-4 overflow-hidden">
+    <div className="px-5 py-6" data-testid="pos-menu-skeleton" dir={uiDir()}>
+      <div className="flex gap-2 mb-5 overflow-hidden">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className={`h-10 w-24 shrink-0 rounded-full animate-pulse ${isDarkMode ? 'bg-slate-800' : 'bg-slate-200'}`} />
+          <div key={i} className={`h-8 w-24 shrink-0 rounded-full animate-pulse ${isDarkMode ? 'bg-slate-800' : 'bg-slate-200'}`} />
         ))}
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
-        {Array.from({ length: 10 }).map((_, i) => (
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 typographic-menu-grid">
+        {Array.from({ length: 8 }).map((_, i) => (
           <div key={i} className={`rounded-2xl overflow-hidden border animate-pulse ${isDarkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-white border-[#E2E8F0]'}`}>
             <div className={`aspect-[4/3] ${isDarkMode ? 'bg-slate-700/40' : 'bg-slate-100'}`} />
-            <div className="p-3 space-y-3">
+            <div className="px-4 py-3 space-y-3">
               <div className={`h-5 w-3/4 rounded ${isDarkMode ? 'bg-slate-700' : 'bg-slate-200'}`} />
               <div className={`h-3 w-1/3 rounded ${isDarkMode ? 'bg-slate-700' : 'bg-slate-200'}`} />
-              <div className="pt-2 flex justify-between">
+              <div className="pt-2">
                 <div className={`h-4 w-10 rounded ${isDarkMode ? 'bg-slate-700' : 'bg-slate-200'}`} />
-                <div className={`h-8 w-8 rounded-xl ${isDarkMode ? 'bg-slate-700' : 'bg-slate-200'}`} />
               </div>
             </div>
           </div>
@@ -2862,9 +2861,11 @@ const MenuOrderingInterface = () => {
       {/* Top Navigation Bar */}
       {/* Top Navigation Bar - UnifiedHeader */}
       <UnifiedHeader
+        variant="typographic"
+        showMusicPlayer={false}
         onHome={handleBack}
         rightContent={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             {/* Sync Button */}
             <button
               onClick={async (e) => {
@@ -2884,7 +2885,7 @@ const MenuOrderingInterface = () => {
                   btn.disabled = false;
                 }
               }}
-              className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all disabled:opacity-50 ${isDarkMode ? 'text-blue-400 hover:text-blue-300 hover:bg-slate-700' : 'text-blue-600 hover:text-blue-700 hover:bg-blue-50'}`}
+              className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all disabled:opacity-50 ${isDarkMode ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'}`}
               title={tr("סנכרון נתונים")}
             >
               <Icon name="RefreshCw" size={18} />
@@ -2893,7 +2894,7 @@ const MenuOrderingInterface = () => {
             {/* Theme Toggle Button */}
             <button
               onClick={toggleTheme}
-              className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all ${isDarkMode ? 'text-yellow-400 hover:bg-slate-700' : 'text-slate-600 hover:bg-gray-100'}`}
+              className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all ${isDarkMode ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'}`}
               title={isDarkMode ? tr("מעבר למצב יום") : tr("מעבר למצב לילה")}
             >
               <Icon name={isDarkMode ? "Sun" : "Moon"} size={18} />
@@ -2902,7 +2903,7 @@ const MenuOrderingInterface = () => {
             {/* AI Camera Toggle Button */}
             <button
               onClick={() => setCameraActive(prev => !prev)}
-              className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all ${cameraActive ? 'text-cyan-400 bg-cyan-400/20 ring-1 ring-cyan-400/50' : isDarkMode ? 'text-slate-400 hover:bg-slate-700' : 'text-slate-600 hover:bg-gray-100'}`}
+              className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all ${cameraActive ? (isDarkMode ? 'text-white bg-slate-800 ring-1 ring-slate-500' : 'text-slate-900 bg-slate-100 ring-1 ring-slate-300') : isDarkMode ? 'text-slate-400 hover:bg-slate-800' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'}`}
               title={tr("סורק מוצרים AI")}
             >
               <Icon name="Camera" size={18} />
@@ -2911,7 +2912,7 @@ const MenuOrderingInterface = () => {
             {/* Table Scan Mode Button */}
             <button
               onClick={() => setScanMode(true)}
-              className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all ${isDarkMode ? 'text-orange-400 hover:bg-slate-700' : 'text-slate-600 hover:bg-gray-100'}`}
+              className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all ${isDarkMode ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'}`}
               title={tr("סריקת שולחן")}
             >
               <Icon name="ScanLine" size={18} />
@@ -2953,7 +2954,7 @@ const MenuOrderingInterface = () => {
       <div className="flex flex-col lg:flex-row h-[calc(100vh-64px)] overflow-hidden">
 
         {/* Menu Panel - First in DOM = Right in RTL */}
-        <div className={`flex-1 flex flex-col relative ${isDarkMode ? 'bg-slate-900' : 'bg-gray-50'} h-full overflow-hidden`}>
+        <div className={`flex-1 flex flex-col relative ${isDarkMode ? 'bg-slate-900' : 'bg-[#F8FAFC]'} h-full overflow-hidden`}>
           {/* Category Filter - Fixed at top (hidden in scan mode) */}
           {!scanMode && (
             <div className="shrink-0 z-20 relative">
@@ -3013,8 +3014,8 @@ const MenuOrderingInterface = () => {
                 onClick={() => triggerPinProtectedAction('add-category')}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl border-2 border-dashed shadow-lg transition-all duration-200 text-sm font-bold
                   ${isDarkMode
-                    ? 'border-slate-600 text-slate-300 bg-slate-800/90 hover:border-sky-500 hover:text-sky-400 hover:bg-slate-800 backdrop-blur-sm'
-                    : 'border-slate-300 text-slate-500 bg-white/90 hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50 backdrop-blur-sm'
+                    ? 'border-slate-600 text-slate-300 bg-slate-800/90 hover:border-slate-400 hover:text-white hover:bg-slate-800'
+                    : 'border-[#E2E8F0] text-slate-500 bg-white/90 hover:border-slate-400 hover:text-slate-800 hover:bg-white'
                   }
                 `}
                 title={tr("הוסף קטגוריה חדשה")}
@@ -3028,8 +3029,8 @@ const MenuOrderingInterface = () => {
                 onClick={() => handleAddNewProduct(activeCategory)}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl border-2 border-dashed shadow-lg transition-all duration-200 text-sm font-bold
                   ${isDarkMode
-                    ? 'border-slate-600 text-slate-300 bg-slate-800/90 hover:border-sky-500 hover:text-sky-400 hover:bg-slate-800 backdrop-blur-sm'
-                    : 'border-slate-300 text-slate-500 bg-white/90 hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50 backdrop-blur-sm'
+                    ? 'border-slate-600 text-slate-300 bg-slate-800/90 hover:border-slate-400 hover:text-white hover:bg-slate-800'
+                    : 'border-[#E2E8F0] text-slate-500 bg-white/90 hover:border-slate-400 hover:text-slate-800 hover:bg-white'
                   }
                 `}
                 title={tr("הוסף מוצר חדש לקטגוריה")}
@@ -3042,7 +3043,7 @@ const MenuOrderingInterface = () => {
         </div>
 
         {/* Cart Panel - Second in DOM = Left in RTL */}
-        <div className={`lg:w-[420px] lg:border-r ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-200'} shadow-sm z-10 compact-sidebar-w`}>
+        <div className={`lg:w-[340px] lg:border-s ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-[#E2E8F0]'} z-10 compact-sidebar-w`}>
           <div className="sticky top-16 h-[calc(100vh-64px)] flex flex-col">
             <SmartCart
               cartItems={cartItems}
