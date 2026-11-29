@@ -3,7 +3,20 @@
  * Real provider calls happen only when SMS_DRY_RUN=0 AND the client
  * explicitly sends { dryRun: false }. Default is dry-run.
  * Does not log API keys, raw phones, or message text.
+ *
+ * Provider keys and originator are read literally from env files (including
+ * supabase/.env). Vite loadEnv must not be trusted for GLOBAL_SMS_API_KEY:
+ * the key contains `$` and would be truncated by dotenv-expand.
  */
+import {
+  toSmsDestination,
+  maskPhone,
+  resolveSmsProviderConfig,
+  buildSendPayload,
+  interpretGlobalSmsResponse,
+  providerLogFields,
+} from './src/lib/sms/globalSms.js';
+
 const PER_PHONE_COOLDOWN_MS = 60 * 1000;
 const PER_PHONE_WINDOW_MS = 15 * 60 * 1000;
 const PER_PHONE_WINDOW_MAX = 3;
@@ -11,24 +24,8 @@ const GLOBAL_HOUR_MAX = 10;
 
 const sends = []; // { at, phoneKey }
 
-function digitsOf(phone) {
-  return String(phone || '').replace(/\D/g, '');
-}
-
-function toSmsDestination(phone) {
-  let d = digitsOf(phone);
-  if (d.startsWith('972') && d.length >= 12) d = `0${d.slice(3)}`;
-  return d;
-}
-
-function maskPhone(phone) {
-  const d = digitsOf(phone);
-  if (d.length < 4) return '***';
-  return `***${d.slice(-4)}`;
-}
-
 function phoneKey(phone) {
-  return digitsOf(phone) || 'unknown';
+  return String(phone || '').replace(/\D/g, '') || 'unknown';
 }
 
 function rateLimit(phone) {
@@ -71,16 +68,19 @@ function isDryRunDefault(env) {
 }
 
 export function smsLocalSendPlugin(env = {}) {
-  const hookConfigured = Boolean(
-    String(env.GLOBAL_SMS_API_KEY || env.SMS_API_KEY || '').trim(),
-  );
   const handler = async (req, res, next) => {
     const url = String(req.url || '').split('?')[0].replace(/https?:\/\/[^/]+/i, '');
+    const cfg = resolveSmsProviderConfig(env);
+
     if (url === '/api/sms/local-send/status' && req.method === 'GET') {
       json(res, 200, {
         ok: true,
         dryRun: isDryRunDefault(env),
-        hookConfigured,
+        hookConfigured: cfg.hookConfigured,
+        keyLen: cfg.keyLen,
+        originatorLen: cfg.originatorLen,
+        keySource: cfg.keySource,
+        originatorSource: cfg.originatorSource,
         limits: { cooldownSec: 60, perPhone15min: 3, globalHour: 10 },
       });
       return;
@@ -119,29 +119,43 @@ export function smsLocalSendPlugin(env = {}) {
       return;
     }
 
-    // Real provider path is intentionally not exercised here by tests.
-    const key = String(env.GLOBAL_SMS_API_KEY || env.SMS_API_KEY || '').trim();
-    if (!key) {
+    if (!cfg.key) {
       json(res, 503, { ok: false, error: 'not_configured', dryRun: false });
       return;
     }
+    if (!cfg.originator) {
+      console.info(`[sms-local-send] missing_originator phone=${maskPhone(dest)}`);
+      json(res, 503, { ok: false, error: 'missing_originator', dryRun: false });
+      return;
+    }
+
     try {
-      const upstream = await fetch('https://sapi.itnewsletter.co.il/api/restApiSms/sendSmsToRecipients', {
+      const payload = buildSendPayload({
+        apiKey: cfg.key,
+        originator: cfg.originator,
+        dest,
+        text,
+      });
+      const upstream = await fetch(cfg.sendUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        body: JSON.stringify({
-          ApiKey: key,
-          txtOriginator: String(env.GLOBAL_SMS_ORIGINATOR || env.SMS_ORIGINATOR || '').trim() || undefined,
-          destinations: dest,
-          txtSMSmessage: text,
-          dteToDeliver: '',
-          txtAddInf: '',
-        }),
+        body: JSON.stringify(payload),
       });
-      const data = await upstream.json().catch(() => ({}));
-      const ok = data?.success === true || data?.success === 'true' || upstream.ok;
-      console.info(`[sms-local-send] provider phone=${maskPhone(dest)} ok=${ok} http=${upstream.status}`);
-      json(res, ok ? 200 : 502, { ok, dryRun: false, outcome: ok ? 'sent' : 'provider_error' });
+      const raw = await upstream.text();
+      const interpretation = interpretGlobalSmsResponse(upstream.status, raw);
+      const logFields = providerLogFields(interpretation, {
+        dest,
+        keyLen: cfg.keyLen,
+        originatorLen: cfg.originatorLen,
+      });
+      console.info(`[sms-local-send] provider ${JSON.stringify(logFields)}`);
+      json(res, interpretation.ok ? 200 : 502, {
+        ok: interpretation.ok,
+        dryRun: false,
+        outcome: interpretation.ok ? 'sent' : (interpretation.error || 'provider_error'),
+        errDesc: interpretation.ok ? undefined : interpretation.errDesc,
+        result: interpretation.ok ? interpretation.result : undefined,
+      });
     } catch {
       console.info(`[sms-local-send] provider_unreachable phone=${maskPhone(dest)}`);
       json(res, 502, { ok: false, error: 'provider_unreachable', dryRun: false });
