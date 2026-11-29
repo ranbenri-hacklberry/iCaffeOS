@@ -12,21 +12,38 @@ function logWebAuthnEvent(event, details = {}) {
   console.info('[webauthn]', safe);
 }
 
+async function readInvokePayload(data, error) {
+  if (data && typeof data === 'object') return data;
+  const context = error?.context;
+  if (context && typeof context.json === 'function' && !context.bodyUsed) {
+    try {
+      return await context.json();
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
 async function invoke(action, body = {}) {
   const { data, error } = await supabase.functions.invoke('webauthn', {
     body: { action, rpId: getWebAuthnRpId(), origin: typeof window !== 'undefined' ? window.location.origin : '', ...body },
   });
-  if (error) {
-    const reason = error.message?.includes('not found') ? 'rpc_missing' : 'error';
-    logWebAuthnEvent('invoke_error', { reason, errorName: error.name || 'FunctionsError' });
-    return { ok: false, reason, errorName: error.name || 'FunctionsError' };
+  const payload = await readInvokePayload(data, error);
+  if (payload && payload.ok === true) return payload;
+  if (payload && payload.ok === false) {
+    logWebAuthnEvent('invoke_rejected', { reason: payload.reason, errorName: payload.errorName });
+    return {
+      ok: false,
+      reason: payload.reason || 'error',
+      errorName: payload.errorName || error?.name,
+      errorMessage: payload.errorMessage,
+    };
   }
-  if (!data || data.ok !== true) {
-    const reason = data?.reason || 'error';
-    logWebAuthnEvent('invoke_rejected', { reason });
-    return { ok: false, reason, errorName: data?.errorName };
-  }
-  return data;
+  const reason = error?.message?.includes('not found') ? 'rpc_missing' : 'error';
+  const errorName = error?.name || 'FunctionsError';
+  logWebAuthnEvent('invoke_error', { reason, errorName });
+  return { ok: false, reason, errorName };
 }
 
 /** Classify a browser WebAuthn exception without leaking credential material. */
@@ -74,6 +91,9 @@ export function passkeyErrorMessage(result, translate = (s) => s, operation = 'r
   }
   if (reason === 'verification_failed' || reason === 'store_failed') {
     return translate('השרת לא הצליח לשמור את טביעת האצבע. נסו שוב.{0}', name);
+  }
+  if (operation === 'sudo') {
+    return translate('לא הצלחנו לאשר עם טביעת האצבע. אפשר לנסות שוב או לסרוק את הקוד במכשיר המנהל.{0}', name);
   }
   if (operation === 'assert') {
     return translate('לא הצלחנו להיכנס עם טביעת האצבע. אפשר להמשיך עם Google או עם קוד.{0}', name);

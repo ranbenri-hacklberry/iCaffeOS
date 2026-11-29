@@ -111,15 +111,35 @@ export const FaceScanner: React.FC<FaceScannerProps> = ({
     check();
   }, []);
 
-  const handleScanSuccess = useCallback((embedding, conf) => {
+  const handleScanSuccess = useCallback(async (embedding, conf) => {
     if (completedRef.current) return;
     completedRef.current = true;
     stopLoop();
-    setScanState('SUCCESS');
-    setStatusMessage(tr('הפנים זוהו'));
-    setTimeout(() => {
-      onScanCompleteRef.current?.(embedding, conf);
-    }, 400);
+    setStatusMessage(tr('בודק זיהוי...'));
+    try {
+      const result = await onScanCompleteRef.current?.(embedding, conf);
+      if (result && result.ok === false) {
+        completedRef.current = false;
+        embeddingsRef.current = [];
+        setCaptureCount(0);
+        setConfidence(0);
+        setScanState('ERROR');
+        setStatusMessage(result.message || tr('לא הצלחנו לזהות את הפנים'));
+        return;
+      }
+      setScanState('SUCCESS');
+      setStatusMessage(tr('הפנים זוהו'));
+    } catch (err) {
+      const name = err?.name || 'Error';
+      if (typeof console !== 'undefined' && console.info) {
+        console.info('[face-scan] verify failed', name);
+      }
+      completedRef.current = false;
+      embeddingsRef.current = [];
+      setCaptureCount(0);
+      setScanState('ERROR');
+      setStatusMessage(tr('לא הצלחנו לזהות את הפנים'));
+    }
   }, [stopLoop]);
 
   const detectOnce = useCallback(async () => {

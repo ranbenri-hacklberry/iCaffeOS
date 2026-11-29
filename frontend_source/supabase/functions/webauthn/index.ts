@@ -385,6 +385,7 @@ async function startAssert(req: Request, body: Record<string, unknown>) {
     expires_at: new Date(Date.now() + CHALLENGE_TTL_MS).toISOString(),
   });
 
+  console.info('[webauthn] start_assert ok');
   return json({ ok: true, options });
 }
 
@@ -415,17 +416,21 @@ async function finishAssert(req: Request, body: Record<string, unknown>) {
   const { data: cred } = await credQuery.maybeSingle();
   if (!cred) return json({ ok: false, reason: 'unknown_credential' }, 400);
 
+  const transports = Array.isArray(cred.transports)
+    ? cred.transports
+    : (typeof cred.transports === 'string' && cred.transports ? [cred.transports] : undefined);
+  // @simplewebauthn/server v11 expects `credential`, not the old `authenticator` shape.
   const verification = await verifyAuthenticationResponse({
     response: body.response as never,
     expectedChallenge: challengeRow.challenge,
     expectedOrigin: ctx.origin,
     expectedRPID: challengeRow.rp_id || ctx.rpId,
     requireUserVerification: false,
-    authenticator: {
-      credentialID: fromBase64Url(cred.credential_id),
-      credentialPublicKey: fromBase64Url(cred.public_key),
+    credential: {
+      id: cred.credential_id,
+      publicKey: fromBase64Url(cred.public_key),
       counter: Number(cred.sign_count) || 0,
-      transports: cred.transports || undefined,
+      transports,
     },
   } as never);
   if (!verification.verified) {
@@ -462,7 +467,9 @@ serve(async (req) => {
     const message = error instanceof Error ? error.message : 'error';
     const reason = message === 'missing_service_role' ? 'misconfigured' : 'error';
     const name = error instanceof Error ? error.name : 'Error';
-    console.info(`[webauthn] handler error reason=${reason} name=${name}`);
-    return json({ ok: false, reason }, reason === 'misconfigured' ? 500 : 400);
+    const safeMessage = String(message).replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, '[token]').slice(0, 180);
+    console.info(`[webauthn] handler error reason=${reason} name=${name} message=${safeMessage}`);
+    // 200 so the browser client can read reason/errorName (non-2xx becomes FunctionsHttpError).
+    return json({ ok: false, reason, errorName: name, errorMessage: safeMessage });
   }
 });

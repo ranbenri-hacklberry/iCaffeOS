@@ -86,3 +86,39 @@ describe('login and modal source contracts', () => {
     expect(client).toContain('startAuthentication({ optionsJSON:');
   });
 });
+
+
+describe('invoke surfaces the function body instead of a bare FunctionsHttpError', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('reads reason and errorName from a non-2xx function response', async () => {
+    const { startAssertOptions } = await import('../webauthnClient');
+    supabase.functions.invoke.mockResolvedValue({
+      data: null,
+      error: {
+        name: 'FunctionsHttpError',
+        message: 'Edge Function returned a non-2xx status code',
+        context: {
+          bodyUsed: false,
+          json: async () => ({ ok: false, reason: 'error', errorName: 'TypeError', errorMessage: "Cannot read properties of undefined (reading 'id')" }),
+        },
+      },
+    });
+    const result = await startAssertOptions();
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('error');
+    expect(result.errorName).toBe('TypeError');
+    expect(result.errorMessage).toMatch(/Cannot read properties/);
+  });
+});
+
+describe('edge function source', () => {
+  it('verifies assertions with the v11 credential field, not the old authenticator shape', () => {
+    const src = readFileSync(join(here, '../../../supabase/functions/webauthn/index.ts'), 'utf8');
+    expect(src).toContain('credential: {');
+    expect(src).toContain('id: cred.credential_id');
+    expect(src).not.toMatch(/authenticator:\s*\{/);
+  });
+});

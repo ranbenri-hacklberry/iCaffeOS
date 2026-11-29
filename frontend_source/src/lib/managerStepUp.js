@@ -90,7 +90,8 @@ export async function verifyFaceAgainstManager({
         ? rows.filter((row) => !row.business_id || String(row.business_id) === String(wantedBusiness))
         : rows;
     if (matches.length === 0) {
-        return { ok: false, reason: 'no_match' };
+        const enrolled = await managerHasStoredFace({ client, managerId: manager.id });
+        return { ok: false, reason: enrolled ? 'no_match' : 'not_enrolled' };
     }
     const best = matches[0];
     if (!faceMatchesSignedInManager(best, manager)) {
@@ -115,4 +116,41 @@ export async function elevateWithSignedInSession({ purpose = 'sudo', featureName
     const approved = await approveApprovalChallenge(created.token, null);
     if (!approved.ok) return approved;
     return consumeApprovalChallenge(created.token);
+}
+
+
+/** True when the manager has a stored face descriptor. Does not read the vector itself. */
+export async function managerHasStoredFace({ client = supabase, managerId } = {}) {
+    if (!managerId || !client?.from) return false;
+    const { data, error } = await client
+        .from('employees')
+        .select('id')
+        .eq('id', managerId)
+        .not('face_embedding', 'is', null)
+        .maybeSingle();
+    if (error) return false;
+    return Boolean(data?.id);
+}
+
+/**
+ * Store a 128-d descriptor for the signed-in manager via the existing
+ * update_employee_face RPC. Caller must have already completed a fallback
+ * verification in this session. Does not grant elevation.
+ */
+export async function enrollManagerFace({ client = supabase, managerId, embedding } = {}) {
+    if (!managerId) return { ok: false, reason: 'no_manager' };
+    const vectorString = embeddingToVectorString(embedding);
+    if (!vectorString) return { ok: false, reason: 'invalid_embedding' };
+    const res = await client.rpc('update_employee_face', {
+        p_employee_id: managerId,
+        p_embedding: vectorString,
+    });
+    if (res?.error) {
+        return { ok: false, reason: 'unavailable', error: res.error };
+    }
+    const body = res?.data;
+    if (body && body.success === false) {
+        return { ok: false, reason: 'unavailable', error: body };
+    }
+    return { ok: true, employee: body || { id: managerId } };
 }

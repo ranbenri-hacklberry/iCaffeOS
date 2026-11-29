@@ -21,6 +21,8 @@ import {
   verifyFaceAgainstManager,
   elevateWithSignedInSession,
   approveChallengeWithSession,
+  managerHasStoredFace,
+  enrollManagerFace,
 } from '@/lib/managerStepUp';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -116,6 +118,63 @@ describe('verifyFaceAgainstManager', () => {
     expect(result.ok).toBe(false);
     expect(result.reason).toBe('mismatch');
   });
+
+  it('reports not_enrolled when no descriptor is stored for the manager', async () => {
+    supabase.rpc.mockResolvedValue({ data: [], error: null });
+    supabase.from = vi.fn(() => ({
+      select: () => ({
+        eq: () => ({
+          not: () => ({
+            maybeSingle: async () => ({ data: null, error: null }),
+          }),
+        }),
+      }),
+    }));
+    const result = await verifyFaceAgainstManager({
+      client: supabase,
+      embedding: unit(),
+      manager,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe('not_enrolled');
+  });
+});
+
+describe('managerHasStoredFace and enrollManagerFace', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('treats a row with a non-null face_embedding as enrolled without reading the vector', async () => {
+    supabase.from = vi.fn(() => ({
+      select: (cols) => {
+        expect(cols).toBe('id');
+        return {
+          eq: () => ({
+            not: (col, op, val) => {
+              expect(col).toBe('face_embedding');
+              expect(op).toBe('is');
+              expect(val).toBe(null);
+              return { maybeSingle: async () => ({ data: { id: 'mgr-1' }, error: null }) };
+            },
+          }),
+        };
+      },
+    }));
+    await expect(managerHasStoredFace({ client: supabase, managerId: 'mgr-1' })).resolves.toBe(true);
+  });
+
+  it('stores a descriptor through the existing update_employee_face RPC', async () => {
+    supabase.rpc.mockResolvedValue({ data: { success: true, id: 'mgr-1' }, error: null });
+    const result = await enrollManagerFace({ client: supabase, managerId: 'mgr-1', embedding: unit() });
+    expect(result.ok).toBe(true);
+    expect(supabase.rpc).toHaveBeenCalledWith('update_employee_face', expect.objectContaining({
+      p_employee_id: 'mgr-1',
+    }));
+    const args = supabase.rpc.mock.calls[0][1];
+    expect(args.p_embedding.startsWith('[')).toBe(true);
+    expect(args.p_embedding).not.toMatch(/eyJ/);
+  });
 });
 
 describe('elevateWithSignedInSession and approveChallengeWithSession', () => {
@@ -174,6 +233,14 @@ describe('edit-screen source contracts', () => {
     expect(src).toContain('appearance="light"');
     expect(src).toContain('onTimeout');
     expect(src).toContain('startAssertOptions');
+    expect(src).toContain('enrollManagerFace');
+    expect(src).toContain('not_enrolled');
+    expect(src).toContain('approve-enroll-face');
+    expect(src).toContain('afterVerifiedFallback');
+    const faceFn = src.slice(src.indexOf('const handleFaceScan'), src.indexOf('const handleEnrollFaceScan'));
+    expect(faceFn).toContain('verifyFaceAgainstManager');
+    expect(faceFn).toContain('completeWithSession');
+    expect(faceFn).not.toContain('assertPasskey');
     expect(src).not.toContain('PhoneOtpForm');
     expect(src).not.toContain('sendOtp');
   });

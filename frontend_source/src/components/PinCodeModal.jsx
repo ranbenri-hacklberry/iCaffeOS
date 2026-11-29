@@ -24,6 +24,8 @@ import {
     resolveSignedInManager,
     verifyFaceAgainstManager,
     elevateWithSignedInSession,
+    managerHasStoredFace,
+    enrollManagerFace,
 } from '@/lib/managerStepUp';
 
 const FaceScannerReusable = lazy(() => import('@/components/maya/FaceScannerReusable'));
@@ -46,6 +48,10 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
     const pollRef = useRef(null);
     const startingRef = useRef(false);
     const assertOptionsRef = useRef(null);
+    const pendingFaceEnrollRef = useRef(false);
+    const pendingElevationRef = useRef(null);
+    const [faceEnrollment, setFaceEnrollment] = useState('unknown');
+    const [pendingFaceEnroll, setPendingFaceEnroll] = useState(false);
     const webauthnOk = isWebAuthnAvailable();
 
     const clearPoll = () => {
@@ -78,14 +84,24 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
         onClose();
     };
 
+    const afterVerifiedFallback = (consumed) => {
+        if (pendingFaceEnrollRef.current) {
+            pendingElevationRef.current = consumed;
+            setError('');
+            setStep('enroll_scan');
+            return true;
+        }
+        finishWithElevation(consumed);
+        return true;
+    };
+
     const completeWithSession = async () => {
         setScanBusy(true);
         setError('');
         try {
             const consumed = await elevateWithSignedInSession({ purpose: 'sudo', featureName });
             if (consumed.ok) {
-                finishWithElevation(consumed);
-                return true;
+                return afterVerifiedFallback(consumed);
             }
             if (consumed.reason === 'auth_required') {
                 setError(tr('כדי לאשר בלי SMS צריך שהמנהל יהיה מחובר בחשבון. עוברים לסריקת הקוד.'));
@@ -101,7 +117,9 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
     };
 
     const handleFaceScan = async (embedding) => {
-        if (scanBusy || !signedIn?.manager) return;
+        if (scanBusy || !signedIn?.manager) {
+            return { ok: false, message: tr('אין מנהל מחובר לסריקה') };
+        }
         setScanBusy(true);
         setError('');
         try {
@@ -111,18 +129,72 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                 businessId: signedIn.manager.business_id,
             });
             if (!matched.ok) {
+                if (matched.reason === 'not_enrolled') {
+                    setFaceEnrollment('none');
+                }
                 const message = matched.reason === 'mismatch'
                     ? tr('הסריקה לא תואמת למנהל שמחובר במכשיר זה')
                     : matched.reason === 'unavailable'
                         ? tr('זיהוי הפנים לא זמין כרגע. אפשר לנסות שוב או לאשר במכשיר אחר')
-                        : tr('לא הצלחנו לזהות את הפנים. נסו שוב');
+                        : matched.reason === 'not_enrolled'
+                            ? tr('אין עדיין צילום פנים שמור. אפשר לשמור עכשיו אחרי אישור, או לפתוח עם טביעת אצבע או קוד')
+                            : tr('לא הצלחנו לזהות את הפנים. נסו שוב');
                 setError(message);
-                return;
+                return { ok: false, reason: matched.reason, message };
             }
-            await completeWithSession();
+            // Face match is enough for sudo. Do not chain a passkey assertion.
+            const elevated = await completeWithSession();
+            if (!elevated) {
+                const message = tr('הפנים זוהו, אבל לא הצלחנו לפתוח את מסך המנהל. נסו שוב');
+                setError(message);
+                return { ok: false, message };
+            }
+            return { ok: true };
         } finally {
             setScanBusy(false);
         }
+    };
+
+    const handleEnrollFaceScan = async (embedding) => {
+        if (scanBusy || !signedIn?.manager) {
+            return { ok: false, message: tr('אין מנהל מחובר לסריקה') };
+        }
+        setScanBusy(true);
+        setError('');
+        try {
+            const saved = await enrollManagerFace({
+                managerId: signedIn.manager.id,
+                embedding,
+            });
+            if (!saved.ok) {
+                const message = tr('לא הצלחנו לשמור את צילום הפנים. אפשר לנסות שוב או להמשיך בלי סריקה');
+                setError(message);
+                return { ok: false, reason: saved.reason, message };
+            }
+            setFaceEnrollment('stored');
+            pendingFaceEnrollRef.current = false;
+            setPendingFaceEnroll(false);
+            const consumed = pendingElevationRef.current;
+            if (consumed?.ok || consumed?.elevationToken) {
+                finishWithElevation(consumed);
+                return { ok: true };
+            }
+            const elevated = await completeWithSession();
+            if (!elevated) {
+                const message = tr('הצילום נשמר, אבל לא הצלחנו לפתוח את מסך המנהל. נסו את טביעת האצבע או את הקוד');
+                setError(message);
+                return { ok: false, message };
+            }
+            return { ok: true };
+        } finally {
+            setScanBusy(false);
+        }
+    };
+
+    const beginFaceEnrollment = () => {
+        pendingFaceEnrollRef.current = true;
+        setPendingFaceEnroll(true);
+        setError('');
     };
 
     const handlePasskey = async () => {
@@ -134,7 +206,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
             assertOptionsRef.current = null;
             const asserted = await assertPasskey(prefetched);
             if (!asserted.ok) {
-                setError(passkeyErrorMessage(asserted, tr, 'assert'));
+                setError(passkeyErrorMessage(asserted, tr, 'sudo'));
                 startAssertOptions().then((start) => { assertOptionsRef.current = start; });
                 return;
             }
@@ -174,6 +246,12 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
             const resolved = await resolveSignedInManager({ currentUser });
             if (cancelled) return;
             setSignedIn(resolved);
+            if (resolved?.canApproveWithSession && resolved.manager?.id) {
+                const enrolled = await managerHasStoredFace({ managerId: resolved.manager.id });
+                if (!cancelled) setFaceEnrollment(enrolled ? 'stored' : 'none');
+            } else if (!cancelled) {
+                setFaceEnrollment('none');
+            }
         })();
         return () => { cancelled = true; };
     }, [isOpen, currentUser, authLoading, featureName]);
@@ -187,6 +265,10 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
             setChallenge(null);
             setQrStatus('idle');
             setScanBusy(false);
+            setFaceEnrollment('unknown');
+            setPendingFaceEnroll(false);
+            pendingFaceEnrollRef.current = false;
+            pendingElevationRef.current = null;
         } else {
             clearPoll();
             setChallenge(null);
@@ -209,7 +291,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
     useEffect(() => {
         if (!isOpen || !resolvedReady) return;
         if (canScan) {
-            setStep('scan');
+            setStep((prev) => (prev === 'enroll_scan' ? prev : 'scan'));
             return;
         }
         if (loginMethod === 'pin') {
@@ -244,7 +326,7 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                 const consumed = await consumeApprovalChallenge(challenge.token);
                 if (consumed.ok) {
                     setQrStatus('approved');
-                    finishWithElevation(consumed);
+                    afterVerifiedFallback(consumed);
                 } else {
                     setQrStatus('error');
                     setError(tr('לא ניתן להשלים את האישור. נסו שוב'));
@@ -287,12 +369,12 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
         try {
             const result = await verifyManagerPinSecure(pinCode);
             if (result.ok) {
-                onSuccess({
-                    ...result.employee,
-                    elevation_token: result.elevationToken,
-                    elevation_expires_at: result.elevationExpiresAt,
+                afterVerifiedFallback({
+                    ok: true,
+                    employee: result.employee,
+                    elevationToken: result.elevationToken,
+                    elevationExpiresAt: result.elevationExpiresAt,
                 });
-                onClose();
                 return;
             }
             if (result.reason === 'locked' || result.reason === 'rpc_missing') {
@@ -406,14 +488,56 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                             </p>
                         </div>
 
+                        {step === 'enroll_scan' && (
+                            <div className="mb-2" data-testid="approve-face-enroll">
+                                <p className="text-sm font-bold text-slate-800 text-center mb-1">
+                                    {tr('שמירת צילום פנים')}
+                                </p>
+                                <p className="text-xs text-slate-500 text-center mb-3">
+                                    {tr('האישור התקבל. יישר את הפנים למצלמה כדי לשמור, ואז ייפתח מסך המנהל')}
+                                </p>
+                                <Suspense fallback={<p className="text-xs text-center text-indigo-600 font-bold">{tr('טוען מצלמה...')}</p>}>
+                                    <FaceScannerReusable
+                                        compact
+                                        autoStart
+                                        showInstructions
+                                        appearance="light"
+                                        onScanComplete={handleEnrollFaceScan}
+                                        onError={(message) => setError(message || tr('לא הצלחנו לפתוח את המצלמה'))}
+                                        onTimeout={() => setError(tr('לא הצלחנו לצלם בזמן. אפשר לנסות שוב, או לפתוח בלי לשמור פנים'))}
+                                    />
+                                </Suspense>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        const consumed = pendingElevationRef.current;
+                                        pendingFaceEnrollRef.current = false;
+                                        setPendingFaceEnroll(false);
+                                        if (consumed?.ok || consumed?.elevationToken) finishWithElevation(consumed);
+                                    }}
+                                    className="mt-2 w-full py-2 text-sm font-bold text-slate-500 hover:text-slate-800"
+                                    data-testid="approve-skip-face-enroll"
+                                >
+                                    {tr('להמשיך בלי לשמור צילום')}
+                                </button>
+                            </div>
+                        )}
+
                         {step === 'scan' && (
                             <div className="mb-2" data-testid="approve-face-scan">
                                 <p className="text-sm font-bold text-slate-800 text-center mb-1">
-                                    {tr('שלום {0}, מספיק לסרוק את הפנים', signedIn?.manager?.name || tr('מנהל'))}
+                                    {faceEnrollment === 'none'
+                                        ? tr('שלום {0}, אין עדיין צילום פנים שמור', signedIn?.manager?.name || tr('מנהל'))
+                                        : tr('שלום {0}, מספיק לסרוק את הפנים', signedIn?.manager?.name || tr('מנהל'))}
                                 </p>
                                 <p className="text-xs text-slate-500 text-center mb-3">
-                                    {tr('כי כבר מחוברים במכשיר, אין צורך בקוד SMS')}
+                                    {faceEnrollment === 'none'
+                                        ? (pendingFaceEnroll
+                                            ? tr('אשרו פעם אחת עם טביעת אצבע או קוד, ואז נשמור את הצילום')
+                                            : tr('אפשר לשמור צילום עכשיו אחרי אישור חד-פעמי, או לפתוח את המסך עם טביעת אצבע או קוד'))
+                                        : tr('כי כבר מחוברים במכשיר, אין צורך בקוד SMS')}
                                 </p>
+                                {faceEnrollment !== 'none' && (
                                 <Suspense fallback={<p className="text-xs text-center text-indigo-600 font-bold">{tr('טוען מצלמה...')}</p>}>
                                     <FaceScannerReusable
                                         compact
@@ -425,6 +549,18 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                                         onTimeout={() => setError(tr('לא הצלחנו לזהות את הפנים בזמן. אפשר לנסות שוב, לאשר עם טביעת אצבע, או לסרוק את הקוד במכשיר המנהל'))}
                                     />
                                 </Suspense>
+                                )}
+                                {faceEnrollment === 'none' && (
+                                    <button
+                                        type="button"
+                                        onClick={beginFaceEnrollment}
+                                        disabled={scanBusy}
+                                        className="mb-3 w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold disabled:opacity-40"
+                                        data-testid="approve-enroll-face"
+                                    >
+                                        {pendingFaceEnroll ? tr('ממתין לאישור כדי לשמור צילום...') : tr('שמור צילום פנים עכשיו')}
+                                    </button>
+                                )}
                                 {webauthnOk && (
                                     <button
                                         type="button"
