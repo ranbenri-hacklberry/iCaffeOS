@@ -600,7 +600,7 @@ app.get('/api/system/capture-screenshot', (req, res) => {
 
 
 // === WHATSAPP & SMS MANAGER (LOCAL) ===
-import whatsAppManager from './src/services/whatsappManager.mjs';
+// Legacy whatsappManager.mjs removed; WhatsApp WAHA runs in services/social-meta (/api/social/hub).
 
 // === MAYA API ROUTES ===
 import mayaRoutes from './backend/api/mayaRoutes.js';
@@ -622,44 +622,9 @@ app.use('/music/cover', musicCoverRouter);
 // Start Docker Monitoring (Checks every 60s)
 startDockerWatchdog(60000);
 
-// 1. WhatsApp Status Check
-app.get('/api/whatsapp/status', (req, res) => {
-    const instanceName = req.query.instanceName || 'default';
-    const status = whatsAppManager.getStatus(instanceName);
-    res.json(status);
-});
-
-// 2. WhatsApp Connect/QR
-app.post('/api/whatsapp/connect', async (req, res) => {
-    const { instanceName } = req.body;
-    try {
-        await whatsAppManager.connectToWhatsApp(instanceName || 'default');
-        res.json({ success: true, message: 'Initiating connection...' });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-// 3. WhatsApp Send Message
-app.post('/api/whatsapp/send', async (req, res) => {
-    const { to, text, instanceName } = req.body;
-    try {
-        await whatsAppManager.sendText(instanceName || 'default', to, text);
-        res.json({ success: true });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-// 3.5 WhatsApp Logout/Disconnect
-app.delete('/api/whatsapp/instance/logout/:instanceName', async (req, res) => {
-    const { instanceName } = req.params;
-    try {
-        const success = await whatsAppManager.disconnect(instanceName || 'default');
-        res.json({ success });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
+// Legacy /api/whatsapp/* endpoints moved to /api/social/hub (services/social-meta).
+app.all('/api/whatsapp/*', (_req, res) => {
+    res.status(503).json({ ok: false, error: 'WHATSAPP_GATEWAY_MOVED', message: 'WhatsApp moved to /api/social/hub' });
 });
 
 // === YOUTUBE SERVICE FALLBACK ===
