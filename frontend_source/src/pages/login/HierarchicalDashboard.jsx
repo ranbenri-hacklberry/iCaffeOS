@@ -17,7 +17,7 @@ import PinCodeModal from '../../components/PinCodeModal';
 import { useManagerElevation } from '../../context/ManagerElevationContext';
 import SmsBalanceWidget from '../../components/SmsBalanceWidget';
 import HomeStationTile, { HomeActionCard, HomeAdminRow } from '../../components/HomeStationTile';
-import { isAppVisibleForUser } from '@/lib/appVisibility';
+import { isAppVisibleForUser, isOwnerOrAdmin } from '@/lib/appVisibility';
 import { prefetchMenuSnapshot, prefetchPosChunk } from '@/lib/menuCache';
 import { supabase } from '@/lib/supabase';
 import { getHomeScreenPreview } from '../../lib/homeScreenPreviews';
@@ -32,8 +32,8 @@ const HOME_COPY = {
         kdsSub: 'מסך מטבח',
         preparing: 'בהכנה',
         loading: 'טוען...',
-        musicTitle: 'מוזיקה',
-        musicSub: 'RanTunes · אווירה ופלייליסטים',
+        musicTitle: 'iMusic',
+        musicSub: 'ניהול אווירה ופלייליסטים',
         playing: 'מתנגן',
         activeCount: 'פעילות',
         tasks: 'הכנות/משימות',
@@ -47,6 +47,8 @@ const HOME_COPY = {
         reports: 'דוחות וסטטיסטיקות',
         menu: 'עריכת תפריט',
         menuSub: 'פריטים וקטגוריות',
+        taskLists: 'רשימות משימות',
+        stockProgress: 'אחוז אוזר התקדמות',
         cockpit: 'הקוקפיט',
         cockpitSub: 'ניהול מלא מהנייד',
         profile: 'הגדרות פרופיל',
@@ -90,6 +92,8 @@ const HOME_COPY = {
         reports: 'Reports and stats',
         menu: 'Menu editor',
         menuSub: 'Items and categories',
+        taskLists: 'Task lists',
+        stockProgress: 'Progress share',
         cockpit: 'Cockpit',
         cockpitSub: 'Full management on mobile',
         profile: 'Profile settings',
@@ -288,61 +292,61 @@ const HierarchicalDashboard = () => {
         currentUser?.full_name ||
         currentUser?.name;
 
-    const displayName = !isPlaceholder(rawName)
+    const withoutRescue = (value) => String(value || '').replace(/\s*\(\s*Rescue Mode\s*\)\s*/gi, '').trim();
+    const displayName = withoutRescue(!isPlaceholder(rawName)
         ? rawName
-        : (currentUser?.business_name || 'iCaffe');
+        : (currentUser?.business_name || currentUser?.name || 'רני')) || 'רני';
 
 
-    const kdsSubtitle = !liveData.loading
-        ? `${t.kdsSub} · ${t.kitchenLine(liveData.kds.activeOrders, liveData.kds.readyOrders)}`
-        : t.loading;
-    const kdsStats = !liveData.loading
-        ? t.activeLine(liveData.kds.activeOrders + liveData.kds.readyOrders)
-        : t.loading;
+    const kdsSubtitle = liveData.loading
+        ? t.kdsSub
+        : `${t.kdsSub} · ${t.kitchenLine(liveData.kds.activeOrders, liveData.kds.readyOrders)}`;
+    const kdsStats = liveData.loading
+        ? t.connected
+        : t.kitchenLine(liveData.kds.activeOrders, liveData.kds.readyOrders);
 
-    const taskSubtitle = !liveData.loading && liveData.tasks.openTasks > 0
-        ? [liveData.tasks.opening > 0 ? `${liveData.tasks.opening} ${t.opening}` : null,
-           liveData.tasks.preps > 0 ? `${liveData.tasks.preps} ${t.preps}` : null,
-           liveData.tasks.closing > 0 ? `${liveData.tasks.closing} ${t.closing}` : null]
-            .filter(Boolean).join(' · ')
-        : undefined;
-    const inventorySubtitle = !liveData.loading && liveData.inventory.hasAlert
-        ? t.lowStock(liveData.inventory.lowStockCount)
-        : (!liveData.loading ? t.stockOk : undefined);
+    const taskSubtitle = t.taskLists;
+    const inventoryPercent = Number(liveData.inventory?.stockPercent) || 0;
+    const inventorySubtitle = t.stockProgress;
     const taskBadge = !liveData.loading && liveData.tasks.openTasks > 0 ? (
         <><Clock size={12} />{t.openCount(liveData.tasks.openTasks)}</>
     ) : null;
     const adminLock = !isAdmin && !isElevated ? <Lock size={12} /> : null;
     const businessLabel = currentUser?.business_name || 'iCaffe';
 
-    const toolBtn = (key, onClick, IconCmp, extra, title) => (
+    const showAdminTools = isSuperAdmin || isOwnerOrAdmin(currentUser) || isAdmin;
+    const toolBtn = (key, onClick, IconCmp, extra, title, badge) => (
         <motion.button
             key={key}
             type="button"
             onClick={onClick}
             whileTap={{ scale: 0.95 }}
             title={title}
-            className={`flex items-center justify-center shrink-0 border ${
-                isMobile ? 'w-10 h-10 rounded-xl' : 'w-12 h-12 rounded-xl'
+            className={`relative flex items-center justify-center shrink-0 border ${
+                isMobile ? 'w-10 h-10 rounded-full' : 'w-12 h-12 rounded-full'
             } ${extra}`}
         >
             <IconCmp size={isMobile ? 18 : 20} />
+            {badge ? (
+                <span className="absolute -top-1 -start-1 min-w-[16px] h-4 px-1 rounded-full bg-[#C26A4E] text-white text-[9px] font-bold flex items-center justify-center">{badge}</span>
+            ) : null}
         </motion.button>
     );
 
+    const creamBtn = 'bg-white border-[#E8DFD2] text-[#8A7E70] hover:bg-[#F7F1E8]';
+    const mintBtn = 'bg-[#F3F7F4] border-[#C9DBD3] text-[#4F7A6A] hover:bg-[#E7EEE9]';
     const tools = (
         <div className={`flex items-center justify-center flex-wrap ${isMobile ? 'gap-2 px-1' : 'gap-3'}`}>
-            {toolBtn('profile', () => navigate('/profile-settings'), UserCircle, 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50', t.profile)}
-            {isSuperAdmin && toolBtn('super', () => navigate('/super-admin'), ShieldAlert, 'bg-rose-50 border-rose-200 text-rose-500 hover:bg-rose-100', t.superAdmin)}
-            {isSuperAdmin && toolBtn('dbsync', () => navigate('/super-admin/db'), Database, 'bg-teal-50 border-teal-200 text-teal-600 hover:bg-teal-100', t.dbSync)}
+            {toolBtn('profile', () => navigate('/profile-settings'), UserCircle, creamBtn, t.profile)}
+            {showAdminTools && toolBtn('super', () => navigate('/super-admin'), ShieldAlert, creamBtn, t.superAdmin)}
+            {showAdminTools && toolBtn('dbsync', () => navigate('/super-admin/db'), Database, creamBtn, t.dbSync)}
             {toolBtn('qr', () => {
                 if (isAdmin || isElevated) showQrCode();
                 else setPinModal({ isOpen: true, targetRoute: 'show_qr', featureName: t.qr });
-            }, QrCode, 'bg-violet-50 border-violet-200 text-violet-500 hover:bg-violet-100', t.qr)}
-            {toolBtn('hotel', () => navigate('/hotel/staff'), Hotel, 'bg-emerald-50 border-emerald-200 text-emerald-600 hover:bg-emerald-100', t.hotelStaff)}
-            {isAdmin && toolBtn('hotelAdmin', () => navigate('/hotel/admin'), Building, 'bg-sky-50 border-sky-200 text-sky-600 hover:bg-sky-100', t.hotelAdmin)}
-            {toolBtn('settings', () => handleAdminFeature('/owner-settings', t.settings, 'owner-settings'), Settings, 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50', t.settings)}
-            {toolBtn('logout', logout, LogOut, 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50', t.logout)}
+            }, QrCode, creamBtn, t.qr)}
+            {toolBtn('hotel', () => navigate(isAdmin ? '/hotel/admin' : '/hotel/staff'), Building, mintBtn, isAdmin ? t.hotelAdmin : t.hotelStaff)}
+            {toolBtn('settings', () => handleAdminFeature('/owner-settings', t.settings, 'owner-settings'), Settings, creamBtn, t.settings)}
+            {toolBtn('logout', logout, LogOut, creamBtn, t.logout)}
         </div>
     );
 
@@ -351,8 +355,8 @@ const HierarchicalDashboard = () => {
     return (
         <div
             className={isMobile
-                ? 'min-h-dvh min-h-screen bg-[#F8FAFC] text-slate-900 font-heebo overflow-x-hidden'
-                : 'min-h-screen bg-[#F8FAFC] text-slate-900 flex items-center justify-center p-4 sm:p-6 font-heebo'}
+                ? 'min-h-dvh min-h-screen bg-[#F3EEE6] text-[#1C1917] font-heebo overflow-x-hidden'
+                : 'min-h-screen bg-[#F3EEE6] text-[#1C1917] flex items-center justify-center p-4 sm:p-6 font-heebo'}
             dir={dir}
         >
             {isMobile ? (
@@ -469,14 +473,16 @@ const HierarchicalDashboard = () => {
                 </div>
             ) : (
             <div className="relative max-w-7xl w-full">
-                <div className="text-center mb-4 sm:mb-8">
-                    <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+                <div className="text-center mb-6 sm:mb-8">
+                    <h1 className="text-2xl sm:text-[2rem] font-extrabold text-[#1C1917] mb-3">
                         {t.hello}, {displayName}
                     </h1>
-                    <SmsBalanceWidget variant="light" label={t.sms} />
-                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 border border-emerald-200/80 rounded-full">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                        <span className="text-sm font-bold text-emerald-800">{businessLabel}</span>
+                    <div className="flex items-center justify-center flex-wrap gap-2">
+                        <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#EEF6F0] border border-[#CDE3D4] rounded-full">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                            <span className="text-sm font-bold text-emerald-800">{businessLabel}</span>
+                        </div>
+                        <SmsBalanceWidget variant="light" compact label={t.sms} />
                     </div>
                     {sudoBanner}
                 </div>
@@ -539,7 +545,7 @@ const HierarchicalDashboard = () => {
                             icon={ChefHat}
                             tone="music"
                             dir={dir}
-                            badge={taskBadge}
+                            chevron
                             onClick={() => handleNavigation('/prep', 'prep')}
                         />
                     )}
@@ -550,6 +556,7 @@ const HierarchicalDashboard = () => {
                             icon={Package}
                             tone="kds"
                             dir={dir}
+                            progress={liveData.inventory?.totalCount ? inventoryPercent : undefined}
                             onClick={() => handleNavigation('/inventory', 'inventory')}
                         />
                     )}
@@ -561,6 +568,7 @@ const HierarchicalDashboard = () => {
                             tone="kds"
                             dir={dir}
                             lock={adminLock}
+                            sparkline
                             onClick={() => handleAdminFeature('/data-manager-interface', t.advanced, 'manager')}
                         />
                     )}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
+import HomeStationArt from '@/components/HomeStationArt';
 
 export const STATION_TONES = {
     pos: {
@@ -43,7 +44,7 @@ export const IpadDeviceFrame = ({ children, className = '', compact = false }) =
             data-testid="ipad-device-frame"
         >
             <div
-                className={`relative bg-gradient-to-br from-[#3A3A3C] via-[#1C1C1E] to-[#0B0B0D] shadow-[0_12px_28px_rgba(15,23,42,0.28),0_2px_0_rgba(255,255,255,0.12)_inset] ${
+                className={`relative w-full bg-gradient-to-br from-[#3A3A3C] via-[#1C1C1E] to-[#0B0B0D] shadow-[0_12px_28px_rgba(15,23,42,0.28),0_2px_0_rgba(255,255,255,0.12)_inset] ${
                     compact ? 'rounded-[1.15rem] p-[7px]' : 'rounded-[1.85rem] p-[10px] sm:p-[12px]'
                 }`}
                 style={{
@@ -55,7 +56,7 @@ export const IpadDeviceFrame = ({ children, className = '', compact = false }) =
                 {/* camera */}
                 <div className={`absolute left-1/2 -translate-x-1/2 z-10 rounded-full bg-[#0A0A0A] shadow-inner ${compact ? 'top-[3px] w-1 h-1' : 'top-[5px] w-1.5 h-1.5 sm:w-2 sm:h-2'}`} />
                 <div
-                    className={`relative overflow-hidden bg-white ${compact ? 'rounded-[0.8rem]' : 'rounded-[1.25rem] sm:rounded-[1.35rem]'}`}
+                    className={`relative w-full overflow-hidden bg-white ${compact ? 'rounded-[0.8rem]' : 'rounded-[1.25rem] sm:rounded-[1.35rem]'}`}
                     style={{ aspectRatio: '4 / 3' }}
                 >
                     {children}
@@ -191,6 +192,7 @@ const HomeStationTile = ({
     onFocus,
     imageUrl,
     previewSrc,
+    art = true,
     tone = 'pos',
     delay = 0,
     dir = 'rtl',
@@ -216,7 +218,7 @@ const HomeStationTile = ({
                 <div className="relative w-[42%] max-w-[160px] shrink-0">
                     <IpadDeviceFrame compact>
                         <div className="absolute inset-0" style={{ background: palette.fallback }}>
-                            <StationPreviewLayers imageUrl={imageUrl} previewSrc={previewSrc} title={title} />
+                            {art ? <HomeStationArt tone={tone} /> : <StationPreviewLayers imageUrl={imageUrl} previewSrc={previewSrc} title={title} />}
                         </div>
                     </IpadDeviceFrame>
                 </div>
@@ -256,37 +258,34 @@ const HomeStationTile = ({
             onMouseEnter={onMouseEnter}
             onFocus={onFocus}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.(e); } }}
-            className="relative w-full overflow-hidden rounded-[1.75rem] text-start flex flex-col cursor-pointer
-                border border-slate-200/80 bg-white
-                shadow-[0_1px_2px_rgba(15,23,42,.05),0_10px_28px_rgba(15,23,42,.06)]"
+            className="relative w-full text-start flex flex-col cursor-pointer bg-transparent"
         >
             <div
-                className="relative px-5 sm:px-8 pt-5 sm:pt-7 pb-2 flex items-center justify-center"
-                style={{ background: 'linear-gradient(180deg, #F4F1EC 0%, #E8E4DC 100%)' }}
+                className="relative flex items-center justify-center px-1"
                 data-testid={`home-tile-preview-${tone}`}
             >
-                <IpadDeviceFrame className="w-full max-w-[340px]">
+                <IpadDeviceFrame className="w-full max-w-[360px]">
                     <div className="absolute inset-0" style={{ background: palette.fallback }}>
-                        <StationPreviewLayers imageUrl={imageUrl} previewSrc={previewSrc} title={title} />
+                        {art ? <HomeStationArt tone={tone} /> : <StationPreviewLayers imageUrl={imageUrl} previewSrc={previewSrc} title={title} />}
                     </div>
                 </IpadDeviceFrame>
             </div>
-            <div className={`relative z-10 ${palette.footer} px-5 py-3.5 border-t border-slate-200/70 flex items-start justify-between gap-3`} dir={dir}>
-                <div className="min-w-0 flex items-start gap-3">
+            <div className="relative z-10 px-1 pt-3 flex items-start justify-between gap-3" dir={dir}>
+                <div className="min-w-0 flex items-start gap-2.5">
                     {Icon ? (
                         <div className={`p-2.5 ${palette.iconBg} ${palette.iconFg} rounded-2xl shrink-0`}>
                             <Icon className="w-5 h-5" strokeWidth={2.25} />
                         </div>
                     ) : null}
                     <div className="min-w-0">
-                        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight truncate">{title}</h2>
+                        <h2 className="text-2xl sm:text-[2rem] font-extrabold text-[#1C1917] leading-tight truncate">{title}</h2>
                         {subtitle ? (
-                            <p className="text-sm sm:text-base font-medium text-slate-600 mt-0.5 truncate">{subtitle}</p>
+                            <p className="text-sm font-medium text-[#7C7166] mt-0.5 truncate">{subtitle}</p>
                         ) : null}
                     </div>
                 </div>
                 {stats ? (
-                    <span className={`shrink-0 px-3 py-1 rounded-full border text-[11px] font-bold inline-flex items-center gap-1.5 ${palette.chip}`}>
+                    <span className={`shrink-0 mt-1 px-3 py-1 rounded-full border text-[11px] font-bold inline-flex items-center gap-1.5 ${palette.chip}`}>
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                         {stats}
                     </span>
@@ -305,6 +304,9 @@ export const HomeActionCard = ({
     badge,
     lock,
     dir = 'rtl',
+    progress = null,
+    sparkline = false,
+    chevron = false,
 }) => {
     const palette = STATION_TONES[tone] || STATION_TONES.pos;
 
@@ -315,27 +317,43 @@ export const HomeActionCard = ({
             animate={{ opacity: 1 }}
             whileTap={{ scale: 0.98 }}
             onClick={onClick}
-            className="relative p-5 min-h-[132px] rounded-3xl overflow-hidden text-start
-                bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,.05)]"
+            className="relative p-5 min-h-[132px] rounded-[1.75rem] overflow-hidden text-start
+                bg-white border border-[#EDE6DC] shadow-[0_1px_2px_rgba(80,60,40,.04)]"
         >
             <div className="relative z-10" dir={dir}>
                 <div className="flex items-start justify-between mb-3">
-                    <div className={`w-11 h-11 ${palette.iconBg} ${palette.iconFg} rounded-2xl flex items-center justify-center`}>
-                        {Icon ? <Icon size={22} strokeWidth={2.25} /> : null}
-                    </div>
-                    {badge ? (
-                        <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-800 text-white text-xs font-bold">
-                            {badge}
-                        </span>
-                    ) : null}
                     {lock ? (
                         <span className="w-6 h-6 rounded-full bg-[#F3E0D0] text-[#B67A52] flex items-center justify-center">
                             {lock}
                         </span>
-                    ) : null}
+                    ) : <span />}
+                    <div className={`w-11 h-11 ${palette.iconBg} ${palette.iconFg} rounded-2xl flex items-center justify-center`}>
+                        {Icon ? <Icon size={22} strokeWidth={2.25} /> : null}
+                    </div>
                 </div>
-                <h3 className="text-lg font-extrabold text-slate-800">{title}</h3>
-                {subtitle ? <p className="text-[12px] font-medium text-slate-500 mt-1">{subtitle}</p> : null}
+                {sparkline ? (
+                    <svg viewBox="0 0 72 24" className="w-16 h-6 mb-1 text-[#7A9A88]" aria-hidden="true">
+                        <path d="M1 18 C10 18, 12 8, 20 10 C28 12, 30 4, 40 6 C50 8, 54 16, 71 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                ) : null}
+                {typeof progress === 'number' ? (
+                    <div className="mb-1">
+                        <div className="text-lg font-extrabold text-[#1C1917] tabular-nums">{Math.round(progress)}%</div>
+                        <div className="mt-1 h-1.5 rounded-full bg-[#E8E2D8] overflow-hidden">
+                            <div className="h-full rounded-full bg-[#A8C3B4]" style={{ width: `${Math.max(0, Math.min(100, progress))}%` }} />
+                        </div>
+                    </div>
+                ) : null}
+                <h3 className="text-lg font-extrabold text-[#1C1917]">{title}</h3>
+                {subtitle ? (
+                    <p className="text-[12px] font-medium text-[#8A7E70] mt-1 inline-flex items-center gap-0.5">
+                        {subtitle}
+                        {chevron ? <ChevronDown size={12} className="opacity-70" /> : null}
+                    </p>
+                ) : null}
+                {badge ? (
+                    <div className="mt-2 flex items-center gap-1 text-xs font-bold text-slate-600">{badge}</div>
+                ) : null}
             </div>
         </motion.button>
     );

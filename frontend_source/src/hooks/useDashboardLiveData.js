@@ -12,6 +12,27 @@ import { db } from '@/db/database';
 
 const isOnline = () => navigator.onLine;
 
+const summarizeInventory = (inventoryItems = []) => {
+    const lowStockItems = inventoryItems.filter((item) => {
+        const currentStock = Number(item.current_stock) ?? 0;
+        const minUnits = Number(item.low_stock_threshold_units) || Number(item.low_stock_alert) || 0;
+        const wpu = Number(item.weight_per_unit) || 0;
+        const threshold = minUnits * (wpu || 1);
+        return minUnits > 0 && currentStock <= threshold;
+    });
+    const totalCount = inventoryItems.length;
+    const stockPercent = totalCount
+        ? Math.round(((totalCount - lowStockItems.length) / totalCount) * 100)
+        : 0;
+    return {
+        hasAlert: lowStockItems.length > 0,
+        lowStockCount: lowStockItems.length,
+        totalCount,
+        stockPercent,
+    };
+};
+
+
 export const useDashboardLiveData = (businessId) => {
     const [data, setData] = useState({
         kds: {
@@ -27,6 +48,8 @@ export const useDashboardLiveData = (businessId) => {
         inventory: {
             hasAlert: false,
             lowStockCount: 0,
+            totalCount: 0,
+            stockPercent: 0,
         },
         loading: true,
     });
@@ -34,7 +57,10 @@ export const useDashboardLiveData = (businessId) => {
     const channelRef = useRef(null);
 
     useEffect(() => {
-        if (!businessId) return;
+        if (!businessId) {
+            setData((prev) => ({ ...prev, loading: false }));
+            return undefined;
+        }
 
         /**
          * Fetch from Supabase (primary source of truth)
@@ -172,32 +198,13 @@ export const useDashboardLiveData = (businessId) => {
                     throw invErr;
                 }
 
-                const lowStockItems = (inventoryItems || []).filter(item => {
-                    const currentStock = Number(item.current_stock) ?? 0;
-                    // Use low_stock_threshold_units as per newer schema
-                    const minUnits = Number(item.low_stock_threshold_units) || Number(item.low_stock_alert) || 0;
-                    const wpu = Number(item.weight_per_unit) || 0;
-
-                    // Match logic from InventoryItemsGrid.tsx
-                    // thresholdGrams = minUnits * (wpu || 1)
-                    const threshold = minUnits * (wpu || 1);
-
-                    if (minUnits > 0 && currentStock <= threshold) {
-                        return true;
-                    }
-
-                    return false;
-                });
-
-                console.log(`📦 [Inventory] Found ${lowStockItems.length} items below minimum`, lowStockItems.map(i => i.name));
+                const inventory = summarizeInventory(inventoryItems || []);
+                console.log(`📦 [Inventory] Found ${inventory.lowStockCount} items below minimum`);
 
                 setData({
                     kds: { activeOrders, readyOrders },
                     tasks: { openTasks, opening, closing, preps },
-                    inventory: {
-                        hasAlert: lowStockItems.length > 0,
-                        lowStockCount: lowStockItems.length,
-                    },
+                    inventory,
                     loading: false,
                 });
 
@@ -279,23 +286,12 @@ export const useDashboardLiveData = (businessId) => {
                     .equals(businessId)
                     .toArray();
 
-                const lowStockItems = inventoryItems.filter(item => {
-                    const currentStock = Number(item.current_stock) ?? 0;
-                    const minUnits = Number(item.low_stock_alert) || 0;
-                    const wpu = Number(item.weight_per_unit) || 0;
-                    const threshold = minUnits * (wpu || 1);
-
-                    if (minUnits > 0 && currentStock <= threshold) return true;
-                    return false;
-                });
+                const inventory = summarizeInventory(inventoryItems);
 
                 setData({
                     kds: { activeOrders, readyOrders },
                     tasks: { openTasks, opening, closing, preps },
-                    inventory: {
-                        hasAlert: lowStockItems.length > 0,
-                        lowStockCount: lowStockItems.length,
-                    },
+                    inventory,
                     loading: false,
                 });
             } catch (error) {
