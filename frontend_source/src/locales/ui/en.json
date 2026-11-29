@@ -3786,5 +3786,21 @@
   "מאמתים את הטלפון, ואז מוצע מפתח גישה.": "Then the phone is verified, and a passkey is offered.",
   "סרקו את הקוד בטלפון כדי להיכנס": "Scan the code on your phone to sign in",
   "חזור לכניסת QR": "Back to QR sign-in",
-  "כניסה עם Google עדיין לא הופעלה במערכת הזו": "Sign-in with Google is not enabled on this system yet"
+  "כניסה עם Google עדיין לא הופעלה במערכת הזו": "Sign-in with Google is not enabled on this system yet",
+  "כמעט סיימנו! נשלח לך קוד בהודעה כדי לוודא שזה באמת אתה.": "Almost done! We'll text you a code to make sure it's really you.",
+  "מספר הטלפון שלך": "Your phone number",
+  "הקוד מההודעה": "The code from the message",
+  "שלחו לי קוד": "Text me a code",
+  "שינוי מספר": "Change number",
+  "שלחו שוב": "Send again",
+  "רוצה להיכנס בפעם הבאה עם טביעת אצבע או זיהוי פנים?": "Want to sign in next time with your fingerprint or Face ID?",
+  "כן, לשמור טביעת אצבע או זיהוי פנים": "Yes, save fingerprint or Face ID",
+  "לא עכשיו": "Not now",
+  "נכנסים עם": "Sign in with",
+  "מספר הטלפון לא נראה תקין": "That phone number doesn't look right",
+  "לא הצלחנו לשלוח את הקוד כרגע. נסו שוב בעוד רגע.": "We couldn't send the code just now. Try again in a moment.",
+  "הקוד לא התאים או שפג תוקפו. אפשר לנסות שוב.": "That code didn't match or it expired. You can try again.",
+  "נשמר. בפעם הבאה אפשר להיכנס עם טביעת אצבע או זיהוי פנים.": "Saved. Next time you can sign in with your fingerprint or Face ID.",
+  "כדי לשמור טביעת אצבע צריך חיבור מאובטח (HTTPS).": "Saving a fingerprint needs a secure (HTTPS) connection.",
+  "לא הצלחנו לשמור את טביעת האצבע כרגע.": "We couldn't save the fingerprint just now."
 }

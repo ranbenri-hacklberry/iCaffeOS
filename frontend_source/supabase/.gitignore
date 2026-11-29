@@ -6,3 +6,6 @@
 .env.keys
 .env.local
 .env.*.local
+
+# Local secrets for supabase CLI env() substitution. Never commit.
+.env

@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { tr, uiDir } from '@/lib/i18n/tr';
 import LanguageSwitcher from '@/components/settings/LanguageSwitcher';
 import { fetchAuthProviderSettings, isGoogleProviderEnabled, lookupEmployeeInvite, maskPhone, signInWithGoogle } from '@/lib/employeeInvite';
-import { requestPhoneOtp, verifyPhoneOtp } from '@/lib/phoneOtp';
+import PhoneOtpForm from '@/components/auth/PhoneOtpForm';
 import { isWebAuthnAvailable, registerPasskey } from '@/lib/webauthnClient';
 
 const GoogleMark = () => (
@@ -24,8 +24,6 @@ const EmployeeInvitePage = () => {
     const [invite, setInvite] = useState(null);
     const [reason, setReason] = useState('');
     const [session, setSession] = useState(null);
-    const [otpCode, setOtpCode] = useState('');
-    const [otpSent, setOtpSent] = useState(false);
     const [otpVerified, setOtpVerified] = useState(false);
     const [error, setError] = useState('');
     const [info, setInfo] = useState('');
@@ -69,33 +67,10 @@ const EmployeeInvitePage = () => {
         }
     };
 
-    const handleSendOtp = async (e) => {
-        if (e) e.preventDefault();
-        if (!invite?.phone_e164) return;
-        setBusy(true);
+    const handleOtpVerified = () => {
         setError('');
-        const result = await requestPhoneOtp(invite.phone_e164);
-        setBusy(false);
-        if (!result.ok) {
-            setError(tr('לא ניתן לשלוח קוד אימות כרגע'));
-            return;
-        }
-        setOtpSent(true);
-        setInfo(tr('נשלח קוד אימות למספר שהוזן'));
-    };
-
-    const handleVerifyOtp = async (e) => {
-        if (e) e.preventDefault();
-        setBusy(true);
-        setError('');
-        const result = await verifyPhoneOtp(invite.phone_e164, otpCode);
-        setBusy(false);
-        if (!result.ok) {
-            setError(tr('קוד אימות שגוי או שפג תוקפו'));
-            return;
-        }
+        setInfo('');
         setOtpVerified(true);
-        setInfo(tr('הטלפון אומת. אפשר לרשום מפתח גישה (Passkey).'));
     };
 
     const handleRegisterPasskey = async () => {
@@ -107,13 +82,13 @@ const EmployeeInvitePage = () => {
             if (['migration_not_applied', 'rpc_missing'].includes(result.reason)) {
                 setInfo(tr('מפתח הגישה יוצע אחרי שההגירה תאושר ותוחל.'));
             } else if (result.reason === 'insecure_or_unavailable') {
-                setError(tr('רישום מפתח גישה דורש חיבור מאובטח (HTTPS)'));
+                setError(tr('כדי לשמור טביעת אצבע צריך חיבור מאובטח (HTTPS).'));
             } else {
-                setError(tr('לא ניתן לרשום מפתח גישה כרגע'));
+                setError(tr('לא הצלחנו לשמור את טביעת האצבע כרגע.'));
             }
             return;
         }
-        setInfo(tr('מפתח הגישה נרשם בהצלחה'));
+        setInfo(tr('נשמר. בפעם הבאה אפשר להיכנס עם טביעת אצבע או זיהוי פנים.'));
     };
 
     const reasonText = {
@@ -123,8 +98,6 @@ const EmployeeInvitePage = () => {
         expired: tr('פג תוקף ההזמנה'),
         not_pending: tr('ההזמנה כבר נוצלה או בוטלה'),
     }[reason];
-
-    const inputClass = 'w-full h-[52px] bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-4 text-[15px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/15';
 
     return (
         <div className="min-h-screen min-h-[100dvh] bg-[#F8FAFC] font-heebo flex flex-col items-center justify-center px-4 py-8" dir={uiDir()} data-testid="employee-invite-page">
@@ -137,11 +110,15 @@ const EmployeeInvitePage = () => {
                     style={{ boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06)' }}
                 >
                     <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#F97316] text-center mb-2">iCaffeOS</p>
-                    <h1 className="text-[22px] font-bold text-[#0F172A] text-center leading-tight">{tr('השלמת הזמנה')}</h1>
+                    <h1 className="text-[22px] font-bold text-[#0F172A] text-center leading-tight">{tr('כניסה למערכת')}</h1>
                     {invite && (
-                        <p className="text-[13px] text-[#64748B] text-center mt-2">
-                            {tr('שלום {0}', invite.employee_name)} · {maskPhone(invite.phone_e164)}
-                        </p>
+                        <div className="text-[13px] text-[#64748B] text-center mt-2 leading-relaxed" data-testid="invite-details">
+                            <p>{tr('שלום {0}', invite.employee_name)}</p>
+                            <p className="mt-1">
+                                {invite.masked_phone || maskPhone(invite.phone_e164)}
+                                {invite.business_name ? ` · ${invite.business_name}` : ''}
+                            </p>
+                        </div>
                     )}
 
                     {loading ? (
@@ -169,36 +146,31 @@ const EmployeeInvitePage = () => {
                                 </button>
                             )}
 
-                            {session && !otpVerified && invite?.phone_e164 && (
-                                <form onSubmit={otpSent ? handleVerifyOtp : handleSendOtp} className="space-y-3" data-testid="invite-otp-form">
-                                    <p className="text-sm text-center text-[#64748B]">{tr('אמת את מספר הטלפון עם קוד חד-פעמי')}</p>
-                                    <input
-                                        type="text"
-                                        inputMode="numeric"
-                                        value={otpCode}
-                                        onChange={(e) => setOtpCode(e.target.value)}
-                                        placeholder={tr('קוד אימות')}
-                                        className={inputClass}
-                                        dir="ltr"
-                                        disabled={!otpSent}
-                                    />
-                                    <button type="submit" disabled={busy} className="w-full h-[52px] rounded-xl bg-[#F97316] text-white font-semibold shadow-none hover:bg-[#ea580c] disabled:opacity-60">
-                                        {busy ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : (otpSent ? tr('אמת קוד') : tr('שלח קוד'))}
-                                    </button>
-                                </form>
+                            {session && !otpVerified && invite && (
+                                <div className="space-y-3">
+                                    <p className="text-sm text-center text-[#64748B]">
+                                        {tr('כמעט סיימנו! נשלח לך קוד בהודעה כדי לוודא שזה באמת אתה.')}
+                                    </p>
+                                    <PhoneOtpForm testId="invite-otp-form" onVerified={handleOtpVerified} />
+                                </div>
                             )}
 
                             {otpVerified && (
                                 <div className="space-y-3" data-testid="invite-passkey-offer">
+                                    <p className="text-sm text-center text-[#64748B]">
+                                        {tr('רוצה להיכנס בפעם הבאה עם טביעת אצבע או זיהוי פנים?')}
+                                    </p>
+                                    {info && <p className="text-sm text-center text-emerald-700">{info}</p>}
                                     <button
                                         type="button"
                                         onClick={handleRegisterPasskey}
                                         disabled={busy || !isWebAuthnAvailable()}
+                                        data-testid="invite-passkey-register"
                                         className="w-full h-[52px] rounded-xl bg-[#F97316] text-white font-semibold shadow-none hover:bg-[#ea580c] disabled:opacity-60"
                                     >
-                                        {busy ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : tr('רשום מפתח גישה')}
+                                        {busy ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : tr('כן, לשמור טביעת אצבע או זיהוי פנים')}
                                     </button>
-                                    <a href="/mode-selection" className="block w-full text-center text-sm text-[#64748B] hover:text-[#0F172A]">{tr('דלג לעת עתה')}</a>
+                                    <a href="/mode-selection" className="block w-full text-center text-sm text-[#64748B] hover:text-[#0F172A]">{tr('לא עכשיו')}</a>
                                 </div>
                             )}
                         </div>

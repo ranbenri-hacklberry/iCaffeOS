@@ -6,6 +6,9 @@ project_id = "scarlet-zodiac"
 
 [api]
 enabled = true
+# Public URL of the API, used by Auth for OAuth callbacks.
+# Preview traffic reaches Kong through the Tailscale HTTPS proxy.
+external_url = "https://max.tail9a5357.ts.net:4028/supabase-api"
 # Port to use for the API URL.
 port = 54321
 # Schemas to expose in your API. Tables, views and stored procedures in this schema will get API
@@ -144,14 +147,25 @@ max_indexes = 5
 [auth]
 enabled = true
 # The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
-# in emails.
-site_url = "http://127.0.0.1:3000"
-# A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = ["https://127.0.0.1:3000"]
+# in emails. Primary local preview is the Tailscale HTTPS origin.
+site_url = "https://max.tail9a5357.ts.net:4028"
+# Post-auth app return URLs. Keep localhost/127.0.0.1 flows working too.
+additional_redirect_urls = [
+  "https://max.tail9a5357.ts.net:4028/**",
+  "https://max.tail9a5357.ts.net:4028",
+  "http://127.0.0.1:4028/**",
+  "http://localhost:4028/**",
+  "http://127.0.0.1:3000",
+  "https://127.0.0.1:3000",
+  "http://localhost:3000",
+  "http://127.0.0.1:54321/**",
+  "http://localhost:54321/**"
+]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to the local API URL (http://127.0.0.1:<port>/auth/v1).
-# jwt_issuer = ""
+# Pin the pre-existing local issuer so current Studio sessions stay valid after changing api.external_url.
+jwt_issuer = "http://127.0.0.1:54321/auth/v1"
 # Path to JWT signing key. DO NOT commit your signing keys file to git.
 # signing_keys_path = "./signing_keys.json"
 # If disabled, the refresh token will never expire.
@@ -175,7 +189,7 @@ password_requirements = ""
 # Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
 email_sent = 2
 # Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
-sms_sent = 30
+sms_sent = 10
 # Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
 anonymous_users = 30
 # Number of sessions that can be refreshed in a 5 minute interval per IP address.
@@ -233,13 +247,13 @@ otp_expiry = 3600
 
 [auth.sms]
 # Allow/disallow new user signups via SMS to your project.
-enable_signup = false
+enable_signup = true
 # If enabled, users need to confirm their phone number before signing in.
 enable_confirmations = false
 # Template for sending OTP to users
-template = "Your code is {{ .Code }}"
+template = "הקוד שלך ל-iCaffeOS: {{ .Code }}"
 # Controls the minimum amount of time that must pass before sending another sms otp.
-max_frequency = "5s"
+max_frequency = "60s"
 
 # Use pre-defined map of phone number to OTP for testing.
 # [auth.sms.test_otp]
@@ -262,12 +276,20 @@ max_frequency = "5s"
 # enabled = true
 # uri = "pg-functions://<database>/<schema>/<hook_name>"
 
+# GlobalSMS is not a built-in GoTrue provider. Deliver OTPs via the Send SMS Hook
+# to a local Edge Function that calls the GlobalSMS API. Keep Twilio disabled.
+[auth.hook.send_sms]
+enabled = true
+uri = "http://host.docker.internal:54321/functions/v1/send-sms-hook"
+secrets = "env(SEND_SMS_HOOK_SECRET)"
+
 # Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
+# Dummy Twilio block so the CLI enables phone login. Delivery is the Send SMS Hook
+# (GlobalSMS), not Twilio. Do not put a real Twilio token here.
 [auth.sms.twilio]
-enabled = false
-account_sid = ""
-message_service_sid = ""
-# DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
+enabled = true
+account_sid = "ACunused"
+message_service_sid = "MGunused"
 auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
 
 # Multi-factor-authentication is available to Supabase Pro plan.
@@ -313,6 +335,17 @@ email_optional = false
 
 # Allow Solana wallet holders to sign in to your project via the Sign in with Solana (SIWS, EIP-4361) standard.
 # You can configure "web3" rate limit in the [auth.rate_limit] section and set up [auth.captcha] if self-hosting.
+
+[auth.external.google]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+# Overrides the default auth redirectUrl so Google returns through the preview proxy.
+redirect_uri = "https://max.tail9a5357.ts.net:4028/supabase-api/auth/v1/callback"
+# Required for local sign in with Google auth.
+skip_nonce_check = true
+email_optional = false
+
 [auth.web3.solana]
 enabled = false
 

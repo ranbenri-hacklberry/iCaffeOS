@@ -9,7 +9,7 @@ import VirtualKeyboard from '../../components/ui/VirtualKeyboard';
 import { tr, uiDir } from '@/lib/i18n/tr';
 import LanguageSwitcher from '../../components/settings/LanguageSwitcher';
 import { fetchAuthProviderSettings, isGoogleProviderEnabled, signInWithGoogle } from '@/lib/employeeInvite';
-import { requestPhoneOtp, verifyPhoneOtp } from '@/lib/phoneOtp';
+import PhoneOtpForm from '@/components/auth/PhoneOtpForm';
 import { isWebAuthnAvailable, registerPasskey } from '@/lib/webauthnClient';
 
 const GoogleMark = () => (
@@ -36,8 +36,6 @@ const LoginScreen = () => {
     const [googleSession, setGoogleSession] = useState(null);
     const [googleUnavailable, setGoogleUnavailable] = useState(false);
     const [otpStep, setOtpStep] = useState(false);
-    const [otpPhone, setOtpPhone] = useState('');
-    const [otpCode, setOtpCode] = useState('');
     const [passkeyOffered, setPasskeyOffered] = useState(false);
 
     const [matchedEmployees, setMatchedEmployees] = useState([]);
@@ -117,33 +115,10 @@ const LoginScreen = () => {
         // Redirect is handled by the provider when configured.
     };
 
-    const handleSendOtp = async (e) => {
-        if (e) e.preventDefault();
-        setIsLoading(true);
+    const handleOtpVerified = () => {
         setError('');
-        const result = await requestPhoneOtp(otpPhone);
-        setIsLoading(false);
-        if (!result.ok) {
-            setError(result.reason === 'invalid_phone'
-                ? tr('מספר טלפון לא תקין')
-                : tr('לא ניתן לשלוח קוד אימות כרגע'));
-            return;
-        }
-        setInfo(tr('נשלח קוד אימות למספר שהוזן'));
-    };
-
-    const handleVerifyOtp = async (e) => {
-        if (e) e.preventDefault();
-        setIsLoading(true);
-        setError('');
-        const result = await verifyPhoneOtp(otpPhone, otpCode);
-        setIsLoading(false);
-        if (!result.ok) {
-            setError(tr('קוד אימות שגוי או שפג תוקפו'));
-            return;
-        }
+        setInfo('');
         setPasskeyOffered(true);
-        setInfo(tr('הטלפון אומת. אפשר לרשום מפתח גישה (Passkey).'));
     };
 
     const handleRegisterPasskey = async () => {
@@ -153,15 +128,15 @@ const LoginScreen = () => {
         setIsLoading(false);
         if (!result.ok) {
             if (result.reason === 'insecure_or_unavailable') {
-                setError(tr('רישום מפתח גישה דורש חיבור מאובטח (HTTPS)'));
+                setError(tr('כדי לשמור טביעת אצבע צריך חיבור מאובטח (HTTPS).'));
             } else if (['migration_not_applied', 'rpc_missing'].includes(result.reason)) {
                 setInfo(tr('מפתח הגישה יוצע אחרי שההגירה תאושר ותוחל.'));
             } else {
-                setError(tr('לא ניתן לרשום מפתח גישה כרגע'));
+                setError(tr('לא הצלחנו לשמור את טביעת האצבע כרגע.'));
             }
             return;
         }
-        setInfo(tr('מפתח הגישה נרשם בהצלחה'));
+        setInfo(tr('נשמר. בפעם הבאה אפשר להיכנס עם טביעת אצבע או זיהוי פנים.'));
         navigate('/mode-selection');
     };
 
@@ -264,11 +239,12 @@ const LoginScreen = () => {
                         <div className="text-center mb-7">
                             <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#F97316] mb-2">iCaffeOS</p>
                             <h1 className="text-[22px] font-bold text-[#0F172A] leading-tight">{tr('כניסה למערכת')}</h1>
-                            <p className="text-[13px] text-[#64748B] mt-2 leading-relaxed">
-                                {tr('המנהל מזמין לפי שם וטלפון. אחרי הקישור מתחברים עם')}{' '}
-                                <bdi>Google</bdi>
-                                {'. '}
-                                {tr('מאמתים את הטלפון, ואז מוצע מפתח גישה.')}
+                            <p className="text-[13px] text-[#64748B] mt-2 leading-relaxed" data-testid="login-subtitle">
+                                {passkeyOffered
+                                    ? tr('רוצה להיכנס בפעם הבאה עם טביעת אצבע או זיהוי פנים?')
+                                    : otpStep
+                                        ? tr('כמעט סיימנו! נשלח לך קוד בהודעה כדי לוודא שזה באמת אתה.')
+                                        : <>{tr('נכנסים עם')}{' '}<bdi>Google</bdi>{'. '}</>}
                             </p>
                         </div>
 
@@ -307,40 +283,19 @@ const LoginScreen = () => {
                                         type="button"
                                         onClick={handleRegisterPasskey}
                                         disabled={isLoading || !isWebAuthnAvailable()}
+                                        data-testid="login-passkey-register"
                                         className="w-full h-[52px] rounded-xl bg-[#F97316] text-white font-semibold shadow-none hover:bg-[#ea580c] disabled:opacity-60"
                                     >
-                                        {isLoading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : tr('רשום מפתח גישה')}
+                                        {isLoading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : tr('כן, לשמור טביעת אצבע או זיהוי פנים')}
                                     </button>
                                     <button type="button" onClick={() => navigate('/mode-selection')} className="w-full text-center text-sm text-[#64748B] hover:text-[#0F172A]">
-                                        {tr('דלג לעת עתה')}
+                                        {tr('לא עכשיו')}
                                     </button>
                                 </motion.div>
                             ) : otpStep ? (
-                                <motion.form key="otp" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onSubmit={otpCode ? handleVerifyOtp : handleSendOtp} className="space-y-4" data-testid="login-otp-form">
-                                    <p className="text-sm text-center text-[#64748B]">{tr('אמת את מספר הטלפון עם קוד חד-פעמי')}</p>
-                                    <input
-                                        type="tel"
-                                        value={otpPhone}
-                                        onChange={(e) => setOtpPhone(e.target.value)}
-                                        placeholder={tr('מספר טלפון')}
-                                        className={inputClass}
-                                        dir="ltr"
-                                    />
-                                    <input
-                                        type="text"
-                                        inputMode="numeric"
-                                        value={otpCode}
-                                        onChange={(e) => setOtpCode(e.target.value)}
-                                        placeholder={tr('קוד אימות')}
-                                        className={inputClass}
-                                        dir="ltr"
-                                    />
-                                    {error && <p className="text-sm text-center text-red-600">{error}</p>}
-                                    {info && <p className="text-sm text-center text-emerald-700">{info}</p>}
-                                    <button type="submit" disabled={isLoading} className="w-full h-[52px] rounded-xl bg-[#F97316] text-white font-semibold shadow-none hover:bg-[#ea580c] disabled:opacity-60">
-                                        {isLoading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : (otpCode ? tr('אמת קוד') : tr('שלח קוד'))}
-                                    </button>
-                                </motion.form>
+                                <motion.div key="otp" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                                    <PhoneOtpForm testId="login-otp-form" onVerified={handleOtpVerified} />
+                                </motion.div>
                             ) : (
                                 <motion.div key="google" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
                                     <button

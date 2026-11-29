@@ -100,9 +100,10 @@ describe('login and invite page source', () => {
     const src = readFileSync(join(here, '../../pages/login/EmployeeInvitePage.jsx'), 'utf8');
     expect(src).toContain('<bdi>Google</bdi>');
     expect(src).toContain("tr('המשך עם')");
-    expect(src).toContain('requestPhoneOtp');
+    expect(src).toContain('PhoneOtpForm');
     expect(src).toContain('registerPasskey');
     expect(src).toContain('employee-invite-page');
+    expect(src).toContain('invite-details');
     const routes = readFileSync(join(here, '../../Routes.jsx'), 'utf8');
     expect(routes).toContain('path="/invite"');
     expect(routes).toContain('EmployeeInvitePage');
