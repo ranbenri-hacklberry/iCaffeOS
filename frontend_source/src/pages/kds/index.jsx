@@ -170,14 +170,13 @@ const kdsStyles = `
   }
 
   /* 🕒 Aging Order States - Minimalist Black Design */
-  .aging-warn {
-    border: 3px solid #000 !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  .aging-late {
+    border-color: #FCA5A5 !important;
+    box-shadow: 0 0 0 1px #FCA5A5, 0 1px 2px rgba(15,23,42,.05), 0 1px 3px rgba(15,23,42,.07);
   }
-  .aging-critical {
-    border: 4px solid #000 !important;
-    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.25);
-    animation: aging-pulse-black 1.5s infinite ease-in-out;
+  .aging-warn, .aging-critical {
+    /* replaced by facelift .aging-late — keep aliases so old class names are harmless */
+    border-color: #FCA5A5 !important;
   }
   @keyframes aging-pulse-black {
     0%, 100% { transform: scale(1); border-width: 4px; }
@@ -344,8 +343,9 @@ const KDSScrollContainer = ({
 
   return (
     <div className={`w-full h-full relative flex flex-col min-h-0 overflow-hidden ${colorClass}`}>
-      <div className={`absolute top-3 right-4 z-20 ${badgeClass} px-3 py-1 rounded-full text-xs font-bold shadow-sm`}>
-        {title} ({orders.length})
+      <div className="absolute top-3 right-5 z-20 flex items-center gap-2 text-[15px] font-bold text-[#334155]">
+        <span>{title}</span>
+        <span className={`${badgeClass} px-2.5 py-0.5 rounded-full text-sm font-bold tabular-nums`}>{orders.length}</span>
       </div>
 
       {/* Back to start button (right in RTL) - pulses after 3 seconds */}
@@ -823,8 +823,8 @@ const KdsScreen = () => {
                     <KDSScrollContainer
                       title={stationView === 'Checker' ? tr("בטיפול") : tr("{0} — בטיפול", stationView)}
                       orders={stationView === 'Checker' ? stationOrders : stationActiveOrders}
-                      colorClass="border-b-4 border-slate-200 bg-[#F8FAFC]"
-                      badgeClass="bg-white/90 border border-gray-200 text-slate-600"
+                      colorClass="border-b border-[#E2E8F0] bg-[#F1F5F9]"
+                      badgeClass="bg-white border border-[#E2E8F0] text-[#334155]"
                     >
                         {(stationView === 'Checker' ? stationOrders : stationActiveOrders).map(order => {
                           const CardWrapper = isLiteMode ? 'div' : motion.div;
@@ -866,7 +866,7 @@ const KdsScreen = () => {
                           title={tr("מוכן למסירה")}
                           orders={completedOrders}
                           colorClass="bg-white"
-                          badgeClass="bg-green-100 border border-green-200 text-green-700"
+                          badgeClass="bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A]"
                         >
                           {completedOrders.map(order => {
                             const CardWrapper = isLiteMode ? 'div' : motion.div;

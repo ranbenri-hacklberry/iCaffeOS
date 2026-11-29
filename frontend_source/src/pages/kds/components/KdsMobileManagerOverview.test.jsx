@@ -29,7 +29,7 @@ const currentOrders = [
     orderNumber: '1042',
     customerName: 'יוסי',
     orderStatus: 'in_progress',
-    created_at: minutesAgo(5),
+    created_at: minutesAgo(2),
     items: [
       { id: 'i-k1', name: 'לאטה', quantity: 2, production_area: 'Kitchen', status: 'in_progress' },
       { id: 'i-b1', name: 'אספרסו', quantity: 1, production_area: 'Bar', status: 'in_progress', modifiers: [{ text: 'בלי סוכר', isNote: true }] },
@@ -42,7 +42,7 @@ const currentOrders = [
     orderNumber: '1043',
     customerName: 'דנה',
     orderStatus: 'in_progress',
-    created_at: minutesAgo(18),
+    created_at: minutesAgo(6),
     items: [{ id: 'i-k2', name: 'כריך', quantity: 3, production_area: 'Kitchen', status: 'in_progress' }],
   },
   {
@@ -51,7 +51,7 @@ const currentOrders = [
     orderNumber: '1044',
     customerName: 'אורי',
     orderStatus: 'in_progress',
-    created_at: minutesAgo(35),
+    created_at: minutesAgo(12),
     items: [{ id: 'i-k3', name: 'פיצה', quantity: 1, production_area: 'Kitchen', status: 'in_progress' }],
   },
 ];
@@ -115,11 +115,11 @@ describe('KdsMobileManagerOverview', () => {
     expect(preparing.querySelector('.grid-cols-3')).toBeTruthy();
   });
 
-  it('colors tiles by the 15 / 30 minute wait thresholds', () => {
+  it('colors tiles by the 5 / 10 minute wait thresholds', () => {
     renderOverview();
-    expect(screen.getByTestId('kds-tile-ord-mix')).toHaveAttribute('data-tone', 'green');
-    expect(screen.getByTestId('kds-tile-ord-kit')).toHaveAttribute('data-tone', 'orange');
-    expect(screen.getByTestId('kds-tile-ord-old')).toHaveAttribute('data-tone', 'red');
+    expect(screen.getByTestId('kds-tile-ord-mix')).toHaveAttribute('data-tone', 'ok');
+    expect(screen.getByTestId('kds-tile-ord-kit')).toHaveAttribute('data-tone', 'warn');
+    expect(screen.getByTestId('kds-tile-ord-old')).toHaveAttribute('data-tone', 'late');
   });
 
   it('filters the grid when switching to another KDS station and remembers the choice', async () => {

@@ -141,25 +141,26 @@ describe('splitOrdersByZone', () => {
 describe('wait-time color thresholds', () => {
   const now = Date.parse('2026-11-29T07:00:00.000Z');
 
-  it('uses the same 15 / 30 minute cutoffs as the desktop OrderCard', () => {
-    expect(KDS_WAIT_WARN_MINUTES).toBe(15);
-    expect(KDS_WAIT_CRITICAL_MINUTES).toBe(30);
+  it('uses the refined KDS mockup cutoffs of 5 / 10 minutes', () => {
+    expect(KDS_WAIT_WARN_MINUTES).toBe(5);
+    expect(KDS_WAIT_CRITICAL_MINUTES).toBe(10);
   });
 
-  it('is green below 15 minutes', () => {
-    expect(getWaitTone(0)).toBe('green');
-    expect(getWaitTone(14)).toBe('green');
-    expect(getWaitMinutes(new Date(now - 14 * 60 * 1000).toISOString(), now)).toBe(14);
+  it('is on-time (ok/blue) below 5 minutes', () => {
+    expect(getWaitTone(0)).toBe('ok');
+    expect(getWaitTone(4)).toBe('ok');
+    expect(getWaitMinutes(new Date(now - 4 * 60 * 1000).toISOString(), now)).toBe(4);
   });
 
-  it('turns orange at 15 minutes and stays orange until 30', () => {
-    expect(getWaitTone(15)).toBe('orange');
-    expect(getWaitTone(29)).toBe('orange');
+  it('turns delayed (warn) at 5 minutes and stays delayed until 10', () => {
+    expect(getWaitTone(5)).toBe('warn');
+    expect(getWaitTone(9)).toBe('warn');
   });
 
-  it('turns red at 30 minutes', () => {
-    expect(getWaitTone(30)).toBe('red');
-    expect(getWaitTone(90)).toBe('red');
+  it('turns late (red) at 10 minutes', () => {
+    expect(getWaitTone(10)).toBe('late');
+    expect(getWaitTone(11)).toBe('late');
+    expect(getWaitTone(6, { isReady: true })).toBe('ready');
   });
 
   it('formats a running timer as mm:ss', () => {

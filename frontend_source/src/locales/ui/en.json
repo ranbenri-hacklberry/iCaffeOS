@@ -3700,5 +3700,11 @@
   "העבר למוכן": "Mark as ready",
   "אין הזמנות באזור זה": "No orders in this area",
   "אין הערות": "No notes",
-  "הזמנה {0}": "Order {0}"
+  "הזמנה {0}": "Order {0}",
+  "בזמן": "On time",
+  "מתעכב": "Delayed",
+  "מאחר": "Late",
+  "דלפק": "Counter",
+  "טייק אווי": "Takeaway",
+  "איסוף": "Pickup"
 }

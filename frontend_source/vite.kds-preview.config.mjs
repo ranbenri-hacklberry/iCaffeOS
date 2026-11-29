@@ -25,7 +25,10 @@ export default defineConfig({
     outDir: 'kds-preview-static',
     emptyOutDir: true,
     rollupOptions: {
-      input: path.resolve(__dirname, 'kds-mobile-preview.html'),
+      input: {
+        mobile: path.resolve(__dirname, 'kds-mobile-preview.html'),
+        desktop: path.resolve(__dirname, 'kds-desktop-preview.html'),
+      },
     },
   },
 });

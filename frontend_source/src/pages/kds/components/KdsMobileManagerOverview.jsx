@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { tr, uiDir } from '@/lib/i18n/tr';
 import {
   KDS_CHECKER_STATION,
+  KDS_FACELIFT,
+  KDS_WAIT_STATE_META,
   collectOrderNotes,
   canAdvanceStage,
   formatElapsedTimer,
@@ -9,6 +11,7 @@ import {
   applyAdvanceAction,
   getCustomerName,
   getItemCount,
+  getKdsWaitState,
   getOrderDisplayNumber,
   getStationLabel,
   getWaitMinutes,
@@ -33,7 +36,7 @@ function StationSwitcher({ stations, stationView, onChange }) {
   return (
     <div
       data-testid="kds-station-switcher"
-      className="kds-mobile-no-scrollbar flex gap-1.5 overflow-x-auto px-3 py-2 snap-x snap-mandatory"
+      className="kds-mobile-no-scrollbar flex gap-1 overflow-x-auto mx-3 my-2 p-1 rounded-xl bg-[#F1F5F9] snap-x snap-mandatory"
       role="tablist"
       aria-label={tr("מבט-על למנהל")}
     >
@@ -47,10 +50,10 @@ function StationSwitcher({ stations, stationView, onChange }) {
             aria-selected={selected}
             data-testid={`kds-station-tab-${station}`}
             onClick={() => onChange(station)}
-            className={`snap-start shrink-0 h-9 px-3.5 rounded-2xl text-xs font-bold border transition-all ${
+            className={`snap-start shrink-0 h-9 px-3.5 rounded-xl text-xs font-bold transition-all ${
               selected
-                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                ? 'bg-white text-[#0F172A] shadow-sm'
+                : 'bg-transparent text-[#64748B]'
             }`}
           >
             {tr(getStationLabel(station))}
@@ -62,9 +65,11 @@ function StationSwitcher({ stations, stationView, onChange }) {
 }
 
 function OverviewTile({ order, zone, now, onOpen }) {
-  const minutes = getWaitMinutes(order.created_at, now);
-  const tone = getWaitTone(minutes);
-  const timer = formatElapsedTimer(getWaitSeconds(order.created_at, now));
+  const anchor = zone === 'ready' ? (order.ready_at || order.updated_at || order.created_at) : order.created_at;
+  const minutes = getWaitMinutes(anchor, now);
+  const tone = getWaitTone(minutes, { isReady: zone === 'ready' });
+  const meta = KDS_WAIT_STATE_META[tone] || KDS_WAIT_STATE_META.ok;
+  const timer = formatElapsedTimer(getWaitSeconds(anchor, now));
   const count = getItemCount(order);
   const number = getOrderDisplayNumber(order);
   const name = getCustomerName(order) || tr("אורח");
@@ -76,19 +81,20 @@ function OverviewTile({ order, zone, now, onOpen }) {
       data-zone={zone}
       data-tone={tone}
       onClick={() => onOpen(order, zone)}
-      className={`rounded-2xl border text-right p-1.5 min-h-[5.5rem] flex flex-col justify-between shadow-sm active:scale-[0.98] transition ${waitToneClasses(tone)}`}
+      className="rounded-[16px] border text-right p-2 min-h-[5.75rem] flex flex-col justify-between bg-white active:scale-[0.98] transition"
+      style={{ borderColor: tone === 'late' ? KDS_FACELIFT.lateBorder : KDS_FACELIFT.border, boxShadow: KDS_FACELIFT.shadow }}
     >
       <div className="min-w-0">
-        <div className="text-[11px] font-black leading-tight truncate">
-          {number} {name}
-        </div>
+        <div className="text-[12px] font-bold text-[#0F172A] leading-tight truncate">{name}</div>
+        <div className="text-[10px] font-medium text-[#64748B] tabular-nums truncate">{number}</div>
       </div>
       <div className="flex items-end justify-between gap-1 mt-1">
-        <span className="font-mono text-sm font-black tabular-nums leading-none" data-testid="kds-tile-timer">
-          {timer}
-        </span>
-        <span className="text-[10px] font-bold opacity-80 leading-none">
+        <span className="text-[10px] font-bold text-[#64748B] leading-none">
           {tr("{0} פריטים", count)}
+        </span>
+        <span className="text-left leading-none" data-testid="kds-tile-timer">
+          <span className="block text-sm font-bold tabular-nums" style={{ color: meta.color }}>{timer}</span>
+          <span className="block text-[10px] font-medium" style={{ color: meta.color }}>{tr(meta.label)}</span>
         </span>
       </div>
     </button>
@@ -99,8 +105,12 @@ function ZoneSection({ zone, title, orders, now, onOpen, emptyLabel }) {
   return (
     <section data-testid={`kds-zone-${zone}`} className="px-3 pb-3">
       <div className="flex items-center justify-between mb-2">
-        <h2 className="text-sm font-black text-slate-800">{title}</h2>
-        <span className="text-[11px] font-bold text-slate-500 bg-white border border-slate-200 rounded-full px-2 py-0.5">
+        <h2 className="text-[15px] font-bold text-[#334155]">{title}</h2>
+        <span className={`text-[13px] font-bold rounded-full px-2 py-0.5 tabular-nums ${
+          zone === 'ready'
+            ? 'bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A]'
+            : 'bg-white border border-[#E2E8F0] text-[#334155]'
+        }`}>
           {orders.length}
         </span>
       </div>
@@ -133,8 +143,10 @@ function OrderBottomSheet({
   const items = order.items || [];
   const number = getOrderDisplayNumber(order);
   const name = getCustomerName(order) || tr("אורח");
-  const timer = formatElapsedTimer(getWaitSeconds(order.created_at, now));
-  const tone = getWaitTone(getWaitMinutes(order.created_at, now));
+  const sheetAnchor = zone === 'ready' ? (order.ready_at || order.updated_at || order.created_at) : order.created_at;
+  const timer = formatElapsedTimer(getWaitSeconds(sheetAnchor, now));
+  const tone = getWaitTone(getWaitMinutes(sheetAnchor, now), { isReady: zone === 'ready' });
+  const meta = KDS_WAIT_STATE_META[tone] || KDS_WAIT_STATE_META.ok;
   const nextLabel = zone === 'preparing' ? tr("העבר למוכן") : tr("סמן כנמסר");
   const gated = !canAdvanceStage({ readOnly: !allowAdvance, allowAdvance });
 
@@ -164,17 +176,18 @@ function OrderBottomSheet({
         aria-label={tr("סגור")}
         onClick={onClose}
       />
-      <div className="absolute inset-x-0 bottom-0 max-h-[85vh] bg-white rounded-t-3xl shadow-2xl border-t border-slate-200 flex flex-col overflow-hidden">
+      <div className="absolute inset-x-0 bottom-0 max-h-[85vh] bg-white rounded-t-[24px] shadow-2xl border-t border-[#E2E8F0] flex flex-col overflow-hidden">
         <div className="flex justify-center pt-2 pb-1">
           <div className="w-10 h-1.5 rounded-full bg-slate-200" />
         </div>
         <div className="px-4 pb-3 flex items-start justify-between gap-3 border-b border-slate-100">
           <div className="min-w-0">
-            <div className="text-lg font-black text-slate-900 truncate">{name}</div>
+            <div className="text-[20px] font-bold text-[#0F172A] truncate">{name}</div>
             <div className="text-sm font-bold text-slate-500">{tr("הזמנה {0}", number)}</div>
           </div>
-          <div className={`shrink-0 font-mono text-sm font-black px-2 py-1 rounded-xl border ${waitToneClasses(tone)}`}>
-            {timer}
+          <div className="shrink-0 text-left leading-tight">
+            <div className="text-[22px] font-bold tabular-nums" style={{ color: meta.color }}>{timer}</div>
+            <div className="text-[13px] font-medium" style={{ color: meta.color }}>{tr(meta.label)}</div>
           </div>
         </div>
 
@@ -184,11 +197,13 @@ function OrderBottomSheet({
             <ul className="space-y-1.5">
               {items.map((item, idx) => (
                 <li key={item.id || idx} className="flex items-start gap-2 bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-100">
-                  <span className="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-black flex items-center justify-center shrink-0">
+                  <span className={`w-7 h-7 rounded-lg text-[15px] font-bold flex items-center justify-center shrink-0 ${
+                    (item.quantity || 1) > 1 ? 'bg-[#F97316] text-white' : 'bg-[#0F172A] text-white'
+                  }`}>
                     {item.quantity || 1}
                   </span>
                   <div className="min-w-0">
-                    <div className="text-sm font-bold text-slate-900 leading-snug">{item.name}</div>
+                    <div className="text-[18px] font-medium text-[#0F172A] leading-7">{item.name}</div>
                     {(item.modifiers || []).length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-1">
                         {(item.modifiers || []).map((mod, i) => {
@@ -198,10 +213,10 @@ function OrderBottomSheet({
                           return (
                             <span
                               key={i}
-                              className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${
+                              className={`text-[13px] px-2 py-px rounded-md ${
                                 isNote
-                                  ? 'bg-purple-50 text-purple-700 border-purple-100 italic'
-                                  : 'bg-white text-slate-600 border-slate-200'
+                                  ? 'bg-purple-50 text-purple-700 italic'
+                                  : 'bg-[#F1F5F9] text-[#334155]'
                               }`}
                             >
                               {text}
@@ -259,10 +274,10 @@ function OrderBottomSheet({
             data-testid="kds-advance-button"
             disabled={gated || isAdvancing}
             onClick={handleAdvance}
-            className={`w-full h-11 rounded-2xl text-sm font-black transition ${
+            className={`w-full h-[52px] rounded-xl text-[18px] font-bold transition ${
               gated || isAdvancing
-                ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                : 'bg-slate-900 text-white active:scale-[0.99]'
+                ? 'bg-[#F1F5F9] text-[#94A3B8] cursor-not-allowed'
+                : (zone === 'preparing' ? 'bg-[#16A34A] text-white active:scale-[0.99]' : 'bg-[#0F172A] text-white active:scale-[0.99]')
             }`}
           >
             {nextLabel}
@@ -315,13 +330,13 @@ export default function KdsMobileManagerOverview({
   return (
     <div
       data-testid="kds-mobile-overview"
-      className="flex-1 min-h-0 flex flex-col overflow-hidden bg-slate-50"
+      className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#F8FAFC]"
       dir={uiDir()}
     >
       <style>{`.kds-mobile-no-scrollbar::-webkit-scrollbar{display:none}.kds-mobile-no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}`}</style>
       <div className="shrink-0 border-b border-slate-200 bg-white/90 backdrop-blur-sm">
         <div className="px-3 pt-2 flex items-baseline justify-between">
-          <h1 className="text-sm font-black text-slate-800">{tr("מבט-על למנהל")}</h1>
+          <h1 className="text-sm font-bold text-[#0F172A]">{tr("מבט-על למנהל")}</h1>
         </div>
         <StationSwitcher stations={stations} stationView={activeStation} onChange={handleStationChange} />
       </div>

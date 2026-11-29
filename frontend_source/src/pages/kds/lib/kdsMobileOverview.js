@@ -5,10 +5,38 @@
  */
 
 export const KDS_MOBILE_BREAKPOINT_PX = 768;
-export const KDS_WAIT_WARN_MINUTES = 15;
-export const KDS_WAIT_CRITICAL_MINUTES = 30;
+/** Refined KDS mockup (Nov 28 2026): 06:45 = מתעכב, 11:20 = מאחר. */
+export const KDS_WAIT_WARN_MINUTES = 5;
+export const KDS_WAIT_CRITICAL_MINUTES = 10;
 export const KDS_STATION_STORAGE_KEY = 'kds_station_view';
 export const KDS_CHECKER_STATION = 'Checker';
+
+/** Visual tokens from /workspace/icaffeos-design/refined-kds.png and refined-kds.html */
+export const KDS_FACELIFT = {
+  bg: '#F8FAFC',
+  surface: '#FFFFFF',
+  surface2: '#F1F5F9',
+  border: '#E2E8F0',
+  text: '#0F172A',
+  text2: '#334155',
+  muted: '#64748B',
+  accent: '#F97316',
+  ink: '#0F172A',
+  ok: '#2563EB',
+  warn: '#D97706',
+  late: '#DC2626',
+  ready: '#16A34A',
+  readySoft: '#F0FDF4',
+  lateBorder: '#FCA5A5',
+  moreBg: '#EEF2F7',
+  radiusSm: '8px',
+  radius: '12px',
+  radiusLg: '16px',
+  radiusXl: '24px',
+  shadow: '0 1px 2px rgba(15,23,42,.05), 0 1px 3px rgba(15,23,42,.07)',
+  cardWidth: 310,
+  cardHeight: 368,
+};
 
 export const STATION_LABELS = {
   Checker: 'צ׳קר',
@@ -17,10 +45,56 @@ export const STATION_LABELS = {
 };
 
 export const WAIT_TONE_CLASSES = {
-  green: 'bg-emerald-50 border-emerald-300 text-emerald-900',
-  orange: 'bg-amber-50 border-amber-400 text-amber-900',
-  red: 'bg-red-50 border-red-500 text-red-900',
+  ok: 'bg-white border-[#E2E8F0] text-[#2563EB]',
+  warn: 'bg-white border-amber-300 text-[#D97706]',
+  late: 'bg-white border-[#FCA5A5] text-[#DC2626]',
+  ready: 'bg-white border-[#E2E8F0] text-[#16A34A]',
+  // backward-compatible aliases
+  green: 'bg-white border-[#E2E8F0] text-[#2563EB]',
+  orange: 'bg-white border-amber-300 text-[#D97706]',
+  red: 'bg-white border-[#FCA5A5] text-[#DC2626]',
 };
+
+export const KDS_WAIT_STATE_META = {
+  ok: { color: '#2563EB', label: 'בזמן', tone: 'ok' },
+  warn: { color: '#D97706', label: 'מתעכב', tone: 'warn' },
+  late: { color: '#DC2626', label: 'מאחר', tone: 'late' },
+  ready: { color: '#16A34A', label: 'מוכן', tone: 'ready' },
+};
+
+const SOURCE_LABELS = {
+  counter: 'דלפק',
+  'דלפק': 'דלפק',
+  dine_in: 'דלפק',
+  dinein: 'דלפק',
+  pos: 'דלפק',
+  takeaway: 'טייק אווי',
+  take_away: 'טייק אווי',
+  'take-away': 'טייק אווי',
+  'טייק אווי': 'טייק אווי',
+  'טייקאווי': 'טייק אווי',
+  delivery: 'משלוח',
+  'משלוח': 'משלוח',
+  pickup: 'איסוף',
+  collect: 'איסוף',
+  'איסוף': 'איסוף',
+};
+
+export function getOrderSourceLabel(order) {
+  const raw = order?.source || order?.fulfillment_type || order?.order_type || order?.service_type || order?.channel || '';
+  const key = String(raw).trim();
+  if (!key) return '';
+  return SOURCE_LABELS[key] || SOURCE_LABELS[key.toLowerCase()] || key;
+}
+
+export function getKdsWaitState(minutes, { isReady = false } = {}, opts = {}) {
+  if (isReady) return 'ready';
+  const warn = opts.warnMinutes ?? KDS_WAIT_WARN_MINUTES;
+  const critical = opts.criticalMinutes ?? KDS_WAIT_CRITICAL_MINUTES;
+  if (minutes >= critical) return 'late';
+  if (minutes >= warn) return 'warn';
+  return 'ok';
+}
 
 export function getStationLabel(station) {
   if (!station) return STATION_LABELS.Checker;
@@ -144,11 +218,9 @@ export function formatElapsedTimer(totalSeconds) {
 
 export function getWaitTone(
   minutes,
-  { warnMinutes = KDS_WAIT_WARN_MINUTES, criticalMinutes = KDS_WAIT_CRITICAL_MINUTES } = {},
+  { warnMinutes = KDS_WAIT_WARN_MINUTES, criticalMinutes = KDS_WAIT_CRITICAL_MINUTES, isReady = false } = {},
 ) {
-  if (minutes >= criticalMinutes) return 'red';
-  if (minutes >= warnMinutes) return 'orange';
-  return 'green';
+  return getKdsWaitState(minutes, { isReady }, { warnMinutes, criticalMinutes });
 }
 
 export function waitToneClasses(tone) {

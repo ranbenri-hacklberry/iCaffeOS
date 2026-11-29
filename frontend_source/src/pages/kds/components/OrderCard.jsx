@@ -10,6 +10,16 @@ import { Clock, Edit, RotateCcw, Flame, Truck, Phone, MapPin, Package, Check, Ch
 import { sortItems } from '@/utils/kdsUtils';
 import { getShortName, getModColorClass } from '@/config/modifierShortNames';
 import { tr } from '@/lib/i18n/tr';
+import {
+  formatElapsedTimer,
+  getKdsWaitState,
+  getOrderDisplayNumber,
+  getOrderSourceLabel,
+  getWaitMinutes,
+  getWaitSeconds,
+  KDS_FACELIFT,
+  KDS_WAIT_STATE_META,
+} from '@/pages/kds/lib/kdsMobileOverview';
 
 // Fallback for item icons to prevent crash
 const getIcon = (name) => null;
@@ -32,59 +42,34 @@ const PAYMENT_LABELS = {
   oth: tr("על חשבון הבית"),
 };
 
-const PrepTimer = memo(({ order, isHistory, isReady }) => {
-  const [duration, setDuration] = useState('-');
+const FaceliftTimer = memo(({ order, isHistory, isReady }) => {
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    const calculate = () => {
-      const startStr = order.created_at;
-      const endStr = order.ready_at;
-      const start = new Date(startStr).getTime();
-      let end;
+    if (isReady || isHistory) return undefined;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [isReady, isHistory]);
 
-      if (endStr) {
-        end = new Date(endStr).getTime();
-      } else if (isReady || isHistory) {
-        end = order.updated_at ? new Date(order.updated_at).getTime() : null;
-      } else {
-        end = Date.now();
-      }
-
-      if (isNaN(start) || !end) {
-        setDuration('-');
-        return;
-      }
-
-      const diff = Math.max(0, end - start);
-      const mins = Math.floor(diff / 60000);
-      setDuration(`${mins}`);
-    };
-
-    calculate();
-    let interval;
-    if (!isReady && !isHistory) {
-      interval = setInterval(calculate, 60000);
-    }
-    return () => clearInterval(interval);
-  }, [order, isHistory, isReady]);
-
-  const mins = parseInt(duration, 10);
-  const timerTone = isReady || isHistory
-    ? 'bg-green-50 border-green-200 text-green-700'
-    : (!Number.isNaN(mins) && mins >= 30)
-      ? 'bg-red-50 border-red-200 text-red-600'
-      : (!Number.isNaN(mins) && mins >= 15)
-        ? 'bg-amber-50 border-amber-200 text-amber-700'
-        : 'bg-blue-50 border-blue-200 text-blue-700';
+  const anchor = isReady || isHistory
+    ? (order.ready_at || order.updated_at || order.created_at)
+    : order.created_at;
+  const seconds = getWaitSeconds(anchor, now);
+  const minutes = getWaitMinutes(anchor, now);
+  const state = getKdsWaitState(minutes, { isReady: isReady || isHistory });
+  const meta = KDS_WAIT_STATE_META[state];
 
   return (
-    <div className={`flex items-center justify-center min-w-[36px] px-2 py-0.5 rounded-md border text-base font-bold h-7 shadow-sm transition-colors ${timerTone}`}>
-      <span className="font-mono dir-ltr flex-1 text-center">{tr(duration)}</span>
+    <div className="text-left leading-tight shrink-0" data-testid="kds-facelift-timer" data-state={state}>
+      <div className="text-[22px] font-bold tabular-nums" style={{ color: meta.color }}>
+        {formatElapsedTimer(seconds)}
+      </div>
+      <div className="text-[13px] font-medium" style={{ color: meta.color }}>{tr(meta.label)}</div>
     </div>
   );
 });
 
-PrepTimer.displayName = 'PrepTimer';
+FaceliftTimer.displayName = 'FaceliftTimer';
 
 const OrderCard = memo(({
   order,
@@ -156,13 +141,8 @@ const OrderCard = memo(({
   const agingClass = useMemo(() => {
     if (isHistory || isReady) return '';
     // Original production classes that trigger kdsStyles.css overrides
-    if (agingMinutes >= 30) {
-      // In LiteMode we might want less intense animations, but user specifically asked for them.
-      // The kdsStyles.css handles the colors and gentle pulse.
-      return `aging-critical ${isLiteMode ? '' : ''}`; // Keep consistent
-    }
-    if (agingMinutes >= 15) {
-      return 'aging-warn';
+    if (agingMinutes >= 10) {
+      return 'aging-late';
     }
     return '';
   }, [agingMinutes, isHistory, isReady, isLiteMode]);
@@ -174,10 +154,9 @@ const OrderCard = memo(({
     const isDelayedCard = order.type === 'delayed';
     const isUnpaidDelivered = order.type === 'unpaid_delivered';
 
-    if (isReady || isHistory) return 'border border-emerald-200 shadow-facelift';
-    if (agingMinutes >= 30) return 'border-2 border-red-600 shadow-facelift';
-    if (agingMinutes >= 15) return 'border border-amber-400 shadow-facelift';
-    return 'border border-slate-200 shadow-facelift';
+    if (isReady || isHistory) return 'border border-[#E2E8F0]';
+    if (agingMinutes >= 10) return 'border border-[#FCA5A5]';
+    return 'border border-[#E2E8F0]';
   }, [order.type, order.orderStatus, isHistory, order.isPaid, isLiteMode, agingMinutes, isReady]);
 
   const KDS_MAX_VISIBLE_ITEMS = 3;
@@ -221,12 +200,10 @@ const OrderCard = memo(({
         : tr("מוכן להגשה"));
 
   const actionBtnColor = isReadyStatus
-    ? 'bg-slate-900 text-white hover:bg-slate-800'
+    ? 'bg-[#0F172A] text-white hover:bg-black h-[52px] rounded-xl text-[18px] font-bold shadow-none'
     : (isHeld
-      ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-orange-200'
-      : (isNew 
-        ? 'bg-green-500 text-white hover:bg-green-600 shadow-green-200'
-        : 'bg-green-600 text-white hover:bg-green-700 shadow-green-200'));
+      ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-orange-200 h-[52px] rounded-xl text-[18px] font-bold'
+      : 'bg-[#16A34A] text-white hover:bg-[#15803D] h-[52px] rounded-xl text-[18px] font-bold shadow-none');
 
   // Facelift 2026-11: every ticket is the same fixed size (driver view stretches width only)
   const cardWidthClass = isDriverView ? 'w-full min-h-[368px]' : 'w-[310px] h-[368px]';
@@ -246,9 +223,9 @@ const OrderCard = memo(({
     const isReadyItem = (item.item_status === 'ready' || item.item_status === 'shipped');
     const isPackedItem = isReadyItem; // Maintain compatibility with existing variable usage
 
-    const nameSizeClass = isHistory ? 'text-sm' : 'text-base';
-    const badgeSizeClass = isHistory ? 'w-5 h-5 text-xs' : 'w-6 h-6 text-base';
-    const modSizeClass = isHistory ? 'text-[10px]' : 'text-xs';
+    const nameSizeClass = isHistory ? 'text-sm' : 'text-[18px] font-medium leading-7';
+    const badgeSizeClass = isHistory ? 'w-5 h-5 text-xs' : 'w-7 h-7 text-[15px]';
+    const modSizeClass = isHistory ? 'text-[10px]' : 'text-[13px]';
 
     const isPrepStarted = item.item_status === 'prep_started';
 
@@ -256,7 +233,7 @@ const OrderCard = memo(({
     const isDimmed = (isReady || isHistory) && item.isPrepRequired === false;
 
     return (
-      <div key={`${item.menuItemId}-${item.modsKey || item.id || idx}`} className={`flex flex-col ${!isLiteMode ? 'transition-colors duration-300' : ''} ${isLarge ? 'border-b border-gray-50 pb-0.5' : 'border-b border-dashed border-gray-100 pb-0.5 last:border-0'} ${isEarlyDelivered ? '-mx-1 px-1 rounded-md mb-0.5 bg-green-100/70' : ''} ${(isPrepStarted || isPackedItem) ? 'bg-green-100/40 rounded-md -mx-1 px-1' : ''} ${isDimmed ? 'opacity-40 grayscale-[0.5]' : ''} ${isUrgentItem && isStationView ? 'bg-red-50 -mx-1 px-1 rounded-md border border-red-200' : ''}`}>
+      <div key={`${item.menuItemId}-${item.modsKey || item.id || idx}`} className={`flex flex-col py-1.5 ${isEarlyDelivered ? 'rounded-md bg-green-50' : ''} ${(isPrepStarted || isPackedItem) ? 'bg-green-50/40 rounded-md' : ''} ${isDimmed ? 'opacity-40 grayscale-[0.5]' : ''} ${isUrgentItem && isStationView ? 'bg-red-50 rounded-md border border-red-200' : ''}`}>
         <div className="flex items-start gap-[5px] relative">
 
 
@@ -265,8 +242,8 @@ const OrderCard = memo(({
             className={`flex items-start gap-[5px] flex-1 min-w-0 tracking-tight p-1 -m-1 rounded-lg`}
           >
             {/* Quantity Badge */}
-            <span className={`flex items-center justify-center rounded-lg font-black shrink-0 mt-0.5 ${badgeSizeClass} ${!isLiteMode ? 'shadow-sm' : ''} ${
-              item.quantity > 1 ? 'bg-orange-600 text-white ring-2 ring-orange-200' : (order.type === 'delayed' ? 'bg-gray-300 text-gray-600' : 'bg-slate-900 text-white')
+            <span className={`flex items-center justify-center rounded-lg font-bold shrink-0 ${badgeSizeClass} ${
+              item.quantity > 1 ? 'bg-[#F97316] text-white' : (order.type === 'delayed' ? 'bg-gray-300 text-gray-600' : 'bg-[#0F172A] text-white')
               }`}>
               {tr(item.quantity)}
             </span>
@@ -284,7 +261,7 @@ const OrderCard = memo(({
                   return (
                     <div className="flex flex-col">
                       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-right leading-normal whitespace-normal break-words">
-                        <span className={`font-bold ${isEarlyDelivered ? 'text-gray-900' : (item.quantity > 1 ? 'text-orange-700' : 'text-gray-900')} ${nameSizeClass}`}>
+                        <span className={`font-bold ${isEarlyDelivered ? 'text-[#0F172A]' : 'text-[#0F172A]'} ${nameSizeClass}`}>
                           {getIcon(item.name)} {item.name}
                         </span>
 
@@ -314,13 +291,13 @@ const OrderCard = memo(({
                 return (
                   <div className="flex flex-col">
                     <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-right leading-normal whitespace-normal break-words">
-                      <span className={`font-bold ${isEarlyDelivered ? 'text-gray-900' : (item.quantity > 1 ? 'text-orange-700' : 'text-gray-900')} ${nameSizeClass}`}>
+                      <span className={`font-bold ${isEarlyDelivered ? 'text-[#0F172A]' : 'text-[#0F172A]'} ${nameSizeClass}`}>
                         {getIcon(item.name)} {item.name}
                       </span>
 
 
                       {visibleMods.map((mod, i) => (
-                        <span key={i} className={`mod-label inline-block ${getModColorClass(mod.fullName, mod.shortName)} ${modSizeClass} px-1.5 py-px rounded leading-snug min-h-[auto] max-w-full text-right whitespace-pre-wrap break-words`}>
+                        <span key={i} className={`${modSizeClass} inline-block bg-[#F1F5F9] text-[#334155] px-2 py-px rounded-md leading-snug max-w-full text-right whitespace-pre-wrap break-words`}>
                           {tr(mod.shortName)}
                         </span>
                       ))}
@@ -350,21 +327,29 @@ const OrderCard = memo(({
   }, [order.items?.length]);
 
   return (
-    <div className={`kds-card ${cardWidthClass} flex-shrink-0 rounded-2xl px-2.5 pt-2 pb-2.5 flex flex-col font-heebo ${isHeld ? 'bg-amber-50/50 border-2 border-dashed border-amber-300' : (orderStatusLower === 'new' ? 'bg-slate-50' : 'bg-white')} ${statusStyles} ${agingClass} ${glowClass} ${shouldFlash && !isLiteMode ? 'animate-pulse ring-4 ring-orange-400 z-20' : ''} relative overflow-hidden`}>
+    <div className={`kds-card ${cardWidthClass} flex-shrink-0 rounded-[16px] flex flex-col font-heebo bg-white ${statusStyles} ${agingClass} ${glowClass} ${shouldFlash && !isLiteMode ? 'ring-2 ring-orange-300 z-20' : ''} relative overflow-hidden`} style={{ boxShadow: KDS_FACELIFT.shadow }}>
 
-      {/* Header */}
-      <div className="z-0 flex justify-between items-start mb-0.5 border-b border-gray-50 pb-0.5">
-        <div className="flex flex-col flex-1">
+      {/* Header — refined facelift: name + #num · source on the start side, large elapsed timer on the end */}
+      <div className="z-0 flex justify-between items-start px-3.5 pt-3 pb-2.5 border-b border-[#F1F5F9] gap-3">
+        <div className="flex flex-col flex-1 min-w-0">
           <div className="flex flex-col w-full">
             <div className="flex items-center gap-2 w-full">
-              {/* 🛑 CRITICAL: NEVER TRUNCATE NAMES OR NUMBERS. MUST WRAP. */}
-              <div className={`${isHistory ? 'text-lg' : 'text-2xl'} font-black text-slate-900 leading-tight tracking-tight whitespace-normal break-words`}>
+              <div className="text-[20px] font-bold text-[#0F172A] leading-tight tracking-tight whitespace-normal break-words">
                 {(() => {
                   const name = order.customerName || order.customer_name;
                   if (name && !['אורח', 'אורח אנונימי', 'Guest', ''].includes(name)) return name;
-                  return `#${order.orderNumber}`;
+                  return getOrderDisplayNumber(order) || tr("אורח");
                 })()}
               </div>
+            </div>
+            <div className="text-[13px] font-medium text-[#64748B] mt-0.5 tabular-nums">
+              {(() => {
+                const num = getOrderDisplayNumber(order);
+                const source = getOrderSourceLabel(order);
+                if (num && source) return `${num} · ${tr(source)}`;
+                if (num) return num;
+                return source ? tr(source) : '';
+              })()}
             </div>
 
             {isDriverView && (
@@ -386,8 +371,8 @@ const OrderCard = memo(({
           </div>
         </div>
 
-        <div className="text-left flex flex-col items-end shrink-0 ml-2 gap-1.5">
-          <div className="flex items-center gap-2">
+        <div className="text-left flex flex-col items-end shrink-0 gap-1">
+          <div className="flex items-start gap-1.5">
             {!isHistory && onEditOrder && (
               <button
                 onClick={(e) => { 
@@ -400,10 +385,8 @@ const OrderCard = memo(({
                 <Edit size={14} />
               </button>
             )}
-            <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-black transition-colors bg-gray-50 border-gray-200 text-gray-500">
-              <span className="font-mono dir-ltr">{tr(order.timestamp)}</span>
-            </div>
-            {/* 📱 SMS Status Badge */}
+            <FaceliftTimer order={order} isHistory={isHistory} isReady={isReady} />
+          </div>
             {smsStatus && (
               <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-bold transition-all ${
                 smsStatus === 'pending' ? 'bg-orange-50 border-orange-300 text-orange-600 animate-pulse' :
@@ -414,23 +397,22 @@ const OrderCard = memo(({
                 <span>{smsStatus === 'pending' ? tr("שולח...") : smsStatus === 'sent' ? tr("נשלח ✓") : tr("נכשל ✗")}</span>
               </div>
             )}
-          </div>
         </div>
       </div>
 
       {/* Items Area — fixed card height; overflow shown as +N */}
-      <div className="z-0 flex-1 min-h-0 overflow-hidden pr-1 mr-1 mb-1">
-        <div className="flex flex-col space-y-0.5">
+      <div className="z-0 flex-1 min-h-0 overflow-hidden px-3.5 py-1.5">
+        <div className="flex flex-col">
           {visibleItems.map((item, idx) => renderItemRow(item, idx, false))}
           {hiddenItemsCount > 0 && (
-            <div className="text-xs font-bold text-slate-500 pt-1 px-1" data-testid="kds-more-items">
+            <div className="mt-1.5 px-2 py-1.5 rounded-lg bg-[#EEF2F7] border border-[#E2E8F0] text-[14px] font-bold text-[#0F172A]" data-testid="kds-more-items">
               +{hiddenItemsCount}{" "}{tr("פריטים נוספים")}
             </div>
           )}
         </div>
       </div>
 
-      <div className={`mt-auto flex flex-col gap-2 relative z-50`}>
+      <div className={`mt-auto flex flex-col gap-2 relative z-50 px-3 pb-3`}>
         {isHeld ? (
           <button
             disabled={isUpdating}
@@ -557,7 +539,7 @@ const OrderCard = memo(({
               <div className="flex items-stretch gap-2 mt-auto h-11 w-full text-sm relative">
 
                 {/* --- 💰 UNPAID & COMPLETED (DELIVERED) MODE --- */}
-                {(!order.isPaid && (orderStatusLower === 'completed' || orderStatusLower === 'shipped')) ? (
+                {(order.isPaid === false && (orderStatusLower === 'completed' || orderStatusLower === 'shipped')) ? (
                   <button
                     disabled={isUpdating}
                     onClick={async (e) => {
@@ -618,7 +600,7 @@ const OrderCard = memo(({
                              try { await onOrderStatusUpdate(order.originalOrderId || order.id, 'undo_ready'); }
                              finally { setIsUpdating(false); }
                         }}
-                        className="w-11 h-11 bg-gray-200 border-2 border-gray-300 rounded-xl shadow-sm flex items-center justify-center text-gray-700 shrink-0 active:scale-95 transition-all outline-none"
+                        className="w-[52px] h-[52px] bg-[#F1F5F9] border-0 rounded-xl flex items-center justify-center text-[#334155] shrink-0 active:scale-95 transition-all outline-none"
                       >
                         <RotateCcw size={20} />
                       </button>
@@ -705,12 +687,12 @@ const OrderCard = memo(({
                              console.error('🔥 OrderCard Action Failed (onTouchEnd):', err);
                         } finally { setIsUpdating(false); }
                       }}
-                      className={`flex-1 rounded-xl font-black text-lg shadow-sm active:scale-[0.98] transition-all flex items-center justify-center ${actionBtnColor} ${isUpdating ? 'opacity-50 cursor-not-allowed' : ''} outline-none`}
+                      className={`flex-1 ${actionBtnColor} active:scale-[0.99] transition-all flex items-center justify-center ${isUpdating ? 'opacity-50 cursor-not-allowed' : ''} outline-none`}
                     >
                       {isUpdating ? tr("מעדכן...") : (isStationView ? ((order.items || []).every(i => i.early_delivered_at) ? tr("נשלח ✓") : tr("מוכן!")) : nextStatusLabel)}
                     </button>
 
-                    {!order.isPaid && (
+                    {order.isPaid === false && (
                       <button
                         disabled={isUpdating}
                         onClick={async (e) => {
