@@ -156,6 +156,7 @@ const ProtectedRoute = ({ children }) => {
     '/social',
     '/dexie-admin',
     '/kiosk', // customer self-order kiosk (logged-in business device)
+    '/pos',
   ];
   const isDeviceModeExempt = DEVICE_MODE_EXEMPT.some(
     (p) => location.pathname === p || location.pathname.startsWith(p + '/')
@@ -199,16 +200,8 @@ const ProtectedRoute = ({ children }) => {
   // 🛡️ MODE-BASED ROOT REDIRECT: Ensure root path always reflects the active mode.
   // This prevents users who are 'Managers' from seeing the 'Kiosk' just because they are on '/'
 
-  // 📱 MOBILE GUARD: POS is not designed for phones — force mobile-appropriate mode
-  const isMobileDevice = window.innerWidth < 768;
-  if (isMobileDevice && deviceMode === 'kiosk') {
-    localStorage.removeItem('kiosk_mode');
-    return <Navigate to="/mode-selection" replace />;
-  }
-  // On mobile, if landing on root '/' (POS screen), redirect to mode selection
-  if (isMobileDevice && location.pathname === '/') {
-    return <Navigate to="/mode-selection" replace />;
-  }
+  // Phone POS is supported (typographic layout + bottom-sheet cart below 768px).
+  // Do not bounce mobile visitors off '/' or clear kiosk mode.
 
   if (location.pathname === '/' && deviceMode && deviceMode !== 'kiosk') {
     // Check if we explicitly want to create an order or edit an order
@@ -279,6 +272,15 @@ const AppRoutes = () => {
       } />
 
       <Route path="/" element={
+        <ProtectedRoute>
+          <PosEntryGuard>
+            <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" data-testid="pos-chunk-pending" />}>
+              <MenuOrderingInterface />
+            </Suspense>
+          </PosEntryGuard>
+        </ProtectedRoute>
+      } />
+      <Route path="/pos" element={
         <ProtectedRoute>
           <PosEntryGuard>
             <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" data-testid="pos-chunk-pending" />}>

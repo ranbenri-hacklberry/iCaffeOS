@@ -15,7 +15,7 @@ const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = n
   if (isLoading) {
     return (
       <div className="p-5">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 typographic-menu-grid">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5 typographic-menu-grid">
           {Array.from({ length: 10 })?.map((_, index) => (
             <motion.div
               key={`skeleton-${index}`}
@@ -82,7 +82,7 @@ const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = n
               </h3>
             )}
               {/* Items in this group */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 typographic-menu-grid">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5 typographic-menu-grid">
               {group.items?.map((item) => (
                 <MenuItemCard
                   key={item?.id}
@@ -102,7 +102,7 @@ const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = n
   // Default: flat list
   return (
     <div className="p-4">
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 typographic-menu-grid">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5 typographic-menu-grid">
         {items?.map((item) => (
           <MenuItemCard
             key={item?.id}

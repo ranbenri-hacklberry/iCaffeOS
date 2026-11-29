@@ -59,7 +59,7 @@ const ModeSelectionScreen = () => {
         setMode(mode);
         const routes = {
             manager: '/data-manager-interface',
-            kiosk: '/menu-ordering-interface/pos',
+            kiosk: '/pos?new=true',
             kds: '/kds',
             prep: '/prep',
             inventory: '/inventory',

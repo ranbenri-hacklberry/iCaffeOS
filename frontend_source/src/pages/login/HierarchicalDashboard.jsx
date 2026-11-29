@@ -383,6 +383,23 @@ const HierarchicalDashboard = () => {
                     </header>
 
                     <div className="flex flex-col gap-2.5 mb-4">
+                        {isAppVisible('kiosk') && (
+                            <HomeStationTile
+                                layout="mobile"
+                                title="POS"
+                                subtitle={t.posSub}
+                                icon={MonitorPlay}
+                                tone="pos"
+                                imageUrl={preview.pos}
+                                previewSrc="/pos-desktop-preview"
+                                stats={t.connected}
+                                delay={0.02}
+                                dir={dir}
+                                onClick={() => handleNavigation('/pos?new=true', 'kiosk')}
+                                onMouseEnter={prefetchPos}
+                                onFocus={prefetchPos}
+                            />
+                        )}
                         {isAppVisible('manager') && (
                             <HomeStationTile
                                 layout="mobile"

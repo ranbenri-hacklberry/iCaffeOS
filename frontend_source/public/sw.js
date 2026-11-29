@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'icaffeos-2026-11-29-typo-kds-v4';
+const CACHE_VERSION = 'icaffeos-2026-11-29-pos-mobile-v2';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
 });

@@ -5,6 +5,7 @@ import { isKitchenPrep } from '@/utils/kdsUtils';
 import MenuCategoryFilter from './components/MenuCategoryFilter';
 import MenuGrid from './components/MenuGrid';
 import SmartCart from './components/SmartCart';
+import PosMobileCartSheet from './components/PosMobileCartSheet';
 import CheckoutButton from './components/CheckoutButton';
 import PaymentSelectionModal from './components/PaymentSelectionModal';
 import ModifierModal from './components/ModifierModal';
@@ -18,6 +19,7 @@ import PinCodeModal from '../../components/PinCodeModal';
 import { addCoffeePurchase, getLoyaltyCount, handleLoyaltyAdjustment, getLoyaltyRedemptionForOrder } from "../../lib/loyalty";
 import { supabase } from '../../lib/supabase';
 import { useAuth, APP_VERSION } from '../../context/AuthContext';
+import { useManagerElevation } from '../../context/ManagerElevationContext';
 import { useTheme } from '../../context/ThemeContext';
 import UnifiedHeader from '../../components/UnifiedHeader';
 import Icon from '../../components/AppIcon';
@@ -34,6 +36,7 @@ const NURSERY_BIZ_ID = '8e4e05da-2d99-4bd9-aedf-8e54cbde930a';
 const MenuOrderingInterface = () => {
   // [CLEANED] console.log('🚀 MenuOrderingInterface component rendering...');
   const { currentUser, deviceMode, setMode } = useAuth();
+  const { isElevated, beginElevation } = useManagerElevation();
   const { isDarkMode, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
@@ -1135,34 +1138,52 @@ const MenuOrderingInterface = () => {
     setShowModifierModal(true);
   }, [categories, currentUser?.business_id, activeCategory]);
 
-  const triggerPinProtectedAction = useCallback((actionType, data = null) => {
-    setPinAction(actionType);
-    setPinActionData(data);
-    setShowPinModal(true);
-  }, []);
-
   const executeEditCategory = useCallback((category) => {
     setEditingCategory(category);
     setNewCategoryName(category?.name || '');
     setShowNewCategoryModal(true);
   }, []);
 
-  const handlePinSuccess = useCallback(() => {
-    setShowPinModal(false);
-    if (pinAction === 'add-product') {
-      executeAddNewProduct(pinActionData);
-    } else if (pinAction === 'add-category') {
+  const runProtectedAction = useCallback((actionType, data = null) => {
+    if (actionType === 'add-product') {
+      executeAddNewProduct(data);
+    } else if (actionType === 'add-category') {
       setEditingCategory(null);
       setNewCategoryName('');
       setShowNewCategoryModal(true);
-    } else if (pinAction === 'edit-categories') {
+    } else if (actionType === 'edit-categories') {
       setIsCategoryEditMode(true);
-    } else if (pinAction === 'edit-category-item') {
-      executeEditCategory(pinActionData);
+    } else if (actionType === 'edit-category-item') {
+      executeEditCategory(data);
     }
+  }, [executeAddNewProduct, executeEditCategory]);
+
+  const triggerPinProtectedAction = useCallback((actionType, data = null) => {
+    if (isElevated) {
+      runProtectedAction(actionType, data);
+      return;
+    }
+    setPinAction(actionType);
+    setPinActionData(data);
+    setShowPinModal(true);
+  }, [isElevated, runProtectedAction]);
+
+  const handlePinSuccess = useCallback(async (manager) => {
+    setShowPinModal(false);
+    if (manager?.elevation_token) {
+      const started = await beginElevation({
+        elevationToken: manager.elevation_token,
+        elevationExpiresAt: manager.elevation_expires_at,
+        employee: manager,
+      });
+      if (!started && !isElevated) {
+        return;
+      }
+    }
+    runProtectedAction(pinAction, pinActionData);
     setPinAction(null);
     setPinActionData(null);
-  }, [pinAction, pinActionData, executeAddNewProduct, executeEditCategory]);
+  }, [pinAction, pinActionData, runProtectedAction, beginElevation, isElevated]);
 
   const handleAddNewProduct = useCallback((categoryId) => {
     triggerPinProtectedAction('add-product', categoryId);
@@ -2813,7 +2834,7 @@ const MenuOrderingInterface = () => {
           <div key={i} className={`h-8 w-24 shrink-0 rounded-full animate-pulse ${isDarkMode ? 'bg-slate-800' : 'bg-slate-200'}`} />
         ))}
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 typographic-menu-grid">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5 typographic-menu-grid">
         {Array.from({ length: 8 }).map((_, i) => (
           <div key={i} className={`rounded-2xl overflow-hidden border animate-pulse ${isDarkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-white border-[#E2E8F0]'}`}>
             <div className={`aspect-[4/3] ${isDarkMode ? 'bg-slate-700/40' : 'bg-slate-100'}`} />
@@ -2903,7 +2924,7 @@ const MenuOrderingInterface = () => {
             {/* AI Camera Toggle Button */}
             <button
               onClick={() => setCameraActive(prev => !prev)}
-              className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all ${cameraActive ? (isDarkMode ? 'text-white bg-slate-800 ring-1 ring-slate-500' : 'text-slate-900 bg-slate-100 ring-1 ring-slate-300') : isDarkMode ? 'text-slate-400 hover:bg-slate-800' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'}`}
+              className={`hidden md:flex items-center justify-center w-10 h-10 rounded-xl transition-all ${cameraActive ? (isDarkMode ? 'text-white bg-slate-800 ring-1 ring-slate-500' : 'text-slate-900 bg-slate-100 ring-1 ring-slate-300') : isDarkMode ? 'text-slate-400 hover:bg-slate-800' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'}`}
               title={tr("סורק מוצרים AI")}
             >
               <Icon name="Camera" size={18} />
@@ -2912,7 +2933,7 @@ const MenuOrderingInterface = () => {
             {/* Table Scan Mode Button */}
             <button
               onClick={() => setScanMode(true)}
-              className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all ${isDarkMode ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'}`}
+              className={`hidden md:flex items-center justify-center w-10 h-10 rounded-xl transition-all ${isDarkMode ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'}`}
               title={tr("סריקת שולחן")}
             >
               <Icon name="ScanLine" size={18} />
@@ -2990,7 +3011,7 @@ const MenuOrderingInterface = () => {
             />
           ) : (
             <div
-              className={`flex-1 overflow-y-auto custom-scrollbar ${isRestrictedMode ? 'opacity-50 pointer-events-none' : ''}`}
+              className={`flex-1 overflow-y-auto custom-scrollbar max-md:pb-28 ${isRestrictedMode ? 'opacity-50 pointer-events-none' : ''}`}
               data-testid={hasMenu ? 'pos-menu-ready' : (showFirstLoadSkeleton ? 'pos-menu-skeleton-wrap' : undefined)}
             >
               {showFirstLoadSkeleton ? menuSkeleton : (
@@ -3008,7 +3029,7 @@ const MenuOrderingInterface = () => {
 
           {/* Floating Action Buttons (Add Category + Add Product) — bottom-left of menu panel */}
           {!scanMode && !isRestrictedMode && (
-            <div className="absolute bottom-4 left-4 z-30 flex items-center gap-2">
+            <div className="absolute bottom-4 left-4 z-30 hidden md:flex items-center gap-2">
               {/* Add Category Button */}
               <button
                 onClick={() => triggerPinProtectedAction('add-category')}
@@ -3043,7 +3064,7 @@ const MenuOrderingInterface = () => {
         </div>
 
         {/* Cart Panel - Second in DOM = Left in RTL */}
-        <div className={`lg:w-[340px] lg:border-s ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-[#E2E8F0]'} z-10 compact-sidebar-w`}>
+        <div className={`max-md:hidden lg:w-[340px] lg:border-s ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-[#E2E8F0]'} z-10 compact-sidebar-w`}>
           <div className="sticky top-16 h-[calc(100vh-64px)] flex flex-col">
             <SmartCart
               cartItems={cartItems}
@@ -3076,8 +3097,8 @@ const MenuOrderingInterface = () => {
 
       </div>
 
-      {/* Mobile Cart Summary (visible on smaller screens) */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+      {/* Mid-size (iPad portrait) cart summary — unchanged. Phones use PosMobileCartSheet. */}
+      <div className="hidden md:block lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
         <CheckoutButton
           cartTotal={finalTotal}
           originalTotal={cartTotal}
@@ -3090,6 +3111,32 @@ const MenuOrderingInterface = () => {
           businessId={currentUser?.business_id}
         />
       </div>
+
+      <PosMobileCartSheet
+        cartItems={cartItems}
+        onRemoveItem={handleRemoveItem}
+        onUndoCart={handleUndoCart}
+        onEditItem={handleEditCartItem}
+        onInitiatePayment={handleInitiatePayment}
+        onToggleDelay={handleToggleDelay}
+        onAddCustomerDetails={handleAddCustomerDetails}
+        onSetDelivery={handleSetDelivery}
+        orderNumber={isEditMode && editingOrderData?.orderNumber ? editingOrderData.orderNumber : null}
+        isEditMode={isEditMode}
+        editingOrderData={editingOrderData}
+        disabled={isProcessingOrder}
+        customerName={currentCustomer?.name}
+        customerPhone={currentCustomer?.phone}
+        loyaltyDiscount={loyaltyDiscount}
+        loyaltyPoints={adjustedLoyaltyPoints}
+        loyaltyFreeCoffees={loyaltyFreeCoffees}
+        finalTotal={finalTotal}
+        cartHistory={cartHistory}
+        isRestrictedMode={isRestrictedMode}
+        soldierDiscountEnabled={soldierDiscountEnabled}
+        onToggleSoldierDiscount={handleToggleSoldierDiscount}
+        soldierDiscountAmount={soldierDiscountAmount}
+      />
 
       {/* AI Product Camera */}
       {cameraActive && (
@@ -3323,7 +3370,7 @@ const MenuOrderingInterface = () => {
       )}
 
       {/* Version Number */}
-      <div className="fixed bottom-1 left-2 text-[10px] text-gray-400 font-mono z-50 pointer-events-none opacity-50">
+      <div className="fixed bottom-1 left-2 text-[10px] text-gray-400 font-mono z-50 pointer-events-none opacity-50 max-md:hidden">
         {tr(APP_VERSION)}
       </div>
 

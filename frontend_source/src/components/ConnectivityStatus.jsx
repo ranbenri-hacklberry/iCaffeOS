@@ -32,6 +32,7 @@ const ConnectivityStatus = ({ mode = 'fixed', invert = false, forceShow = false,
         location.pathname.startsWith('/mobile-kds') ||
         location.pathname.startsWith('/inventory') ||
         location.pathname === '/' ||
+        location.pathname.startsWith('/pos') ||
         location.pathname === '/music' ||
         location.pathname.startsWith('/music') ||
         location.pathname.startsWith('/mode-selection') ||

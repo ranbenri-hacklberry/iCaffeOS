@@ -124,7 +124,7 @@ const MenuCategoryFilter = ({
 
   return (
     <div className={`sticky top-0 z-20 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-[#F8FAFC] border-[#E2E8F0]'} border-b font-heebo transition-colors duration-300`}>
-      <div className="px-3 sm:px-5 py-3">
+      <div className="px-3 sm:px-5 py-3 max-md:py-2">
         <div className="flex items-center gap-2 sm:gap-3" dir={uiDir()}>
 
           {/* Edit Mode Toggle — right side (first in RTL) */}
@@ -150,7 +150,7 @@ const MenuCategoryFilter = ({
           {/* ── Categories pills — touch-draggable in edit mode ── */}
           <div className="flex-1 flex items-center overflow-x-auto scrollbar-hide">
             <div
-              className={`flex items-center gap-2 min-w-max mx-auto transition-all duration-300 ${
+              className={`flex items-center gap-2 min-w-max mx-auto max-md:mx-0 transition-all duration-300 ${
                 isEditMode
                   ? (isDarkMode ? 'p-1 rounded-xl bg-slate-800/60 border border-dashed border-slate-500' : 'p-1 rounded-xl bg-white border border-dashed border-slate-300')
                   : ''
