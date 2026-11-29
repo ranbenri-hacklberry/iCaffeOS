@@ -24,7 +24,7 @@
       // Register Service Worker for PWA Android support
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
-          navigator.serviceWorker.register('/sw.js?v=20261129-manager-scan-v5').then(function(registration) {
+          navigator.serviceWorker.register('/sw.js?v=20261129-imusic-rantunes-v1').then(function(registration) {
             console.log('SW registered: ', registration.scope);
           }, function(err) {
             console.log('SW registration failed: ', err);

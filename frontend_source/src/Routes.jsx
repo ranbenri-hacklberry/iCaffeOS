@@ -309,6 +309,7 @@ const AppRoutes = () => {
       <Route path="/kds-desktop-preview" element={<PageTransition><KdsDesktopPreview /></PageTransition>} />
       <Route path="/pos-desktop-preview" element={<PageTransition><PosDesktopPreview /></PageTransition>} />
       <Route path="/music-desktop-preview" element={<PageTransition><MusicDesktopPreview /></PageTransition>} />
+      <Route path="/music-library-preview" element={<PageTransition><MusicPage /></PageTransition>} />
       <Route path="/kds-mobile-preview" element={<PageTransition><KdsMobileOverviewPreview /></PageTransition>} />
       <Route path="/home-desktop-preview" element={<PageTransition><HomeDesktopPreview /></PageTransition>} />
 

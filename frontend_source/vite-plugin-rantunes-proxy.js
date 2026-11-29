@@ -38,6 +38,24 @@ const DROP_RES_HEADERS = new Set([
   'transfer-encoding',
 ]);
 
+function clientIp(req) {
+  const addr = req.socket?.remoteAddress || req.connection?.remoteAddress || '';
+  return String(addr).replace(/^::ffff:/, '') || '-';
+}
+
+function safeProxyPath(url) {
+  const raw = String(url || '');
+  const cut = raw.split('?')[0];
+  return cut.length > 200 ? `${cut.slice(0, 200)}…` : cut;
+}
+
+function logProxy(req, status) {
+  const ip = clientIp(req);
+  const method = String(req.method || 'GET').toUpperCase();
+  const path = safeProxyPath(req.url);
+  console.log(`[rantunes-proxy] ${method} ${path} ${status} from ${ip}`);
+}
+
 function forwardRequestHeaders(src) {
   const out = {};
   for (const [key, value] of Object.entries(src.headers || {})) {
@@ -166,15 +184,23 @@ export function rantunesProxyPlugin() {
       return next();
     }
 
+    const finish = (status) => {
+      if (!res.headersSent) {
+        res.statusCode = status;
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store');
+        const message = status === 401 ? 'Authentication required' : 'RanTunes unavailable';
+        res.end(JSON.stringify({ error: message }));
+      }
+      logProxy(req, status);
+    };
+
     try {
       let cookie;
       try {
         cookie = await ensureSession();
       } catch {
-        res.statusCode = 502;
-        res.setHeader('Content-Type', 'application/json');
-        res.setHeader('Cache-Control', 'no-store');
-        res.end(JSON.stringify({ error: 'RanTunes unavailable' }));
+        finish(502);
         return;
       }
 
@@ -184,10 +210,7 @@ export function rantunesProxyPlugin() {
         try {
           cookie = await ensureSession();
         } catch {
-          res.statusCode = 401;
-          res.setHeader('Content-Type', 'application/json');
-          res.setHeader('Cache-Control', 'no-store');
-          res.end(JSON.stringify({ error: 'Authentication required' }));
+          finish(401);
           return;
         }
         // Body was already consumed on the first attempt; only retry
@@ -196,19 +219,19 @@ export function rantunesProxyPlugin() {
           result = await proxyOnce(req, res, cookie, { pipeBody: false });
         }
         if (result === 'unauthorized') {
-          res.statusCode = 401;
-          res.setHeader('Content-Type', 'application/json');
-          res.setHeader('Cache-Control', 'no-store');
-          res.end(JSON.stringify({ error: 'Authentication required' }));
+          finish(401);
+          return;
         }
       }
-    } catch {
-      if (!res.headersSent) {
-        res.statusCode = 502;
-        res.setHeader('Content-Type', 'application/json');
-        res.setHeader('Cache-Control', 'no-store');
-        res.end(JSON.stringify({ error: 'RanTunes unavailable' }));
+      if (result === 'error') {
+        logProxy(req, res.statusCode || 502);
+        return;
       }
+      if (result === 'ok') {
+        logProxy(req, res.statusCode || 200);
+      }
+    } catch {
+      finish(502);
     }
   };
 

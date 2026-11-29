@@ -57,15 +57,12 @@ import { getBackendApiUrl } from '@/utils/apiUtils';
 import '@/styles/music.css';
 import { tr, uiDir, uiLocale, trJsx } from '@/lib/i18n/tr';
 
-const isStandaloneRanTunes = import.meta.env.VITE_STANDALONE_RANTUNES === 'true';
 const MUSIC_API_URL = getBackendApiUrl();
 
 // Tabs for navigation
-const TABS = isStandaloneRanTunes ? [
-    { id: 'songs', label: tr("שירים"), icon: Music },
+const TABS = [
     { id: 'albums', label: tr("אלבומים"), icon: Disc },
-    { id: 'playlists', label: tr("פלייליסטים"), icon: ListMusic },
-] : [
+    { id: 'songs', label: tr("שירים"), icon: Music },
     { id: 'playlists', label: tr("פלייליסטים"), icon: ListMusic },
 ];
 
@@ -161,7 +158,7 @@ const MusicPageContent = () => {
         updateSongInContext,
     } = useMusic();
 
-    const [activeTab, setActiveTab] = useState(isStandaloneRanTunes ? 'songs' : 'playlists');
+    const [activeTab, setActiveTab] = useState('albums');
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedAlbum, setSelectedAlbum] = useState(null);
     const [showPlaylistBuilder, setShowPlaylistBuilder] = useState(false);
@@ -1577,11 +1574,18 @@ const MusicPageContent = () => {
                                         )}
                                     </div>
                                 ) : (
-                                    /* Playlists Grid (default landing view) */
+                                    /* Playlists Grid */
                                     (() => {
                                         const activePlaylistId = playlist[0]?.playlist_id;
                                         return (
                                     <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                                        {filteredPlaylists.length === 0 ? (
+                                            <div className="col-span-full text-center py-12">
+                                                <ListMusic className="w-12 h-12 text-white/20 mx-auto mb-4" />
+                                                <p className="text-white/40 text-sm">{tr("אין פלייליסטים עדיין")}</p>
+                                                <p className="text-white/30 text-xs mt-2">{tr("הספרייה נמצאת בלשוניות האלבומים והשירים")}</p>
+                                            </div>
+                                        ) : null}
 
                                         {filteredPlaylists.map(pl => {
                                             const isSelected = selectedItems.includes(pl.id);

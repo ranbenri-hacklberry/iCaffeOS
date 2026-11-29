@@ -6,7 +6,8 @@ import * as rantunes from '@/services/rantunesCatalog';
 let rantunesProbe = { at: 0, ok: null };
 async function usingRantunes() {
     const now = Date.now();
-    if (rantunesProbe.ok !== null && now - rantunesProbe.at < 15000) return rantunesProbe.ok;
+    const ttl = rantunesProbe.ok ? 15000 : 2000;
+    if (rantunesProbe.ok !== null && now - rantunesProbe.at < ttl) return rantunesProbe.ok;
     const ok = await rantunes.rantunesAvailable();
     rantunesProbe = { at: now, ok };
     return ok;
