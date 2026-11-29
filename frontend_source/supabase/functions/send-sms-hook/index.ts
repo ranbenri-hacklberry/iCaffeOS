@@ -1,5 +1,7 @@
 // GoTrue Send SMS Hook -> GlobalSMS.
 // Never logs the OTP, API key, or raw phone. Default is dry-run.
+// GLOBAL_SMS_API_KEY in supabase/.env MUST be single-quoted: the key contains
+// # and $, and an unquoted env value is truncated (errDesc "e 1" from GlobalSMS).
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { Webhook } from 'https://esm.sh/standardwebhooks@1.0.0';
@@ -125,34 +127,55 @@ async function sendGlobalSms(phone: string, message: string) {
   const originator = Deno.env.get('GLOBAL_SMS_ORIGINATOR') || '';
   const base = (Deno.env.get('GLOBAL_SMS_API_URL') || 'https://sapi.itnewsletter.co.il/api/restApiSms').replace(/\/$/, '');
   if (!apiKey || !originator) throw new Error('missing_provider_config');
+  const dest = toSmsDestination(phone);
   const res = await fetch(`${base}/sendSmsToRecipients`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
     body: JSON.stringify({
       ApiKey: apiKey,
       txtOriginator: originator,
-      destinations: toSmsDestination(phone),
+      destinations: dest,
       txtSMSmessage: message,
       dteToDeliver: '',
       txtAddInf: '',
     }),
   });
   const text = await res.text();
-  if (text.trim().startsWith('<')) throw new Error('provider_html');
-  let parsed: { success?: boolean; errDesc?: string; result?: unknown } | null = null;
+  if (text.trim().startsWith('<')) throw new Error(`provider_html:${res.status}`);
+  let parsed: { success?: boolean | string; errDesc?: string; result?: unknown } | null = null;
   try {
     parsed = JSON.parse(text);
   } catch {
-    parsed = null;
+    throw new Error(`provider_nonjson:${res.status}:${text.slice(0, 80)}`);
   }
-  if (parsed && parsed.success === false) {
-    throw new Error(`provider_failed:${String(parsed.errDesc || '').slice(0, 120)}`);
-  }
-  if (/failure|invalid|error/i.test(text) && !(parsed && parsed.result != null)) {
-    throw new Error('provider_failed');
+  const ok = parsed.success === true || parsed.success === 'true';
+  if (!ok) {
+    throw new Error(`provider_failed:http=${res.status};success=${parsed.success};result=${parsed.result};errDesc=${String(parsed.errDesc || '').slice(0, 160)};destLen=${dest.length};destPrefix=${dest.slice(0, 2)}`);
   }
   return true;
 }
+
+
+async function probeBalance() {
+  const apiKey = Deno.env.get('GLOBAL_SMS_API_KEY') || '';
+  const base = (Deno.env.get('GLOBAL_SMS_API_URL') || 'https://sapi.itnewsletter.co.il/api/restApiSms').replace(/\/$/, '');
+  console.info(`[send-sms-hook] boot keyLen=${apiKey.length} originatorLen=${(Deno.env.get('GLOBAL_SMS_ORIGINATOR') || '').length} urlSet=${Boolean(base)}`);
+  if (!apiKey) return;
+  try {
+    const res = await fetch(`${base}/getBalance`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({ ApiKey: apiKey }),
+    });
+    const parsed = JSON.parse(await res.text());
+    console.info(`[send-sms-hook] boot getBalance http=${res.status} success=${parsed?.success} result=${parsed?.result} errDesc=${String(parsed?.errDesc || '').slice(0, 80)}`);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message.slice(0, 120) : 'unknown';
+    console.error(`[send-sms-hook] boot getBalance failed: ${msg}`);
+  }
+}
+
+void probeBalance();
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { status: 200 });
