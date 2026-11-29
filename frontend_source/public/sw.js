@@ -1,3 +1,4 @@
+const CACHE_VERSION = 'icaffeos-2026-11-29-typo-pos';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
 });

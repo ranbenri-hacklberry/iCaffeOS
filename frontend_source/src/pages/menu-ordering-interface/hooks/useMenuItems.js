@@ -2,12 +2,15 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { db } from '@/db/database';
 import { mapCategoryRows, readMenuSnapshotSync, writeMenuSnapshot } from '@/lib/menuCache';
+import { itemMatchesActiveCategory } from '@/lib/menuCategoryMatch';
 
 // Map database categories to frontend category IDs (legacy fallback)
 const CATEGORY_MAP = {};
 
 // Fallback categories removed to prevent "Ghost" state flicker
 const FALLBACK_CATEGORIES = [];
+
+
 
 /**
  * Custom hook for menu items management
@@ -97,9 +100,24 @@ export const useMenuItems = (defaultCategory = 'hot-drinks', businessId = null) 
             return;
         }
 
-        const hadCache = rawMenuData.length > 0;
-        if (hadCache) setIsRefreshing(true);
-        else setMenuLoading(true);
+        // Read the snapshot now — do not trust a stale rawMenuData closure.
+        // If auth hydrates business_id after the first render, this is what makes the
+        // menu appear instantly instead of waiting on the network.
+        const snap = readMenuSnapshotSync(effectiveId);
+        if (snap?.items?.length) {
+            setRawMenuData((prev) => (prev.length ? prev : snap.items));
+            if (snap.categories?.length) {
+                setCategories((prev) => (prev.length ? prev : snap.categories));
+                setCategoriesFetched(true);
+            }
+            setItemsFetched(true);
+            setMenuLoading(false);
+            setIsRefreshing(true);
+        } else if (rawMenuData.length > 0) {
+            setIsRefreshing(true);
+        } else {
+            setMenuLoading(true);
+        }
 
         try {
             console.log('🚀 [Supabase Direct] Fetching menu for business:', effectiveId);
@@ -346,13 +364,21 @@ export const useMenuItems = (defaultCategory = 'hot-drinks', businessId = null) 
     const itemsForDisplay = useMemo(() => {
         return menuItems.map(item => ({
             ...item,
-            displayCategory: categoryRepresentativeMap.get(String(item.category)) || item.category
+            displayCategory: categoryRepresentativeMap.get(String(item.category))
+                || categoryRepresentativeMap.get(String(item.category_id))
+                || categoryRepresentativeMap.get(String(item.db_category))
+                || item.category
         }));
     }, [menuItems, categoryRepresentativeMap]);
 
+    const categoryPending = !activeCategory || (availableCategories.length > 0 && !availableCategories.some((cat) => cat.id === activeCategory || categoryRepresentativeMap.get(String(activeCategory)) === cat.id));
+
     const filteredItems = useMemo(() => {
-        return itemsForDisplay.filter(item => item.displayCategory === activeCategory);
-    }, [itemsForDisplay, activeCategory]);
+        if (!activeCategory || categoryPending) return [];
+        return itemsForDisplay.filter((item) =>
+            itemMatchesActiveCategory(item, activeCategory, categoryRepresentativeMap, categories)
+        );
+    }, [itemsForDisplay, activeCategory, categoryPending, categoryRepresentativeMap, categories]);
 
     return {
         menuItems: itemsForDisplay,
@@ -362,6 +388,7 @@ export const useMenuItems = (defaultCategory = 'hot-drinks', businessId = null) 
         error,
         activeCategory,
         filteredItems,
+        categoryPending,
         categories: availableCategories,
         handleCategoryChange: setActiveCategory,
         isFoodItem,

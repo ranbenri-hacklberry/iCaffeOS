@@ -1,12 +1,13 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Flame, Sparkles } from 'lucide-react';
+import { Flame, Sparkles, Plus, Utensils } from 'lucide-react';
 import { useCachedImage } from '@/hooks/useCachedImage';
 import { useTheme } from '@/context/ThemeContext';
 import { tr, uiDir } from '@/lib/i18n/tr';
 
-const MenuItemCard = ({ item, onAddToCart, enhancingStatus }) => {
+const MenuItemCard = ({ item, onAddToCart, enhancingStatus, variant = 'typographic' }) => {
   const { isDarkMode } = useTheme();
+  const typographic = variant !== 'photo';
   const [isHovered, setIsHovered] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -15,7 +16,8 @@ const MenuItemCard = ({ item, onAddToCart, enhancingStatus }) => {
   const fallbackImage = '/api/placeholder/400/300';
 
   // 🖼️ NEW: Use local cache if available
-  const { displayUrl } = useCachedImage(item?.image_url || item?.image);
+  const rawImage = item?.image_url || item?.image || null;
+  const { displayUrl } = useCachedImage(rawImage);
 
   const bgImage = imageError ? fallbackImage : (displayUrl || fallbackImage);
 
@@ -60,6 +62,92 @@ const MenuItemCard = ({ item, onAddToCart, enhancingStatus }) => {
       ? 'bg-slate-900 border-slate-700 shadow-black/50'
       : 'bg-white border-slate-200 shadow-slate-200'
     , [isDarkMode]);
+
+  const unavailable = item?.available === false || item?.is_in_stock === false;
+  const categoryLabel = item?.db_category || item?.categoryName || '';
+
+  if (typographic) {
+    return (
+      <motion.div
+        layout
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        whileTap={{ scale: 0.98 }}
+        onClick={handleClick}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onKeyDown={handleKeyDown}
+        tabIndex={0}
+        role="button"
+        aria-label={`${item?.name} - ${unavailable ? tr("לא זמין (לחץ לעריכה)") : tr("זמין")}`}
+        data-testid="pos-item-card-typographic"
+        className={`w-full rounded-2xl border overflow-hidden flex flex-col cursor-pointer select-none shadow-[0_1px_2px_rgba(15,23,42,.04)]
+          ${isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-[#E2E8F0]'}
+          ${unavailable ? 'opacity-50' : ''}`}
+      >
+        <div className={`relative w-full aspect-[4/3] overflow-hidden ${isDarkMode ? 'bg-slate-800' : 'bg-slate-100'}`}>
+          {displayUrl && !imageError ? (
+            <img
+              src={displayUrl}
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover"
+              onLoad={() => setImageLoaded(true)}
+              onError={() => setImageError(true)}
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center" data-testid="pos-item-image-fallback">
+              <Utensils size={28} className={isDarkMode ? 'text-slate-600' : 'text-slate-300'} strokeWidth={1.5} />
+            </div>
+          )}
+          {enhancingStatus === 'enhancing' ? (
+            <div className="absolute inset-0 z-10">
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent" style={{ animation: 'shimmer 2s infinite' }} />
+              <div className="absolute top-2 start-2 flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-600/90 text-white text-[10px] font-bold">
+                <Sparkles size={10} className="animate-pulse" />
+                <span>{tr("משדרג תמונה...")}</span>
+              </div>
+            </div>
+          ) : null}
+        </div>
+        <div className="p-3 flex flex-col flex-1">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className={`text-base font-extrabold leading-tight ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+            {item?.name}
+          </h3>
+          {item?.isPopular ? (
+            <span className="shrink-0 px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center gap-1">
+              <Flame size={10} className="fill-white" />
+              {tr("פופולרי")}
+            </span>
+          ) : null}
+        </div>
+        {categoryLabel ? (
+          <div className={`text-xs font-medium mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-400'}`}>{categoryLabel}</div>
+        ) : null}
+        {item?.current_stock !== undefined && item?.current_stock !== null ? (
+          <div className={`mt-1 text-[11px] font-bold ${item.current_stock === 0 ? 'text-rose-500' : 'text-emerald-600'}`}>
+            {item.inventory_settings?.prepType === 'defrost' ? tr("מופשרים:") : tr("מוכנים:")} {item.current_stock}
+          </div>
+        ) : null}
+        <div className="mt-auto flex items-center justify-between pt-2">
+          <div className="flex flex-col">
+            {item?.originalPrice ? (
+              <span className="text-[11px] line-through text-slate-400">₪{item.originalPrice}</span>
+            ) : null}
+            <span className={`text-sm font-black ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>₪{item?.price}</span>
+          </div>
+          <span className={`w-8 h-8 rounded-xl text-white flex items-center justify-center ${unavailable ? 'bg-slate-300' : 'bg-orange-500'}`}>
+            <Plus size={16} />
+          </span>
+        </div>
+        {unavailable ? (
+          <div className={`mt-2 text-[11px] font-bold ${isDarkMode ? 'text-rose-300' : 'text-rose-600'}`}>{tr("לא זמין")}</div>
+        ) : null}
+        </div>
+      </motion.div>
+    );
+  }
 
   return (
     <motion.div

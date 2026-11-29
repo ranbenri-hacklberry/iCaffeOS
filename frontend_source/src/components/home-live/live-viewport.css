@@ -1,0 +1,22 @@
+/* The home iPad miniatures mount the real route screens inside a fixed
+   1180×885 viewport. Force 100vh / h-screen layouts to fill that box. */
+.home-live-viewport {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+.home-live-viewport .h-screen,
+.home-live-viewport .min-h-screen,
+.home-live-viewport .min-h-dvh,
+.home-live-viewport .min-h-\[100dvh\] {
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: 100% !important;
+  width: 100% !important;
+}
+.home-live-viewport .h-\[calc\(100vh-64px\)\],
+.home-live-viewport [class*="100vh"] {
+  height: calc(100% - 64px) !important;
+  max-height: calc(100% - 64px) !important;
+}

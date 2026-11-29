@@ -570,7 +570,11 @@ export const AuthProvider = ({ children }) => {
 
     const switchBusinessContext = (businessId, businessName) => {
         // Support both snake_case and camelCase for super admin check
-        const isSuperAdmin = currentUser?.is_super_admin || currentUser?.isSuperAdmin;
+        const isSuperAdmin = currentUser?.is_super_admin
+            || currentUser?.isSuperAdmin
+            || currentUser?.user_metadata?.is_super_admin
+            || currentUser?.role === 'super_admin'
+            || localStorage.getItem('is_super_admin') === 'true';
         if (!isSuperAdmin) {
             console.error('Only super admins can switch business context');
             return;

@@ -45,6 +45,7 @@ const MenuOrderingInterface = () => {
     menuLoading,
     isRefreshing,
     isHydrated,
+    categoryPending,
     error,
     activeCategory,
     filteredItems,
@@ -2796,8 +2797,13 @@ const MenuOrderingInterface = () => {
 
   // ... (שאר הקוד נשאר כפי שהוא, כולל ה-return JSX)
 
-  const hasMenu = (menuItems && menuItems.length > 0) || (categories && categories.length > 0);
-  const showFirstLoadSkeleton = !hasMenu && (menuLoading || !isHydrated);
+  const hasVisibleItems = (itemsWithCartStock && itemsWithCartStock.length > 0) || (groupedItems && groupedItems.length > 0);
+  const hasMenuData = (menuItems && menuItems.length > 0);
+  const isMenuPending = Boolean(menuLoading || !isHydrated || categoryPending);
+  // Categories can arrive before the filter settles — never flash "no items" during that gap.
+  const showFirstLoadSkeleton = !hasVisibleItems && (isMenuPending || !hasMenuData);
+  const hasMenu = hasMenuData || hasVisibleItems;
+  const showRefreshBar = Boolean((menuLoading || isRefreshing) && (hasVisibleItems || showFirstLoadSkeleton));
 
   // First-ever visit only: inline skeleton inside the POS shell. Never a full-screen blocker.
   const menuSkeleton = (
@@ -2807,11 +2813,18 @@ const MenuOrderingInterface = () => {
           <div key={i} className={`h-10 w-24 shrink-0 rounded-full animate-pulse ${isDarkMode ? 'bg-slate-800' : 'bg-slate-200'}`} />
         ))}
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className={`rounded-2xl overflow-hidden animate-pulse ${isDarkMode ? 'bg-slate-800' : 'bg-slate-200'}`}>
-            <div className="aspect-square" />
-            <div className="h-12" />
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
+        {Array.from({ length: 10 }).map((_, i) => (
+          <div key={i} className={`rounded-2xl overflow-hidden border animate-pulse ${isDarkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-white border-[#E2E8F0]'}`}>
+            <div className={`aspect-[4/3] ${isDarkMode ? 'bg-slate-700/40' : 'bg-slate-100'}`} />
+            <div className="p-3 space-y-3">
+              <div className={`h-5 w-3/4 rounded ${isDarkMode ? 'bg-slate-700' : 'bg-slate-200'}`} />
+              <div className={`h-3 w-1/3 rounded ${isDarkMode ? 'bg-slate-700' : 'bg-slate-200'}`} />
+              <div className="pt-2 flex justify-between">
+                <div className={`h-4 w-10 rounded ${isDarkMode ? 'bg-slate-700' : 'bg-slate-200'}`} />
+                <div className={`h-8 w-8 rounded-xl ${isDarkMode ? 'bg-slate-700' : 'bg-slate-200'}`} />
+              </div>
+            </div>
           </div>
         ))}
       </div>
@@ -2838,7 +2851,13 @@ const MenuOrderingInterface = () => {
   }
 
   return (
-    <div className={`min-h-screen ${isDarkMode ? 'bg-slate-900' : 'bg-gray-50'} font-heebo`} dir={uiDir()}>
+    <div className={`min-h-screen ${isDarkMode ? 'bg-slate-900' : 'bg-[#F8FAFC]'} font-heebo relative`} dir={uiDir()}>
+      {showRefreshBar ? (
+        <div className="absolute top-0 inset-x-0 z-[80] h-0.5 overflow-hidden bg-orange-100" data-testid="pos-loading-bar">
+          <div className="h-full w-1/3 bg-orange-500 animate-pulse" style={{ animation: 'posProgress 1.1s ease-in-out infinite' }} />
+          <style>{`@keyframes posProgress { 0% { transform: translateX(-120%); } 100% { transform: translateX(400%); } }`}</style>
+        </div>
+      ) : null}
 
       {/* Top Navigation Bar */}
       {/* Top Navigation Bar - UnifiedHeader */}

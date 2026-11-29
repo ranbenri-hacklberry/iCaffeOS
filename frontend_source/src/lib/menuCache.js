@@ -21,7 +21,7 @@ export function readMenuSnapshotSync(businessId) {
 }
 
 export function writeMenuSnapshot(businessId, { items, categories }) {
-  if (!businessId || !Array.isArray(items)) return;
+  if (!businessId || !Array.isArray(items) || items.length === 0) return;
   const snapshot = {
     businessId,
     items,

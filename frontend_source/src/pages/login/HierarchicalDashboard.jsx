@@ -338,7 +338,14 @@ const HierarchicalDashboard = () => {
     const tools = (
         <div className={`flex items-center justify-center flex-wrap ${isMobile ? 'gap-2 px-1' : 'gap-3'}`}>
             {toolBtn('profile', () => navigate('/profile-settings'), UserCircle, creamBtn, t.profile)}
-            {showAdminTools && toolBtn('super', () => navigate('/super-admin'), ShieldAlert, creamBtn, t.superAdmin)}
+            {showAdminTools && toolBtn('super', () => {
+                const impersonating = currentUser?.is_impersonating || !!localStorage.getItem('original_super_admin');
+                if (impersonating) {
+                    logout();
+                    return;
+                }
+                navigate('/super-admin');
+            }, ShieldAlert, creamBtn, currentUser?.is_impersonating ? 'חזרה לפורטל הראשי' : t.superAdmin)}
             {showAdminTools && toolBtn('dbsync', () => navigate('/super-admin/db'), Database, creamBtn, t.dbSync)}
             {toolBtn('qr', () => {
                 if (isAdmin || isElevated) showQrCode();
@@ -346,7 +353,7 @@ const HierarchicalDashboard = () => {
             }, QrCode, creamBtn, t.qr)}
             {toolBtn('hotel', () => navigate(isAdmin ? '/hotel/admin' : '/hotel/staff'), Building, mintBtn, isAdmin ? t.hotelAdmin : t.hotelStaff)}
             {toolBtn('settings', () => handleAdminFeature('/owner-settings', t.settings, 'owner-settings'), Settings, creamBtn, t.settings)}
-            {toolBtn('logout', logout, LogOut, creamBtn, t.logout)}
+            {toolBtn('logout', logout, LogOut, creamBtn, (currentUser?.is_impersonating || localStorage.getItem('original_super_admin')) ? 'חזרה לפורטל הראשי' : t.logout)}
         </div>
     );
 

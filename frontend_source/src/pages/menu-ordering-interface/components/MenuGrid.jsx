@@ -5,7 +5,7 @@ import Icon from '../../../components/AppIcon';
 import { useTheme } from '../../../context/ThemeContext';
 import { tr, uiDir } from '@/lib/i18n/tr';
 
-const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = null, categories = [], enhancingItems = {} }) => {
+const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = null, categories = [], enhancingItems = {}, variant = 'typographic' }) => {
   const { isDarkMode } = useTheme();
 
   // 🚩 TRACE: MenuGrid Render Log
@@ -22,9 +22,21 @@ const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = n
               initial={{ opacity: 0.5 }}
               animate={{ opacity: [0.5, 0.8, 0.5] }}
               transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-              className={`rounded-3xl overflow-hidden aspect-square border shadow-xl ${isDarkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-white border-slate-100'
+              className={`${variant === 'photo' ? 'rounded-3xl overflow-hidden aspect-square shadow-xl' : 'rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,.04)]'} border ${isDarkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-white border-[#E2E8F0]'
                 }`}
             >
+              {variant !== 'photo' ? (
+                <>
+                  <div className={`aspect-[4/3] ${isDarkMode ? 'bg-slate-700/40' : 'bg-slate-100'}`} />
+                  <div className="p-3 space-y-2">
+                    <div className={`h-4 rounded w-3/4 ${isDarkMode ? 'bg-slate-600/50' : 'bg-slate-200'}`} />
+                    <div className="flex justify-between items-center pt-2">
+                      <div className={`h-4 rounded w-10 ${isDarkMode ? 'bg-slate-600/50' : 'bg-slate-200'}`} />
+                      <div className={`h-8 w-8 rounded-xl ${isDarkMode ? 'bg-slate-600/50' : 'bg-slate-200'}`} />
+                    </div>
+                  </div>
+                </>
+              ) : (
               <div className={`h-full w-full relative ${isDarkMode ? 'bg-slate-700/30' : 'bg-gray-100/50'}`}>
                 <div className="absolute bottom-0 left-0 right-0 p-4 space-y-2">
                   <div className={`h-4 rounded-full w-3/4 ${isDarkMode ? 'bg-slate-600/50' : 'bg-gray-200'}`}></div>
@@ -34,6 +46,7 @@ const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = n
                   </div>
                 </div>
               </div>
+              )}
             </motion.div>
           ))}
         </div>
@@ -41,7 +54,7 @@ const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = n
     );
   }
 
-  if (items?.length === 0 && !groupedItems) {
+  if (items?.length === 0 && !groupedItems && !isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-20 px-6 mt-10" dir={uiDir()}>
         <div className={`rounded-full p-8 mb-6 transition-colors duration-300 ${isDarkMode ? 'bg-slate-800' : 'bg-gray-100'}`}>
@@ -77,6 +90,7 @@ const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = n
                   item={item}
                   onAddToCart={onAddToCart}
                   enhancingStatus={enhancingItems[item?.id]}
+                  variant={variant}
                 />
               ))}
             </div>
@@ -96,6 +110,7 @@ const MenuGrid = ({ items = [], onAddToCart, isLoading = false, groupedItems = n
             item={item}
             onAddToCart={onAddToCart}
             enhancingStatus={enhancingItems[item?.id]}
+            variant={variant}
           />
         ))}
       </div>

@@ -1,13 +1,15 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { usePageVisible } from './usePageVisible';
+import { HomeLivePreviewProvider } from './HomeLivePreviewContext';
+import './live-viewport.css';
 
 const VIEW_W = 1180;
 const VIEW_H = 885; // 4:3, matches the iPad screen aspect-ratio
 
 const PREVIEWS = {
-    pos: lazy(() => import('./PosLivePreview')),
-    kds: lazy(() => import('./KdsLivePreview')),
-    music: lazy(() => import('./MusicLivePreview')),
+    pos: lazy(() => import('@/pages/menu-ordering-interface')),
+    kds: lazy(() => import('@/pages/kds')),
+    music: lazy(() => import('@/pages/music')),
 };
 
 export default function ScaledLiveStation({ tone = 'pos', title = '', delayMs = 0, fallback = null }) {
@@ -75,6 +77,7 @@ export default function ScaledLiveStation({ tone = 'pos', title = '', delayMs = 
             {shouldMount ? (
                 <Suspense fallback={null}>
                     <div
+                        className="home-live-viewport"
                         style={{
                             position: 'absolute',
                             top: 0,
@@ -86,7 +89,9 @@ export default function ScaledLiveStation({ tone = 'pos', title = '', delayMs = 
                             pointerEvents: 'none',
                         }}
                     >
-                        <Preview paused={paused} enabled={pageVisible} />
+                        <HomeLivePreviewProvider isLivePreview paused={paused} station={tone}>
+                            <Preview />
+                        </HomeLivePreviewProvider>
                     </div>
                 </Suspense>
             ) : null}

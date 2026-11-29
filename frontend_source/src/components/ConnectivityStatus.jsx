@@ -63,7 +63,7 @@ const ConnectivityStatus = ({ mode = 'fixed', invert = false, forceShow = false,
                 }
 
                 setIsN150Down(false);
-                setMachineName(t('pos.local_pos_engine', 'Local POS Engine'));
+                setMachineName(t('pos.open_status', 'פתוח'));
             } catch (err) {
                 console.warn('Connectivity check failed:', err);
                 setIsN150Down(false);

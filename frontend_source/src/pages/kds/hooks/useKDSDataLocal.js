@@ -15,6 +15,7 @@
 import { useMemo, useEffect, useRef, useCallback, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useAuth } from '@/context/AuthContext';
+import { useHomeLivePreview } from '@/components/home-live/HomeLivePreviewContext';
 import db from '@/db/database';
 import { groupOrderItems, isHotDrink as isHotDrinkUtil, isKitchenPrep } from '@/utils/kdsUtils';
 import { useKDSSms } from '@/pages/kds/hooks/useKDSSms';
@@ -25,6 +26,7 @@ import { tr, uiLocale } from '@/lib/i18n/tr';
 
 export const useKDSDataLocal = () => {
     const { currentUser } = useAuth();
+    const { isLivePreview } = useHomeLivePreview();
     const businessId = currentUser?.business_id;
     const hasAutoSynced = useRef(false);
 
@@ -64,11 +66,13 @@ export const useKDSDataLocal = () => {
             }
         };
 
-        // Run immediately + every 15 min
-        runCleanup();
-        const cleanupInterval = setInterval(runCleanup, 15 * 60 * 1000);
+        // Home iPad miniature: never delete local orders or write back.
+        if (!isLivePreview) {
+            runCleanup();
+        }
+        const cleanupInterval = isLivePreview ? null : setInterval(runCleanup, 15 * 60 * 1000);
 
-        if (!hasAutoSynced.current) {
+        if (!isLivePreview && !hasAutoSynced.current) {
             hasAutoSynced.current = true;
             console.log('🔄 [KDS] Auto-syncing data on mount...');
 
@@ -89,6 +93,7 @@ export const useKDSDataLocal = () => {
         let debounceTimer = null;
 
         const triggerSync = () => {
+            if (isLivePreview) return;
             if (debounceTimer) clearTimeout(debounceTimer);
             debounceTimer = setTimeout(async () => {
                 try {
@@ -162,7 +167,7 @@ export const useKDSDataLocal = () => {
             });
 
         // 🔄 Polling fallback: Run sync every 3 seconds to guarantee KDS updates even if Realtime disconnects
-        const pollingInterval = setInterval(() => {
+        const pollingInterval = isLivePreview ? null : setInterval(() => {
             console.log('🔄 [KDS Polling] Running periodic fallback sync...');
             triggerSync();
         }, 3000);
@@ -175,7 +180,7 @@ export const useKDSDataLocal = () => {
             clearInterval(pollingInterval);
             supabase.removeChannel(channel);
         };
-    }, [businessId]);
+    }, [businessId, isLivePreview]);
 
     // Heartbeat for System Health (Super Admin Stats)
     useEffect(() => {
@@ -1406,6 +1411,7 @@ export const useKDSDataLocal = () => {
 
     // Auto-complete orders that have only completed/terminal items and are fully paid
     useEffect(() => {
+        if (isLivePreview) return;
         if (!activeOrders || !orderItems || !menuItems) return;
 
         // Group items by order
@@ -1474,7 +1480,7 @@ export const useKDSDataLocal = () => {
                 });
             });
         }
-    }, [activeOrders, orderItems, menuItems, updateOrderStatus]);
+    }, [activeOrders, orderItems, menuItems, updateOrderStatus, isLivePreview]);
 
     const result = useMemo(() => ({
         currentOrders: processedOrders.current || [],
