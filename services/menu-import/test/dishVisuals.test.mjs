@@ -47,7 +47,7 @@ describe('dishVisuals.mjs', () => {
     assert.throws(() => gridFor(13));
   });
 
-  it('builds knolling prompt with ordered ingredients, surface variants, and clipping', () => {
+  it('builds knolling prompt with ordered single-instance ingredients, anti-duplication guardrails, surface variants, and clipping', () => {
     const pStainless = buildKnollingPrompt({
       dishEn: 'Sabich Bowl',
       ingredients: [
@@ -57,7 +57,12 @@ describe('dishVisuals.mjs', () => {
       surface: 'stainless',
     });
     assert.ok(pStainless.includes('invisible 2x1 grid'));
-    assert.ok(pStainless.includes('1. ramekin of tahini; 2. fresh arugula'));
+    assert.ok(pStainless.includes('exactly 2 separate components'));
+    assert.ok(pStainless.includes('1. exactly one single group or small bowl of ramekin of tahini; 2. exactly one single group or small bowl of fresh arugula'));
+    assert.ok(pStainless.includes('each ingredient appears exactly once'));
+    assert.ok(pStainless.includes('no duplicates'));
+    assert.ok(pStainless.includes('no repeated items'));
+    assert.ok(pStainless.includes("no item placed inside another item's bowl"));
     assert.ok(pStainless.includes('brushed stainless-steel kitchen counter'));
 
     const pWood = buildKnollingPrompt({

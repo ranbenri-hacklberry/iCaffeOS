@@ -29,24 +29,26 @@ export function gridFor(n) {
 
 export function buildKnollingPrompt({ dishEn, ingredients = [], surface = 'stainless', cols, rows, extra = '' }) {
   const list = Array.isArray(ingredients) ? ingredients.slice(0, 12) : [];
-  const grid = cols && rows ? { cols, rows } : gridFor(Math.max(1, list.length));
+  const count = Math.max(1, list.length);
+  const grid = cols && rows ? { cols, rows } : gridFor(count);
   const surfaceText = SURFACES[surface] || SURFACES.stainless;
   const dish = clipVisualText(dishEn, 80) || 'cafe dish';
 
   const itemsText = list
     .map((ing, idx) => {
       const hint = clipVisualText(ing?.visualHintEn || ing?.nameEn || `ingredient ${idx + 1}`, 90);
-      return `${idx + 1}. ${hint}`;
+      return `${idx + 1}. exactly one single group or small bowl of ${hint}`;
     })
     .join('; ');
 
   const extraClip = clipVisualText(extra, 140);
   const parts = [
     `Top-down overhead knolling flat lay photograph of the deconstructed components of ${dish}`,
-    `every component placed separately in its own cell of an invisible ${grid.cols}x${grid.rows} grid with generous even spacing`,
-    `read in order left-to-right then top-to-bottom: ${itemsText || '1. main component'}`,
-    `Each component in a small plain neutral bowl or directly on the surface, nothing overlapping, nothing touching the edges, ${surfaceText}`,
-    `soft even diffused daylight, no harsh shadows, sharp focus, high detail, food styling, no text, no labels, no people, no hands, no logos`,
+    `containing exactly ${count} separate components arranged one per cell in an invisible ${grid.cols}x${grid.rows} grid with generous even spacing`,
+    `read in order left-to-right then top-to-bottom: ${itemsText || '1. exactly one single main component'}`,
+    `each ingredient appears exactly once, a single group per item, no duplicates, no repeated items, no repeated bowls, no item placed inside another item's bowl, nothing overlapping, nothing touching the edges`,
+    `each component in its own plain neutral bowl or directly on the surface, ${surfaceText}`,
+    `soft even diffused daylight, no harsh shadows, sharp focus, high detail, food styling, no duplicate items, no extra components, no text, no labels, no people, no hands, no logos`,
   ];
   if (extraClip) parts.splice(4, 0, extraClip);
   return parts.join(', ');
