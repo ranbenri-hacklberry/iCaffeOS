@@ -18,6 +18,7 @@ import CustomerInfoModal from '../../components/CustomerInfoModal';
 import PinCodeModal from '../../components/PinCodeModal';
 import { addCoffeePurchase, getLoyaltyCount, handleLoyaltyAdjustment, getLoyaltyRedemptionForOrder } from "../../lib/loyalty";
 import { supabase } from '../../lib/supabase';
+import { fetchRecipeLinesSafe } from '@/lib/bom/legacyRecipeBridge';
 import { useAuth, APP_VERSION } from '../../context/AuthContext';
 import { useManagerElevation } from '../../context/ManagerElevationContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -2435,11 +2436,11 @@ const MenuOrderingInterface = () => {
                 const orderQty = cartItem.quantity || 1;
 
                 try {
-                  // A. Fetch ALL recipe ingredients for this menu item (not just limit 1!)
-                  const { data: recipeIngredients } = await supabase
-                    .from('recipe_ingredients')
-                    .select('inventory_item_id, quantity_used')
-                    .eq('recipe_id', menuItemId);
+                  // A. Fetch ALL recipe ingredients via RLS-safe RPC (with pre-migration fallback)
+                  const recipeIngredients = await fetchRecipeLinesSafe(
+                    orderPayload?.p_business_id || currentUser?.business_id || cartItem.business_id,
+                    menuItemId
+                  );
 
                   // B. Collect modifier-based inventory overrides from selectedOptions
                   //    Each modifier value may specify:

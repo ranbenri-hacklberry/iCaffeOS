@@ -1,0 +1,1730 @@
+-- UNAPPLIED — needs Ran's approval + backup.
+-- Chef & Admin Control Panel (BOM micro-gram architecture, visuals, RLS, idempotent deduction v2).
+-- Do NOT apply to scarlet-zodiac or cloud Supabase without explicit approval and a verified restore point.
+-- Rollback: frontend_source/supabase/migrations_down/20261130090000_chef_panel_bom.down.sql
+
+SET lock_timeout = '5s';
+
+-- ---------------------------------------------------------------------------
+-- 1. Schema extensions (additive only; zero UPDATE/DELETE of existing rows)
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE public.recipe_ingredients
+  ADD COLUMN IF NOT EXISTS business_id uuid REFERENCES public.businesses(id),
+  ADD COLUMN IF NOT EXISTS qty_base numeric(12, 3),
+  ADD COLUMN IF NOT EXISTS base_unit text,
+  ADD COLUMN IF NOT EXISTS yield_percent numeric(5, 2),
+  ADD COLUMN IF NOT EXISTS waste_percent numeric(5, 2),
+  ADD COLUMN IF NOT EXISTS is_optional boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS sort_order integer NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS display_name_he text,
+  ADD COLUMN IF NOT EXISTS prep_note text,
+  ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now(),
+  ADD COLUMN IF NOT EXISTS updated_by uuid REFERENCES public.employees(id);
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'recipe_ingredients_qty_base_check') THEN
+    ALTER TABLE public.recipe_ingredients ADD CONSTRAINT recipe_ingredients_qty_base_check CHECK (qty_base IS NULL OR qty_base >= 0);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'recipe_ingredients_base_unit_check') THEN
+    ALTER TABLE public.recipe_ingredients ADD CONSTRAINT recipe_ingredients_base_unit_check CHECK (base_unit IS NULL OR base_unit IN ('g', 'ml', 'unit'));
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'recipe_ingredients_yield_percent_check') THEN
+    ALTER TABLE public.recipe_ingredients ADD CONSTRAINT recipe_ingredients_yield_percent_check CHECK (yield_percent IS NULL OR (yield_percent > 0 AND yield_percent <= 100));
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'recipe_ingredients_waste_percent_check') THEN
+    ALTER TABLE public.recipe_ingredients ADD CONSTRAINT recipe_ingredients_waste_percent_check CHECK (waste_percent IS NULL OR (waste_percent >= 0 AND waste_percent < 100));
+  END IF;
+END $$;
+
+CREATE INDEX IF NOT EXISTS recipe_ingredients_recipe_sort_idx
+  ON public.recipe_ingredients (recipe_id, sort_order);
+
+CREATE UNIQUE INDEX IF NOT EXISTS recipe_ingredients_recipe_inv_uidx
+  ON public.recipe_ingredients (recipe_id, inventory_item_id);
+
+-- inventory_items.base_unit already exists with legacy Hebrew values; add bom_base_unit instead.
+ALTER TABLE public.inventory_items
+  ADD COLUMN IF NOT EXISTS bom_base_unit text,
+  ADD COLUMN IF NOT EXISTS base_per_stock_unit numeric(14, 4);
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'inventory_items_bom_base_unit_check') THEN
+    ALTER TABLE public.inventory_items ADD CONSTRAINT inventory_items_bom_base_unit_check CHECK (bom_base_unit IS NULL OR bom_base_unit IN ('g', 'ml', 'unit'));
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'inventory_items_base_per_stock_unit_check') THEN
+    ALTER TABLE public.inventory_items ADD CONSTRAINT inventory_items_base_per_stock_unit_check CHECK (base_per_stock_unit IS NULL OR base_per_stock_unit > 0);
+  END IF;
+END $$;
+
+ALTER TABLE public.recipes
+  ADD COLUMN IF NOT EXISTS updated_at timestamptz DEFAULT now(),
+  ADD COLUMN IF NOT EXISTS bom_version integer NOT NULL DEFAULT 1,
+  ADD COLUMN IF NOT EXISTS yield_percent numeric(5, 2),
+  ADD COLUMN IF NOT EXISTS visual_prompt_en text,
+  ADD COLUMN IF NOT EXISTS source text DEFAULT 'manual';
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'recipes_source_check') THEN
+    ALTER TABLE public.recipes ADD CONSTRAINT recipes_source_check CHECK (source IS NULL OR source IN ('manual', 'byo_ai', 'master_push'));
+  END IF;
+END $$;
+
+-- ---------------------------------------------------------------------------
+-- 2. New tables: recipe_steps, dish_visuals, dish_visual_anchors, assembly_cards, deduction ledgers
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS public.recipe_steps (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
+  recipe_id integer NOT NULL REFERENCES public.recipes(id) ON DELETE CASCADE,
+  phase text NOT NULL CHECK (phase IN ('prep', 'assembly')),
+  step_order integer NOT NULL,
+  title text,
+  instruction text NOT NULL,
+  quantity_grams numeric(12, 3),
+  duration_seconds integer,
+  CONSTRAINT recipe_steps_recipe_phase_order_key UNIQUE (recipe_id, phase, step_order)
+);
+
+CREATE TABLE IF NOT EXISTS public.dish_visuals (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
+  menu_item_id integer NOT NULL REFERENCES public.menu_items(id) ON DELETE CASCADE,
+  kind text NOT NULL CHECK (kind IN ('knolling', 'plated')),
+  image_url text NOT NULL,
+  width integer,
+  height integer,
+  prompt text,
+  seed bigint,
+  workflow_hash text,
+  layout text NOT NULL DEFAULT 'grid' CHECK (layout IN ('grid', 'free')),
+  grid_cols integer,
+  grid_rows integer,
+  surface text CHECK (surface IS NULL OR surface IN ('stainless', 'wood')),
+  is_current boolean NOT NULL DEFAULT true,
+  created_by uuid REFERENCES public.employees(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS dish_visuals_current_uidx
+  ON public.dish_visuals (menu_item_id, kind)
+  WHERE is_current;
+
+CREATE TABLE IF NOT EXISTS public.dish_visual_anchors (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  visual_id uuid NOT NULL REFERENCES public.dish_visuals(id) ON DELETE CASCADE,
+  recipe_ingredient_id integer NOT NULL REFERENCES public.recipe_ingredients(id) ON DELETE CASCADE,
+  x numeric(6, 5) NOT NULL CHECK (x >= 0 AND x <= 1),
+  y numeric(6, 5) NOT NULL CHECK (y >= 0 AND y <= 1),
+  label_side text NOT NULL DEFAULT 'end' CHECK (label_side IN ('start', 'end', 'top', 'bottom')),
+  placement text NOT NULL DEFAULT 'grid' CHECK (placement IN ('manual', 'grid', 'auto')),
+  hidden boolean NOT NULL DEFAULT false,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT dish_visual_anchors_visual_ing_key UNIQUE (visual_id, recipe_ingredient_id)
+);
+
+-- Exact column contract of 20261117120000_remote_chef_architecture.sql (master_* FK constraints added when master_* is applied).
+CREATE TABLE IF NOT EXISTS public.assembly_cards (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
+  menu_item_id integer NOT NULL REFERENCES public.menu_items(id) ON DELETE CASCADE,
+  master_recipe_id uuid,
+  master_version_id uuid,
+  version_no integer,
+  target_prep_seconds integer,
+  plating_media_url text,
+  card jsonb NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT assembly_cards_menu_item_key UNIQUE (menu_item_id)
+);
+
+CREATE INDEX IF NOT EXISTS assembly_cards_business_idx
+  ON public.assembly_cards (business_id, updated_at DESC);
+
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_publication_tables
+      WHERE pubname = 'supabase_realtime' AND schemaname = 'public' AND tablename = 'assembly_cards'
+    ) THEN
+      ALTER PUBLICATION supabase_realtime ADD TABLE public.assembly_cards;
+    END IF;
+  END IF;
+END $$;
+
+CREATE TABLE IF NOT EXISTS public.inventory_deductions (
+  id bigserial PRIMARY KEY,
+  business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
+  order_id uuid NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE,
+  order_item_id uuid NOT NULL REFERENCES public.order_items(id) ON DELETE CASCADE,
+  inventory_item_id integer NOT NULL REFERENCES public.inventory_items(id) ON DELETE CASCADE,
+  source text NOT NULL CHECK (source IN ('recipe', 'modifier')),
+  qty_stock_net numeric NOT NULL,
+  qty_base numeric(12, 3),
+  base_unit text,
+  bom_version integer,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT inventory_deductions_line_key UNIQUE (order_item_id, inventory_item_id, source)
+);
+
+CREATE INDEX IF NOT EXISTS inventory_deductions_order_idx
+  ON public.inventory_deductions (order_id);
+
+CREATE TABLE IF NOT EXISTS public.inventory_deduction_events (
+  id bigserial PRIMARY KEY,
+  business_id uuid,
+  order_id uuid,
+  order_item_id uuid,
+  inventory_item_id integer,
+  source text,
+  delta_stock numeric NOT NULL,
+  reason text NOT NULL CHECK (reason IN ('new', 'edit', 'cancel', 'bom_unresolved')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS inventory_deduction_events_order_idx
+  ON public.inventory_deduction_events (order_id, created_at DESC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS orders_external_ref_uidx
+  ON public.orders ((metadata->>'external_ref'))
+  WHERE metadata ? 'external_ref';
+
+-- ---------------------------------------------------------------------------
+-- 3. Unit normalization & conversion helpers
+-- ---------------------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION public.chef_panel_normalize_unit(p_unit text)
+RETURNS text
+LANGUAGE sql
+IMMUTABLE
+AS $$
+  SELECT CASE lower(btrim(coalesce(p_unit, '')))
+    WHEN 'g' THEN 'g'
+    WHEN 'gr' THEN 'g'
+    WHEN 'gram' THEN 'g'
+    WHEN 'grams' THEN 'g'
+    WHEN 'גרם' THEN 'g'
+    WHEN 'ג׳' THEN 'g'
+    WHEN 'kg' THEN 'g'
+    WHEN 'ק"ג' THEN 'g'
+    WHEN 'ק״ג' THEN 'g'
+    WHEN 'קג' THEN 'g'
+    WHEN 'ml' THEN 'ml'
+    WHEN 'מ"ל' THEN 'ml'
+    WHEN 'מ״ל' THEN 'ml'
+    WHEN 'מל' THEN 'ml'
+    WHEN 'l' THEN 'ml'
+    WHEN 'liter' THEN 'ml'
+    WHEN 'liters' THEN 'ml'
+    WHEN 'ליטר' THEN 'ml'
+    WHEN 'unit' THEN 'unit'
+    WHEN 'units' THEN 'unit'
+    WHEN 'pcs' THEN 'unit'
+    WHEN 'יח' THEN 'unit'
+    WHEN 'יח׳' THEN 'unit'
+    WHEN 'יחידה' THEN 'unit'
+    WHEN 'יחידות' THEN 'unit'
+    ELSE NULL
+  END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.to_stock_units(
+  p_qty_base numeric,
+  p_base_unit text,
+  p_inventory_item_id integer
+) RETURNS numeric
+LANGUAGE plpgsql
+STABLE
+AS $$
+DECLARE
+  v_inv RECORD;
+  v_unit_norm text;
+  v_unit_dim text;
+  v_factor numeric;
+BEGIN
+  IF p_qty_base IS NULL OR p_qty_base < 0 OR p_base_unit NOT IN ('g', 'ml', 'unit') THEN
+    RETURN NULL;
+  END IF;
+
+  SELECT id, unit, base_unit, bom_base_unit, base_per_stock_unit, weight_per_unit, units_per_kg
+  INTO v_inv
+  FROM public.inventory_items
+  WHERE id = p_inventory_item_id;
+
+  IF NOT FOUND THEN
+    RETURN NULL;
+  END IF;
+
+  v_unit_norm := lower(btrim(coalesce(nullif(btrim(v_inv.unit), ''), v_inv.base_unit, '')));
+  v_unit_dim := coalesce(
+    v_inv.bom_base_unit,
+    public.chef_panel_normalize_unit(v_inv.unit),
+    public.chef_panel_normalize_unit(v_inv.base_unit)
+  );
+
+  -- 1. Explicit base_per_stock_unit override (packages, cartons, etc.)
+  IF v_inv.base_per_stock_unit IS NOT NULL AND v_inv.base_per_stock_unit > 0 THEN
+    IF v_inv.bom_base_unit IS NOT NULL THEN
+      IF v_inv.bom_base_unit <> p_base_unit THEN
+        RETURN NULL;
+      END IF;
+      RETURN p_qty_base / v_inv.base_per_stock_unit;
+    END IF;
+    -- Never cross-convert g <-> ml if the stock unit dimension is known
+    IF v_unit_dim IN ('g', 'ml') AND v_unit_dim <> p_base_unit THEN
+      RETURN NULL;
+    END IF;
+    RETURN p_qty_base / v_inv.base_per_stock_unit;
+  END IF;
+
+  -- 2. Direct unit inference
+  v_factor := CASE
+    WHEN v_unit_norm IN ('גרם', 'ג׳', 'g', 'gr', 'gram', 'grams') AND p_base_unit = 'g' THEN 1
+    WHEN v_unit_norm IN ('ק"ג', 'ק״ג', 'קג', 'kg') AND p_base_unit = 'g' THEN 1000
+    WHEN v_unit_norm IN ('מ"ל', 'מ״ל', 'מל', 'ml') AND p_base_unit = 'ml' THEN 1
+    WHEN v_unit_norm IN ('ליטר', 'liter', 'liters', 'l') AND p_base_unit = 'ml' THEN 1000
+    WHEN v_unit_norm IN ('יח׳', 'יח', 'יחידה', 'יחידות', 'unit', 'units', 'pcs') AND p_base_unit = 'unit' THEN 1
+    ELSE NULL
+  END;
+
+  IF v_factor IS NOT NULL THEN
+    RETURN p_qty_base / v_factor;
+  END IF;
+
+  -- Check base_unit column if unit column was non-standard (e.g. 'חבילה' with base_unit = 'גרם')
+  IF nullif(btrim(v_inv.base_unit), '') IS NOT NULL AND lower(btrim(v_inv.base_unit)) <> v_unit_norm THEN
+    v_unit_norm := lower(btrim(v_inv.base_unit));
+    v_factor := CASE
+      WHEN v_unit_norm IN ('גרם', 'ג׳', 'g', 'gr', 'gram', 'grams') AND p_base_unit = 'g' THEN 1
+      WHEN v_unit_norm IN ('ק"ג', 'ק״ג', 'קג', 'kg') AND p_base_unit = 'g' THEN 1000
+      WHEN v_unit_norm IN ('מ"ל', 'מ״ל', 'מל', 'ml') AND p_base_unit = 'ml' THEN 1
+      WHEN v_unit_norm IN ('ליטר', 'liter', 'liters', 'l') AND p_base_unit = 'ml' THEN 1000
+      WHEN v_unit_norm IN ('יח׳', 'יח', 'יחידה', 'יחידות', 'unit', 'units', 'pcs') AND p_base_unit = 'unit' THEN 1
+      ELSE NULL
+    END;
+    IF v_factor IS NOT NULL THEN
+      RETURN p_qty_base / v_factor;
+    END IF;
+  END IF;
+
+  -- 3. Weight fallbacks (grams only — never ml)
+  IF p_base_unit = 'g' THEN
+    IF v_inv.weight_per_unit IS NOT NULL AND v_inv.weight_per_unit > 0 THEN
+      RETURN p_qty_base / v_inv.weight_per_unit;
+    END IF;
+    IF v_inv.units_per_kg IS NOT NULL AND v_inv.units_per_kg > 0 THEN
+      RETURN p_qty_base / (1000.0 / v_inv.units_per_kg);
+    END IF;
+  END IF;
+
+  RETURN NULL;
+END;
+$$;
+
+-- ---------------------------------------------------------------------------
+-- 4. Authorization helpers (D1: admin/manager/owner only; no chef role)
+-- ---------------------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION public.chef_panel_is_member(p_business_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT p_business_id IS NOT NULL AND (
+    EXISTS (
+      SELECT 1 FROM public.employees e
+      WHERE e.auth_user_id = auth.uid()
+        AND e.is_super_admin IS TRUE
+    )
+    OR EXISTS (
+      SELECT 1 FROM public.employees e
+      WHERE e.auth_user_id = auth.uid()
+        AND e.business_id = p_business_id
+    )
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION public.can_edit_bom(p_business_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT p_business_id IS NOT NULL AND (
+    EXISTS (
+      SELECT 1 FROM public.employees e
+      WHERE e.auth_user_id = auth.uid()
+        AND e.is_super_admin IS TRUE
+    )
+    OR EXISTS (
+      SELECT 1 FROM public.employees e
+      WHERE e.auth_user_id = auth.uid()
+        AND e.business_id = p_business_id
+        AND (
+          e.is_admin IS TRUE
+          OR public._is_manager_access_level(e.access_level)
+        )
+    )
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION public.can_edit_bom_with_elevation(
+  p_business_id uuid,
+  p_elevation_token text DEFAULT NULL,
+  p_device_id text DEFAULT NULL
+) RETURNS boolean
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_val jsonb;
+BEGIN
+  IF public.can_edit_bom(p_business_id) THEN
+    RETURN true;
+  END IF;
+
+  IF p_elevation_token IS NOT NULL AND btrim(p_elevation_token) <> '' THEN
+    v_val := public.validate_manager_elevation(p_elevation_token, coalesce(nullif(p_device_id, ''), 'unknown'));
+    IF (v_val->>'valid') = 'true'
+       AND (v_val->>'business_id')::uuid = p_business_id
+       AND public._is_manager_access_level(v_val->>'access_level') THEN
+      RETURN true;
+    END IF;
+  END IF;
+
+  RETURN false;
+END;
+$$;
+
+-- ---------------------------------------------------------------------------
+-- 5. Triggers on recipe_ingredients (business_id sync + qty_base -> quantity_used)
+-- ---------------------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION public.recipe_ingredients_bom_biu()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
+DECLARE
+  v_rec_biz uuid;
+  v_inv_unit text;
+  v_stock numeric;
+BEGIN
+  SELECT r.business_id INTO v_rec_biz
+  FROM public.recipes r
+  WHERE r.id = NEW.recipe_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'recipe_not_found' USING ERRCODE = '23503';
+  END IF;
+
+  IF NEW.business_id IS NULL THEN
+    NEW.business_id := v_rec_biz;
+  ELSIF v_rec_biz IS NOT NULL AND NEW.business_id <> v_rec_biz THEN
+    RAISE EXCEPTION 'recipe_ingredient_business_mismatch' USING ERRCODE = '23514';
+  END IF;
+
+  IF NEW.qty_base IS NOT NULL THEN
+    IF NEW.base_unit IS NULL OR NEW.base_unit NOT IN ('g', 'ml', 'unit') THEN
+      RAISE EXCEPTION 'invalid_base_unit' USING ERRCODE = '23514';
+    END IF;
+
+    v_stock := public.to_stock_units(NEW.qty_base, NEW.base_unit, NEW.inventory_item_id);
+    IF v_stock IS NULL THEN
+      RAISE EXCEPTION 'unresolved_stock_unit:%', NEW.inventory_item_id USING ERRCODE = 'P0001';
+    END IF;
+
+    SELECT coalesce(nullif(btrim(unit), ''), base_unit, NEW.base_unit)
+    INTO v_inv_unit
+    FROM public.inventory_items
+    WHERE id = NEW.inventory_item_id;
+
+    NEW.quantity_used := v_stock;
+    NEW.unit_of_measure := coalesce(v_inv_unit, NEW.base_unit);
+  END IF;
+
+  NEW.updated_at := now();
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_recipe_ingredients_bom_biu ON public.recipe_ingredients;
+CREATE TRIGGER trg_recipe_ingredients_bom_biu
+  BEFORE INSERT OR UPDATE ON public.recipe_ingredients
+  FOR EACH ROW
+  EXECUTE FUNCTION public.recipe_ingredients_bom_biu();
+
+-- ---------------------------------------------------------------------------
+-- 6. RLS on recipes, recipe_ingredients, and all new tables (D4)
+--    NOTE: Do NOT alter RLS on orders, order_items, menu_items, inventory_items.
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE public.recipes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.recipe_ingredients ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.recipe_steps ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.dish_visuals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.dish_visual_anchors ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.assembly_cards ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.inventory_deductions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.inventory_deduction_events ENABLE ROW LEVEL SECURITY;
+
+-- recipes
+DROP POLICY IF EXISTS chef_panel_recipes_select ON public.recipes;
+CREATE POLICY chef_panel_recipes_select ON public.recipes
+  FOR SELECT TO authenticated
+  USING (public.chef_panel_is_member(business_id));
+
+DROP POLICY IF EXISTS chef_panel_recipes_insert ON public.recipes;
+CREATE POLICY chef_panel_recipes_insert ON public.recipes
+  FOR INSERT TO authenticated
+  WITH CHECK (public.can_edit_bom(business_id));
+
+DROP POLICY IF EXISTS chef_panel_recipes_update ON public.recipes;
+CREATE POLICY chef_panel_recipes_update ON public.recipes
+  FOR UPDATE TO authenticated
+  USING (public.can_edit_bom(business_id))
+  WITH CHECK (public.can_edit_bom(business_id));
+
+DROP POLICY IF EXISTS chef_panel_recipes_delete ON public.recipes;
+CREATE POLICY chef_panel_recipes_delete ON public.recipes
+  FOR DELETE TO authenticated
+  USING (public.can_edit_bom(business_id));
+
+-- recipe_ingredients (orphans with NULL business_id remain invisible)
+DROP POLICY IF EXISTS chef_panel_ri_select ON public.recipe_ingredients;
+CREATE POLICY chef_panel_ri_select ON public.recipe_ingredients
+  FOR SELECT TO authenticated
+  USING (public.chef_panel_is_member(business_id));
+
+DROP POLICY IF EXISTS chef_panel_ri_insert ON public.recipe_ingredients;
+CREATE POLICY chef_panel_ri_insert ON public.recipe_ingredients
+  FOR INSERT TO authenticated
+  WITH CHECK (public.can_edit_bom(business_id));
+
+DROP POLICY IF EXISTS chef_panel_ri_update ON public.recipe_ingredients;
+CREATE POLICY chef_panel_ri_update ON public.recipe_ingredients
+  FOR UPDATE TO authenticated
+  USING (public.can_edit_bom(business_id))
+  WITH CHECK (public.can_edit_bom(business_id));
+
+DROP POLICY IF EXISTS chef_panel_ri_delete ON public.recipe_ingredients;
+CREATE POLICY chef_panel_ri_delete ON public.recipe_ingredients
+  FOR DELETE TO authenticated
+  USING (public.can_edit_bom(business_id));
+
+-- recipe_steps
+DROP POLICY IF EXISTS chef_panel_steps_select ON public.recipe_steps;
+CREATE POLICY chef_panel_steps_select ON public.recipe_steps
+  FOR SELECT TO authenticated
+  USING (public.chef_panel_is_member(business_id));
+
+DROP POLICY IF EXISTS chef_panel_steps_write ON public.recipe_steps;
+CREATE POLICY chef_panel_steps_write ON public.recipe_steps
+  FOR ALL TO authenticated
+  USING (public.can_edit_bom(business_id))
+  WITH CHECK (public.can_edit_bom(business_id));
+
+-- dish_visuals
+DROP POLICY IF EXISTS chef_panel_visuals_select ON public.dish_visuals;
+CREATE POLICY chef_panel_visuals_select ON public.dish_visuals
+  FOR SELECT TO authenticated
+  USING (public.chef_panel_is_member(business_id));
+
+DROP POLICY IF EXISTS chef_panel_visuals_write ON public.dish_visuals;
+CREATE POLICY chef_panel_visuals_write ON public.dish_visuals
+  FOR ALL TO authenticated
+  USING (public.can_edit_bom(business_id))
+  WITH CHECK (public.can_edit_bom(business_id));
+
+-- dish_visual_anchors (scoped via parent dish_visuals)
+DROP POLICY IF EXISTS chef_panel_anchors_select ON public.dish_visual_anchors;
+CREATE POLICY chef_panel_anchors_select ON public.dish_visual_anchors
+  FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.dish_visuals dv
+      WHERE dv.id = dish_visual_anchors.visual_id
+        AND public.chef_panel_is_member(dv.business_id)
+    )
+  );
+
+DROP POLICY IF EXISTS chef_panel_anchors_write ON public.dish_visual_anchors;
+CREATE POLICY chef_panel_anchors_write ON public.dish_visual_anchors
+  FOR ALL TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.dish_visuals dv
+      WHERE dv.id = dish_visual_anchors.visual_id
+        AND public.can_edit_bom(dv.business_id)
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.dish_visuals dv
+      WHERE dv.id = dish_visual_anchors.visual_id
+        AND public.can_edit_bom(dv.business_id)
+    )
+  );
+
+-- assembly_cards
+DROP POLICY IF EXISTS chef_panel_cards_select ON public.assembly_cards;
+CREATE POLICY chef_panel_cards_select ON public.assembly_cards
+  FOR SELECT TO authenticated
+  USING (public.chef_panel_is_member(business_id));
+
+DROP POLICY IF EXISTS chef_panel_cards_write ON public.assembly_cards;
+CREATE POLICY chef_panel_cards_write ON public.assembly_cards
+  FOR ALL TO authenticated
+  USING (public.can_edit_bom(business_id))
+  WITH CHECK (public.can_edit_bom(business_id));
+
+-- inventory_deductions & inventory_deduction_events (read for members; written by SECURITY DEFINER deduction)
+DROP POLICY IF EXISTS chef_panel_deductions_select ON public.inventory_deductions;
+CREATE POLICY chef_panel_deductions_select ON public.inventory_deductions
+  FOR SELECT TO authenticated
+  USING (public.chef_panel_is_member(business_id));
+
+DROP POLICY IF EXISTS chef_panel_deduction_events_select ON public.inventory_deduction_events;
+CREATE POLICY chef_panel_deduction_events_select ON public.inventory_deduction_events
+  FOR SELECT TO authenticated
+  USING (public.chef_panel_is_member(business_id));
+
+-- ---------------------------------------------------------------------------
+-- 7. Assembly card builder + Chef Panel RPCs
+-- ---------------------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION public.rebuild_assembly_card(p_menu_item_id integer)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_menu RECORD;
+  v_recipe RECORD;
+  v_ingredients jsonb := '[]'::jsonb;
+  v_steps jsonb := '[]'::jsonb;
+  v_knolling jsonb := NULL;
+  v_plated jsonb := NULL;
+  v_visuals jsonb := '{}'::jsonb;
+  v_complete boolean := true;
+  v_target_seconds integer := NULL;
+  v_plating_url text := NULL;
+  v_card jsonb;
+  v_bom_version integer := 1;
+  v_yield_qty numeric := 1;
+  v_yield_unit text := 'portion';
+  v_yield_pct numeric := NULL;
+BEGIN
+  SELECT id, business_id, name, image_url
+  INTO v_menu
+  FROM public.menu_items
+  WHERE id = p_menu_item_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'menu_item_not_found:%', p_menu_item_id USING ERRCODE = 'P0002';
+  END IF;
+
+  SELECT *
+  INTO v_recipe
+  FROM public.recipes
+  WHERE menu_item_id = p_menu_item_id
+    AND (business_id = v_menu.business_id OR business_id IS NULL)
+  ORDER BY id DESC
+  LIMIT 1;
+
+  IF FOUND THEN
+    v_bom_version := coalesce(v_recipe.bom_version, 1);
+    v_yield_qty := coalesce(v_recipe.preparation_quantity, 1);
+    v_yield_unit := coalesce(nullif(btrim(v_recipe.quantity_unit), ''), 'portion');
+    v_yield_pct := v_recipe.yield_percent;
+
+    SELECT coalesce(jsonb_agg(
+      jsonb_build_object(
+        'recipe_ingredient_id', ri.id,
+        'inventory_item_id', ri.inventory_item_id,
+        'display_name_he', coalesce(nullif(btrim(ri.display_name_he), ''), ii.name),
+        'canonical_name', coalesce(nullif(btrim(ri.display_name_he), ''), ii.name),
+        'canonical_key', ri.inventory_item_id::text,
+        'qty_base', ri.qty_base,
+        'base_unit', ri.base_unit,
+        'quantity_grams', coalesce(ri.qty_base, ri.quantity_used),
+        'quantity_used', ri.quantity_used,
+        'unit_of_measure', ri.unit_of_measure,
+        'yield_percent', ri.yield_percent,
+        'waste_percent', ri.waste_percent,
+        'is_optional', ri.is_optional,
+        'sort_order', ri.sort_order,
+        'prep_note', ri.prep_note,
+        'mapped', (ri.qty_base IS NULL OR public.to_stock_units(ri.qty_base, ri.base_unit, ri.inventory_item_id) IS NOT NULL),
+        'reason', CASE
+          WHEN ri.qty_base IS NOT NULL AND public.to_stock_units(ri.qty_base, ri.base_unit, ri.inventory_item_id) IS NULL
+          THEN 'unresolved_stock_unit'
+          ELSE NULL
+        END
+      ) ORDER BY ri.sort_order, ri.id
+    ), '[]'::jsonb),
+    coalesce(bool_and(ri.qty_base IS NULL OR public.to_stock_units(ri.qty_base, ri.base_unit, ri.inventory_item_id) IS NOT NULL), false)
+    INTO v_ingredients, v_complete
+    FROM public.recipe_ingredients ri
+    JOIN public.inventory_items ii ON ii.id = ri.inventory_item_id
+    WHERE ri.recipe_id = v_recipe.id;
+
+    SELECT coalesce(jsonb_agg(
+      jsonb_build_object(
+        'phase', rs.phase,
+        'step_order', rs.step_order,
+        'title', rs.title,
+        'instruction', rs.instruction,
+        'quantity_grams', rs.quantity_grams,
+        'duration_seconds', rs.duration_seconds,
+        'media_url', NULL
+      ) ORDER BY CASE WHEN rs.phase = 'prep' THEN 0 ELSE 1 END, rs.step_order
+    ), '[]'::jsonb),
+    NULLIF(sum(coalesce(rs.duration_seconds, 0)), 0)
+    INTO v_steps, v_target_seconds
+    FROM public.recipe_steps rs
+    WHERE rs.recipe_id = v_recipe.id;
+  ELSE
+    v_complete := false;
+  END IF;
+
+  -- Knolling visual + anchors
+  SELECT jsonb_build_object(
+    'id', dv.id,
+    'image_url', dv.image_url,
+    'width', dv.width,
+    'height', dv.height,
+    'layout', dv.layout,
+    'grid_cols', dv.grid_cols,
+    'grid_rows', dv.grid_rows,
+    'surface', dv.surface,
+    'anchors', coalesce((
+      SELECT jsonb_agg(
+        jsonb_build_object(
+          'recipe_ingredient_id', dva.recipe_ingredient_id,
+          'x', dva.x,
+          'y', dva.y,
+          'label_side', dva.label_side,
+          'placement', dva.placement,
+          'hidden', dva.hidden
+        ) ORDER BY dva.recipe_ingredient_id
+      )
+      FROM public.dish_visual_anchors dva
+      WHERE dva.visual_id = dv.id
+    ), '[]'::jsonb)
+  )
+  INTO v_knolling
+  FROM public.dish_visuals dv
+  WHERE dv.menu_item_id = p_menu_item_id
+    AND dv.kind = 'knolling'
+    AND dv.is_current = true
+  LIMIT 1;
+
+  -- Plated visual + anchors
+  SELECT jsonb_build_object(
+    'id', dv.id,
+    'image_url', dv.image_url,
+    'width', dv.width,
+    'height', dv.height,
+    'layout', dv.layout,
+    'grid_cols', dv.grid_cols,
+    'grid_rows', dv.grid_rows,
+    'surface', dv.surface,
+    'anchors', coalesce((
+      SELECT jsonb_agg(
+        jsonb_build_object(
+          'recipe_ingredient_id', dva.recipe_ingredient_id,
+          'x', dva.x,
+          'y', dva.y,
+          'label_side', dva.label_side,
+          'placement', dva.placement,
+          'hidden', dva.hidden
+        ) ORDER BY dva.recipe_ingredient_id
+      )
+      FROM public.dish_visual_anchors dva
+      WHERE dva.visual_id = dv.id
+    ), '[]'::jsonb)
+  ),
+  dv.image_url
+  INTO v_plated, v_plating_url
+  FROM public.dish_visuals dv
+  WHERE dv.menu_item_id = p_menu_item_id
+    AND dv.kind = 'plated'
+    AND dv.is_current = true
+  LIMIT 1;
+
+  IF v_knolling IS NOT NULL THEN
+    v_visuals := v_visuals || jsonb_build_object('knolling', v_knolling);
+  END IF;
+  IF v_plated IS NOT NULL THEN
+    v_visuals := v_visuals || jsonb_build_object('plated', v_plated);
+  END IF;
+
+  v_card := jsonb_build_object(
+    'recipe_name', v_menu.name,
+    'version_no', v_bom_version,
+    'bom_version', v_bom_version,
+    'complete', v_complete,
+    'yield_quantity', v_yield_qty,
+    'yield_unit', v_yield_unit,
+    'yield_percent', v_yield_pct,
+    'allergen_tags', '[]'::jsonb,
+    'target_prep_seconds', v_target_seconds,
+    'plating_media_url', coalesce(v_plating_url, v_menu.image_url),
+    'steps', v_steps,
+    'ingredients', v_ingredients,
+    'visuals', v_visuals
+  );
+
+  INSERT INTO public.assembly_cards (
+    business_id, menu_item_id, master_recipe_id, master_version_id,
+    version_no, target_prep_seconds, plating_media_url, card, updated_at
+  ) VALUES (
+    v_menu.business_id, p_menu_item_id, NULL, NULL,
+    v_bom_version, v_target_seconds, coalesce(v_plating_url, v_menu.image_url), v_card, now()
+  )
+  ON CONFLICT (menu_item_id) DO UPDATE SET
+    business_id = EXCLUDED.business_id,
+    version_no = EXCLUDED.version_no,
+    target_prep_seconds = EXCLUDED.target_prep_seconds,
+    plating_media_url = EXCLUDED.plating_media_url,
+    card = EXCLUDED.card,
+    updated_at = now();
+
+  RETURN v_card;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.save_dish_bom(
+  p_business_id uuid,
+  p_menu_item_id integer,
+  p_payload jsonb,
+  p_expected_bom_version integer DEFAULT NULL,
+  p_elevation_token text DEFAULT NULL,
+  p_device_id text DEFAULT NULL
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_recipe_id integer;
+  v_bom_version integer;
+  v_menu_biz uuid;
+  v_ing jsonb;
+  v_step jsonb;
+  v_keep_ids integer[] := '{}';
+  v_row_id integer;
+  v_existing_id integer;
+  v_inv_id integer;
+  v_idx integer := 0;
+  v_card jsonb;
+BEGIN
+  IF NOT public.can_edit_bom_with_elevation(p_business_id, p_elevation_token, p_device_id) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT business_id INTO v_menu_biz
+  FROM public.menu_items
+  WHERE id = p_menu_item_id;
+
+  IF NOT FOUND OR v_menu_biz <> p_business_id THEN
+    RAISE EXCEPTION 'menu_item_not_found' USING ERRCODE = 'P0002';
+  END IF;
+
+  SELECT id, bom_version
+  INTO v_recipe_id, v_bom_version
+  FROM public.recipes
+  WHERE menu_item_id = p_menu_item_id
+    AND business_id = p_business_id
+  ORDER BY id DESC
+  LIMIT 1
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    IF p_expected_bom_version IS NOT NULL AND p_expected_bom_version <> 0 THEN
+      RAISE EXCEPTION 'stale_bom' USING ERRCODE = 'P0001';
+    END IF;
+    INSERT INTO public.recipes (
+      menu_item_id, business_id, preparation_quantity, quantity_unit,
+      instructions, bom_version, yield_percent, visual_prompt_en, source, updated_at
+    ) VALUES (
+      p_menu_item_id,
+      p_business_id,
+      1,
+      coalesce(nullif(btrim(p_payload->>'quantity_unit'), ''), 'portion'),
+      p_payload->>'instructions',
+      1,
+      (p_payload->>'yield_percent')::numeric,
+      p_payload->>'visual_prompt_en',
+      coalesce(nullif(btrim(p_payload->>'source'), ''), 'manual'),
+      now()
+    )
+    RETURNING id, bom_version INTO v_recipe_id, v_bom_version;
+  ELSE
+    IF p_expected_bom_version IS NOT NULL AND coalesce(v_bom_version, 1) <> p_expected_bom_version THEN
+      RAISE EXCEPTION 'stale_bom' USING ERRCODE = 'P0001';
+    END IF;
+    v_bom_version := coalesce(v_bom_version, 1) + 1;
+    UPDATE public.recipes
+    SET
+      instructions = COALESCE(p_payload->>'instructions', instructions),
+      yield_percent = CASE WHEN p_payload ? 'yield_percent' THEN (p_payload->>'yield_percent')::numeric ELSE yield_percent END,
+      visual_prompt_en = CASE WHEN p_payload ? 'visual_prompt_en' THEN p_payload->>'visual_prompt_en' ELSE visual_prompt_en END,
+      source = coalesce(nullif(btrim(p_payload->>'source'), ''), source),
+      bom_version = v_bom_version,
+      updated_at = now()
+    WHERE id = v_recipe_id;
+  END IF;
+
+  -- Delete obsolete lines first so (recipe_id, inventory_item_id) unique index never collides during replacements
+  DELETE FROM public.recipe_ingredients ri
+  WHERE ri.recipe_id = v_recipe_id
+    AND NOT EXISTS (
+      SELECT 1
+      FROM jsonb_array_elements(coalesce(p_payload->'ingredients', '[]'::jsonb)) elem
+      WHERE (NULLIF(elem->>'id', '') ~ '^\d+$' AND (elem->>'id')::integer = ri.id)
+         OR ((elem->>'inventory_item_id')::integer = ri.inventory_item_id)
+    );
+
+  -- Preserve existing recipe_ingredient IDs when possible so dish_visual_anchors stay attached.
+  FOR v_ing IN SELECT * FROM jsonb_array_elements(coalesce(p_payload->'ingredients', '[]'::jsonb))
+  LOOP
+    v_inv_id := (v_ing->>'inventory_item_id')::integer;
+    v_existing_id := NULL;
+
+    IF NULLIF(v_ing->>'id', '') ~ '^\d+$' THEN
+      SELECT id INTO v_existing_id
+      FROM public.recipe_ingredients
+      WHERE id = (v_ing->>'id')::integer
+        AND recipe_id = v_recipe_id;
+    END IF;
+
+    IF v_existing_id IS NULL THEN
+      SELECT id INTO v_existing_id
+      FROM public.recipe_ingredients
+      WHERE recipe_id = v_recipe_id
+        AND inventory_item_id = v_inv_id;
+    END IF;
+
+    IF v_existing_id IS NOT NULL THEN
+      UPDATE public.recipe_ingredients
+      SET
+        business_id = p_business_id,
+        inventory_item_id = v_inv_id,
+        qty_base = (v_ing->>'qty_base')::numeric,
+        base_unit = v_ing->>'base_unit',
+        yield_percent = (v_ing->>'yield_percent')::numeric,
+        waste_percent = (v_ing->>'waste_percent')::numeric,
+        is_optional = coalesce((v_ing->>'is_optional')::boolean, false),
+        sort_order = coalesce((v_ing->>'sort_order')::integer, v_idx),
+        display_name_he = nullif(btrim(v_ing->>'display_name_he'), ''),
+        prep_note = nullif(btrim(v_ing->>'prep_note'), '')
+      WHERE id = v_existing_id
+      RETURNING id INTO v_row_id;
+    ELSE
+      INSERT INTO public.recipe_ingredients (
+        recipe_id, business_id, inventory_item_id, quantity_used, unit_of_measure,
+        qty_base, base_unit, yield_percent, waste_percent, is_optional,
+        sort_order, display_name_he, prep_note
+      ) VALUES (
+        v_recipe_id,
+        p_business_id,
+        v_inv_id,
+        0,
+        coalesce(v_ing->>'base_unit', 'g'),
+        (v_ing->>'qty_base')::numeric,
+        v_ing->>'base_unit',
+        (v_ing->>'yield_percent')::numeric,
+        (v_ing->>'waste_percent')::numeric,
+        coalesce((v_ing->>'is_optional')::boolean, false),
+        coalesce((v_ing->>'sort_order')::integer, v_idx),
+        nullif(btrim(v_ing->>'display_name_he'), ''),
+        nullif(btrim(v_ing->>'prep_note'), '')
+      )
+      RETURNING id INTO v_row_id;
+    END IF;
+
+    v_keep_ids := array_append(v_keep_ids, v_row_id);
+    v_idx := v_idx + 1;
+  END LOOP;
+
+  DELETE FROM public.recipe_ingredients
+  WHERE recipe_id = v_recipe_id
+    AND NOT (id = ANY(v_keep_ids));
+
+  -- Replace recipe steps
+  DELETE FROM public.recipe_steps WHERE recipe_id = v_recipe_id;
+  v_idx := 1;
+  FOR v_step IN SELECT * FROM jsonb_array_elements(coalesce(p_payload->'steps', '[]'::jsonb))
+  LOOP
+    INSERT INTO public.recipe_steps (
+      business_id, recipe_id, phase, step_order, title, instruction, quantity_grams, duration_seconds
+    ) VALUES (
+      p_business_id,
+      v_recipe_id,
+      coalesce(nullif(v_step->>'phase', ''), 'prep'),
+      coalesce((v_step->>'step_order')::integer, (v_step->>'order')::integer, v_idx),
+      nullif(btrim(v_step->>'title'), ''),
+      v_step->>'instruction',
+      (v_step->>'quantity_grams')::numeric,
+      (v_step->>'duration_seconds')::integer
+    );
+    v_idx := v_idx + 1;
+  END LOOP;
+
+  v_card := public.rebuild_assembly_card(p_menu_item_id);
+
+  RETURN jsonb_build_object(
+    'recipe_id', v_recipe_id,
+    'bom_version', v_bom_version,
+    'card', v_card
+  );
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.save_dish_visual(
+  p_business_id uuid,
+  p_menu_item_id integer,
+  p_kind text,
+  p_image_url text,
+  p_meta jsonb DEFAULT '{}'::jsonb,
+  p_anchors jsonb DEFAULT '[]'::jsonb,
+  p_elevation_token text DEFAULT NULL,
+  p_device_id text DEFAULT NULL
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_visual_id uuid;
+  v_anchor jsonb;
+  v_card jsonb;
+BEGIN
+  IF NOT public.can_edit_bom_with_elevation(p_business_id, p_elevation_token, p_device_id) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
+
+  IF p_kind NOT IN ('knolling', 'plated') THEN
+    RAISE EXCEPTION 'invalid_visual_kind' USING ERRCODE = '22023';
+  END IF;
+
+  UPDATE public.dish_visuals
+  SET is_current = false
+  WHERE menu_item_id = p_menu_item_id
+    AND kind = p_kind
+    AND is_current = true;
+
+  INSERT INTO public.dish_visuals (
+    business_id, menu_item_id, kind, image_url, width, height,
+    prompt, seed, workflow_hash, layout, grid_cols, grid_rows, surface, is_current
+  ) VALUES (
+    p_business_id,
+    p_menu_item_id,
+    p_kind,
+    p_image_url,
+    (p_meta->>'width')::integer,
+    (p_meta->>'height')::integer,
+    p_meta->>'prompt',
+    (p_meta->>'seed')::bigint,
+    p_meta->>'workflow_hash',
+    coalesce(nullif(p_meta->>'layout', ''), 'grid'),
+    (p_meta->>'grid_cols')::integer,
+    (p_meta->>'grid_rows')::integer,
+    nullif(p_meta->>'surface', ''),
+    true
+  )
+  RETURNING id INTO v_visual_id;
+
+  FOR v_anchor IN SELECT * FROM jsonb_array_elements(coalesce(p_anchors, '[]'::jsonb))
+  LOOP
+    INSERT INTO public.dish_visual_anchors (
+      visual_id, recipe_ingredient_id, x, y, label_side, placement, hidden
+    ) VALUES (
+      v_visual_id,
+      (v_anchor->>'recipe_ingredient_id')::integer,
+      (v_anchor->>'x')::numeric,
+      (v_anchor->>'y')::numeric,
+      coalesce(nullif(v_anchor->>'label_side', ''), 'end'),
+      coalesce(nullif(v_anchor->>'placement', ''), 'grid'),
+      coalesce((v_anchor->>'hidden')::boolean, false)
+    )
+    ON CONFLICT (visual_id, recipe_ingredient_id) DO UPDATE SET
+      x = EXCLUDED.x,
+      y = EXCLUDED.y,
+      label_side = EXCLUDED.label_side,
+      placement = EXCLUDED.placement,
+      hidden = EXCLUDED.hidden,
+      updated_at = now();
+  END LOOP;
+
+  v_card := public.rebuild_assembly_card(p_menu_item_id);
+
+  RETURN jsonb_build_object(
+    'visual_id', v_visual_id,
+    'card', v_card
+  );
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.save_dish_anchors(
+  p_visual_id uuid,
+  p_anchors jsonb,
+  p_elevation_token text DEFAULT NULL,
+  p_device_id text DEFAULT NULL
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_vis RECORD;
+  v_anchor jsonb;
+  v_card jsonb;
+BEGIN
+  SELECT id, business_id, menu_item_id
+  INTO v_vis
+  FROM public.dish_visuals
+  WHERE id = p_visual_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'visual_not_found' USING ERRCODE = 'P0002';
+  END IF;
+
+  IF NOT public.can_edit_bom_with_elevation(v_vis.business_id, p_elevation_token, p_device_id) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
+
+  FOR v_anchor IN SELECT * FROM jsonb_array_elements(coalesce(p_anchors, '[]'::jsonb))
+  LOOP
+    INSERT INTO public.dish_visual_anchors (
+      visual_id, recipe_ingredient_id, x, y, label_side, placement, hidden, updated_at
+    ) VALUES (
+      p_visual_id,
+      (v_anchor->>'recipe_ingredient_id')::integer,
+      (v_anchor->>'x')::numeric,
+      (v_anchor->>'y')::numeric,
+      coalesce(nullif(v_anchor->>'label_side', ''), 'end'),
+      coalesce(nullif(v_anchor->>'placement', ''), 'manual'),
+      coalesce((v_anchor->>'hidden')::boolean, false),
+      now()
+    )
+    ON CONFLICT (visual_id, recipe_ingredient_id) DO UPDATE SET
+      x = EXCLUDED.x,
+      y = EXCLUDED.y,
+      label_side = EXCLUDED.label_side,
+      placement = EXCLUDED.placement,
+      hidden = EXCLUDED.hidden,
+      updated_at = now();
+  END LOOP;
+
+  v_card := public.rebuild_assembly_card(v_vis.menu_item_id);
+
+  RETURN jsonb_build_object('ok', true, 'card', v_card);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.set_inventory_unit_conversion(
+  p_business_id uuid,
+  p_inventory_item_id integer,
+  p_bom_base_unit text,
+  p_base_per_stock_unit numeric,
+  p_elevation_token text DEFAULT NULL,
+  p_device_id text DEFAULT NULL
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF NOT public.can_edit_bom_with_elevation(p_business_id, p_elevation_token, p_device_id) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
+
+  IF p_bom_base_unit NOT IN ('g', 'ml', 'unit') OR p_base_per_stock_unit IS NULL OR p_base_per_stock_unit <= 0 THEN
+    RAISE EXCEPTION 'invalid_conversion' USING ERRCODE = '22023';
+  END IF;
+
+  UPDATE public.inventory_items
+  SET
+    bom_base_unit = p_bom_base_unit,
+    base_per_stock_unit = p_base_per_stock_unit,
+    last_updated = now()
+  WHERE id = p_inventory_item_id
+    AND business_id = p_business_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'inventory_item_not_found' USING ERRCODE = 'P0002';
+  END IF;
+
+  RETURN jsonb_build_object('ok', true, 'inventory_item_id', p_inventory_item_id);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.create_inventory_item_for_bom(
+  p_business_id uuid,
+  p_name text,
+  p_category text,
+  p_unit text,
+  p_bom_base_unit text DEFAULT NULL,
+  p_base_per_stock_unit numeric DEFAULT NULL,
+  p_elevation_token text DEFAULT NULL,
+  p_device_id text DEFAULT NULL
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_row public.inventory_items%ROWTYPE;
+BEGIN
+  IF NOT public.can_edit_bom_with_elevation(p_business_id, p_elevation_token, p_device_id) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
+
+  INSERT INTO public.inventory_items (
+    business_id, name, category, unit, current_stock, bom_base_unit, base_per_stock_unit, last_updated
+  ) VALUES (
+    p_business_id,
+    btrim(p_name),
+    coalesce(nullif(btrim(p_category), ''), 'כללי'),
+    coalesce(nullif(btrim(p_unit), ''), 'גרם'),
+    0,
+    p_bom_base_unit,
+    p_base_per_stock_unit,
+    now()
+  )
+  RETURNING * INTO v_row;
+
+  RETURN to_jsonb(v_row);
+END;
+$$;
+
+-- Exact contract and anon guard from 20261117120000_remote_chef_architecture.sql
+CREATE OR REPLACE FUNCTION public.get_assembly_cards_for_sync(p_business_id uuid)
+RETURNS SETOF public.assembly_cards
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF auth.uid() IS NOT NULL THEN
+    IF NOT public.chef_panel_is_member(p_business_id) THEN
+      RAISE EXCEPTION 'Not authorized to sync assembly_cards for business %', p_business_id
+        USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
+  RETURN QUERY
+  SELECT *
+  FROM public.assembly_cards
+  WHERE business_id = p_business_id;
+END;
+$$;
+
+-- POS / Kiosk safe recipe reader (no cost columns; same anon guard as get_assembly_cards_for_sync)
+CREATE OR REPLACE FUNCTION public.get_recipe_lines_for_menu_item(
+  p_business_id uuid,
+  p_menu_item_id integer
+) RETURNS TABLE (
+  inventory_item_id integer,
+  qty_base numeric,
+  base_unit text,
+  quantity_used numeric,
+  unit_of_measure text
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_recipe_id integer;
+BEGIN
+  IF auth.uid() IS NOT NULL THEN
+    IF NOT public.chef_panel_is_member(p_business_id) THEN
+      RAISE EXCEPTION 'Not authorized to read recipes for business %', p_business_id
+        USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
+  SELECT r.id INTO v_recipe_id
+  FROM public.recipes r
+  WHERE r.menu_item_id = p_menu_item_id
+    AND r.business_id = p_business_id
+  ORDER BY r.id DESC
+  LIMIT 1;
+
+  IF v_recipe_id IS NULL THEN
+    RETURN;
+  END IF;
+
+  RETURN QUERY
+  SELECT ri.inventory_item_id, ri.qty_base, ri.base_unit, ri.quantity_used, ri.unit_of_measure
+  FROM public.recipe_ingredients ri
+  WHERE ri.recipe_id = v_recipe_id
+  ORDER BY ri.sort_order, ri.id;
+END;
+$$;
+
+-- ---------------------------------------------------------------------------
+-- 8. Idempotent Delta Inventory Deduction v2 (D3)
+-- ---------------------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION public.deduct_inventory_for_order_v2(
+  p_order_id uuid,
+  p_business_id uuid
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_order RECORD;
+  v_business_id uuid;
+  v_oi RECORD;
+  v_mod jsonb;
+  v_inhibited integer[];
+  v_inhibits_id integer;
+  v_mod_inv_id integer;
+  v_ing RECORD;
+  v_recipe_id integer;
+  v_bom_version integer;
+  v_effective_base numeric;
+  v_stock_qty numeric;
+  v_rec RECORD;
+  v_applied jsonb := '[]'::jsonb;
+  v_unresolved jsonb := '[]'::jsonb;
+  v_unchanged integer := 0;
+  v_reason text;
+BEGIN
+  -- Serialize concurrent retries / offline replays / edits on the same order
+  SELECT id, business_id
+  INTO v_order
+  FROM public.orders
+  WHERE id = p_order_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('applied', '[]'::jsonb, 'unchanged_count', 0, 'unresolved', '[]'::jsonb);
+  END IF;
+
+  v_business_id := coalesce(p_business_id, v_order.business_id);
+
+  CREATE TEMP TABLE IF NOT EXISTS _tmp_desired_deductions (
+    order_item_id uuid NOT NULL,
+    inventory_item_id integer NOT NULL,
+    source text NOT NULL,
+    qty_stock numeric NOT NULL,
+    qty_base numeric(12, 3),
+    base_unit text,
+    bom_version integer,
+    PRIMARY KEY (order_item_id, inventory_item_id, source)
+  ) ON COMMIT DROP;
+  TRUNCATE _tmp_desired_deductions;
+
+  FOR v_oi IN
+    SELECT oi.id, oi.menu_item_id, oi.quantity, oi.mods, oi.item_status
+    FROM public.order_items oi
+    WHERE oi.order_id = p_order_id
+      AND (oi.business_id = v_business_id OR oi.business_id IS NULL)
+  LOOP
+    -- Cancelled lines contribute 0 desired stock (so delta reverses prior ledger deduction)
+    IF v_oi.item_status = 'cancelled' OR coalesce(v_oi.quantity, 0) <= 0 THEN
+      CONTINUE;
+    END IF;
+
+    v_inhibited := '{}';
+
+    -- A. Modifiers
+    IF v_oi.mods IS NOT NULL AND jsonb_typeof(v_oi.mods) = 'array' AND jsonb_array_length(v_oi.mods) > 0 THEN
+      FOR v_mod IN SELECT * FROM jsonb_array_elements(v_oi.mods)
+      LOOP
+        IF jsonb_typeof(v_mod) <> 'object' THEN
+          CONTINUE;
+        END IF;
+
+        IF NULLIF(v_mod->>'inhibits_ingredient_id', '') ~ '^\d+$' THEN
+          v_inhibits_id := (v_mod->>'inhibits_ingredient_id')::integer;
+          v_inhibited := array_append(v_inhibited, v_inhibits_id);
+        END IF;
+
+        IF NULLIF(v_mod->>'inventory_item_id', '') ~ '^\d+$' THEN
+          v_mod_inv_id := (v_mod->>'inventory_item_id')::integer;
+          v_stock_qty := coalesce(NULLIF(v_mod->>'quantity', '')::numeric, 1.0) * v_oi.quantity;
+          INSERT INTO _tmp_desired_deductions (
+            order_item_id, inventory_item_id, source, qty_stock, qty_base, base_unit, bom_version
+          ) VALUES (
+            v_oi.id, v_mod_inv_id, 'modifier', v_stock_qty, NULL, NULL, NULL
+          )
+          ON CONFLICT (order_item_id, inventory_item_id, source) DO UPDATE SET
+            qty_stock = _tmp_desired_deductions.qty_stock + EXCLUDED.qty_stock;
+        END IF;
+      END LOOP;
+    END IF;
+
+    -- B. Latest BOM recipe for this menu_item & business
+    SELECT r.id, coalesce(r.bom_version, 1)
+    INTO v_recipe_id, v_bom_version
+    FROM public.recipes r
+    WHERE r.menu_item_id = v_oi.menu_item_id
+      AND r.business_id = v_business_id
+    ORDER BY r.id DESC
+    LIMIT 1;
+
+    IF v_recipe_id IS NOT NULL THEN
+      FOR v_ing IN
+        SELECT ri.id AS ri_id, ri.inventory_item_id, ri.qty_base, ri.base_unit,
+               ri.quantity_used, ri.yield_percent, ri.waste_percent
+        FROM public.recipe_ingredients ri
+        WHERE ri.recipe_id = v_recipe_id
+      LOOP
+        IF v_ing.inventory_item_id = ANY(v_inhibited) THEN
+          CONTINUE;
+        END IF;
+
+        IF v_ing.qty_base IS NOT NULL AND v_ing.base_unit IS NOT NULL THEN
+          v_effective_base := v_ing.qty_base
+            / (coalesce(v_ing.yield_percent, 100.0) / 100.0)
+            * (1.0 + coalesce(v_ing.waste_percent, 0.0) / 100.0);
+          v_stock_qty := public.to_stock_units(v_effective_base, v_ing.base_unit, v_ing.inventory_item_id);
+
+          IF v_stock_qty IS NULL THEN
+            INSERT INTO public.inventory_deduction_events (
+              business_id, order_id, order_item_id, inventory_item_id, source, delta_stock, reason
+            ) VALUES (
+              v_business_id, p_order_id, v_oi.id, v_ing.inventory_item_id, 'recipe', 0, 'bom_unresolved'
+            );
+            v_unresolved := v_unresolved || jsonb_build_array(jsonb_build_object(
+              'order_item_id', v_oi.id,
+              'inventory_item_id', v_ing.inventory_item_id,
+              'base_unit', v_ing.base_unit,
+              'qty_base', v_ing.qty_base
+            ));
+            CONTINUE;
+          END IF;
+
+          v_stock_qty := v_stock_qty * v_oi.quantity;
+        ELSE
+          v_effective_base := NULL;
+          v_stock_qty := coalesce(v_ing.quantity_used, 0) * v_oi.quantity;
+        END IF;
+
+        INSERT INTO _tmp_desired_deductions (
+          order_item_id, inventory_item_id, source, qty_stock, qty_base, base_unit, bom_version
+        ) VALUES (
+          v_oi.id, v_ing.inventory_item_id, 'recipe', v_stock_qty,
+          CASE WHEN v_effective_base IS NOT NULL THEN round(v_effective_base * v_oi.quantity, 3) ELSE NULL END,
+          v_ing.base_unit,
+          v_bom_version
+        )
+        ON CONFLICT (order_item_id, inventory_item_id, source) DO UPDATE SET
+          qty_stock = _tmp_desired_deductions.qty_stock + EXCLUDED.qty_stock;
+      END LOOP;
+    END IF;
+  END LOOP;
+
+  -- C. Apply deltas against ledger
+  FOR v_rec IN
+    SELECT
+      coalesce(d.order_item_id, l.order_item_id) AS order_item_id,
+      coalesce(d.inventory_item_id, l.inventory_item_id) AS inventory_item_id,
+      coalesce(d.source, l.source) AS source,
+      coalesce(d.qty_stock, 0) AS desired_stock,
+      coalesce(l.qty_stock_net, 0) AS ledger_stock,
+      (l.id IS NULL) AS is_new_ledger,
+      d.qty_base,
+      d.base_unit,
+      d.bom_version
+    FROM _tmp_desired_deductions d
+    FULL OUTER JOIN public.inventory_deductions l
+      ON l.order_id = p_order_id
+     AND l.order_item_id = d.order_item_id
+     AND l.inventory_item_id = d.inventory_item_id
+     AND l.source = d.source
+    WHERE d.order_item_id IS NOT NULL OR l.order_id = p_order_id
+  LOOP
+    IF v_rec.desired_stock = v_rec.ledger_stock THEN
+      v_unchanged := v_unchanged + 1;
+      CONTINUE;
+    END IF;
+
+    v_stock_qty := v_rec.desired_stock - v_rec.ledger_stock;
+
+    UPDATE public.inventory_items
+    SET current_stock = GREATEST(0, coalesce(current_stock, 0) - v_stock_qty),
+        last_updated = now()
+    WHERE id = v_rec.inventory_item_id;
+
+    INSERT INTO public.inventory_deductions (
+      business_id, order_id, order_item_id, inventory_item_id, source,
+      qty_stock_net, qty_base, base_unit, bom_version, updated_at
+    ) VALUES (
+      v_business_id, p_order_id, v_rec.order_item_id, v_rec.inventory_item_id, v_rec.source,
+      v_rec.desired_stock, v_rec.qty_base, v_rec.base_unit, v_rec.bom_version, now()
+    )
+    ON CONFLICT (order_item_id, inventory_item_id, source) DO UPDATE SET
+      qty_stock_net = EXCLUDED.qty_stock_net,
+      qty_base = coalesce(EXCLUDED.qty_base, public.inventory_deductions.qty_base),
+      base_unit = coalesce(EXCLUDED.base_unit, public.inventory_deductions.base_unit),
+      bom_version = coalesce(EXCLUDED.bom_version, public.inventory_deductions.bom_version),
+      updated_at = now();
+
+    v_reason := CASE
+      WHEN v_rec.is_new_ledger THEN 'new'
+      WHEN v_rec.desired_stock = 0 THEN 'cancel'
+      ELSE 'edit'
+    END;
+
+    INSERT INTO public.inventory_deduction_events (
+      business_id, order_id, order_item_id, inventory_item_id, source, delta_stock, reason
+    ) VALUES (
+      v_business_id, p_order_id, v_rec.order_item_id, v_rec.inventory_item_id, v_rec.source, v_stock_qty, v_reason
+    );
+
+    v_applied := v_applied || jsonb_build_array(jsonb_build_object(
+      'order_item_id', v_rec.order_item_id,
+      'inventory_item_id', v_rec.inventory_item_id,
+      'source', v_rec.source,
+      'delta_stock', v_stock_qty,
+      'reason', v_reason
+    ));
+  END LOOP;
+
+  RETURN jsonb_build_object(
+    'applied', v_applied,
+    'unchanged_count', v_unchanged,
+    'unresolved', v_unresolved
+  );
+END;
+$$;
+
+-- Legacy wrapper so any existing caller becomes idempotent
+CREATE OR REPLACE FUNCTION public.deduct_inventory_for_order(
+  p_order_id uuid,
+  p_business_id uuid
+) RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  PERFORM public.deduct_inventory_for_order_v2(p_order_id, p_business_id);
+END;
+$$;
+
+-- Based verbatim on deployed submit_order_v3 on scarlet-zodiac (2026-11-29), adding:
+--   1. p_metadata persisted on INSERT into orders (for external_ref dedupe)
+--   2. PERFORM public.deduct_inventory_for_order_v2(v_order_id, v_business_id) for new & edited orders
+CREATE OR REPLACE FUNCTION public.submit_order_v3(
+  p_customer_phone text DEFAULT NULL::text,
+  p_customer_name text DEFAULT NULL::text,
+  p_items jsonb DEFAULT '[]'::jsonb,
+  p_is_paid boolean DEFAULT false,
+  p_customer_id uuid DEFAULT NULL::uuid,
+  p_payment_method text DEFAULT NULL::text,
+  p_refund boolean DEFAULT false,
+  p_refund_amount numeric DEFAULT 0,
+  p_refund_method text DEFAULT NULL::text,
+  p_edit_mode boolean DEFAULT false,
+  p_order_id uuid DEFAULT NULL::uuid,
+  p_original_total numeric DEFAULT 0,
+  p_cancelled_items jsonb DEFAULT '[]'::jsonb,
+  p_final_total numeric DEFAULT 0,
+  p_original_coffee_count integer DEFAULT 0,
+  p_is_quick_order boolean DEFAULT false,
+  p_discount_id uuid DEFAULT NULL::uuid,
+  p_discount_amount numeric DEFAULT 0,
+  p_business_id uuid DEFAULT NULL::uuid,
+  p_order_type text DEFAULT 'dine_in'::text,
+  p_delivery_address text DEFAULT NULL::text,
+  p_delivery_fee numeric DEFAULT 0,
+  p_delivery_notes text DEFAULT NULL::text,
+  p_metadata jsonb DEFAULT NULL::jsonb
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $function$
+DECLARE
+    v_order_id uuid;
+    v_order_number text;
+    v_total_amount numeric;
+    v_item jsonb;
+    v_order_status text;
+    v_business_id uuid;
+    v_new_points_count integer := 0;
+    v_item_id int;
+    v_item_qty int;
+    v_item_price numeric;
+    v_item_status text;
+    v_item_course_stage int;
+    v_cancelled_item jsonb;
+BEGIN
+    -- 1. Identify Business
+    IF p_business_id IS NOT NULL THEN
+        v_business_id := p_business_id;
+    ELSE
+        SELECT business_id INTO v_business_id
+        FROM employees
+        WHERE auth_user_id = auth.uid()
+        LIMIT 1;
+    END IF;
+
+    v_total_amount := COALESCE(p_final_total, 0);
+
+    -- Order status: delivery stays 'pending', everything else is 'in_progress'
+    v_order_status := CASE
+        WHEN p_order_type = 'delivery' THEN 'pending'
+        ELSE 'in_progress'
+    END;
+
+    -- 2. Create/Update Order
+    IF p_edit_mode THEN
+        v_order_id := p_order_id;
+        UPDATE orders
+        SET
+            customer_id    = p_customer_id,
+            customer_name  = p_customer_name,
+            customer_phone = p_customer_phone,
+            total_amount   = v_total_amount,
+            is_paid        = p_is_paid,
+            updated_at     = NOW()
+        WHERE id = v_order_id
+          AND business_id = v_business_id
+        RETURNING order_number INTO v_order_number;
+    ELSE
+        INSERT INTO orders (
+            business_id, customer_id, customer_name, customer_phone,
+            order_status, is_paid, total_amount, discount_id, discount_amount,
+            payment_method, order_type, metadata
+        )
+        VALUES (
+            v_business_id, p_customer_id, p_customer_name, p_customer_phone,
+            v_order_status, p_is_paid, v_total_amount, p_discount_id, p_discount_amount,
+            p_payment_method, COALESCE(p_order_type, 'dine_in'), p_metadata
+        )
+        RETURNING id, order_number INTO v_order_id, v_order_number;
+    END IF;
+
+    -- 3. Process Items
+    FOR v_item IN SELECT * FROM jsonb_array_elements(p_items)
+    LOOP
+        v_item_id    := (v_item->>'item_id')::int;
+        v_item_qty   := (v_item->>'quantity')::int;
+        v_item_price := (v_item->>'price')::numeric;
+
+        -- Read course_stage from payload (default 1)
+        v_item_course_stage := COALESCE(NULLIF(v_item->>'course_stage', '')::int, 1);
+
+        -- Read item_status from payload; only force 'held' if payload didn't provide one
+        v_item_status := NULLIF(v_item->>'item_status', '');
+        IF v_item_status IS NULL THEN
+            IF v_item_course_stage >= 2 THEN
+                v_item_status := 'held';
+            ELSE
+                v_item_status := v_order_status;
+            END IF;
+        END IF;
+
+        -- Count Hot Drinks
+        IF (v_item->>'is_hot_drink')::boolean = true OR (v_item->>'is_hot_drink') = 'true' THEN
+            v_new_points_count := v_new_points_count + COALESCE(v_item_qty, 1);
+        END IF;
+
+        IF p_edit_mode
+            AND (v_item->>'order_item_id') IS NOT NULL
+            AND (v_item->>'order_item_id') != 'null'
+        THEN
+            UPDATE order_items
+            SET
+                quantity     = v_item_qty,
+                mods         = v_item->'mods',
+                notes        = v_item->>'notes',
+                item_status  = v_item_status,
+                course_stage = v_item_course_stage
+            WHERE id = (v_item->>'order_item_id')::uuid;
+        ELSE
+            INSERT INTO order_items (
+                order_id, menu_item_id, quantity, price, mods,
+                item_status, notes, course_stage, business_id
+            )
+            VALUES (
+                v_order_id, v_item_id, v_item_qty, v_item_price, v_item->'mods',
+                v_item_status, v_item->>'notes', v_item_course_stage, v_business_id
+            );
+        END IF;
+    END LOOP;
+
+    -- 4. Process Cancellations
+    IF p_edit_mode AND jsonb_array_length(p_cancelled_items) > 0 THEN
+        FOR v_cancelled_item IN SELECT * FROM jsonb_array_elements(p_cancelled_items)
+        LOOP
+            IF (v_cancelled_item->>'id') IS NOT NULL AND (v_cancelled_item->>'id') != 'null' THEN
+                UPDATE order_items
+                SET
+                    item_status = 'cancelled',
+                    updated_at  = NOW()
+                WHERE id = (v_cancelled_item->>'id')::uuid;
+            END IF;
+        END LOOP;
+    END IF;
+
+    -- 5. Idempotent delta inventory deduction (new orders and edits)
+    PERFORM public.deduct_inventory_for_order_v2(v_order_id, v_business_id);
+
+    -- Return full object
+    RETURN jsonb_build_object(
+        'success', true,
+        'order_id', v_order_id,
+        'order_number', v_order_number,
+        'total_amount', v_total_amount,
+        'new_points_count', v_new_points_count
+    );
+
+EXCEPTION WHEN OTHERS THEN
+    RETURN jsonb_build_object(
+        'success', false,
+        'error', SQLERRM,
+        'hint', 'Failed in submit_order_v3'
+    );
+END;
+$function$;
+
+-- ---------------------------------------------------------------------------
+-- 9. Function privileges
+-- ---------------------------------------------------------------------------
+
+REVOKE ALL ON FUNCTION public.save_dish_bom(uuid, integer, jsonb, integer, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.save_dish_visual(uuid, integer, text, text, jsonb, jsonb, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.save_dish_anchors(uuid, jsonb, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.set_inventory_unit_conversion(uuid, integer, text, numeric, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.create_inventory_item_for_bom(uuid, text, text, text, text, numeric, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.rebuild_assembly_card(integer) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.get_assembly_cards_for_sync(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.get_recipe_lines_for_menu_item(uuid, integer) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.deduct_inventory_for_order_v2(uuid, uuid) FROM PUBLIC;
+
+GRANT EXECUTE ON FUNCTION public.save_dish_bom(uuid, integer, jsonb, integer, text, text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.save_dish_visual(uuid, integer, text, text, jsonb, jsonb, text, text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.save_dish_anchors(uuid, jsonb, text, text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.set_inventory_unit_conversion(uuid, integer, text, numeric, text, text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.create_inventory_item_for_bom(uuid, text, text, text, text, numeric, text, text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.rebuild_assembly_card(integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.get_assembly_cards_for_sync(uuid) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_recipe_lines_for_menu_item(uuid, integer) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.deduct_inventory_for_order_v2(uuid, uuid) TO service_role;

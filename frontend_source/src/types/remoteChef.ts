@@ -1,3 +1,6 @@
+import type { BomBaseUnit, VisualRef } from ./chefPanel;
+export type { VisualRef } from ./chefPanel;
+
 /**
  * Remote Chef entities.
  * Tenant id in the product brief is businesses.id, stored as business_id.
@@ -138,6 +141,13 @@ export interface AssemblyCardIngredient {
   quantity_grams: number;
   yield_percent: number | null;
   is_optional: boolean;
+  recipe_ingredient_id?: number;
+  display_name_he?: string;
+  qty_base?: number | null;
+  base_unit?: BomBaseUnit | null;
+  sort_order?: number;
+  prep_note?: string | null;
+  waste_percent?: number | null;
 }
 
 export interface AssemblyCardStep {
@@ -163,6 +173,11 @@ export interface AssemblyCardPayload {
   plating_media_url: string | null;
   steps: AssemblyCardStep[];
   ingredients: AssemblyCardIngredient[];
+  bom_version?: number;
+  visuals?: {
+    knolling?: VisualRef;
+    plated?: VisualRef;
+  };
 }
 
 export interface AssemblyCard {
