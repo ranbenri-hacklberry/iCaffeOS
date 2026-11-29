@@ -269,6 +269,7 @@ DROP FUNCTION IF EXISTS public.get_legacy_recipe_links(uuid, integer);
 DROP FUNCTION IF EXISTS public.get_recipe_lines_for_menu_item(uuid, integer);
 DROP FUNCTION IF EXISTS public.get_assembly_cards_for_sync(uuid);
 DROP FUNCTION IF EXISTS public.create_inventory_item_for_bom(uuid, text, text, text, text, numeric, text, text);
+DROP FUNCTION IF EXISTS public.save_inventory_pan_image(uuid, integer, text, text, text);
 DROP FUNCTION IF EXISTS public.set_inventory_unit_conversion(uuid, integer, text, numeric, text, text);
 DROP FUNCTION IF EXISTS public.save_dish_anchors(uuid, jsonb, text, text);
 DROP FUNCTION IF EXISTS public.save_dish_visual(uuid, integer, text, text, jsonb, jsonb, text, text);
@@ -332,7 +333,6 @@ BEGIN
   END IF;
 END $$;
 
-DROP TABLE IF EXISTS public.chef_panel_migration_backup;
 DROP TABLE IF EXISTS public.inventory_deduction_errors;
 DROP TABLE IF EXISTS public.inventory_deduction_events;
 DROP TABLE IF EXISTS public.inventory_deductions;
@@ -340,8 +340,6 @@ DROP TABLE IF EXISTS public.assembly_cards;
 DROP TABLE IF EXISTS public.dish_visual_anchors;
 DROP TABLE IF EXISTS public.dish_visuals;
 DROP TABLE IF EXISTS public.recipe_steps;
-DROP INDEX IF EXISTS public.recipe_ingredients_recipe_inv_uidx;
-DROP INDEX IF EXISTS public.recipe_ingredients_recipe_sort_idx;
 
 DROP FUNCTION IF EXISTS public.can_edit_bom_with_elevation(uuid, text, text);
 DROP FUNCTION IF EXISTS public.can_edit_bom(uuid);
@@ -349,33 +347,73 @@ DROP FUNCTION IF EXISTS public.chef_panel_is_member(uuid);
 DROP FUNCTION IF EXISTS public.to_stock_units(numeric, text, integer);
 DROP FUNCTION IF EXISTS public.chef_panel_normalize_unit(text);
 
-ALTER TABLE public.recipes
-  DROP CONSTRAINT IF EXISTS recipes_source_check,
-  DROP COLUMN IF EXISTS source,
-  DROP COLUMN IF EXISTS visual_prompt_en,
-  DROP COLUMN IF EXISTS yield_percent,
-  DROP COLUMN IF EXISTS bom_version,
-  DROP COLUMN IF EXISTS updated_at;
+-- N4: Drop ONLY indexes, constraints, and columns that 20261130090000_chef_panel_bom.sql actually added
+DO $$
+DECLARE
+  v_rec RECORD;
+  v_tbl text;
+  v_obj text;
+BEGIN
+  IF to_regclass('public.chef_panel_migration_backup') IS NOT NULL
+     AND EXISTS (
+       SELECT 1 FROM public.chef_panel_migration_backup
+       WHERE kind IN ('added_index', 'added_constraint', 'added_column')
+     ) THEN
+    FOR v_rec IN
+      SELECT name FROM public.chef_panel_migration_backup WHERE kind = 'added_index'
+    LOOP
+      EXECUTE format('DROP INDEX IF EXISTS public.%I', v_rec.name);
+    END LOOP;
 
-ALTER TABLE public.inventory_items
-  DROP CONSTRAINT IF EXISTS inventory_items_base_per_stock_unit_check,
-  DROP CONSTRAINT IF EXISTS inventory_items_bom_base_unit_check,
-  DROP COLUMN IF EXISTS base_per_stock_unit,
-  DROP COLUMN IF EXISTS bom_base_unit;
+    FOR v_rec IN
+      SELECT name, definition FROM public.chef_panel_migration_backup WHERE kind = 'added_constraint'
+    LOOP
+      v_obj := split_part(v_rec.name, '.', 2);
+      EXECUTE format('ALTER TABLE public.%I DROP CONSTRAINT IF EXISTS %I', v_rec.definition, v_obj);
+    END LOOP;
 
-ALTER TABLE public.recipe_ingredients
-  DROP CONSTRAINT IF EXISTS recipe_ingredients_waste_percent_check,
-  DROP CONSTRAINT IF EXISTS recipe_ingredients_yield_percent_check,
-  DROP CONSTRAINT IF EXISTS recipe_ingredients_base_unit_check,
-  DROP CONSTRAINT IF EXISTS recipe_ingredients_qty_base_check,
-  DROP COLUMN IF EXISTS updated_by,
-  DROP COLUMN IF EXISTS updated_at,
-  DROP COLUMN IF EXISTS prep_note,
-  DROP COLUMN IF EXISTS display_name_he,
-  DROP COLUMN IF EXISTS sort_order,
-  DROP COLUMN IF EXISTS is_optional,
-  DROP COLUMN IF EXISTS waste_percent,
-  DROP COLUMN IF EXISTS yield_percent,
-  DROP COLUMN IF EXISTS base_unit,
-  DROP COLUMN IF EXISTS qty_base,
-  DROP COLUMN IF EXISTS business_id;
+    FOR v_rec IN
+      SELECT name, definition FROM public.chef_panel_migration_backup WHERE kind = 'added_column'
+    LOOP
+      v_obj := split_part(v_rec.name, '.', 2);
+      EXECUTE format('ALTER TABLE public.%I DROP COLUMN IF EXISTS %I', v_rec.definition, v_obj);
+    END LOOP;
+  ELSE
+    DROP INDEX IF EXISTS public.recipe_ingredients_recipe_inv_uidx;
+    DROP INDEX IF EXISTS public.recipe_ingredients_recipe_sort_idx;
+
+    ALTER TABLE public.recipes
+      DROP CONSTRAINT IF EXISTS recipes_source_check,
+      DROP COLUMN IF EXISTS source,
+      DROP COLUMN IF EXISTS visual_prompt_en,
+      DROP COLUMN IF EXISTS yield_percent,
+      DROP COLUMN IF EXISTS bom_version,
+      DROP COLUMN IF EXISTS updated_at;
+
+    ALTER TABLE public.inventory_items
+      DROP CONSTRAINT IF EXISTS inventory_items_base_per_stock_unit_check,
+      DROP CONSTRAINT IF EXISTS inventory_items_bom_base_unit_check,
+      DROP COLUMN IF EXISTS pan_image_url,
+      DROP COLUMN IF EXISTS base_per_stock_unit,
+      DROP COLUMN IF EXISTS bom_base_unit;
+
+    ALTER TABLE public.recipe_ingredients
+      DROP CONSTRAINT IF EXISTS recipe_ingredients_waste_percent_check,
+      DROP CONSTRAINT IF EXISTS recipe_ingredients_yield_percent_check,
+      DROP CONSTRAINT IF EXISTS recipe_ingredients_base_unit_check,
+      DROP CONSTRAINT IF EXISTS recipe_ingredients_qty_base_check,
+      DROP COLUMN IF EXISTS updated_by,
+      DROP COLUMN IF EXISTS updated_at,
+      DROP COLUMN IF EXISTS prep_note,
+      DROP COLUMN IF EXISTS display_name_he,
+      DROP COLUMN IF EXISTS sort_order,
+      DROP COLUMN IF EXISTS is_optional,
+      DROP COLUMN IF EXISTS waste_percent,
+      DROP COLUMN IF EXISTS yield_percent,
+      DROP COLUMN IF EXISTS base_unit,
+      DROP COLUMN IF EXISTS qty_base,
+      DROP COLUMN IF EXISTS business_id;
+  END IF;
+END $$;
+
+DROP TABLE IF EXISTS public.chef_panel_migration_backup;

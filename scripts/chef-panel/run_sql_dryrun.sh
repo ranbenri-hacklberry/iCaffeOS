@@ -19,13 +19,22 @@ docker run -d --rm --name "$CNAME" \
 PORT="$(docker port "$CNAME" 5432/tcp | head -n1 | awk -F: '{print $NF}')"
 echo "==> Container bound to 127.0.0.1:$PORT"
 
-for i in $(seq 1 40); do
-  if docker exec "$CNAME" psql -U postgres -d postgres -tA -c "SELECT 1 FROM pg_roles WHERE rolname='anon'" 2>/dev/null | grep -q 1; then
-    break
+READY_STREAK=0
+for i in $(seq 1 60); do
+  if docker exec "$CNAME" pg_isready -U postgres -h localhost >/dev/null 2>&1      && docker exec "$CNAME" psql -U postgres -d postgres -tA -c "SELECT 1 FROM pg_roles WHERE rolname='anon'" 2>/dev/null | grep -q 1; then
+    READY_STREAK=$((READY_STREAK + 1))
+    if [ "$READY_STREAK" -ge 4 ]; then
+      break
+    fi
+  else
+    READY_STREAK=0
   fi
   sleep 1
 done
-sleep 1
+if [ "$READY_STREAK" -lt 4 ]; then
+  echo "Postgres container did not pass 4 consecutive readiness checks within 60s"
+  exit 1
+fi
 
 PSQL() {
   docker exec -i "$CNAME" psql -U postgres -d postgres -v ON_ERROR_STOP=1 "$@"
@@ -166,6 +175,9 @@ end = txt.index("-- 3. Drop added triggers")
 print(txt[start:end])
 PYEXTRACT
 
+# N4 pre-existing column simulation: recipes.updated_at exists BEFORE migration
+PSQL -c "ALTER TABLE public.recipes ADD COLUMN IF NOT EXISTS updated_at timestamptz DEFAULT now();" >/dev/null
+
 echo "==> Applying 20261130090000_chef_panel_bom.sql (PASS 1)..."
 PSQL < "$ROOT/frontend_source/supabase/migrations/20261130090000_chef_panel_bom.sql" >/dev/null
 
@@ -175,32 +187,37 @@ PSQL < "$ROOT/frontend_source/supabase/migrations/20261130090000_chef_panel_bom.
 echo "==> Applying 20261130090100_orders_external_ref_idx.sql (CONCURRENTLY outside tx)..."
 PSQL < "$ROOT/frontend_source/supabase/migrations/20261130090100_orders_external_ref_idx.sql" >/dev/null
 
-echo "==> Verifying B1 defensive guard rejects unknown permissive policy..."
-PSQL <<'SQL'
-BEGIN;
-CREATE POLICY unknown_bad_policy ON public.recipes FOR ALL TO authenticated USING (true) WITH CHECK (true);
-DO $$
-DECLARE
-  v_rem RECORD;
-  v_caught boolean := false;
-BEGIN
-  BEGIN
-    FOR v_rem IN
-      SELECT tablename, policyname, permissive, qual, with_check
-      FROM pg_policies
-      WHERE schemaname = 'public' AND tablename IN ('recipes', 'recipe_ingredients') AND policyname NOT LIKE 'chef_panel_%'
-    LOOP
-      IF v_rem.permissive = 'PERMISSIVE' AND (lower(btrim(coalesce(v_rem.qual, ''))) = 'true' OR lower(btrim(coalesce(v_rem.with_check, ''))) = 'true') THEN
-        RAISE EXCEPTION 'Unsafe permissive policy "%" on public.%', v_rem.policyname, v_rem.tablename;
-      END IF;
-    END LOOP;
-  EXCEPTION WHEN OTHERS THEN
-    IF SQLERRM LIKE '%Unsafe permissive policy%' THEN v_caught := true; END IF;
-  END;
-  IF NOT v_caught THEN RAISE EXCEPTION 'B1 guard did not catch unknown permissive policy'; END IF;
-END $$;
-ROLLBACK;
-SQL
+echo "==> Verifying B1/N3 real migration guard rejects extra permissive policy (USING true)..."
+set +e
+GUARD_OUT_1="$({
+  echo "BEGIN;"
+  echo "CREATE POLICY unknown_bad_policy ON public.recipes FOR ALL TO authenticated USING (true) WITH CHECK (true);"
+  cat "$ROOT/frontend_source/supabase/migrations/20261130090000_chef_panel_bom.sql"
+  echo "ROLLBACK;"
+} | PSQL 2>&1)"
+GUARD_RC_1=$?
+set -e
+if [ "$GUARD_RC_1" -eq 0 ] || ! echo "$GUARD_OUT_1" | grep -q "Unsafe permissive policy"; then
+  echo "N3 guard check 1 failed: expected Unsafe permissive policy error, rc=$GUARD_RC_1"
+  echo "$GUARD_OUT_1" | tail -n 15
+  exit 1
+fi
+
+echo "==> Verifying B1/N3 real migration guard rejects permissive policy with NULL qual/with_check..."
+set +e
+GUARD_OUT_2="$({
+  echo "BEGIN;"
+  echo "CREATE POLICY unknown_empty_policy ON public.recipe_ingredients FOR SELECT TO authenticated;"
+  cat "$ROOT/frontend_source/supabase/migrations/20261130090000_chef_panel_bom.sql"
+  echo "ROLLBACK;"
+} | PSQL 2>&1)"
+GUARD_RC_2=$?
+set -e
+if [ "$GUARD_RC_2" -eq 0 ] || ! echo "$GUARD_OUT_2" | grep -q "Unsafe permissive policy"; then
+  echo "N3 guard check 2 failed: expected Unsafe permissive policy error, rc=$GUARD_RC_2"
+  echo "$GUARD_OUT_2" | tail -n 15
+  exit 1
+fi
 
 echo "==> Running 01_schema_rls.sql..."
 PSQL < "$ROOT/scripts/chef-panel/sql-tests/01_schema_rls.sql"
@@ -271,6 +288,15 @@ BEGIN
     AND policyname IN ('Allow All Authenticated Recipes','Allow All Authenticated Ingredients','recipe_ingredients_access');
   IF v_pol_cnt <> 3 THEN
     RAISE EXCEPTION 'Expected 3 restored legacy policies after down, got %', v_pol_cnt;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='recipes' AND column_name='updated_at') THEN
+    RAISE EXCEPTION 'N4 failed: pre-existing recipes.updated_at was dropped by down migration';
+  END IF;
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='recipes' AND column_name='bom_version') THEN
+    RAISE EXCEPTION 'N4 failed: added recipes.bom_version still exists after down';
+  END IF;
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='inventory_items' AND column_name='pan_image_url') THEN
+    RAISE EXCEPTION 'N4 failed: added inventory_items.pan_image_url still exists after down';
   END IF;
   IF EXISTS (SELECT 1 FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname IN ('deduct_inventory_for_order_v2','get_legacy_recipe_links','orders_bom_status_deduct_au')) THEN
     RAISE EXCEPTION 'chef_panel functions still exist after down';

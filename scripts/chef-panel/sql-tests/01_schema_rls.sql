@@ -106,6 +106,8 @@ BEGIN
   IF public.to_stock_units(150, 'unit', v_inv_pkg_ok) <> 0.5 THEN RAISE EXCEPTION 'package with factor failed'; END IF;
   IF public.to_stock_units(75, 'g', v_inv_wpu) <> 0.5 THEN RAISE EXCEPTION 'weight_per_unit failed'; END IF;
   IF public.to_stock_units(250, 'g', v_inv_upk) <> 1 THEN RAISE EXCEPTION 'units_per_kg failed'; END IF;
+  IF scale(public.to_stock_units(100, 'g', v_inv_wpu)) > 4 THEN RAISE EXCEPTION 'N4: to_stock_units scale exceeded 4 decimals: %', public.to_stock_units(100, 'g', v_inv_wpu); END IF;
+  IF public.to_stock_units(100, 'g', v_inv_wpu) <> 0.6667 THEN RAISE EXCEPTION 'N4: expected round(..., 4) = 0.6667, got %', public.to_stock_units(100, 'g', v_inv_wpu); END IF;
   IF public.to_stock_units(100, 'ml', v_inv_kg) IS NOT NULL THEN RAISE EXCEPTION 'cross-dimension g vs ml must be NULL'; END IF;
 
   -- 2. Manager A creates BOM + visual + anchors
@@ -230,6 +232,24 @@ BEGIN
     IF SQLERRM LIKE '%anchor_ingredient_not_in_recipe%' THEN v_err := true; END IF;
   END;
   IF NOT v_err THEN RAISE EXCEPTION 'H1: save_dish_anchors with Biz B ingredient must be rejected'; END IF;
+
+  -- G1: save_inventory_pan_image works for Biz A item, rejects bad URL & foreign Biz B item
+  PERFORM public.save_inventory_pan_image(v_biz_a, v_inv_kg, 'data:image/png;base64,PANAAA', NULL, NULL);
+  v_err := false;
+  BEGIN
+    PERFORM public.save_inventory_pan_image(v_biz_a, v_inv_kg, 'https://evil.example/pan.png', NULL, NULL);
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM LIKE '%invalid_image_url%' THEN v_err := true; END IF;
+  END;
+  IF NOT v_err THEN RAISE EXCEPTION 'G1: save_inventory_pan_image must reject external URL'; END IF;
+
+  v_err := false;
+  BEGIN
+    PERFORM public.save_inventory_pan_image(v_biz_a, v_inv_b, 'data:image/png;base64,PANBBB', NULL, NULL);
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM LIKE '%inventory_item_not_found%' THEN v_err := true; END IF;
+  END;
+  IF NOT v_err THEN RAISE EXCEPTION 'G1: save_inventory_pan_image on Biz B item must be rejected'; END IF;
 
   -- Cross-business set_inventory_unit_conversion rejected
   v_err := false;

@@ -226,6 +226,55 @@ BEGIN
   IF v_stock <> 1 THEN RAISE EXCEPTION 'M1 cancel must restore ONLY actual taken amount (1), got %', v_stock; END IF;
   UPDATE public.inventory_items SET current_stock = 100 WHERE id = v_inv_unit;
 
+  -- 7A. N1 & N2: No retroactive shortfall retry on restock + ready/completed bumps fire ZERO deduction events
+  -- Case 1: stock 0 -> order wants 2 eggs -> net=0, req=2, stock stays 0
+  UPDATE public.inventory_items SET current_stock = 0 WHERE id = v_inv_unit;
+  v_res := public.submit_order_v3(
+    p_customer_name => 'N1 Zero Stock',
+    p_items => jsonb_build_array(jsonb_build_object('item_id', v_menu_2, 'quantity', 1, 'price', 44, 'mods', '[]'::jsonb)),
+    p_final_total => 44,
+    p_business_id => v_biz
+  );
+  v_ord_b2_id := (v_res->>'order_id')::uuid;
+  SELECT qty_stock_net, qty_stock_requested INTO v_net, v_req FROM public.inventory_deductions WHERE order_id = v_ord_b2_id AND inventory_item_id = v_inv_unit;
+  IF v_net <> 0 OR v_req <> 2 THEN RAISE EXCEPTION 'N1 Case 1 expected net=0 req=2, got net=% req=%', v_net, v_req; END IF;
+
+  -- Restock to 10, then bump KDS item to ready and order to completed via update_order_status_v3
+  UPDATE public.inventory_items SET current_stock = 10 WHERE id = v_inv_unit;
+  SELECT count(*) INTO v_cnt FROM public.inventory_deduction_events WHERE order_id = v_ord_b2_id;
+  UPDATE public.order_items SET item_status = 'ready' WHERE order_id = v_ord_b2_id;
+  PERFORM public.update_order_status_v3(v_ord_b2_id::text, 'completed', v_biz, 'completed', now());
+
+  -- N2: No new events from ready/completed transitions
+  IF (SELECT count(*) FROM public.inventory_deduction_events WHERE order_id = v_ord_b2_id) <> v_cnt THEN
+    RAISE EXCEPTION 'N2: plain ready/completed bumps must not add inventory_deduction_events';
+  END IF;
+  -- N1: Stock MUST stay 10 (shortfall not retried retroactively)
+  SELECT current_stock INTO v_stock FROM public.inventory_items WHERE id = v_inv_unit;
+  IF v_stock <> 10 THEN RAISE EXCEPTION 'N1 Case 1: stock must stay 10 after restock + KDS bumps, got %', v_stock; END IF;
+  -- Cancel -> stock still 10 (0 was taken)
+  UPDATE public.orders SET order_status = 'cancelled' WHERE id = v_ord_b2_id;
+  SELECT current_stock INTO v_stock FROM public.inventory_items WHERE id = v_inv_unit;
+  IF v_stock <> 10 THEN RAISE EXCEPTION 'N1 Case 1 cancel: nothing taken so stock must stay 10, got %', v_stock; END IF;
+
+  -- Case 2: stock 1 -> order wants 2 (net=1, req=2, stock=0) -> restock to 10 -> KDS bump -> stock stays 10 -> cancel returns exact 1 -> stock becomes 11
+  UPDATE public.inventory_items SET current_stock = 1 WHERE id = v_inv_unit;
+  v_res := public.submit_order_v3(
+    p_customer_name => 'N1 Partial Stock',
+    p_items => jsonb_build_array(jsonb_build_object('item_id', v_menu_2, 'quantity', 1, 'price', 44, 'mods', '[]'::jsonb)),
+    p_final_total => 44,
+    p_business_id => v_biz
+  );
+  v_ord_b2_id := (v_res->>'order_id')::uuid;
+  UPDATE public.inventory_items SET current_stock = 10 WHERE id = v_inv_unit;
+  UPDATE public.order_items SET item_status = 'ready' WHERE order_id = v_ord_b2_id;
+  SELECT current_stock INTO v_stock FROM public.inventory_items WHERE id = v_inv_unit;
+  IF v_stock <> 10 THEN RAISE EXCEPTION 'N1 Case 2: stock must stay 10 on bump, got %', v_stock; END IF;
+  UPDATE public.orders SET order_status = 'cancelled' WHERE id = v_ord_b2_id;
+  SELECT current_stock INTO v_stock FROM public.inventory_items WHERE id = v_inv_unit;
+  IF v_stock <> 11 THEN RAISE EXCEPTION 'N1 Case 2 cancel: expected 11 (exact net=1 returned), got %', v_stock; END IF;
+  UPDATE public.inventory_items SET current_stock = 100 WHERE id = v_inv_unit;
+
   -- 8. B2: Forced exception inside deduction must NOT fail submit_order_v3 and must log to inventory_deduction_errors
   CREATE OR REPLACE FUNCTION public._tmp_boom_deduct() RETURNS trigger LANGUAGE plpgsql AS $boom$
   BEGIN

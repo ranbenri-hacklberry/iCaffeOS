@@ -7,7 +7,75 @@ SET lock_timeout = '5s';
 
 -- ---------------------------------------------------------------------------
 -- 1. Schema extensions (additive only; zero UPDATE/DELETE of existing rows)
+--    N4: Record every newly added column/constraint/index before creating it so
+--    .down.sql drops only what this migration actually added.
 -- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS public.chef_panel_migration_backup (
+  kind text NOT NULL,
+  name text NOT NULL,
+  definition text NOT NULL,
+  captured_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (kind, name)
+);
+
+-- Capture pre-existing non-existent columns on recipe_ingredients, inventory_items, recipes (N4)
+INSERT INTO public.chef_panel_migration_backup (kind, name, definition)
+SELECT 'added_column', v.tbl || '.' || v.col, v.tbl
+FROM (VALUES
+  ('recipe_ingredients', 'business_id'),
+  ('recipe_ingredients', 'qty_base'),
+  ('recipe_ingredients', 'base_unit'),
+  ('recipe_ingredients', 'yield_percent'),
+  ('recipe_ingredients', 'waste_percent'),
+  ('recipe_ingredients', 'is_optional'),
+  ('recipe_ingredients', 'sort_order'),
+  ('recipe_ingredients', 'display_name_he'),
+  ('recipe_ingredients', 'prep_note'),
+  ('recipe_ingredients', 'updated_at'),
+  ('recipe_ingredients', 'updated_by'),
+  ('inventory_items', 'bom_base_unit'),
+  ('inventory_items', 'base_per_stock_unit'),
+  ('inventory_items', 'pan_image_url'),
+  ('recipes', 'updated_at'),
+  ('recipes', 'bom_version'),
+  ('recipes', 'yield_percent'),
+  ('recipes', 'visual_prompt_en'),
+  ('recipes', 'source')
+) AS v(tbl, col)
+WHERE NOT EXISTS (
+  SELECT 1 FROM information_schema.columns c
+  WHERE c.table_schema = 'public' AND c.table_name = v.tbl AND c.column_name = v.col
+)
+ON CONFLICT (kind, name) DO NOTHING;
+
+INSERT INTO public.chef_panel_migration_backup (kind, name, definition)
+SELECT 'added_constraint', v.tbl || '.' || v.con, v.tbl
+FROM (VALUES
+  ('recipe_ingredients', 'recipe_ingredients_qty_base_check'),
+  ('recipe_ingredients', 'recipe_ingredients_base_unit_check'),
+  ('recipe_ingredients', 'recipe_ingredients_yield_percent_check'),
+  ('recipe_ingredients', 'recipe_ingredients_waste_percent_check'),
+  ('inventory_items', 'inventory_items_bom_base_unit_check'),
+  ('inventory_items', 'inventory_items_base_per_stock_unit_check'),
+  ('recipes', 'recipes_source_check')
+) AS v(tbl, con)
+WHERE NOT EXISTS (
+  SELECT 1 FROM pg_constraint pc
+  JOIN pg_class cl ON cl.oid = pc.conrelid
+  JOIN pg_namespace ns ON ns.oid = cl.relnamespace
+  WHERE ns.nspname = 'public' AND cl.relname = v.tbl AND pc.conname = v.con
+)
+ON CONFLICT (kind, name) DO NOTHING;
+
+INSERT INTO public.chef_panel_migration_backup (kind, name, definition)
+SELECT 'added_index', v.idx, v.idx
+FROM (VALUES
+  ('recipe_ingredients_recipe_sort_idx'),
+  ('recipe_ingredients_recipe_inv_uidx')
+) AS v(idx)
+WHERE to_regclass('public.' || v.idx) IS NULL
+ON CONFLICT (kind, name) DO NOTHING;
 
 ALTER TABLE public.recipe_ingredients
   ADD COLUMN IF NOT EXISTS business_id uuid REFERENCES public.businesses(id),
@@ -62,10 +130,11 @@ END $$;
 CREATE UNIQUE INDEX IF NOT EXISTS recipe_ingredients_recipe_inv_uidx
   ON public.recipe_ingredients (recipe_id, inventory_item_id);
 
--- inventory_items.base_unit already exists with legacy Hebrew values; add bom_base_unit instead.
+-- inventory_items.base_unit already exists with legacy Hebrew values; add bom_base_unit + pan_image_url instead.
 ALTER TABLE public.inventory_items
   ADD COLUMN IF NOT EXISTS bom_base_unit text,
-  ADD COLUMN IF NOT EXISTS base_per_stock_unit numeric(14, 4);
+  ADD COLUMN IF NOT EXISTS base_per_stock_unit numeric(14, 4),
+  ADD COLUMN IF NOT EXISTS pan_image_url text;
 
 DO $$
 BEGIN
@@ -265,13 +334,7 @@ CREATE TABLE IF NOT EXISTS public.inventory_deduction_errors (
 CREATE INDEX IF NOT EXISTS inventory_deduction_errors_order_idx
   ON public.inventory_deduction_errors (order_id, created_at DESC);
 
-CREATE TABLE IF NOT EXISTS public.chef_panel_migration_backup (
-  kind text NOT NULL,
-  name text NOT NULL,
-  definition text NOT NULL,
-  captured_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (kind, name)
-);
+
 
 -- ---------------------------------------------------------------------------
 -- 3. Unit normalization & conversion helpers
@@ -352,13 +415,13 @@ BEGIN
       IF v_inv.bom_base_unit <> p_base_unit THEN
         RETURN NULL;
       END IF;
-      RETURN p_qty_base / v_inv.base_per_stock_unit;
+      RETURN round((p_qty_base / v_inv.base_per_stock_unit)::numeric, 4);
     END IF;
     -- Never cross-convert g <-> ml if the stock unit dimension is known
     IF v_unit_dim IN ('g', 'ml') AND v_unit_dim <> p_base_unit THEN
       RETURN NULL;
     END IF;
-    RETURN p_qty_base / v_inv.base_per_stock_unit;
+    RETURN round((p_qty_base / v_inv.base_per_stock_unit)::numeric, 4);
   END IF;
 
   -- 2. Direct unit inference
@@ -372,7 +435,7 @@ BEGIN
   END;
 
   IF v_factor IS NOT NULL THEN
-    RETURN p_qty_base / v_factor;
+    RETURN round((p_qty_base / v_factor)::numeric, 4);
   END IF;
 
   -- Check base_unit column if unit column was non-standard (e.g. 'חבילה' with base_unit = 'גרם')
@@ -387,17 +450,17 @@ BEGIN
       ELSE NULL
     END;
     IF v_factor IS NOT NULL THEN
-      RETURN p_qty_base / v_factor;
+      RETURN round((p_qty_base / v_factor)::numeric, 4);
     END IF;
   END IF;
 
   -- 3. Weight fallbacks (grams only — never ml)
   IF p_base_unit = 'g' THEN
     IF v_inv.weight_per_unit IS NOT NULL AND v_inv.weight_per_unit > 0 THEN
-      RETURN p_qty_base / v_inv.weight_per_unit;
+      RETURN round((p_qty_base / v_inv.weight_per_unit)::numeric, 4);
     END IF;
     IF v_inv.units_per_kg IS NOT NULL AND v_inv.units_per_kg > 0 THEN
-      RETURN p_qty_base / (1000.0 / v_inv.units_per_kg);
+      RETURN round((p_qty_base / (1000.0 / v_inv.units_per_kg))::numeric, 4);
     END IF;
   END IF;
 
@@ -839,6 +902,7 @@ BEGIN
         'is_optional', ri.is_optional,
         'sort_order', ri.sort_order,
         'prep_note', ri.prep_note,
+        'pan_image_url', ii.pan_image_url,
         'mapped', (ri.qty_base IS NULL OR public.to_stock_units(ri.qty_base, ri.base_unit, ri.inventory_item_id) IS NOT NULL),
         'reason', CASE
           WHEN ri.qty_base IS NOT NULL AND public.to_stock_units(ri.qty_base, ri.base_unit, ri.inventory_item_id) IS NULL
@@ -1468,6 +1532,47 @@ BEGIN
 END;
 $$;
 
+-- G1: Save per-ingredient GN pan photo (validated data URL or storage URL; business-scoped)
+CREATE OR REPLACE FUNCTION public.save_inventory_pan_image(
+  p_business_id uuid,
+  p_inventory_item_id integer,
+  p_image_url text,
+  p_elevation_token text DEFAULT NULL,
+  p_device_id text DEFAULT NULL
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF NOT public.can_edit_bom_with_elevation(p_business_id, p_elevation_token, p_device_id) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
+
+  IF p_image_url IS NOT NULL AND length(btrim(p_image_url)) > 0 THEN
+    IF length(p_image_url) > 8388608
+       OR NOT (
+         p_image_url ~ '^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=\s]+$'
+         OR p_image_url ~ '^https://[^/\s]+/storage/v1/object/'
+       ) THEN
+      RAISE EXCEPTION 'invalid_image_url' USING ERRCODE = '22023';
+    END IF;
+  END IF;
+
+  UPDATE public.inventory_items
+  SET pan_image_url = NULLIF(btrim(coalesce(p_image_url, '')), ''),
+      last_updated = now()
+  WHERE id = p_inventory_item_id
+    AND business_id = p_business_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'inventory_item_not_found' USING ERRCODE = 'P0002';
+  END IF;
+
+  RETURN jsonb_build_object('ok', true, 'inventory_item_id', p_inventory_item_id);
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION public.create_inventory_item_for_bom(
   p_business_id uuid,
   p_name text,
@@ -1637,7 +1742,10 @@ DECLARE
   v_stock_qty numeric;
   v_rec RECORD;
   v_curr_stock numeric;
-  v_requested_delta numeric;
+  v_desired numeric;
+  v_prev_requested numeric;
+  v_change numeric;
+  v_return numeric;
   v_applied_delta numeric;
   v_new_ledger_net numeric;
   v_floored boolean;
@@ -1722,7 +1830,7 @@ BEGIN
               CONTINUE;
             END IF;
 
-            v_stock_qty := coalesce(NULLIF(v_mod->>'quantity', '')::numeric, 1.0) * v_oi.quantity;
+            v_stock_qty := round(coalesce(NULLIF(v_mod->>'quantity', '')::numeric, 1.0) * v_oi.quantity, 4);
             INSERT INTO _tmp_desired_deductions (
               order_item_id, inventory_item_id, source, qty_stock, qty_base, base_unit, bom_version
             ) VALUES (
@@ -1794,10 +1902,10 @@ BEGIN
               CONTINUE;
             END IF;
 
-            v_stock_qty := v_stock_qty * v_oi.quantity;
+            v_stock_qty := round(v_stock_qty * v_oi.quantity, 4);
           ELSE
             v_effective_base := NULL;
-            v_stock_qty := coalesce(v_ing.quantity_used, 0) * v_oi.quantity;
+            v_stock_qty := round(coalesce(v_ing.quantity_used, 0) * v_oi.quantity, 4);
           END IF;
 
           INSERT INTO _tmp_desired_deductions (
@@ -1816,7 +1924,8 @@ BEGIN
   END IF;
 
   -- C. Apply deltas against ledger (M2: filter inventory_deductions by order_id via CTE before join;
-  --    M1: track actual applied delta so floored stock only returns what was actually taken)
+  --    M1 + N1 + N4: detect changes vs qty_stock_requested so shortfalls are never retried on restock,
+  --    returns never exceed qty_stock_net, and amounts are rounded cleanly to 4 decimals)
   FOR v_rec IN
     WITH order_ledger AS MATERIALIZED (
       SELECT id, order_item_id, inventory_item_id, source, qty_stock_net, qty_stock_requested
@@ -1827,8 +1936,8 @@ BEGIN
       coalesce(d.order_item_id, l.order_item_id) AS order_item_id,
       coalesce(d.inventory_item_id, l.inventory_item_id) AS inventory_item_id,
       coalesce(d.source, l.source) AS source,
-      coalesce(d.qty_stock, 0) AS desired_stock,
-      coalesce(l.qty_stock_net, 0) AS ledger_stock,
+      round(coalesce(d.qty_stock, 0), 4) AS desired_stock,
+      round(coalesce(l.qty_stock_net, 0), 4) AS ledger_stock,
       l.qty_stock_requested AS ledger_requested_stock,
       (l.id IS NULL) AS is_new_ledger,
       d.qty_base,
@@ -1841,17 +1950,15 @@ BEGIN
      AND l.source = d.source
     ORDER BY 2, 1, 3
   LOOP
-    v_requested_delta := v_rec.desired_stock - v_rec.ledger_stock;
+    v_desired := round(v_rec.desired_stock, 4);
+    v_prev_requested := CASE
+      WHEN v_rec.is_new_ledger THEN 0
+      ELSE round(coalesce(v_rec.ledger_requested_stock, v_rec.ledger_stock), 4)
+    END;
+    v_change := round(v_desired - v_prev_requested, 4);
 
-    IF v_requested_delta = 0 THEN
-      IF NOT v_rec.is_new_ledger AND v_rec.ledger_requested_stock IS DISTINCT FROM v_rec.desired_stock THEN
-        UPDATE public.inventory_deductions
-        SET qty_stock_requested = v_rec.desired_stock,
-            updated_at = now()
-        WHERE order_item_id = v_rec.order_item_id
-          AND inventory_item_id = v_rec.inventory_item_id
-          AND source = v_rec.source;
-      END IF;
+    -- N1: If desired amount equals last requested amount, do nothing (never retry prior shortfall after restock)
+    IF v_change = 0 THEN
       v_unchanged := v_unchanged + 1;
       CONTINUE;
     END IF;
@@ -1872,27 +1979,23 @@ BEGIN
       CONTINUE;
     END IF;
 
-    v_curr_stock := GREATEST(0, coalesce(v_curr_stock, 0));
+    v_curr_stock := round(GREATEST(0, coalesce(v_curr_stock, 0)), 4);
 
-    IF v_requested_delta > 0 THEN
-      v_applied_delta := LEAST(v_requested_delta, v_curr_stock);
-      v_floored := (v_applied_delta < v_requested_delta);
+    IF v_change > 0 THEN
+      v_applied_delta := round(LEAST(v_change, v_curr_stock), 4);
+      v_floored := (v_applied_delta < v_change);
+      v_new_ledger_net := round(GREATEST(0, v_rec.ledger_stock + v_applied_delta), 4);
     ELSE
-      v_applied_delta := v_requested_delta;
+      -- Negative change (qty down / item cancel / whole-order cancel): return at most qty_stock_net
+      v_return := round(LEAST(-v_change, GREATEST(0, v_rec.ledger_stock)), 4);
+      v_applied_delta := -v_return;
       v_floored := false;
+      v_new_ledger_net := round(GREATEST(0, v_rec.ledger_stock - v_return), 4);
     END IF;
-
-    -- Idempotent second call when stock is still 0 after already recording requested qty: no-op
-    IF v_applied_delta = 0 AND NOT v_rec.is_new_ledger AND v_rec.ledger_requested_stock IS NOT DISTINCT FROM v_rec.desired_stock THEN
-      v_unchanged := v_unchanged + 1;
-      CONTINUE;
-    END IF;
-
-    v_new_ledger_net := GREATEST(0, v_rec.ledger_stock + v_applied_delta);
 
     IF v_applied_delta <> 0 THEN
       UPDATE public.inventory_items
-      SET current_stock = GREATEST(0, coalesce(current_stock, 0) - v_applied_delta),
+      SET current_stock = round(GREATEST(0, coalesce(current_stock, 0) - v_applied_delta), 4),
           last_updated = now()
       WHERE id = v_rec.inventory_item_id
         AND business_id = v_business_id;
@@ -1903,7 +2006,7 @@ BEGIN
       qty_stock_net, qty_stock_requested, qty_base, base_unit, bom_version, updated_at
     ) VALUES (
       v_business_id, p_order_id, v_rec.order_item_id, v_rec.inventory_item_id, v_rec.source,
-      v_new_ledger_net, v_rec.desired_stock, v_rec.qty_base, v_rec.base_unit, v_rec.bom_version, now()
+      v_new_ledger_net, v_desired, v_rec.qty_base, v_rec.base_unit, v_rec.bom_version, now()
     )
     ON CONFLICT (order_item_id, inventory_item_id, source) DO UPDATE SET
       qty_stock_net = EXCLUDED.qty_stock_net,
@@ -1913,30 +2016,35 @@ BEGIN
       bom_version = coalesce(EXCLUDED.bom_version, public.inventory_deductions.bom_version),
       updated_at = now();
 
-    v_reason := CASE
-      WHEN v_floored THEN 'floored'
-      WHEN v_rec.is_new_ledger THEN 'new'
-      WHEN v_rec.desired_stock = 0 THEN 'cancel'
-      ELSE 'edit'
-    END;
+    -- Only record audit event if stock changed, newly requested, or floored (or cancel adjusted ledger)
+    IF v_applied_delta <> 0 OR v_floored OR v_rec.is_new_ledger OR v_desired = 0 THEN
+      v_reason := CASE
+        WHEN v_floored THEN 'floored'
+        WHEN v_rec.is_new_ledger THEN 'new'
+        WHEN v_desired = 0 THEN 'cancel'
+        ELSE 'edit'
+      END;
 
-    INSERT INTO public.inventory_deduction_events (
-      business_id, order_id, order_item_id, inventory_item_id, source,
-      delta_stock, requested_delta_stock, floored, reason
-    ) VALUES (
-      v_business_id, p_order_id, v_rec.order_item_id, v_rec.inventory_item_id, v_rec.source,
-      v_applied_delta, v_requested_delta, v_floored, v_reason
-    );
+      INSERT INTO public.inventory_deduction_events (
+        business_id, order_id, order_item_id, inventory_item_id, source,
+        delta_stock, requested_delta_stock, floored, reason
+      ) VALUES (
+        v_business_id, p_order_id, v_rec.order_item_id, v_rec.inventory_item_id, v_rec.source,
+        v_applied_delta, v_change, v_floored, v_reason
+      );
 
-    v_applied := v_applied || jsonb_build_array(jsonb_build_object(
-      'order_item_id', v_rec.order_item_id,
-      'inventory_item_id', v_rec.inventory_item_id,
-      'source', v_rec.source,
-      'delta_stock', v_applied_delta,
-      'requested_delta_stock', v_requested_delta,
-      'floored', v_floored,
-      'reason', v_reason
-    ));
+      v_applied := v_applied || jsonb_build_array(jsonb_build_object(
+        'order_item_id', v_rec.order_item_id,
+        'inventory_item_id', v_rec.inventory_item_id,
+        'source', v_rec.source,
+        'delta_stock', v_applied_delta,
+        'requested_delta_stock', v_change,
+        'floored', v_floored,
+        'reason', v_reason
+      ));
+    ELSE
+      v_unchanged := v_unchanged + 1;
+    END IF;
   END LOOP;
 
   RETURN jsonb_build_object(
@@ -2034,7 +2142,7 @@ CREATE TRIGGER trg_order_items_bom_deduct
   WHEN (
     coalesce(current_setting('chef_panel.in_submit_order_v3', true), '') <> 'on'
     AND (
-      NEW.item_status IS DISTINCT FROM OLD.item_status
+      (NEW.item_status IS DISTINCT FROM OLD.item_status AND (NEW.item_status = 'cancelled' OR OLD.item_status = 'cancelled'))
       OR NEW.quantity IS DISTINCT FROM OLD.quantity
       OR NEW.mods IS DISTINCT FROM OLD.mods
     )
@@ -2240,6 +2348,7 @@ REVOKE ALL ON FUNCTION public.save_dish_bom(uuid, integer, jsonb, integer, text,
 REVOKE ALL ON FUNCTION public.save_dish_visual(uuid, integer, text, text, jsonb, jsonb, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.save_dish_anchors(uuid, jsonb, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.set_inventory_unit_conversion(uuid, integer, text, numeric, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.save_inventory_pan_image(uuid, integer, text, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.create_inventory_item_for_bom(uuid, text, text, text, text, numeric, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.rebuild_assembly_card(integer) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.get_assembly_cards_for_sync(uuid) FROM PUBLIC;
@@ -2253,6 +2362,7 @@ GRANT EXECUTE ON FUNCTION public.save_dish_bom(uuid, integer, jsonb, integer, te
 GRANT EXECUTE ON FUNCTION public.save_dish_visual(uuid, integer, text, text, jsonb, jsonb, text, text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.save_dish_anchors(uuid, jsonb, text, text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.set_inventory_unit_conversion(uuid, integer, text, numeric, text, text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.save_inventory_pan_image(uuid, integer, text, text, text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.create_inventory_item_for_bom(uuid, text, text, text, text, numeric, text, text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.rebuild_assembly_card(integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_assembly_cards_for_sync(uuid) TO anon, authenticated, service_role;
