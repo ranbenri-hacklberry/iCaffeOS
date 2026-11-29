@@ -23,6 +23,10 @@ import AbraInspector from "./components/abrakadabra/shared/AbraInspector";
 
 // Pages
 import LoginScreen from "./pages/login/LoginScreen";
+import ManagerApprovePage from "./pages/approve/ManagerApprovePage";
+import { ManagerElevationProvider } from "./context/ManagerElevationContext";
+import ManagerModeIndicator from "./components/ManagerModeIndicator";
+import PosEntryGuard from "./components/PosEntryGuard";
 import ModeSelectionScreen from "./pages/login/ModeSelectionScreen";
 import HierarchicalDashboard from "./pages/login/HierarchicalDashboard";
 import ConnectPage from "./pages/login/ConnectPage";
@@ -224,6 +228,7 @@ const AppRoutes = () => {
     <RouterRoutes location={location}>
       {/* Public Routes */}
       <Route path="/login" element={<PageTransition><LoginGateway /></PageTransition>} />
+      <Route path="/approve" element={<PageTransition><ManagerApprovePage /></PageTransition>} />
       <Route path="/connect" element={<ConnectPage />} />
       <Route path="/complete-profile" element={<CompleteProfile />} />
       <Route path="/face-scanner-test" element={<PageTransition><FaceScannerTest /></PageTransition>} />
@@ -269,7 +274,9 @@ const AppRoutes = () => {
 
       <Route path="/" element={
         <ProtectedRoute>
-          <MenuOrderingInterface />
+          <PosEntryGuard>
+            <MenuOrderingInterface />
+          </PosEntryGuard>
         </ProtectedRoute>
       } />
 
@@ -527,17 +534,20 @@ const Routes = () => {
       <ErrorBoundary>
         <MayaAuthProvider>
           <AuthProvider>
+            <ManagerElevationProvider>
             <AbraHatProvider realSDK={realSDK}>
               <ConnectivityStatus />
               {/* <SyncStatusModal /> - USER REQUESTED TO HIDE THIS MODAL */}
               <ScrollToTop />
               <MayaOverlay />
               <OrderPusher /> {/* 🔄 Added Background Sync inside AuthProvider */}
+              <ManagerModeIndicator />
               <AppRoutes />
 
               <AbraPreviewDrawer />
               <AbraInspector />
             </AbraHatProvider>
+            </ManagerElevationProvider>
           </AuthProvider>
         </MayaAuthProvider>
       </ErrorBoundary>
