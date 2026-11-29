@@ -74,7 +74,7 @@ CREATE OR REPLACE FUNCTION public._pin_auth_is_locked(
 ) RETURNS timestamptz
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
     v_until timestamptz;
@@ -102,7 +102,7 @@ CREATE OR REPLACE FUNCTION public._pin_auth_register(
 ) RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
     v_biz uuid := coalesce(p_business_id, '00000000-0000-0000-0000-000000000000');
@@ -154,10 +154,11 @@ CREATE OR REPLACE FUNCTION public._employee_pin_matches(p_hash text, p_code text
 RETURNS boolean
 LANGUAGE sql
 STABLE
+SET search_path = public, extensions, pg_temp
 AS $$
     SELECT CASE
         WHEN p_pin IS NULL OR length(p_pin) < 4 THEN false
-        WHEN p_hash IS NOT NULL AND p_hash <> '' THEN (p_hash = crypt(p_pin, p_hash))
+        WHEN p_hash IS NOT NULL AND p_hash <> '' THEN (p_hash = extensions.crypt(p_pin, p_hash))
         WHEN p_code IS NOT NULL AND p_code <> '' THEN (p_code = p_pin)
         ELSE false
     END;
@@ -191,8 +192,9 @@ ALTER TABLE public.manager_elevation_sessions ENABLE ROW LEVEL SECURITY;
 CREATE OR REPLACE FUNCTION public._new_auth_token()
 RETURNS text
 LANGUAGE sql
+SET search_path = public, extensions, pg_temp
 AS $$
-    SELECT rtrim(translate(encode(gen_random_bytes(32), 'base64'), '+/', '-_'), '=');
+    SELECT rtrim(translate(encode(extensions.gen_random_bytes(32), 'base64'), '+/', '-_'), '=');
 $$;
 
 CREATE OR REPLACE FUNCTION public._issue_manager_elevation(
@@ -202,7 +204,7 @@ CREATE OR REPLACE FUNCTION public._issue_manager_elevation(
 ) RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
     v_token text;
@@ -249,7 +251,7 @@ CREATE OR REPLACE FUNCTION public.validate_manager_elevation(
 ) RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
     v_row public.manager_elevation_sessions%ROWTYPE;
@@ -307,7 +309,7 @@ CREATE OR REPLACE FUNCTION public.end_manager_elevation(
 ) RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
     v_id uuid;
@@ -337,7 +339,7 @@ CREATE OR REPLACE FUNCTION public.verify_manager_pin_secure(
 ) RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
     v_locked timestamptz;
@@ -383,7 +385,7 @@ CREATE OR REPLACE FUNCTION public.verify_employee_pin_secure(
 ) RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
     v_locked timestamptz;
@@ -474,7 +476,7 @@ CREATE OR REPLACE FUNCTION public._expire_challenge(p_id uuid)
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = public, extensions, pg_temp
 AS $$
 BEGIN
     UPDATE public.manager_approval_challenges
@@ -494,7 +496,7 @@ CREATE OR REPLACE FUNCTION public.create_manager_approval_challenge(
 ) RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
     v_token text;
@@ -538,7 +540,7 @@ CREATE OR REPLACE FUNCTION public.get_manager_approval_challenge(p_token text)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
     v_row public.manager_approval_challenges%ROWTYPE;
@@ -572,7 +574,7 @@ CREATE OR REPLACE FUNCTION public.get_manager_approval_challenge_status(
 ) RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
     v_row public.manager_approval_challenges%ROWTYPE;
@@ -604,7 +606,7 @@ CREATE OR REPLACE FUNCTION public.approve_manager_approval_challenge(
 ) RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
     v_row public.manager_approval_challenges%ROWTYPE;
@@ -702,7 +704,7 @@ CREATE OR REPLACE FUNCTION public.consume_manager_approval_challenge(
 ) RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
     v_row public.manager_approval_challenges%ROWTYPE;
