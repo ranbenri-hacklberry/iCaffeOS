@@ -1,4 +1,14 @@
-
+-- Storage cleanup for the 'social-media' bucket.
+-- Supabase blocks direct DELETEs on storage.objects/buckets (storage.protect_delete),
+-- because deleting object rows in SQL orphans the files in the storage backend.
+-- Supported order:
+--   1) Empty + delete the bucket through the Storage API:
+--        scripts/social-hub/delete_social_media_bucket.sh
+--      (POST /storage/v1/bucket/social-media/empty, then DELETE /storage/v1/bucket/social-media)
+--   2) Run this down script. It drops the policies and, only if the bucket is
+--      still present but already EMPTY, removes the bucket row using the
+--      storage.allow_delete_query escape hatch scoped to this transaction (SET LOCAL).
+--      If objects remain, it aborts instead of orphaning files.
 DO $$
 BEGIN
   IF to_regclass('storage.objects') IS NOT NULL THEN
@@ -6,10 +16,15 @@ BEGIN
     DROP POLICY IF EXISTS social_media_insert ON storage.objects;
     DROP POLICY IF EXISTS social_media_update ON storage.objects;
     DROP POLICY IF EXISTS social_media_delete ON storage.objects;
-    DELETE FROM storage.objects WHERE bucket_id = 'social-media';
+    IF EXISTS (SELECT 1 FROM storage.objects WHERE bucket_id = 'social-media') THEN
+      RAISE EXCEPTION 'Bucket social-media still has objects. Empty it via the Storage API first (scripts/social-hub/delete_social_media_bucket.sh).';
+    END IF;
   END IF;
-  IF to_regclass('storage.buckets') IS NOT NULL THEN
+  IF to_regclass('storage.buckets') IS NOT NULL
+     AND EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'social-media') THEN
+    PERFORM set_config('storage.allow_delete_query', 'true', true);  -- transaction-local
     DELETE FROM storage.buckets WHERE id = 'social-media';
+    PERFORM set_config('storage.allow_delete_query', 'false', true);
   END IF;
 END $$;
 
