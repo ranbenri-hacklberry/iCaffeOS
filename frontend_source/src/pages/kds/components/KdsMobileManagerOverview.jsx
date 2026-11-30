@@ -5,6 +5,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { visibleModifierLabel } from '@/pages/kds/hooks/kdsProcessingHelpers';
 import VisualAssemblyCard from '@/pages/kds/components/VisualAssemblyCard';
 import useAssemblyCard from '@/pages/kds/hooks/useAssemblyCard';
+import useIsPhone from '@/hooks/useIsPhone';
 import {
   KDS_CHECKER_STATION,
   KDS_FACELIFT,
@@ -382,8 +383,9 @@ export default function KdsMobileManagerOverview({
     [currentOrders, completedOrders, activeStation],
   );
   const [sheet, setSheet] = useState(null);
+  const isPhone = useIsPhone();
   const [assemblyTarget, setAssemblyTarget] = useState(null);
-  const { cardRecord: assemblyCardRecord } = useAssemblyCard(assemblyTarget?.menuItemId ?? null);
+  const { cardRecord: assemblyCardRecord } = useAssemblyCard(isPhone ? null : (assemblyTarget?.menuItemId ?? null));
   const totalOpen = preparing.length + ready.length;
 
   useEffect(() => {
@@ -448,7 +450,7 @@ export default function KdsMobileManagerOverview({
           onOrderStatusUpdate={onOrderStatusUpdate}
           onReadyItems={onReadyItems}
           onDeliverItems={onDeliverItems}
-          onOpenAssembly={(menuId, name) => setAssemblyTarget({ menuItemId: menuId, name })}
+          onOpenAssembly={isPhone ? undefined : (menuId, name) => setAssemblyTarget({ menuItemId: menuId, name })}
           theme={theme}
         />
       )}

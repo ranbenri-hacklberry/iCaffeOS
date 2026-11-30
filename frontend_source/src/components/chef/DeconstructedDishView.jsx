@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { RotateCcw, Eye, EyeOff, ImageOff, Plus, Trash2, Tag } from 'lucide-react';
 import { tr } from '@/lib/i18n/tr';
 import { formatQtyHe } from '@/lib/bom/units';
+import PrepLineView from './PrepLineView';
 
 const STAGE_PAD = 6;
 const PILL_GAP = 4;
@@ -203,22 +204,103 @@ export default function DeconstructedDishView({
   highlightId = null,
   onSelect,
   changedIds = null,
+  steps = [],
+  stationOverrides = {},
 }) {
   const hasKnolling = Boolean(imageUrl);
   const hasPlated = Boolean(platedImageUrl);
-  const [activeTab, setActiveTab] = useState(hasKnolling ? 'knolling' : 'plated');
+  const hasBom = (ingredients || []).length > 0;
+  const [activeTab, setActiveTab] = useState(() => {
+    try {
+      const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('chef_view_mode') : null;
+      if (saved === 'prep_line' || saved === 'knolling' || saved === 'plated') {
+        return saved;
+      }
+    } catch { /* ignore */ }
+    if (hasBom) return 'prep_line';
+    return hasKnolling ? 'knolling' : 'plated';
+  });
   const [showPlatedCallouts, setShowPlatedCallouts] = useState(false);
   const [selectedIngId, setSelectedIngId] = useState(null);
+  const [containerWidth, setContainerWidth] = useState(0);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const [measuredSizes, setMeasuredSizes] = useState({});
 
+  const containerRef = useRef(null);
+  const userPickedTabRef = useRef(false);
   const stageRef = useRef(null);
   const pillRefs = useRef(new Map());
   const draggingRef = useRef(null);
 
-  const effectiveTab = activeTab === 'plated' && hasPlated ? 'plated' : hasKnolling ? 'knolling' : hasPlated ? 'plated' : 'knolling';
+  const canShowPrepLine =
+    containerWidth > 0
+      ? containerWidth >= 768
+      : typeof window !== 'undefined'
+        ? window.innerWidth >= 768
+        : false;
+
+  const selectTab = (tab) => {
+    userPickedTabRef.current = true;
+    setActiveTab(tab);
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('chef_view_mode', tab);
+      }
+    } catch { /* ignore */ }
+  };
+
+  useEffect(() => {
+    if (userPickedTabRef.current) return;
+    try {
+      const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('chef_view_mode') : null;
+      if (saved === 'prep_line' || saved === 'knolling' || saved === 'plated') return;
+    } catch { /* ignore */ }
+    if (hasBom && canShowPrepLine && activeTab !== 'prep_line') {
+      setActiveTab('prep_line');
+    }
+  }, [hasBom, canShowPrepLine, activeTab]);
+
+  const effectiveTab =
+    activeTab === 'prep_line' && canShowPrepLine
+      ? 'prep_line'
+      : activeTab === 'plated' && hasPlated
+        ? 'plated'
+        : hasKnolling
+          ? 'knolling'
+          : hasPlated
+            ? 'plated'
+            : 'knolling';
   const activeImageUrl = effectiveTab === 'plated' ? platedImageUrl : imageUrl;
   const showCallouts = effectiveTab === 'knolling' || showPlatedCallouts;
+
+  // Observe outer container width for G1 >= 768px prep-line gate
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateWidth = (w) => {
+      const rw = Math.round(w || 0);
+      if (rw > 0) {
+        setContainerWidth((prev) => (prev === rw ? prev : rw));
+      }
+    };
+
+    const rect = el.getBoundingClientRect?.();
+    if (rect && rect.width > 0) {
+      updateWidth(rect.width);
+    }
+
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const cw = entry.contentRect?.width ?? entry.target?.getBoundingClientRect?.().width ?? 0;
+          updateWidth(cw);
+        }
+      });
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+  }, [effectiveTab]);
 
   // M10: ResizeObserver on container width (instead of window width)
   useEffect(() => {
@@ -247,7 +329,7 @@ export default function DeconstructedDishView({
       ro.observe(el);
       return () => ro.disconnect();
     }
-  }, []);
+  }, [effectiveTab]);
 
   const isNarrowContainer = stageSize.width > 0 && stageSize.width < 640;
   const isMobileMode = variant === 'compact' || isNarrowContainer;
@@ -485,14 +567,33 @@ export default function DeconstructedDishView({
   };
 
   return (
-    <div className="space-y-3" data-mobile-mode={isMobileMode ? 'true' : 'false'}>
+    <div ref={containerRef} className="space-y-3" data-mobile-mode={isMobileMode ? 'true' : 'false'}>
       {/* Top toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        {hasKnolling && hasPlated ? (
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+        {(canShowPrepLine || (hasKnolling && hasPlated)) ? (
+          <div className="inline-flex rounded-xl bg-slate-100 p-1 gap-1" role="tablist">
+            {canShowPrepLine && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={effectiveTab === 'prep_line'}
+                data-testid="view-tab-prep-line"
+                onClick={() => selectTab('prep_line')}
+                className={`min-h-touch px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                  effectiveTab === 'prep_line'
+                    ? 'bg-[#F3F7F4] border border-[#C9DBD3] text-[#4F7A6A] shadow-xs'
+                    : 'text-slate-600'
+                }`}
+              >
+                {tr('פס')}
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => setActiveTab('knolling')}
+              role="tab"
+              aria-selected={effectiveTab === 'knolling'}
+              data-testid="view-tab-knolling"
+              onClick={() => selectTab('knolling')}
               className={`min-h-touch px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 effectiveTab === 'knolling'
                   ? 'bg-[#F3F7F4] border border-[#C9DBD3] text-[#4F7A6A] shadow-xs'
@@ -501,17 +602,23 @@ export default function DeconstructedDishView({
             >
               {tr('תמונה מפורקת')}
             </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('plated')}
-              className={`min-h-touch px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                effectiveTab === 'plated'
-                  ? 'bg-[#F3F7F4] border border-[#C9DBD3] text-[#4F7A6A] shadow-xs'
-                  : 'text-slate-600'
-              }`}
-            >
-              {tr('מנה מוגשת')}
-            </button>
+            {(hasPlated || canShowPrepLine) && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={effectiveTab === 'plated'}
+                data-testid="view-tab-plated"
+                disabled={!hasPlated}
+                onClick={() => selectTab('plated')}
+                className={`min-h-touch px-3 py-1.5 rounded-lg text-xs font-bold transition disabled:opacity-40 ${
+                  effectiveTab === 'plated'
+                    ? 'bg-[#F3F7F4] border border-[#C9DBD3] text-[#4F7A6A] shadow-xs'
+                    : 'text-slate-600'
+                }`}
+              >
+                {tr('מנה מוגשת')}
+              </button>
+            )}
           </div>
         ) : <div />}
 
@@ -540,6 +647,21 @@ export default function DeconstructedDishView({
         </div>
       </div>
 
+      {effectiveTab === 'prep_line' ? (
+        <PrepLineView
+          ingredients={ingredients}
+          steps={steps}
+          stationOverrides={stationOverrides}
+          selectedId={highlightId || selectedIngId}
+          changedIds={changedIds}
+          onSelectIngredient={(ing, stepIdx) => {
+            const rid = ing.recipe_ingredient_id ?? ing.id;
+            setSelectedIngId(rid);
+            onSelect?.(rid, stepIdx);
+          }}
+        />
+      ) : (
+      <>
       {/* Aspect-ratio container with normalized overlay */}
       <div
         ref={stageRef}
@@ -754,6 +876,9 @@ export default function DeconstructedDishView({
             ))}
           </div>
         </div>
+      )}
+
+      </>
       )}
 
       {/* Visually-hidden ordered accessibility list */}

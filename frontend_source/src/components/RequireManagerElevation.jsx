@@ -5,6 +5,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useManagerElevation } from '@/context/ManagerElevationContext';
 import { isOwnerOrAdmin } from '@/lib/appVisibility';
 import { tr, uiDir } from '@/lib/i18n/tr';
+import useIsPhone from '@/hooks/useIsPhone';
+import TabletOnlyBlock from '@/components/common/TabletOnlyBlock';
 
 /**
  * Route-level PIN / Sudo elevation guard (D1: admin/manager/owner only).
@@ -14,6 +16,7 @@ export default function RequireManagerElevation({ children, featureName, fallbac
   const navigate = useNavigate();
   const { currentUser } = useAuth();
   const { isElevated, beginElevation } = useManagerElevation();
+  const isPhone = useIsPhone();
 
   const isAdmin = isOwnerOrAdmin(currentUser);
   const allowed = isAdmin || isElevated;
@@ -31,6 +34,17 @@ export default function RequireManagerElevation({ children, featureName, fallbac
   const handleClose = () => {
     navigate(fallbackRoute, { replace: true });
   };
+
+  if (isPhone && featureName === 'פאנל שף') {
+    return (
+      <div className="min-h-screen bg-[#F3EEE6] flex items-center justify-center">
+        <TabletOnlyBlock
+          title={tr('פאנל השף זמין רק באייפד או במחשב')}
+          fallbackRoute={fallbackRoute}
+        />
+      </div>
+    );
+  }
 
   if (allowed) {
     return <>{children}</>;

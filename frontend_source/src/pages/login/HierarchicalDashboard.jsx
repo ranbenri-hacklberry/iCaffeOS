@@ -22,6 +22,7 @@ import { prefetchMenuSnapshot, prefetchPosChunk } from '@/lib/menuCache';
 import { supabase } from '@/lib/supabase';
 import { getHomeScreenPreview } from '../../lib/homeScreenPreviews';
 import { useTranslation } from 'react-i18next';
+import useIsPhone from '@/hooks/useIsPhone';
 
 
 const HOME_COPY = {
@@ -483,7 +484,7 @@ const HierarchicalDashboard = () => {
                                 onClick={() => handleAdminFeature('/menu-editor', t.menu, 'menu-editor')}
                             />
                         )}
-                        {isAppVisible('chef-panel') && (
+                        {isAppVisible('chef-panel') && !isPhone && (
                             <HomeAdminRow
                                 title={t.chef}
                                 subtitle={t.chefSub}
@@ -599,7 +600,7 @@ const HierarchicalDashboard = () => {
                             onClick={() => handleAdminFeature('/menu-editor', t.menu, 'menu-editor')}
                         />
                     )}
-                    {isAppVisible('chef-panel') && (
+                    {isAppVisible('chef-panel') && !isPhone && (
                         <HomeActionCard
                             title={t.chef}
                             subtitle={t.chefSub}

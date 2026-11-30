@@ -6,7 +6,7 @@ import {
   generateDishVisual,
   blobToLowResDataUrl,
 } from '@/lib/chefPanel/visualClient';
-import { saveDishVisual, saveDishAnchors, updateMenuItemPhoto } from '@/lib/chefPanel/api';
+import { saveDishVisual, saveDishAnchors, updateMenuItemPhoto, saveInventoryPanImage } from '@/lib/chefPanel/api';
 import DeconstructedDishView, { computeGridAnchors } from '@/components/chef/DeconstructedDishView';
 
 export default function VisualsPanel({
@@ -26,6 +26,8 @@ export default function VisualsPanel({
   const [preview, setPreview] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [allowFreeOver12, setAllowFreeOver12] = useState(false);
+  const [panStatus, setPanStatus] = useState('');
+  const [panGenLogs, setPanGenLogs] = useState([]);
 
   const abortRef = useRef(null);
   const timerRef = useRef(null);
@@ -211,6 +213,45 @@ export default function VisualsPanel({
     }, 600);
   };
 
+  const handleGeneratePanImages = async () => {
+    if (!menuItem || !health.available || !ingredients.length) return;
+    setErrorMsg('');
+    setPanStatus(tr('מייצר תמונות לפס...'));
+    const nextLogs = [];
+    try {
+      for (const ing of ingredients) {
+        if (ing.pan_image_url || !ing.inventory_item_id) continue;
+        const res = await generateDishVisual({
+          kind: 'pan',
+          size: '1:1',
+          ingredientEn: ing.name_en || ing.display_name_he || ing.name,
+        });
+        if (!res.ok) continue;
+        const { dataUrl } = await blobToLowResDataUrl(res.blob, 512);
+        await saveInventoryPanImage({
+          businessId,
+          inventoryItemId: ing.inventory_item_id,
+          panImageUrl: dataUrl,
+          demoMode,
+        });
+        nextLogs.push({
+          inventory_item_id: ing.inventory_item_id,
+          prompt: res.prompt,
+          seed: res.seed,
+          workflowHash: res.workflowHash,
+          createdAt: new Date().toISOString(),
+        });
+      }
+      if (nextLogs.length > 0) {
+        setPanGenLogs((prev) => [...prev, ...nextLogs]);
+      }
+      setPanStatus('');
+    } catch (err) {
+      setPanStatus('');
+      setErrorMsg(err?.message || tr('שגיאה ביצירת תמונות לפס'));
+    }
+  };
+
   const handleUseAsMenuPhoto = async () => {
     const platedUrl = draft?.visuals?.plated?.image_url;
     if (!platedUrl || !menuItem) return;
@@ -233,7 +274,7 @@ export default function VisualsPanel({
     : savedKnolling?.anchors || [];
 
   return (
-    <section className="rounded-2xl bg-white border border-slate-200/90 shadow-facelift p-4 sm:p-5 space-y-4">
+    <section className="rounded-2xl bg-white border border-slate-200/90 shadow-facelift p-3 sm:p-3 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-base font-extrabold text-[#1C1917]">{tr('המחשת מנה מפורקת והגשה')}</h3>
@@ -307,6 +348,17 @@ export default function VisualsPanel({
             >
               <ImageIcon size={15} />
               <span>{tr('צור תמונת הגשה')}</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="generate-pan-images-btn"
+              disabled={Boolean(panStatus) || status === 'queued' || status === 'generating' || ingredients.length === 0}
+              onClick={handleGeneratePanImages}
+              className="min-h-touch px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-2 disabled:opacity-40"
+            >
+              <Sparkles size={14} />
+              <span>{panStatus || tr('צור תמונות לפס')}</span>
             </button>
 
             {savedPlated?.image_url && (
@@ -387,11 +439,16 @@ export default function VisualsPanel({
         dishName={menuItem?.name || ''}
         ingredients={ingredients.map((ing) => ({
           recipe_ingredient_id: ing.id,
+          inventory_item_id: ing.inventory_item_id,
           display_name_he: ing.display_name_he || ing.name,
           qty_base: Number(ing.qty_base ?? ing.quantity ?? 0),
           base_unit: ing.base_unit || 'g',
           is_optional: Boolean(ing.is_optional),
+          sort_order: ing.sort_order,
+          pan_image_url: ing.pan_image_url || null,
+          station_type: ing.station_type || null,
         }))}
+        steps={draft?.steps || []}
         anchors={displayAnchors}
         mode={preview ? 'view' : 'edit'}
         variant="editor"

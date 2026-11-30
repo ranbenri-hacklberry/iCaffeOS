@@ -18,6 +18,7 @@ import OrderCard from '@/pages/kds/components/OrderCard';
 import OrderEditModal from '@/pages/kds/components/OrderEditModal';
 import VisualAssemblyCard from '@/pages/kds/components/VisualAssemblyCard';
 import useAssemblyCard from '@/pages/kds/hooks/useAssemblyCard';
+import useIsPhone from '@/hooks/useIsPhone';
 import DateScroller from '@/pages/kds/components/DateScroller';
 import ConnectionStatusBar from '@/components/ConnectionStatusBar';
 import BusinessInfoBar from '@/components/BusinessInfoBar';
@@ -596,8 +597,9 @@ const KdsScreen = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const navigate = useNavigate();
   const [historyInfoModal, setHistoryInfoModal] = useState({ isOpen: false, orderNumber: null });
+  const isPhone = useIsPhone();
   const [assemblyTarget, setAssemblyTarget] = useState(null);
-  const { cardRecord: assemblyCardRecord } = useAssemblyCard(assemblyTarget?.menuItemId ?? null);
+  const { cardRecord: assemblyCardRecord } = useAssemblyCard(isPhone ? null : (assemblyTarget?.menuItemId ?? null));
 
   useEffect(() => {
     localStorage.setItem('kds_viewMode', viewMode);
@@ -853,7 +855,7 @@ const KdsScreen = () => {
                                 glowClass={newOrderIds.has(order.id) ? (isLiteMode ? 'border-2 border-orange-400' : 'glow-active') : ''}
                                 onOrderStatusUpdate={handleStatusUpdate}
                                 onPaymentCollected={handlePaymentCollected}
-                                onOpenAssembly={(menuId, item) => setAssemblyTarget({ menuItemId: menuId, name: item?.name || '' })}
+                                onOpenAssembly={isPhone ? undefined : (menuId, item) => setAssemblyTarget({ menuItemId: menuId, name: item?.name || '' })}
                                 onFireItems={handleFireItems}
                                 onReadyItems={handleReadyItems}
                                 onDeliverItems={handleDeliverItems}
@@ -903,7 +905,7 @@ const KdsScreen = () => {
                                   onCancelOrder={handleCancelOrder}
                                   onRefresh={fetchOrders}
                                   getSmsStatus={getSmsStatus}
-                                  onOpenAssembly={(menuId, item) => setAssemblyTarget({ menuItemId: menuId, name: item?.name || '' })}
+                                  onOpenAssembly={isPhone ? undefined : (menuId, item) => setAssemblyTarget({ menuItemId: menuId, name: item?.name || '' })}
                                 />
                               </CardWrapper>
                             );
@@ -962,7 +964,7 @@ const KdsScreen = () => {
                             isStationView={isStationMode}
                             onPaymentCollected={!isStationMode ? handlePaymentCollected : undefined}
                             onEditOrder={!isStationMode ? handleEditOrder : undefined}
-                            onOpenAssembly={(menuId, item) => setAssemblyTarget({ menuItemId: menuId, name: item?.name || '' })}
+                            onOpenAssembly={isPhone ? undefined : (menuId, item) => setAssemblyTarget({ menuItemId: menuId, name: item?.name || '' })}
                           />
                         </CardWrapper>
                       );

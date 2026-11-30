@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import KDSPaymentModal from '@/pages/kds/components/KDSPaymentModal';
 import { tr, uiDir, uiLocale } from '@/lib/i18n/tr';
 import { parseModifiers, visibleModifierLabel } from '@/pages/kds/hooks/kdsProcessingHelpers';
+import useIsPhone from '@/hooks/useIsPhone';
 
 // --- Shared Helpers ---
 const isDrink = (item) => {
@@ -318,7 +319,8 @@ const ManagerKDS = () => {
     const [loading, setLoading] = useState(false);
     const [paymentModalData, setPaymentModalData] = useState({ isOpen: false, order: null });
     const [assemblyTarget, setAssemblyTarget] = useState(null);
-    const { cardRecord: assemblyCardRecord } = useAssemblyCard(assemblyTarget?.menuItemId ?? null);
+    const isPhone = useIsPhone();
+    const { cardRecord: assemblyCardRecord } = useAssemblyCard(isPhone ? null : (assemblyTarget?.menuItemId ?? null));
     const [pendingPayments, setPendingPayments] = useState([]);
     const [verifyingPayment, setVerifyingPayment] = useState(null);
 
@@ -729,7 +731,7 @@ const ManagerKDS = () => {
                                         isReady={statusTab === 'ready'}
                                         onOrderStatusUpdate={handleStatusUpdate}
                                         onPaymentCollected={handlePayment}
-                                        onOpenAssembly={(menuId, name) => setAssemblyTarget({ menuItemId: menuId, name })}
+                                        onOpenAssembly={isPhone ? undefined : (menuId, name) => setAssemblyTarget({ menuItemId: menuId, name })}
                                         readOnly={true}
                                     />
                                 </motion.div>

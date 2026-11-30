@@ -1,9 +1,19 @@
 import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import DeconstructedDishView, { computeGridAnchors, autoPlaceAnchors, resolveLabelLayouts } from '../DeconstructedDishView';
 
 describe('DeconstructedDishView.jsx', () => {
+  beforeEach(() => {
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: {
+        getItem: (k) => (k === 'chef_view_mode' ? 'knolling' : null),
+        setItem: () => {},
+        removeItem: () => {},
+      },
+      configurable: true,
+    });
+  });
   const baseIngredients = [
     { recipe_ingredient_id: 1, display_name_he: 'טחינה גולמית', qty_base: 60, base_unit: 'g', is_optional: false },
     { recipe_ingredient_id: 2, display_name_he: 'עלי רוקט', qty_base: 25, base_unit: 'g', is_optional: true },

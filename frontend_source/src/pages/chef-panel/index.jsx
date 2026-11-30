@@ -1,10 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Search, ChefHat, ArrowRight, AlertTriangle, ImageOff, FileWarning } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import UnifiedHeader from '@/components/UnifiedHeader';
 import ConfirmationModal from '@/components/ui/ConfirmationModal';
 import { tr, uiDir } from '@/lib/i18n/tr';
+import useIsPhone from '@/hooks/useIsPhone';
+import TabletOnlyBlock from '@/components/common/TabletOnlyBlock';
 import {
   loadChefWorkspace,
   loadDishDetails,
@@ -33,6 +35,9 @@ export default function ChefPanelPage({ embedded = false }) {
   const { menuItemId: routeMenuId } = useParams();
 
   const businessId = currentUser?.business_id || null;
+  const isPhone = useIsPhone();
+  const hasLoadedRef = useRef(false);
+  const loadedDishIdRef = useRef(null);
 
   const [loading, setLoading] = useState(true);
   const [demoMode, setDemoMode] = useState(false);
@@ -55,6 +60,7 @@ export default function ChefPanelPage({ embedded = false }) {
   const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(baseline), [draft, baseline]);
 
   const refreshWorkspace = useCallback(async () => {
+    hasLoadedRef.current = true;
     setLoading(true);
     setLoadError('');
     try {
@@ -80,8 +86,9 @@ export default function ChefPanelPage({ embedded = false }) {
   }, [businessId, routeMenuId]);
 
   useEffect(() => {
+    if (isPhone || hasLoadedRef.current) return;
     refreshWorkspace();
-  }, [refreshWorkspace]);
+  }, [isPhone, refreshWorkspace]);
 
   const fetchSelectedDish = useCallback(
     async (menuId, invList = inventoryItems, isDemo = demoMode) => {
@@ -91,6 +98,7 @@ export default function ChefPanelPage({ embedded = false }) {
         return;
       }
       setErrorMsg('');
+      loadedDishIdRef.current = menuId;
       const details = await loadDishDetails(businessId, menuId, invList, isDemo);
       setBaseline(details);
       setDraft(details);
@@ -99,10 +107,10 @@ export default function ChefPanelPage({ embedded = false }) {
   );
 
   useEffect(() => {
-    if (selectedId && !loading) {
-      fetchSelectedDish(selectedId);
-    }
-  }, [selectedId, loading, fetchSelectedDish]);
+    if (isPhone || loading || !selectedId) return;
+    if (loadedDishIdRef.current === selectedId) return;
+    fetchSelectedDish(selectedId);
+  }, [isPhone, selectedId, loading, fetchSelectedDish]);
 
   // Warn before browser unload when unsaved changes exist
   useEffect(() => {
@@ -188,6 +196,7 @@ export default function ChefPanelPage({ embedded = false }) {
         demoMode,
       });
 
+      loadedDishIdRef.current = null;
       await refreshWorkspace();
       await fetchSelectedDish(selectedMenuItem.id);
     } catch (err) {
@@ -239,6 +248,12 @@ export default function ChefPanelPage({ embedded = false }) {
         </div>
       )}
 
+      {isPhone ? (
+        <div className="flex-1 flex items-center justify-center">
+          <TabletOnlyBlock title={tr('פאנל השף זמין רק באייפד או במחשב')} />
+        </div>
+      ) : (
+      <>
       {loadError && !loading && (
         <div
           data-testid="chef-panel-load-error"
@@ -261,9 +276,9 @@ export default function ChefPanelPage({ embedded = false }) {
       )}
 
       {!loadError && (
-      <div className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 md:grid-cols-[320px_1fr] gap-4 items-start">
+      <div className="flex-1 max-w-7xl w-full mx-auto p-2 sm:p-3 grid grid-cols-1 xl:grid-cols-[300px_1fr] gap-4 items-start">
         {/* Start Pane: Dish List */}
-        <aside className={`${mobileShowEditor ? 'hidden md:block' : 'block'} rounded-2xl bg-white border border-slate-200/90 shadow-facelift p-3.5 space-y-3`}>
+        <aside className="hidden xl:block rounded-2xl bg-white border border-slate-200/90 shadow-facelift p-3.5 space-y-3">
           <div className="relative">
             <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
@@ -338,16 +353,26 @@ export default function ChefPanelPage({ embedded = false }) {
         </aside>
 
         {/* End Pane: Dish Editor */}
-        <main className={`${mobileShowEditor ? 'block' : 'hidden md:block'} min-w-0`}>
-          {mobileShowEditor && (
-            <button
-              type="button"
-              onClick={() => setMobileShowEditor(false)}
-              className="md:hidden mb-3 min-h-touch px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold inline-flex items-center gap-2"
-            >
-              <ArrowRight size={16} />
-              <span>{tr('חזרה לרשימת המנות')}</span>
-            </button>
+        <main className="block min-w-0">
+          {/* Compact dish switcher for iPad / < 1280px so DishEditor & DeconstructedDishView keep full width >= 768px */}
+          {!loading && menuItems.length > 0 && (
+            <div className="xl:hidden mb-3 rounded-2xl bg-white border border-slate-200/90 shadow-facelift p-2.5 flex items-center gap-2 overflow-x-auto">
+              <span className="text-xs font-extrabold text-slate-500 shrink-0 px-1">{tr('מנה:')}</span>
+              {filteredMenu.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => selectDish(item.id)}
+                  className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                    item.id === selectedId
+                      ? 'bg-[#F7F1E8] border-[#C26A4E]/60 text-[#1C1917]'
+                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  {item.name}
+                </button>
+              ))}
+            </div>
           )}
 
           <DishEditor
@@ -365,7 +390,7 @@ export default function ChefPanelPage({ embedded = false }) {
               setDraft(baseline);
               setErrorMsg('');
             }}
-            onReload={() => selectedMenuItem && fetchSelectedDish(selectedMenuItem.id)}
+            onReload={() => { loadedDishIdRef.current = null; if (selectedMenuItem) fetchSelectedDish(selectedMenuItem.id); }}
             onSaveConversion={handleSaveConversion}
             onInventoryCreated={handleInventoryCreated}
             visualsSection={
@@ -395,6 +420,8 @@ export default function ChefPanelPage({ embedded = false }) {
         </main>
       </div>
 
+      )}
+      </>
       )}
 
       <ConfirmationModal

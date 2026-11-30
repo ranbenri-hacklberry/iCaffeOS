@@ -3,6 +3,8 @@ import { X, Clock, AlertTriangle, ChevronRight, ChevronLeft, CheckSquare, Square
 import { tr, uiDir } from '@/lib/i18n/tr';
 import { formatQtyHe } from '@/lib/bom/units';
 import DeconstructedDishView from '@/components/chef/DeconstructedDishView';
+import useIsPhone from '@/hooks/useIsPhone';
+import TabletOnlyBlock from '@/components/common/TabletOnlyBlock';
 
 function formatMinutesAgo(iso) {
   if (!iso) return null;
@@ -18,6 +20,7 @@ export default function VisualAssemblyCard({
   dishNameFallback = '',
   deductedBomVersion = null,
 }) {
+  const isPhone = useIsPhone();
   const [stepIdx, setStepIdx] = useState(0);
   const [checkedIds, setCheckedIds] = useState(() => new Set());
   const [changedIds, setChangedIds] = useState(() => new Set());
@@ -94,6 +97,28 @@ export default function VisualAssemblyCard({
 
   if (!isOpen) return null;
 
+  if (isPhone) {
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="fixed inset-0 z-[90] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 font-heebo"
+        dir={uiDir()}
+        data-testid="visual-assembly-blocked"
+        onClick={onClose}
+      >
+        <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm">
+          <TabletOnlyBlock
+            title={tr('זמין רק באייפד או במחשב')}
+            explanation={tr('כרטיס הרכבת המנה זמין רק באייפד או במחשב.')}
+            onBack={onClose}
+            backLabel={tr('חזרה')}
+          />
+        </div>
+      </div>
+    );
+  }
+
   const knolling = payload?.visuals?.knolling || null;
   const plated = payload?.visuals?.plated || null;
   const imageUrl = knolling?.image_url || plated?.image_url || cardRecord?.plating_media_url || null;
@@ -101,10 +126,14 @@ export default function VisualAssemblyCard({
 
   const viewIngredients = ingredients.map((ing, i) => ({
     recipe_ingredient_id: ing.recipe_ingredient_id ?? ing.inventory_item_id ?? i + 1,
+    inventory_item_id: ing.inventory_item_id ?? null,
     display_name_he: ing.display_name_he || ing.canonical_name,
     qty_base: Number(ing.qty_base ?? ing.quantity_grams ?? ing.quantity_used ?? 0),
     base_unit: ing.base_unit || 'g',
     is_optional: Boolean(ing.is_optional),
+    sort_order: ing.sort_order ?? i,
+    pan_image_url: ing.pan_image_url || null,
+    station_type: ing.station_type || null,
   }));
 
   const toggleCheck = (id) => {
@@ -121,7 +150,7 @@ export default function VisualAssemblyCard({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[90] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5 font-heebo"
+      className="fixed inset-0 z-[90] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-3 font-heebo"
       dir={uiDir()}
       data-testid="visual-assembly-card"
       onClick={onClose}
@@ -179,7 +208,7 @@ export default function VisualAssemblyCard({
           </button>
         </header>
 
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <div className="p-3 sm:p-3 overflow-y-auto space-y-4">
           {!payload ? (
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-8 text-center text-sm font-bold text-slate-600">
               {tr('טרם הוגדר כרטיס הרכבה למנה זו בפאנל השף.')}
@@ -254,6 +283,12 @@ export default function VisualAssemblyCard({
                 mode="view"
                 variant={variant}
                 changedIds={changedIds}
+                steps={steps}
+                onSelect={(_rid, nextStepIdx) => {
+                  if (nextStepIdx != null && nextStepIdx >= 0 && nextStepIdx < steps.length) {
+                    setStepIdx(nextStepIdx);
+                  }
+                }}
               />
 
               {/* Checker QA Checklist (compact mode) OR large tabular grams table (kds mode) */}

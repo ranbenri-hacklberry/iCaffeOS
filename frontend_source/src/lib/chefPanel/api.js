@@ -126,7 +126,7 @@ export async function loadChefWorkspace(businessId) {
   try {
     const [menuRes, invRes, recRes, visRes] = await Promise.all([
       supabase.from('menu_items').select('id, name, category, price, image_url, business_id').eq('business_id', businessId).order('category').order('name'),
-      supabase.from('inventory_items').select('id, name, category, unit, base_unit, display_unit, bom_base_unit, base_per_stock_unit, weight_per_unit, units_per_kg, cost_per_unit, current_stock').eq('business_id', businessId).order('name'),
+      supabase.from('inventory_items').select('id, name, category, unit, base_unit, display_unit, bom_base_unit, base_per_stock_unit, weight_per_unit, units_per_kg, cost_per_unit, current_stock, pan_image_url').eq('business_id', businessId).order('name'),
       supabase.from('recipes').select('id, menu_item_id, bom_version').eq('business_id', businessId),
       supabase.from('dish_visuals').select('id, menu_item_id, kind, is_current').eq('business_id', businessId).eq('is_current', true),
     ]);
@@ -175,7 +175,7 @@ export async function loadChefWorkspace(businessId) {
     try {
       const [m, i] = await Promise.all([
         supabase.from('menu_items').select('id, name, category, price, image_url, business_id').eq('business_id', businessId).order('name'),
-        supabase.from('inventory_items').select('id, name, category, unit, base_unit, display_unit, weight_per_unit, units_per_kg, cost_per_unit, current_stock').eq('business_id', businessId).order('name'),
+        supabase.from('inventory_items').select('id, name, category, unit, base_unit, display_unit, weight_per_unit, units_per_kg, cost_per_unit, current_stock, pan_image_url').eq('business_id', businessId).order('name'),
       ]);
       if (m.data?.length) demo.menuItems = m.data;
       if (i.data?.length) demo.inventoryItems = i.data;
@@ -277,6 +277,7 @@ export async function loadDishDetails(businessId, menuItemId, inventoryItems = [
         is_optional: Boolean(row.is_optional),
         sort_order: row.sort_order ?? idx,
         prep_note: row.prep_note || '',
+        pan_image_url: inv?.pan_image_url || null,
       };
     });
 
@@ -515,4 +516,24 @@ export async function updateMenuItemPhoto({ businessId, menuItemId, imageUrl, de
     .eq("business_id", businessId);
   if (error) throw error;
   return { ok: true };
+}
+
+
+export async function saveInventoryPanImage({ businessId, inventoryItemId, panImageUrl, demoMode }) {
+  if (demoMode || !businessId) {
+    const demo = getDemoStore(businessId);
+    const inv = demo.inventoryItems.find((x) => Number(x.id) === Number(inventoryItemId));
+    if (inv) {
+      inv.pan_image_url = panImageUrl;
+      persistDemoStore();
+    }
+    return { ok: true, pan_image_url: panImageUrl };
+  }
+  const { error } = await supabase
+    .from('inventory_items')
+    .update({ pan_image_url: panImageUrl })
+    .eq('id', inventoryItemId)
+    .eq('business_id', businessId);
+  if (error) throw error;
+  return { ok: true, pan_image_url: panImageUrl };
 }
