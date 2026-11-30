@@ -608,6 +608,7 @@ import marketingRoutes from './backend/api/marketingRoutes.js';
 import adminRoutes from './backend/api/adminRoutes.js';
 import abrakadabraRoutes from './backend/api/abrakadabraRoutes.js';
 import musicRoutes from './backend/api/musicRoutes.js';
+import { createWhatsappShimRouter } from './backend/api/whatsappShim.js';
 import { startDockerWatchdog } from './backend/services/dockerWatchdog.js';
 
 app.use('/api/maya', mayaRoutes);
@@ -622,10 +623,8 @@ app.use('/music/cover', musicCoverRouter);
 // Start Docker Monitoring (Checks every 60s)
 startDockerWatchdog(60000);
 
-// Legacy /api/whatsapp/* endpoints moved to /api/social/hub (services/social-meta).
-app.all('/api/whatsapp/*', (_req, res) => {
-    res.status(503).json({ ok: false, error: 'WHATSAPP_GATEWAY_MOVED', message: 'WhatsApp moved to /api/social/hub' });
-});
+// Backward-compatible /api/whatsapp/* shim (mock/dry-run, delegates to services/social-meta when up).
+app.use('/api/whatsapp', createWhatsappShimRouter());
 
 // === YOUTUBE SERVICE FALLBACK ===
 const YOUTUBE_QUOTA_FILE = path.join(__dirname, 'youtube_quota.json');

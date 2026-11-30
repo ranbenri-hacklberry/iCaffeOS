@@ -52,6 +52,7 @@ describe('RequireManagerElevation', () => {
   it('backend_server.js does not import missing whatsappManager.mjs', () => {
     const serverSrc = fs.readFileSync(path.resolve(process.cwd(), 'backend_server.js'), 'utf8');
     expect(serverSrc).not.toMatch(/import\s+whatsAppManager\s+from/);
-    expect(serverSrc).toContain('WHATSAPP_GATEWAY_MOVED');
+    expect(serverSrc).toContain('createWhatsappShimRouter');
+    expect(serverSrc).not.toContain('WHATSAPP_GATEWAY_MOVED');
   });
 });

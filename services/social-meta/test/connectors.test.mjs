@@ -253,3 +253,23 @@ test('Telegram getUpdates offset tracking, IMAP fixture parser, and WAHA chat ma
   assert.equal(threads[0].phoneMasked, '***4567');
   assert.equal(threads[0].messages[0].status, 'received');
 });
+
+import { createHubStore } from '../hubStore.mjs';
+
+test('M5: hubStore refuses to store secrets without META_TOKEN_KEK, while allowing mock connections without secrets', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-nokek-'));
+  const store = createHubStore({ dir, env: {} });
+
+  // Mock connection without secrets works
+  const mockConn = store.upsertConnection('biz-1', 'facebook', { status: 'connected', accountId: 'mock-page' });
+  assert.equal(mockConn.status, 'connected');
+  assert.equal(mockConn.hasCredentials, false);
+
+  // Storing real secrets without META_TOKEN_KEK is refused and writes nothing
+  assert.throws(
+    () => store.upsertConnection('biz-1', 'telegram', { status: 'connected' }, { botToken: '123:secret' }),
+    (err) => err.code === 'TOKEN_KEK_MISSING',
+  );
+  const raw = JSON.parse(fs.readFileSync(path.join(dir, 'connections.json'), 'utf8'));
+  assert.equal(raw.businesses['biz-1'].connections.telegram, undefined);
+});

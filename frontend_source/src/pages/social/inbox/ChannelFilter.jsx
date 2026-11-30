@@ -54,7 +54,7 @@ export default function ChannelFilter({
           >
             <span className="inline-flex items-center gap-2 min-w-0">
               <Icon size={15} className={active ? 'text-orange-600 shrink-0' : 'text-slate-500 shrink-0'} />
-              <span className="truncate">{tr(meta.labelHe)}</span>
+              <span className="whitespace-nowrap">{tr(meta.labelHe)}</span>
             </span>
             <span className="flex items-center gap-1.5 shrink-0">
               {disconnected ? (

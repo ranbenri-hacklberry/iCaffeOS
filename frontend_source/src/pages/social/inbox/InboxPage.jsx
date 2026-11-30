@@ -160,13 +160,13 @@ export default function InboxPage({ onOpenMediaGenerator = null }) {
       ) : null}
 
       {/* Mobile / tablet horizontal channel pills */}
-      <div className="lg:hidden flex items-center gap-2 overflow-x-auto pb-1">
+      <div className="lg:hidden flex items-center gap-2 overflow-x-auto pb-1.5 w-full max-w-full" data-testid="mobile-channel-chips">
         {Object.values(INBOX_CHANNEL_META).map((m) => (
           <button
             key={m.id}
             type="button"
             onClick={() => setChannel(m.id)}
-            className={`min-h-[38px] px-3 rounded-full border text-xs font-bold shrink-0 ${
+            className={`min-h-[44px] px-3.5 rounded-full border text-xs font-bold shrink-0 whitespace-nowrap inline-flex items-center ${
               channel === m.id
                 ? 'bg-orange-50 border-orange-300 text-orange-800'
                 : 'bg-white border-slate-200 text-slate-600'
@@ -196,7 +196,7 @@ export default function InboxPage({ onOpenMediaGenerator = null }) {
         </aside>
 
         {/* Conversation list pane (hidden on mobile when a thread is open) */}
-        <section className={selectedId ? 'hidden md:block' : 'block'}>
+        <section className={`${selectedId ? 'hidden md:block' : 'block'} min-w-0`}>
           {isSelectedDisconnected ? (
             <div className="space-y-3" data-testid="inbox-inline-connect">
               <ConnectCard
@@ -222,7 +222,7 @@ export default function InboxPage({ onOpenMediaGenerator = null }) {
         </section>
 
         {/* Thread pane (shown on mobile only when selected) */}
-        <section className={selectedId ? 'block' : 'hidden md:block'}>
+        <section className={`${selectedId ? 'block' : 'hidden md:block'} min-w-0`}>
           <Thread
             conversation={activeConv}
             messages={messages}

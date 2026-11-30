@@ -29,8 +29,18 @@ export function createHubStore({ dir, env = process.env, tokenKeyMaterial, now =
 
   const resolved = tokenKeyMaterial
     ? { material: tokenKeyMaterial }
-    : resolveTokenKeyMaterial(env) || { material: crypto.createHash('sha256').update(`dev-mock:${dir}`).digest('hex') };
-  const cipher = createTokenCipher(resolved.material);
+    : resolveTokenKeyMaterial(env);
+  const cipher = resolved ? createTokenCipher(resolved.material) : null;
+
+  const requireCipher = () => {
+    if (!cipher) {
+      const err = new Error('META_TOKEN_KEK is required to store or read encrypted connector secrets.');
+      err.code = 'TOKEN_KEK_MISSING';
+      err.status = 500;
+      throw err;
+    }
+    return cipher;
+  };
 
   const oauthStates = new Map(); // state -> { businessId, provider, codeVerifier, createdAt, expiresAt }
 
@@ -60,7 +70,7 @@ export function createHubStore({ dir, env = process.env, tokenKeyMaterial, now =
     const enc = {};
     for (const [k, v] of Object.entries(secrets || {})) {
       if (v !== undefined && v !== null && String(v) !== '') {
-        enc[k] = cipher.encrypt(String(v), businessId);
+        enc[k] = requireCipher().encrypt(String(v), businessId);
       }
     }
     return enc;
@@ -69,7 +79,7 @@ export function createHubStore({ dir, env = process.env, tokenKeyMaterial, now =
   const decryptSecrets = (enc = {}, businessId) => {
     const plain = {};
     for (const [k, v] of Object.entries(enc || {})) {
-      if (v) plain[k] = cipher.decrypt(v, businessId);
+      if (v) plain[k] = requireCipher().decrypt(v, businessId);
     }
     return plain;
   };

@@ -21,6 +21,7 @@ describe('Publish Composer', () => {
     fireEvent.click(screen.getByTestId('target-toggle-tiktok'));
     expect(screen.getByTestId('tiktok-options')).toBeInTheDocument();
     expect(screen.getByTestId('network-preview-facebook')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('target-toggle-instagram'));
     expect(screen.getByTestId('network-preview-instagram')).toBeInTheDocument();
     expect(screen.getByTestId('network-preview-tiktok')).toBeInTheDocument();
 
@@ -47,5 +48,19 @@ describe('Publish Composer', () => {
     const src = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/social/index.jsx'), 'utf8');
     expect(src).not.toContain('bg-slate-900 text-white');
     expect(src).not.toContain('from-pink-500 to-orange-400');
+  });
+
+  it('defaults to facebook only so text-only posts enable review immediately, while instagram remains opt-in', () => {
+    render(<Composer businessName="קפה שקד" onSubmitApprovedPublish={vi.fn()} />);
+    expect(screen.getByTestId('network-preview-facebook')).toBeInTheDocument();
+    expect(screen.queryByTestId('network-preview-instagram')).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId('publish-body-input'), { target: { value: 'בוקר טוב עם אספרסו!' } });
+    expect(screen.getByTestId('publish-review-btn')).not.toBeDisabled();
+
+    // Opting into Instagram without media disables publish until media is attached
+    fireEvent.click(screen.getByTestId('target-toggle-instagram'));
+    expect(screen.getByTestId('network-preview-instagram')).toBeInTheDocument();
+    expect(screen.getByTestId('publish-review-btn')).toBeDisabled();
   });
 });

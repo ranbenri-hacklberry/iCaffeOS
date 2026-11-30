@@ -15,7 +15,7 @@ function httpError(status, code, message) {
   return e;
 }
 
-export function createHubPublishStore({ dir, now = () => Date.now(), env = {}, mediaService = null } = {}) {
+export function createHubPublishStore({ dir, now = () => Date.now(), env = {}, mediaService = null, targetPublisher = null } = {}) {
   if (!dir) throw new Error('hubPublishStore dir required');
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   const file = path.join(dir, 'posts.json');
@@ -58,24 +58,58 @@ export function createHubPublishStore({ dir, now = () => Date.now(), env = {}, m
     });
   }
 
+  const RETRY_BASE_MS = 60_000;
+  const MAX_TARGET_ATTEMPTS = 3;
+
   function executeTargetPublish(b, post, target) {
     if (b.publishedIdempotencyKeys[target.idempotencyKey]) {
-      return b.publishedIdempotencyKeys[target.idempotencyKey];
+      const cached = b.publishedIdempotencyKeys[target.idempotencyKey];
+      target.status = 'published';
+      target.externalPostId = cached.externalPostId;
+      target.permalink = cached.permalink;
+      target.publishedAt = cached.publishedAt;
+      target.errorCode = null;
+      target.nextRetryAt = null;
+      return cached;
     }
-    const extId = `mock_${target.network}_${id()}`;
-    const permalink = `https://mock.social.local/${target.network}/${extId}`;
-    target.status = 'published';
-    target.externalPostId = extId;
-    target.permalink = permalink;
-    target.publishedAt = new Date(now()).toISOString();
     target.attemptCount = (target.attemptCount || 0) + 1;
-    target.errorCode = null;
-    b.publishedIdempotencyKeys[target.idempotencyKey] = {
-      externalPostId: extId,
-      permalink,
-      publishedAt: target.publishedAt,
-    };
-    return b.publishedIdempotencyKeys[target.idempotencyKey];
+    try {
+      const published = targetPublisher
+        ? targetPublisher(target, post, b)
+        : (() => {
+            const extId = `mock_${target.network}_${id()}`;
+            return { extId, permalink: `https://mock.social.local/${target.network}/${extId}` };
+          })();
+      const extId = published?.extId || `mock_${target.network}_${id()}`;
+      const permalink = published?.permalink || `https://mock.social.local/${target.network}/${extId}`;
+      target.status = 'published';
+      target.externalPostId = extId;
+      target.permalink = permalink;
+      target.publishedAt = new Date(now()).toISOString();
+      target.errorCode = null;
+      target.errorMessage = null;
+      target.nextRetryAt = null;
+      b.publishedIdempotencyKeys[target.idempotencyKey] = {
+        externalPostId: extId,
+        permalink,
+        publishedAt: target.publishedAt,
+      };
+      return b.publishedIdempotencyKeys[target.idempotencyKey];
+    } catch (err) {
+      const cur = now();
+      target.lastErrorAt = new Date(cur).toISOString();
+      target.errorMessage = err?.message || 'PUBLISH_FAILED';
+      if (target.attemptCount >= MAX_TARGET_ATTEMPTS) {
+        target.status = 'failed';
+        target.errorCode = 'MAX_RETRIES';
+        target.nextRetryAt = null;
+      } else {
+        const backoffMs = Math.max(RETRY_BASE_MS, RETRY_BASE_MS * (2 ** (target.attemptCount - 1)));
+        target.errorCode = err?.code || 'PUBLISH_ERROR';
+        target.nextRetryAt = new Date(cur + backoffMs).toISOString();
+      }
+      return null;
+    }
   }
 
   function refreshPostStatus(post) {
@@ -83,8 +117,8 @@ export function createHubPublishStore({ dir, now = () => Date.now(), env = {}, m
     if (statuses.every((s) => s === 'published')) post.status = 'published';
     else if (statuses.every((s) => s === 'cancelled')) post.status = 'cancelled';
     else if (statuses.every((s) => s === 'failed')) post.status = 'failed';
-    else if (statuses.some((s) => s === 'published')) post.status = 'partially_published';
     else if (statuses.some((s) => s === 'scheduled')) post.status = 'scheduled';
+    else if (statuses.some((s) => s === 'published')) post.status = 'partially_published';
   }
 
   return {
@@ -277,25 +311,46 @@ export function createHubPublishStore({ dir, now = () => Date.now(), env = {}, m
       const data = load();
       const cur = now();
       let fired = 0;
+      let changed = false;
       for (const [, b] of Object.entries(data.businesses || {})) {
         for (const post of b.posts || []) {
           if (post.status !== 'scheduled' || !post.approvedBy || !post.scheduledAt) continue;
           if (Date.parse(post.scheduledAt) > cur) continue;
           for (const t of post.targets) {
             if (t.status !== 'scheduled') continue;
-            if (t.attemptCount >= 3) {
+            if (t.nextRetryAt && Date.parse(t.nextRetryAt) > cur) continue;
+            if (t.attemptCount >= MAX_TARGET_ATTEMPTS) {
               t.status = 'failed';
               t.errorCode = 'MAX_RETRIES';
+              t.nextRetryAt = null;
+              changed = true;
               continue;
             }
-            executeTargetPublish(b, post, t);
-            fired += 1;
+            try {
+              const res = executeTargetPublish(b, post, t);
+              if (res) fired += 1;
+              else changed = true;
+            } catch (err) {
+              t.attemptCount = (t.attemptCount || 0) + 1;
+              t.lastErrorAt = new Date(cur).toISOString();
+              t.errorMessage = err?.message || 'PUBLISH_FAILED';
+              if (t.attemptCount >= MAX_TARGET_ATTEMPTS) {
+                t.status = 'failed';
+                t.errorCode = 'MAX_RETRIES';
+                t.nextRetryAt = null;
+              } else {
+                const backoffMs = Math.max(RETRY_BASE_MS, RETRY_BASE_MS * (2 ** (t.attemptCount - 1)));
+                t.errorCode = err?.code || 'PUBLISH_ERROR';
+                t.nextRetryAt = new Date(cur + backoffMs).toISOString();
+              }
+              changed = true;
+            }
           }
           refreshPostStatus(post);
           post.updatedAt = new Date(cur).toISOString();
         }
       }
-      if (fired > 0) save(data);
+      if (fired > 0 || changed) save(data);
       return { fired };
     },
 

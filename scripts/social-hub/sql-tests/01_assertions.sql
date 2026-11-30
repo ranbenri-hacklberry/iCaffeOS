@@ -230,4 +230,45 @@ BEGIN
 END $$;
 COMMIT;
 
+
+-- M3: Verify social_ingest_events EXECUTE is revoked from PUBLIC/anon/authenticated and granted ONLY to service_role
+DO $$
+BEGIN
+  IF has_function_privilege('anon', 'public.social_ingest_events(uuid, jsonb, text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'anon must not have EXECUTE on social_ingest_events';
+  END IF;
+  IF has_function_privilege('authenticated', 'public.social_ingest_events(uuid, jsonb, text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'authenticated must not have EXECUTE on social_ingest_events';
+  END IF;
+  IF NOT has_function_privilege('service_role', 'public.social_ingest_events(uuid, jsonb, text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'service_role must have EXECUTE on social_ingest_events';
+  END IF;
+END $$;
+
+-- M2: Verify private social-media storage bucket & RLS policies (when storage schema exists)
+DO $$
+DECLARE
+  v_public boolean;
+  v_pol_cnt int;
+BEGIN
+  IF to_regclass('storage.buckets') IS NOT NULL THEN
+    SELECT public INTO v_public FROM storage.buckets WHERE id = 'social-media';
+    IF v_public IS NULL THEN
+      RAISE EXCEPTION 'social-media storage bucket missing';
+    END IF;
+    IF v_public THEN
+      RAISE EXCEPTION 'social-media storage bucket must be private (public=false)';
+    END IF;
+  END IF;
+  IF to_regclass('storage.objects') IS NOT NULL THEN
+    SELECT count(*) INTO v_pol_cnt
+    FROM pg_policies
+    WHERE schemaname = 'storage' AND tablename = 'objects'
+      AND policyname IN ('social_media_select','social_media_insert','social_media_update','social_media_delete');
+    IF v_pol_cnt <> 4 THEN
+      RAISE EXCEPTION 'Expected 4 storage.objects RLS policies for social-media, got %', v_pol_cnt;
+    END IF;
+  END IF;
+END $$;
+
 SELECT 'ALL_SQL_ASSERTIONS_PASSED' AS status;

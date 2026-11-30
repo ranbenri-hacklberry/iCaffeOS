@@ -87,11 +87,11 @@ export default function SocialPublishing() {
   };
 
   return (
-    <div dir={uiDir()} className="min-h-screen bg-[#FAF8F5] text-slate-900 font-heebo p-4 md:p-6">
+    <div dir={uiDir()} className="min-h-screen bg-[#FAF8F5] text-slate-900 font-heebo p-4 md:p-6 overflow-x-hidden">
       <div className="max-w-7xl mx-auto space-y-5">
         {/* Light Header */}
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <header className="flex flex-wrap items-center justify-between gap-3 pt-9 md:pt-0">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => navigate('/mode-selection')}
@@ -100,11 +100,11 @@ export default function SocialPublishing() {
             >
               <ArrowRight size={20} />
             </button>
-            <div className="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-200 text-orange-600 flex items-center justify-center shadow-facelift">
+            <div className="w-11 h-11 shrink-0 rounded-2xl bg-orange-50 border border-orange-200 text-orange-600 flex items-center justify-center shadow-facelift">
               <Megaphone size={22} />
             </div>
-            <div>
-              <h1 className="text-2xl font-black text-slate-900">{tr('ניהול סושיאל והודעות')}</h1>
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight">{tr('ניהול סושיאל והודעות')}</h1>
               <p className="text-xs text-slate-500">
                 {tr('פרסום מרובה-רשתות, תיבת הודעות מאוחדת ויצירת מדיה עם AI')}
               </p>
@@ -115,7 +115,7 @@ export default function SocialPublishing() {
             type="button"
             onClick={() => setDrawerOpen(true)}
             data-testid="social-connections-drawer-btn"
-            className="min-h-[44px] inline-flex items-center gap-2 px-4 rounded-xl bg-white border border-slate-200/90 shadow-facelift text-xs font-bold text-slate-800 hover:bg-slate-50"
+            className="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-4 rounded-xl bg-white border border-slate-200/90 shadow-facelift text-xs font-bold text-slate-800 hover:bg-slate-50"
           >
             <PlugZap size={16} className="text-orange-600" />
             {tr('חיבורים')}

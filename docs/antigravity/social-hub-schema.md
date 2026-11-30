@@ -59,3 +59,11 @@ Currently `public.business_secrets` stores plaintext API keys (`gemini_api_key`,
 2. Replace direct browser `SELECT` on `business_secrets` with a read-only `has_<provider>_key` boolean status RPC / view so managers only see `{ configured: true, last4 }` and submit new keys write-only.
 3. Revoke `SELECT` on raw secret columns for `anon` and `authenticated`, and eventually drop unused plaintext columns from `business_secrets` once `backend/services/secretsService.js` is switched over.
 4. Remove `VITE_GROK_API_KEY` and `VITE_GEMINI_API_KEY` from frontend usage once all callers route through the local gateway or backend endpoints.
+
+## Storage Bucket (`social-media`) & Mock Local Files (M2)
+- The unapplied migration `20261130100000_social_messaging_hub.sql` creates a **private** Supabase Storage bucket `social-media` (`public = false`, 50 MiB limit) with per-business path conventions `<business_id>/<asset_id>.<ext>` and RLS policies on `storage.objects` (`social_is_member` for `SELECT`, `social_is_manager` for `INSERT`/`UPDATE`/`DELETE`).
+- **Until the migration is applied**, the local mock hub (`services/social-meta`) continues storing uploaded/generated media assets as local files under its data directory and serving them via `/api/social/hub/media/files/...`.
+
+## Auth / RLS Gap: PIN-Elevated Staff vs PostgREST Manager RLS (L9)
+- In the local mock hub (`services/social-meta`), a staff member can elevate for a session by entering a manager PIN (`POST /api/social/hub/session`), which issues an `HttpOnly` hub session cookie.
+- In Postgres/PostgREST, `public.social_is_manager(business_id)` checks `auth.uid()` against `public.employees` (`_is_manager_access_level(access_level) OR is_admin`), so PIN-elevated staff who are not managers in `employees` **cannot** write directly to Social Hub tables or `storage.objects` via PostgREST — those writes must go through the authenticated gateway / `service_role` path.

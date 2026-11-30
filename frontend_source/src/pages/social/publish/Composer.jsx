@@ -22,7 +22,7 @@ export default function Composer({
   onSubmitApprovedPublish,
   initialMedia = [],
 }) {
-  const [targets, setTargets] = useState(['facebook', 'instagram']);
+  const [targets, setTargets] = useState(['facebook']);
   const [body, setBody] = useState('');
   const [link, setLink] = useState('');
   const [mediaAssets, setMediaAssets] = useState(initialMedia);

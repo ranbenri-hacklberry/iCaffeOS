@@ -1,3 +1,18 @@
+
+DO $$
+BEGIN
+  IF to_regclass('storage.objects') IS NOT NULL THEN
+    DROP POLICY IF EXISTS social_media_select ON storage.objects;
+    DROP POLICY IF EXISTS social_media_insert ON storage.objects;
+    DROP POLICY IF EXISTS social_media_update ON storage.objects;
+    DROP POLICY IF EXISTS social_media_delete ON storage.objects;
+    DELETE FROM storage.objects WHERE bucket_id = 'social-media';
+  END IF;
+  IF to_regclass('storage.buckets') IS NOT NULL THEN
+    DELETE FROM storage.buckets WHERE id = 'social-media';
+  END IF;
+END $$;
+
 -- ============================================================================
 -- Down migration for 20261130100000_social_messaging_hub.sql
 -- Status: UNAPPLIED — idempotent rollback script

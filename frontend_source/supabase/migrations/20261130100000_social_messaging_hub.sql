@@ -386,6 +386,8 @@ AS $$
     );
 $$;
 
+-- Note (L9): PostgREST RLS enforces manager-only writes via auth.uid() -> employees;
+-- staff who elevate via manager PIN in the local mock hub cannot write directly via PostgREST without manager auth_user_id.
 CREATE OR REPLACE FUNCTION public.social_is_manager(p_business_id uuid)
 RETURNS boolean
 LANGUAGE sql
@@ -689,8 +691,8 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.social_ingest_events(uuid, jsonb, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.social_ingest_events(uuid, jsonb, text) TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.social_ingest_events(uuid, jsonb, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.social_ingest_events(uuid, jsonb, text) TO service_role;
 
 -- ----------------------------------------------------------------------------
 -- 10. Realtime publication (idempotent)
@@ -709,5 +711,68 @@ BEGIN
         EXECUTE format('ALTER PUBLICATION supabase_realtime ADD TABLE public.%I', t);
       END IF;
     END LOOP;
+  END IF;
+END $$;
+
+
+-- ----------------------------------------------------------------------------
+-- 11. Private Supabase Storage bucket `social-media` & per-business RLS (M2)
+-- Path convention: <business_id>/<asset_id>.<ext>
+-- ----------------------------------------------------------------------------
+DO $$
+BEGIN
+  IF to_regclass('storage.buckets') IS NOT NULL THEN
+    INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    VALUES (
+      'social-media',
+      'social-media',
+      false,
+      52428800,
+      ARRAY['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/quicktime','application/pdf']
+    )
+    ON CONFLICT (id) DO UPDATE SET public = false;
+  END IF;
+
+  IF to_regclass('storage.objects') IS NOT NULL THEN
+    DROP POLICY IF EXISTS social_media_select ON storage.objects;
+    CREATE POLICY social_media_select ON storage.objects
+      FOR SELECT TO authenticated
+      USING (
+        bucket_id = 'social-media'
+        AND name ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/'
+        AND public.social_is_member(split_part(name, '/', 1)::uuid)
+      );
+
+    DROP POLICY IF EXISTS social_media_insert ON storage.objects;
+    CREATE POLICY social_media_insert ON storage.objects
+      FOR INSERT TO authenticated
+      WITH CHECK (
+        bucket_id = 'social-media'
+        AND name ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/'
+        AND public.social_is_manager(split_part(name, '/', 1)::uuid)
+      );
+
+    DROP POLICY IF EXISTS social_media_update ON storage.objects;
+    CREATE POLICY social_media_update ON storage.objects
+      FOR UPDATE TO authenticated
+      USING (
+        bucket_id = 'social-media'
+        AND name ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/'
+        AND public.social_is_manager(split_part(name, '/', 1)::uuid)
+      )
+      WITH CHECK (
+        bucket_id = 'social-media'
+        AND name ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/'
+        AND public.social_is_manager(split_part(name, '/', 1)::uuid)
+      );
+
+    DROP POLICY IF EXISTS social_media_delete ON storage.objects;
+    CREATE POLICY social_media_delete ON storage.objects
+      FOR DELETE TO authenticated
+      USING (
+        bucket_id = 'social-media'
+        AND name ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/'
+        AND public.social_is_manager(split_part(name, '/', 1)::uuid)
+      );
   END IF;
 END $$;

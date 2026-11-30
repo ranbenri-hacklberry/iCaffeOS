@@ -148,7 +148,10 @@ export default function SMSDashboard() {
 
             const result = await sendLocalSms({ phone: selectedContact.phone, message: messageContent });
             if (messageId) {
-                await updateMessageStatus(messageId, result.success ? (result.dryRun ? 'dry_run' : 'sent') : 'failed');
+                const outcome = result.success
+                  ? (result.dryRun ? 'dry_run' : 'accepted')
+                  : (result.providerError || (result.status && result.status >= 500) ? 'provider_error' : 'failed');
+                await updateMessageStatus(messageId, outcome);
             }
             if (!result.success) {
                 console.error('SMS hook declined:', result.error);
@@ -509,8 +512,10 @@ function MessageBubble({ message, index }) {
                     <span>{formatTimestamp(message.timestamp)}</span>
 
                     {isOutgoing && (
-                        <span className={message.status === 'sent' ? 'text-sky-300' : ''}>
+                        <span className={message.status === 'accepted' ? 'text-sky-300' : ''}>
                             {message.status === 'dry_run' ? tr("בדיקה · לא נשלח")
+                              : message.status === 'accepted' ? tr("התקבל")
+                              : message.status === 'provider_error' ? tr("שגיאת ספק")
                               : message.status === 'failed' ? tr("נכשל")
                               : message.status === 'sending' ? tr("שולח…")
                               : <CheckIcon double={message.status === 'delivered' || message.status === 'read'} />}

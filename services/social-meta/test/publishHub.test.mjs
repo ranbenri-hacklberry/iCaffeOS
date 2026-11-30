@@ -143,3 +143,80 @@ test('publish hub: per-network validation, mandatory approval gate, sendGuard, a
 
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('M4: tickScheduler per-target catch, attemptCount, >=60s backoff, MAX_RETRIES after 3 attempts, and idempotency', (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const baseTime = 1_700_000_000_000;
+  t.mock.timers.setTime(baseTime);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-pub-retry-'));
+  let igCalls = 0;
+  let fbCalls = 0;
+  const store = createHubPublishStore({
+    dir,
+    now: () => Date.now(),
+    targetPublisher: (target) => {
+      if (target.network === 'facebook') {
+        fbCalls += 1;
+        return { extId: `fb_${fbCalls}`, permalink: `https://mock.social.local/fb/${fbCalls}` };
+      }
+      igCalls += 1;
+      const err = new Error('IG_TRANSIENT_ERROR');
+      err.code = 'IG_TEMP';
+      throw err;
+    },
+  });
+
+  const post0 = store.createPost(BIZ, {
+    body: 'פוסט מתוזמן לבדיקת retry',
+    targets: ['facebook', 'instagram'],
+    mediaAssets: [{ id: 'img1', kind: 'image', url: '/img1.jpg' }],
+    scheduledAt: new Date(baseTime + 15 * 60_000).toISOString(),
+    submitForApproval: true,
+    actor: 'מנהל',
+  });
+  store.approvePost(BIZ, post0.id, { actor: 'מנהל', confirm: true });
+  store.publishPost(BIZ, post0.id, { confirm: true });
+
+  // Advance past scheduledAt -> attempt 1: FB succeeds, IG fails with >=60s backoff
+  t.mock.timers.tick(16 * 60_000);
+  const r1 = store.tickScheduler();
+  assert.equal(r1.fired, 1); // FB published
+  let post = store.listPosts(BIZ)[0];
+  let fb = post.targets.find((x) => x.network === 'facebook');
+  let ig = post.targets.find((x) => x.network === 'instagram');
+  assert.equal(fb.status, 'published');
+  assert.equal(fb.attemptCount, 1);
+  assert.equal(ig.status, 'scheduled');
+  assert.equal(ig.attemptCount, 1);
+  assert.ok(Date.parse(ig.nextRetryAt) - Date.now() >= 60_000);
+  assert.equal(post.status, 'scheduled');
+
+  // Tick 30s later -> backoff not elapsed, IG not retried yet, FB idempotent
+  t.mock.timers.tick(30_000);
+  store.tickScheduler();
+  assert.equal(igCalls, 1);
+  assert.equal(fbCalls, 1);
+
+  // Advance another 35s (total 65s >= 60s) -> attempt 2 fails, backoff >= 60s (120s)
+  t.mock.timers.tick(35_000);
+  store.tickScheduler();
+  assert.equal(igCalls, 2);
+  post = store.listPosts(BIZ)[0];
+  ig = post.targets.find((x) => x.network === 'instagram');
+  assert.equal(ig.attemptCount, 2);
+  assert.equal(ig.status, 'scheduled');
+  assert.ok(Date.parse(ig.nextRetryAt) - Date.now() >= 60_000);
+
+  // Advance 125s -> attempt 3 fails -> marked failed with MAX_RETRIES, post becomes partially_published
+  t.mock.timers.tick(125_000);
+  store.tickScheduler();
+  assert.equal(igCalls, 3);
+  post = store.listPosts(BIZ)[0];
+  ig = post.targets.find((x) => x.network === 'instagram');
+  assert.equal(ig.attemptCount, 3);
+  assert.equal(ig.status, 'failed');
+  assert.equal(ig.errorCode, 'MAX_RETRIES');
+  assert.equal(post.status, 'partially_published');
+  assert.equal(fbCalls, 1); // FB never re-executed thanks to idempotencyKey
+});

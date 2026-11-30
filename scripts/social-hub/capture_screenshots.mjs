@@ -17,7 +17,7 @@ const EXE = process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_
 const GW_PORT = 8795;
 const PREVIEW_PORT = 4198;
 const BASE = `http://127.0.0.1:${PREVIEW_PORT}`;
-const PIN = '2468';
+const PIN = process.env.SOCIAL_DEMO_PIN || '0000';
 const BIZ = '22222222-2222-2222-2222-222222222222';
 const USER = {
   id: '43c84372-c01c-478c-8a3b-c2f3c6bb9605',
