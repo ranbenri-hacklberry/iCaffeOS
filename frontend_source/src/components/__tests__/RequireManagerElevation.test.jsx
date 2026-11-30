@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -79,5 +81,12 @@ describe('RequireManagerElevation', () => {
       </MemoryRouter>
     );
     expect(screen.getByTestId('secret-panel')).toBeInTheDocument();
+  });
+
+  it('backend_server.js does not import missing whatsappManager.mjs', () => {
+    const serverSrc = fs.readFileSync(path.resolve(process.cwd(), 'backend_server.js'), 'utf8');
+    expect(serverSrc).not.toMatch(/import\s+whatsAppManager\s+from/);
+    expect(serverSrc).toContain('createWhatsappShimRouter');
+    expect(serverSrc).not.toContain('WHATSAPP_GATEWAY_MOVED');
   });
 });

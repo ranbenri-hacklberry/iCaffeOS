@@ -32,7 +32,8 @@ export async function getInboxConnections() {
       : Promise.resolve({ state: 'disabled' }),
   ]);
 
-  const whatsappLive = !!(wa.ok && (wa.data?.status === 'connected' || wa.data?.status === 'WORKING'));
+  const waStatus = wa.data?.status || (wa.status ? `http_${wa.status}` : 'unreachable');
+  const whatsappLive = !!(wa.ok && (waStatus === 'connected' || waStatus === 'WORKING'));
   const metaLive = meta?.state === 'connected';
 
   return {
@@ -49,11 +50,13 @@ export async function getInboxConnections() {
     whatsapp: {
       id: 'whatsapp',
       connected: whatsappLive,
-      status: wa.data?.status || (wa.status ? `http_${wa.status}` : 'unreachable'),
+      dryRun: wa.data?.dryRun !== false,
+      status: waStatus,
       missing: whatsappLive ? [] : [
-        'שרת ה-WhatsApp (/api/whatsapp, בדרך כלל דרך backend על 8081 + WAHA) לא זמין או שהסשן לא מחובר.',
-        'רכיב החיבור הקיים: הגדרות המערכת / WhatsAppConnect.',
-        wa.status === 0 ? 'ה-preview לא הצליח להגיע ל-API (unreachable).' : `תשובת הסטטוס: ${wa.data?.status || wa.status}.`,
+        wa.ok
+          ? `חיבור WhatsApp במצב ${waStatus} (דמו/לא מצומד עדיין).`
+          : 'שרת ה-WhatsApp (/api/whatsapp) לא זמין או שהסשן לא מחובר.',
+        'חבר/י סשן WhatsApp (WAHA) במסך החיבורים או בדוק שה-backend המקומי פועל.',
       ],
     },
     messenger: describeMetaChannel('messenger', meta, 'Facebook Messenger', [

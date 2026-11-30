@@ -9,8 +9,8 @@ import useIsPhone from '@/hooks/useIsPhone';
 import TabletOnlyBlock from '@/components/common/TabletOnlyBlock';
 
 /**
- * Route-level PIN / Sudo elevation guard (D1: admin/manager/owner only).
- * Mirrors HierarchicalDashboard's isAdmin || isElevated rule so direct URL navigation is locked.
+ * Route-level PIN / Sudo elevation guard (admin/manager/owner or elevated session).
+ * Mirrors HierarchicalDashboard's isOwnerOrAdmin || isElevated rule so direct URL navigation is locked.
  */
 export default function RequireManagerElevation({ children, featureName, fallbackRoute = '/mode-selection' }) {
   const navigate = useNavigate();
@@ -51,7 +51,7 @@ export default function RequireManagerElevation({ children, featureName, fallbac
   }
 
   return (
-    <div className="min-h-screen bg-[#F3EEE6] flex items-center justify-center p-6 font-heebo" dir={uiDir()}>
+    <div className="min-h-screen bg-[#F3EEE6] flex items-center justify-center p-6 font-heebo" dir={uiDir()} data-testid="require-manager-elevation">
       <div className="rounded-2xl bg-white border border-slate-200/90 shadow-facelift p-6 max-w-sm w-full text-center">
         <h2 className="text-lg font-extrabold text-[#1C1917] mb-2">
           {featureName || tr('גישה מוגבלת למנהלים')}

@@ -152,7 +152,7 @@ export function smsLocalSendPlugin(env = {}) {
       json(res, interpretation.ok ? 200 : 502, {
         ok: interpretation.ok,
         dryRun: false,
-        outcome: interpretation.ok ? 'sent' : (interpretation.error || 'provider_error'),
+        outcome: interpretation.ok ? 'accepted' : (interpretation.error === 'provider_failed' || !interpretation.error ? 'provider_error' : interpretation.error),
         errDesc: interpretation.ok ? undefined : interpretation.errDesc,
         result: interpretation.ok ? interpretation.result : undefined,
       });

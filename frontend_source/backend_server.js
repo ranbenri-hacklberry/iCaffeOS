@@ -600,7 +600,7 @@ app.get('/api/system/capture-screenshot', (req, res) => {
 
 
 // === WHATSAPP & SMS MANAGER (LOCAL) ===
-import whatsAppManager from './src/services/whatsappManager.mjs';
+// Legacy whatsappManager.mjs removed; WhatsApp WAHA runs in services/social-meta (/api/social/hub).
 
 // === MAYA API ROUTES ===
 import mayaRoutes from './backend/api/mayaRoutes.js';
@@ -608,6 +608,7 @@ import marketingRoutes from './backend/api/marketingRoutes.js';
 import adminRoutes from './backend/api/adminRoutes.js';
 import abrakadabraRoutes from './backend/api/abrakadabraRoutes.js';
 import musicRoutes from './backend/api/musicRoutes.js';
+import { createWhatsappShimRouter } from './backend/api/whatsappShim.js';
 import { startDockerWatchdog } from './backend/services/dockerWatchdog.js';
 
 app.use('/api/maya', mayaRoutes);
@@ -622,45 +623,8 @@ app.use('/music/cover', musicCoverRouter);
 // Start Docker Monitoring (Checks every 60s)
 startDockerWatchdog(60000);
 
-// 1. WhatsApp Status Check
-app.get('/api/whatsapp/status', (req, res) => {
-    const instanceName = req.query.instanceName || 'default';
-    const status = whatsAppManager.getStatus(instanceName);
-    res.json(status);
-});
-
-// 2. WhatsApp Connect/QR
-app.post('/api/whatsapp/connect', async (req, res) => {
-    const { instanceName } = req.body;
-    try {
-        await whatsAppManager.connectToWhatsApp(instanceName || 'default');
-        res.json({ success: true, message: 'Initiating connection...' });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-// 3. WhatsApp Send Message
-app.post('/api/whatsapp/send', async (req, res) => {
-    const { to, text, instanceName } = req.body;
-    try {
-        await whatsAppManager.sendText(instanceName || 'default', to, text);
-        res.json({ success: true });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-// 3.5 WhatsApp Logout/Disconnect
-app.delete('/api/whatsapp/instance/logout/:instanceName', async (req, res) => {
-    const { instanceName } = req.params;
-    try {
-        const success = await whatsAppManager.disconnect(instanceName || 'default');
-        res.json({ success });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
+// Backward-compatible /api/whatsapp/* shim (mock/dry-run, delegates to services/social-meta when up).
+app.use('/api/whatsapp', createWhatsappShimRouter());
 
 // === YOUTUBE SERVICE FALLBACK ===
 const YOUTUBE_QUOTA_FILE = path.join(__dirname, 'youtube_quota.json');

@@ -228,6 +228,7 @@ export default defineConfig(async ({ mode }) => {
         // xfwd lets the service rate-limit per real client. Must stay before "/api". NOT exposed beyond this narrow prefix.
         "/api/menu-import": { target: env.MENU_IMPORT_URL || "http://127.0.0.1:8799", changeOrigin: false, secure: false, xfwd: true },
         "/api/social/meta": { target: env.SOCIAL_META_URL || "http://127.0.0.1:8796", changeOrigin: false, secure: false },
+        "/api/social/hub": { target: env.SOCIAL_META_URL || "http://127.0.0.1:8796", changeOrigin: false, secure: false },
         "/item": { target: backendTarget, changeOrigin: true, secure: false },
         "/api/marketing": { target: backendTarget, changeOrigin: true, secure: false },
         "/api/maya": { target: backendTarget, changeOrigin: true, secure: false },

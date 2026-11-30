@@ -41,6 +41,7 @@ import HomeDesktopPreview from './pages/login/HomeDesktopPreview';
 import ManagerDashboardPreview from './pages/data-manager-interface/ManagerDashboardPreview';
 import DataManagerInterface from './pages/data-manager-interface';
 import SocialPublishing from './pages/social';
+import RequireManagerElevation from './components/RequireManagerElevation';
 import SocialPreview from './pages/social/SocialPreview';
 import SuperAdminDashboard from './pages/super-admin';
 import SuperAdminPortal from './pages/super-admin/SuperAdminPortal';
@@ -394,7 +395,9 @@ const AppRoutes = () => {
       <Route path="/social" element={
         <ProtectedRoute>
           <ErrorBoundary>
-            <SocialPublishing />
+            <RequireManagerElevation featureName="ניהול סושיאל והודעות">
+              <SocialPublishing />
+            </RequireManagerElevation>
           </ErrorBoundary>
         </ProtectedRoute>
       } />

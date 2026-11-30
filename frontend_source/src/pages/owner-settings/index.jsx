@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { BadgeCheck, HardDrive, ArrowRight, CheckCircle, Loader2, Sparkles, Settings as SettingsIcon, ShoppingCart, Users, FileText, UserCog } from 'lucide-react';
+import { BadgeCheck, HardDrive, ArrowRight, CheckCircle, Loader2, Sparkles, Settings as SettingsIcon, ShoppingCart, Users, FileText, UserCog, PlugZap } from 'lucide-react';
 import SalesDashboard from '@/components/manager/SalesDashboard';
 import WeeklyReport from '@/components/manager/WeeklyReport';
 import EmployeeManager from '@/components/manager/EmployeeManager';
@@ -11,7 +11,8 @@ import { supabase } from '@/lib/supabase';
 // Temporarily removed react-i18next due to UI freezing issues
 import GoogleConnectButton from '@/components/GoogleConnectButton';
 import AccountantAccess from '@/components/settings/AccountantAccess';
-import WhatsAppConnect from '@/components/settings/WhatsAppConnect';
+import IntegrationsPanel from '@/components/integrations/IntegrationsPanel';
+import MediaUsagePanel from '@/components/integrations/MediaUsagePanel';
 import ApiValidationSettings from '@/components/settings/ApiValidationSettings';
 import SecuritySettings from '@/components/settings/SecuritySettings';
 import { tr, uiDir, getLang, setLang, LANGUAGES } from '@/lib/i18n/tr';
@@ -40,6 +41,7 @@ const OwnerSettings = () => {
         { id: 'orders', label: tr("הזמנות"), icon: ShoppingCart },
         { id: 'customers', label: tr("לקוחות"), icon: Users },
         { id: 'reports', label: tr("דוחות"), icon: FileText },
+        { id: 'integrations', label: tr("אינטגרציות"), icon: PlugZap },
         { id: 'team', label: tr("עובדים"), icon: UserCog },
     ];
     const [tab, setTab] = useState(() => {
@@ -199,6 +201,11 @@ const OwnerSettings = () => {
                 {tab === 'reports' && <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50"><WeeklyReport initialWeekOffset={-1} /></div>}
                 {tab === 'team' && <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50"><EmployeeManager /></div>}
                 {tab === 'customers' && <CustomersManager />}
+                {tab === 'integrations' && (
+                  <div className="rounded-2xl bg-white border border-slate-200/90 shadow-facelift p-5" data-testid="settings-integrations-tab">
+                    <IntegrationsPanel usageSlot={<MediaUsagePanel />} />
+                  </div>
+                )}
 
                 {tab === 'settings' && (<>
                 {/* Unified API Key Management */}
@@ -207,8 +214,10 @@ const OwnerSettings = () => {
                 {/* Security and Face Recognition Settings */}
                 <SecuritySettings businessId={currentUser?.business_id} />
 
-                {/* WhatsApp Integration Card */}
-                <WhatsAppConnect />
+                {/* Unified Integrations Section (includes WhatsApp, SMS, Social, Reviews, Cloud Media) */}
+                <section className="rounded-2xl bg-white border border-slate-200/90 shadow-facelift p-5" data-testid="settings-integrations-section">
+                  <IntegrationsPanel usageSlot={<MediaUsagePanel />} />
+                </section>
 
                 {/* Google Integration Card */}
                 <motion.div>
