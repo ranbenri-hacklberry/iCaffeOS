@@ -65,7 +65,6 @@ import IPadMenuEditor from './pages/ipad-menu-editor';
 import WizardLayout from './pages/onboarding/components/WizardLayout';
 import MenuReviewDashboard from './pages/onboarding/components/MenuReviewDashboard';
 import MobileMenuEditor from './pages/mobile-menu-editor';
-import RequireManagerElevation from './components/RequireManagerElevation';
 const ChefPanelPage = lazy(() => import('./pages/chef-panel'));
 import MenuImportPage, { MenuImportSandbox } from './pages/menu-import';
 import IPadInventoryPage from './pages/ipad_inventory/IPadInventoryPage';
