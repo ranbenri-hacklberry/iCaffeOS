@@ -1251,7 +1251,7 @@ const MenuEditModal = ({ item, onClose, onSave }) => {
             if (existing) {
                 activeRecipeId = existing.id;
             } else {
-                const { data, error } = await supabase.from('recipes').insert({ menu_item_id: menuItemId, preparation_quantity: 1 }).select().single();
+                const { data, error } = await supabase.from('recipes').insert({ menu_item_id: menuItemId, business_id: user?.business_id || null, preparation_quantity: 1 }).select().single();
                 if (error || !data) {
                     console.warn('⚠️ Could not create recipe, skipping recipe data save:', error);
                     return; // Skip saving recipe data if we can't create a recipe

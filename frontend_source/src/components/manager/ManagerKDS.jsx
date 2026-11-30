@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import KDSPaymentModal from '@/pages/kds/components/KDSPaymentModal';
 import { tr, uiDir, uiLocale } from '@/lib/i18n/tr';
 import { parseModifiers, visibleModifierLabel } from '@/pages/kds/hooks/kdsProcessingHelpers';
+import useIsPhone from '@/hooks/useIsPhone';
 
 // --- Shared Helpers ---
 const isDrink = (item) => {
@@ -91,7 +92,7 @@ const getModColor = (text) => {
 };
 
 // --- ManagerOrderCard Component ---
-const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPaymentCollected, onEditOrder, readOnly = false }) => {
+const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPaymentCollected, onEditOrder, onOpenAssembly, readOnly = false }) => {
     const [isUpdating, setIsUpdating] = useState(false);
 
     // Status Styles
@@ -141,7 +142,10 @@ const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPayme
             </span>
             <div className="flex-1 min-w-0 pr-1 text-right">
                 <div className="leading-snug break-words">
-                    <span className={`font-bold text-base ${item.quantity > 1 ? 'text-orange-700' : 'text-gray-900'}`}>
+                    <span
+                        onClick={onOpenAssembly && (item.menuItemId || item.menu_item_id) ? (e) => { e.stopPropagation(); onOpenAssembly(item.menuItemId || item.menu_item_id, item.name); } : undefined}
+                        className={`font-bold text-base ${item.quantity > 1 ? 'text-orange-700' : 'text-gray-900'} ${onOpenAssembly && (item.menuItemId || item.menu_item_id) ? 'cursor-pointer' : ''}`}
+                    >
                         {item.name}
                     </span>
                     {item.modifiers && item.modifiers.length > 0 && (
@@ -314,6 +318,9 @@ const ManagerKDS = () => {
     const [statusTab, setStatusTab] = useState('prep');
     const [loading, setLoading] = useState(false);
     const [paymentModalData, setPaymentModalData] = useState({ isOpen: false, order: null });
+    const [assemblyTarget, setAssemblyTarget] = useState(null);
+    const isPhone = useIsPhone();
+    const { cardRecord: assemblyCardRecord } = useAssemblyCard(isPhone ? null : (assemblyTarget?.menuItemId ?? null));
     const [pendingPayments, setPendingPayments] = useState([]);
     const [verifyingPayment, setVerifyingPayment] = useState(null);
 
@@ -724,6 +731,7 @@ const ManagerKDS = () => {
                                         isReady={statusTab === 'ready'}
                                         onOrderStatusUpdate={handleStatusUpdate}
                                         onPaymentCollected={handlePayment}
+                                        onOpenAssembly={isPhone ? undefined : (menuId, name) => setAssemblyTarget({ menuItemId: menuId, name })}
                                         readOnly={true}
                                     />
                                 </motion.div>
@@ -747,6 +755,14 @@ const ManagerKDS = () => {
                 order={paymentModalData.order}
                 onConfirmPayment={handleConfirmPayment}
                 isFromHistory={true}
+            />
+
+            <VisualAssemblyCard
+                isOpen={Boolean(assemblyTarget)}
+                onClose={() => setAssemblyTarget(null)}
+                cardRecord={assemblyCardRecord}
+                dishNameFallback={assemblyTarget?.name || ''}
+                variant="compact"
             />
         </div>
     );

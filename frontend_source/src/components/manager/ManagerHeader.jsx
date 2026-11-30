@@ -9,7 +9,8 @@ import {
     Reply,
     Settings,
     ShoppingCart,
-    Sparkles
+    Sparkles,
+    ChefHat
 } from 'lucide-react';
 import { initialLoad } from '@/services/syncService';
 import { useAuth } from '@/context/AuthContext';
@@ -41,7 +42,8 @@ const ManagerHeader = ({ activeTab, onTabChange, currentUser, isImpersonating, o
     const navItems = [
         { id: 'orders', label: tr("הזמנות"), icon: <ShoppingCart size={16} />, path: '/data-manager-interface' },
         { id: 'reports', label: tr("דוחות"), icon: <FileText size={16} />, path: '/data-manager-interface' },
-        { id: 'settings', label: tr("הגדרות"), icon: <Settings size={16} />, path: '/data-manager-interface' }
+        { id: 'settings', label: tr("הגדרות"), icon: <Settings size={16} />, path: '/data-manager-interface' },
+        { id: 'chef', label: tr("פאנל שף"), icon: <ChefHat size={16} />, path: '/data-manager-interface' }
     ];
 
     const handleNavClick = (item) => {

@@ -3,6 +3,9 @@ import { Clock } from 'lucide-react';
 import { tr, uiDir } from '@/lib/i18n/tr';
 import { useTheme } from '@/context/ThemeContext';
 import { visibleModifierLabel } from '@/pages/kds/hooks/kdsProcessingHelpers';
+import VisualAssemblyCard from '@/pages/kds/components/VisualAssemblyCard';
+import useAssemblyCard from '@/pages/kds/hooks/useAssemblyCard';
+import useIsPhone from '@/hooks/useIsPhone';
 import {
   KDS_CHECKER_STATION,
   KDS_FACELIFT,
@@ -188,6 +191,7 @@ function OrderBottomSheet({
   onReadyItems,
   onDeliverItems,
   stationView,
+  onOpenAssembly,
   theme,
 }) {
   const [allowAdvance, setAllowAdvance] = useState(false);
@@ -259,7 +263,12 @@ function OrderBottomSheet({
                       {item.quantity || 1}
                     </span>
                     <div className="min-w-0 text-start">
-                      <div className={`text-[17px] font-medium leading-6 ${theme.title}`}>{item.name}</div>
+                      <div
+                        onClick={onOpenAssembly && (item.menuItemId || item.menu_item_id) ? () => onOpenAssembly(item.menuItemId || item.menu_item_id, item.name) : undefined}
+                        className={`text-[17px] font-medium leading-6 ${theme.title} ${onOpenAssembly && (item.menuItemId || item.menu_item_id) ? 'cursor-pointer' : ''}`}
+                      >
+                        {item.name}
+                      </div>
                       {(item.modifiers || []).length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           {(item.modifiers || []).map((mod, i) => {
@@ -374,6 +383,9 @@ export default function KdsMobileManagerOverview({
     [currentOrders, completedOrders, activeStation],
   );
   const [sheet, setSheet] = useState(null);
+  const isPhone = useIsPhone();
+  const [assemblyTarget, setAssemblyTarget] = useState(null);
+  const { cardRecord: assemblyCardRecord } = useAssemblyCard(isPhone ? null : (assemblyTarget?.menuItemId ?? null));
   const totalOpen = preparing.length + ready.length;
 
   useEffect(() => {
@@ -438,9 +450,18 @@ export default function KdsMobileManagerOverview({
           onOrderStatusUpdate={onOrderStatusUpdate}
           onReadyItems={onReadyItems}
           onDeliverItems={onDeliverItems}
+          onOpenAssembly={isPhone ? undefined : (menuId, name) => setAssemblyTarget({ menuItemId: menuId, name })}
           theme={theme}
         />
       )}
+
+      <VisualAssemblyCard
+        isOpen={Boolean(assemblyTarget)}
+        onClose={() => setAssemblyTarget(null)}
+        cardRecord={assemblyCardRecord}
+        dishNameFallback={assemblyTarget?.name || ''}
+        variant="compact"
+      />
     </div>
   );
 }

@@ -24,7 +24,8 @@ const ConnectivityStatus = ({ mode = 'fixed', invert = false, forceShow = false,
     const [isN150Down, setIsN150Down] = useState(false);
     const [machineName, setMachineName] = useState('Ryzen AI');
 
-    const isManagerPage = location.pathname.startsWith('/data-manager') ||
+    const isManagerPage = location.pathname.startsWith('/chef-panel') ||
+        location.pathname.startsWith('/data-manager') ||
         location.pathname.startsWith('/super-admin') ||
         location.pathname.startsWith('/dexie-admin') ||
         location.pathname.startsWith('/prep') ||

@@ -13,6 +13,7 @@ import { useProductTraining } from '@/hooks/useProductTraining';
 import PinCodeModal from '@/components/PinCodeModal';
 import { useManagerElevation } from '@/context/ManagerElevationContext';
 import { supabase } from '@/lib/supabase';
+import { fetchRecipeLinesSafe } from '@/lib/bom/legacyRecipeBridge';
 import EditRecipePanel from './EditRecipePanel';
 import EditTrainingPanel from './EditTrainingPanel';
 import EditAdvancedPanel from './EditAdvancedPanel';
@@ -1173,10 +1174,7 @@ const ModifierModal = (props) => {
         // Pre-load inventory options for modifier autocomplete
         fetchInventoryForRecipe();
         // 1. Find linked inventory items via recipe_ingredients
-        const { data: links } = await supabase
-          .from('recipe_ingredients')
-          .select('inventory_item_id')
-          .eq('recipe_id', menuId);
+        const links = await fetchRecipeLinesSafe(businessId || selectedItem?.business_id, menuId);
 
         // Only display/edit stock if there is exactly 1 inventory item in the recipe
         if (links && links.length === 1) {
@@ -1387,10 +1385,7 @@ const ModifierModal = (props) => {
             const menuId = selectedItem?.id || selectedItem?.menu_item_id;
             if (!menuId) return;
             fetchInventoryForRecipe();
-            const { data: links } = await supabase
-              .from('recipe_ingredients')
-              .select('inventory_item_id')
-              .eq('recipe_id', menuId);
+            const links = await fetchRecipeLinesSafe(businessId || selectedItem?.business_id, menuId);
 
             if (links && links.length === 1) {
               const invId = links[0].inventory_item_id;

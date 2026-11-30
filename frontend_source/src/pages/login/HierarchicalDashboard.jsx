@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
     Package, BarChart3, Palette, ClipboardList, Share2,
     Lock, ShieldAlert, Settings, LogOut, UserCircle,
-    Layout, Database, QrCode
+    Layout, Database, QrCode, ChefHat
 } from 'lucide-react';
 import PinCodeModal from '../../components/PinCodeModal';
 import { useManagerElevation } from '../../context/ManagerElevationContext';
@@ -22,6 +22,7 @@ import { prefetchMenuSnapshot, prefetchPosChunk } from '@/lib/menuCache';
 import { supabase } from '@/lib/supabase';
 import { getHomeScreenPreview } from '../../lib/homeScreenPreviews';
 import { useTranslation } from 'react-i18next';
+import useIsPhone from '@/hooks/useIsPhone';
 
 
 const HOME_COPY = {
@@ -50,6 +51,8 @@ const HOME_COPY = {
         reports: 'דוחות וסטטיסטיקות',
         menu: 'עריכת תפריט',
         menuSub: 'פריטים וקטגוריות',
+        chef: 'פאנל שף',
+        chefSub: 'עץ מוצר, כמויות והמחשה',
         taskLists: 'רשימות משימות',
         stockProgress: 'אחוז אוזר התקדמות',
         cockpit: 'הקוקפיט',
@@ -98,6 +101,8 @@ const HOME_COPY = {
         reports: 'Reports and stats',
         menu: 'Menu editor',
         menuSub: 'Items and categories',
+        chef: 'Chef panel',
+        chefSub: 'BOM, grams & plating',
         taskLists: 'Task lists',
         stockProgress: 'Progress share',
         cockpit: 'Cockpit',
@@ -479,6 +484,17 @@ const HierarchicalDashboard = () => {
                                 onClick={() => handleAdminFeature('/menu-editor', t.menu, 'menu-editor')}
                             />
                         )}
+                        {isAppVisible('chef-panel') && !isPhone && (
+                            <HomeAdminRow
+                                title={t.chef}
+                                subtitle={t.chefSub}
+                                icon={ChefHat}
+                                tone="pos"
+                                dir={dir}
+                                lock={adminLock}
+                                onClick={() => handleAdminFeature('/chef-panel', t.chef, 'chef-panel')}
+                            />
+                        )}
                     </div>
 
                     {tools}
@@ -582,6 +598,17 @@ const HierarchicalDashboard = () => {
                             dir={dir}
                             lock={adminLock}
                             onClick={() => handleAdminFeature('/menu-editor', t.menu, 'menu-editor')}
+                        />
+                    )}
+                    {isAppVisible('chef-panel') && !isPhone && (
+                        <HomeActionCard
+                            title={t.chef}
+                            subtitle={t.chefSub}
+                            icon={ChefHat}
+                            tone="pos"
+                            dir={dir}
+                            lock={adminLock}
+                            onClick={() => handleAdminFeature('/chef-panel', t.chef, 'chef-panel')}
                         />
                     )}
                 </div>

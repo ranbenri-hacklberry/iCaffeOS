@@ -1,6 +1,8 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/lib/supabase';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import RequireManagerElevation from '@/components/RequireManagerElevation';
+const ChefPanelPage = lazy(() => import('@/pages/chef-panel'));
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useManagerLogic } from '@/hooks/useManagerLogic';
 import MenuDisplay from '@/components/manager/MenuDisplay';
@@ -183,6 +185,13 @@ const ManagerDashboard = () => {
               />
             )}
             {activeTab === 'settings' && <EmployeeManager />}
+            {activeTab === 'chef' && (
+              <RequireManagerElevation featureName={tr('פאנל שף')} fallbackRoute="/data-manager-interface">
+                <Suspense fallback={null}>
+                  <ChefPanelPage embedded />
+                </Suspense>
+              </RequireManagerElevation>
+            )}
           </motion.div>
         </AnimatePresence>
       </main>
