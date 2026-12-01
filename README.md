@@ -421,8 +421,9 @@ We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guid
 
 ## 📄 License
 
-This project is proprietary software. All rights reserved.  
-For licensing inquiries, contact: [ranbenri@gmail.com](mailto:ranbenri@gmail.com)
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+Copyright (c) 2026 Ran Ben Ari
 
 ---
 

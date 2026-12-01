@@ -45,4 +45,4 @@ We don't ship "hope". We ship verified logic.
 
 ## ⚖️ License & IP
 
-By contributing, you agree that your contributions will be licensed under the project's proprietary license. We protect our Data Sovereignty and that of our merchants.
+By contributing, you agree that your contributions will be licensed under the MIT License, the same license as this project.
