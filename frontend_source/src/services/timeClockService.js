@@ -12,7 +12,7 @@ import { supabase } from '@/lib/supabase';
  * @param {string} eventType - 'clock_in' or 'clock_out'
  * @returns {Promise<{success: boolean, message: string, event?: object, error?: string}>}
  */
-export const recordTimeClockEvent = async (employeeId, eventType) => {
+export const recordTimeClockEvent = async (employeeId, eventType, businessId = null) => {
   // Input validation: The Employee's UUID and the type of event
   if (!employeeId || !eventType || (eventType !== 'clock_in' && eventType !== 'clock_out')) {
     return {
@@ -25,8 +25,10 @@ export const recordTimeClockEvent = async (employeeId, eventType) => {
     // 1. Inserting the new event into the time_clock_events table
     const { data, error } = await supabase?.from('time_clock_events')?.insert([
         { 
-          employee_id: employeeId, 
-          event_type: eventType 
+          employee_id: employeeId,
+          event_type: eventType,
+          // Without business_id these rows were missing from payroll reports.
+          ...(businessId ? { business_id: businessId } : {})
           // event_time is automatically set by the database
         }
       ])?.select();

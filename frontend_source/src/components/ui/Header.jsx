@@ -65,7 +65,7 @@ const Header = memo(({
     setIsClockingOut(true);
 
     try {
-      const result = await recordTimeClockEvent(employeeSession?.id, 'clock_out');
+      const result = await recordTimeClockEvent(employeeSession?.id, 'clock_out', employeeSession?.business_id);
 
       if (result?.success) {
         setIsClockedIn(false);
