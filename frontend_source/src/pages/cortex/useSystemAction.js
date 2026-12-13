@@ -10,6 +10,7 @@
  */
 
 import { useCallback, useRef, useState } from "react";
+import { checkSystemCommand } from "./commandAllowlist";
 
 // ── Parser ─────────────────────────────────────────────────────────────────
 
@@ -122,6 +123,13 @@ export function useSystemAction() {
     const ctrl = new AbortController();
     abortRefs.current[actionId] = ctrl;
 
+    // 🛡️ AI-generated commands only run when they match the read-only allowlist.
+    const verdict = checkSystemCommand(command);
+    if (!verdict.allowed) {
+      patch(actionId, { status: "failed", logs: [`⛔ Blocked: ${verdict.reason}`], exitCode: null });
+      return;
+    }
+
     patch(actionId, { status: "running", logs: [], exitCode: null });
 
     try {
@@ -130,7 +138,8 @@ export function useSystemAction() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           command,
-          jwt: import.meta.env.VITE_LAB_JWT ?? "superadmin-edgehub",
+          // No hardcoded fallback token: the server must reject calls without a real one.
+          ...(import.meta.env.VITE_LAB_JWT ? { jwt: import.meta.env.VITE_LAB_JWT } : {}),
         }),
         signal: ctrl.signal,
       });
