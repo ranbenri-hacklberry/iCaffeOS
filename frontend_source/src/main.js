@@ -9,9 +9,10 @@ function createWindow() {
     frame: false,         // בלי מסגרת חלון
     kiosk: true,          // מצב קיוסק - נועל את המק
     alwaysOnTop: true,    // שהעובדים לא יפתחו משהו אחר בטעות
+    // The page is the plain web app served over HTTP; it must not get Node.js access.
     webPreferences: {
-      nodeIntegration: true,
-      contextIsolation: false,
+      nodeIntegration: false,
+      contextIsolation: true,
     },
   });
 

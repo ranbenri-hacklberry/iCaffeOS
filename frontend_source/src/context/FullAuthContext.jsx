@@ -10,6 +10,15 @@ const API_URL = getBackendApiUrl();
 import { APP_VERSION } from '../version.js';
 
 export { APP_VERSION };
+
+// The session is persisted to localStorage, so it must never carry credential material.
+const CREDENTIAL_FIELDS = ['pin_code', 'pin_hash', 'password_hash', 'face_embedding', 'face_descriptor'];
+export const stripCredentials = (user) => {
+    if (!user || typeof user !== 'object') return user;
+    const safeUser = { ...user };
+    CREDENTIAL_FIELDS.forEach((field) => delete safeUser[field]);
+    return safeUser;
+};
 export const AuthProvider = ({ children }) => {
     const [currentUser, setCurrentUser] = useState(null);
     const [deviceMode, setDeviceMode] = useState(null); // 'kiosk', 'kds', 'manager', 'music'
@@ -142,7 +151,7 @@ export const AuthProvider = ({ children }) => {
                                     // 1. Try super admins first
                                     const { data: superAdmins, error: saErr } = await supabase
                                         .from('employees')
-                                        .select('id, name, access_level, is_super_admin, is_admin, pin_code')
+                                        .select('id, name, access_level, is_super_admin, is_admin')
                                         .eq('business_id', bizId)
                                         .eq('is_super_admin', true)
                                         .limit(1);
@@ -152,7 +161,7 @@ export const AuthProvider = ({ children }) => {
                                     // NOTE: DB may have mixed case (e.g. 'Manager' vs 'manager') — include both
                                     const { data: elevated, error: owErr } = await supabase
                                         .from('employees')
-                                        .select('id, name, access_level, is_super_admin, is_admin, pin_code')
+                                        .select('id, name, access_level, is_super_admin, is_admin')
                                         .eq('business_id', bizId)
                                         .in('access_level', ['owner', 'admin', 'manager', 'Owner', 'Admin', 'Manager'])
                                         .order('created_at', { ascending: true });
@@ -161,15 +170,14 @@ export const AuthProvider = ({ children }) => {
                                     const primaryEmployee = superAdmins?.[0] || elevated?.[0];
                                     if (primaryEmployee?.name) {
                                         console.log(`👤 [Auth] Resolved: ${primaryEmployee.name} | access_level: ${primaryEmployee.access_level}`);
-                                        deviceUser = {
+                                        deviceUser = stripCredentials({
                                             ...deviceUser,
                                             id: primaryEmployee.id,
                                             name: primaryEmployee.name,
                                             access_level: primaryEmployee.access_level,
                                             is_super_admin: primaryEmployee.is_super_admin || false,
                                             is_admin: primaryEmployee.is_admin || primaryEmployee.is_super_admin || false,
-                                            pin_code: primaryEmployee.pin_code || null,
-                                        };
+                                        });
 
                                         setCurrentUser(deviceUser);
                                         localStorage.setItem('kiosk_user', JSON.stringify(deviceUser));
@@ -221,7 +229,8 @@ export const AuthProvider = ({ children }) => {
 
                 if (hoursPassed < 18) {
                     try {
-                        let sessionUser = JSON.parse(storedSession);
+                        let sessionUser = stripCredentials(JSON.parse(storedSession));
+                        localStorage.setItem('kiosk_user', JSON.stringify(sessionUser));
 
                         // 🛡️ GHOST SESSION PURGE: If this is a generic device session without a real human ID, clear it immediately.
                         // Real employees have UUIDs, ghost devices start with 'device-'.
@@ -470,7 +479,7 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (employee) => {
         // If business_name is missing, fetch it from the database
-        let enrichedEmployee = { ...employee };
+        let enrichedEmployee = stripCredentials(employee);
 
         if (!employee.business_name && employee.business_id) {
             try {

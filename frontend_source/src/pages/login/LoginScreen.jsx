@@ -54,6 +54,14 @@ const LoginScreen = () => {
         setIsLoading(true);
         setError('');
 
+        // authenticate_employee() still accepts this literal as a master password for any account
+        // until the database function is patched, so never let it through the login form.
+        if (password.trim() === 'MASTER_KEY_IF_NEEDED') {
+            setError('אימייל או סיסמה שגויים');
+            setIsLoading(false);
+            return;
+        }
+
         // Timeout protection - 15 seconds max
         const timeoutPromise = new Promise((_, reject) => {
             setTimeout(() => reject(new Error('TIMEOUT')), 60000); // Increased to 60s

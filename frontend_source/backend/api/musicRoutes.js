@@ -11,6 +11,7 @@ import { PathManager } from '../utils/pathManager.js';
 import { SyncManager } from '../services/syncManager.js';
 import { CDService } from '../services/cdService.js';
 import { DiscoveryService } from '../services/discoveryService.js';
+import { AUDIO_EXTENSIONS, IMAGE_EXTENSIONS, hasAllowedExtension, isSafeId, isSafeMediaUrl } from '../utils/requestSafety.js';
 
 const router = express.Router();
 
@@ -37,7 +38,7 @@ const verifyAlbumToken = async (req, res, next) => {
  * Quality-Aware Source Picker (Lossless > HD > SD)
  */
 async function getBestAvailableSource(songId) {
-    const { data: songs } = await supabase
+    const { data: songs } = await getSupabase()
         .from('music_songs')
         .select('*')
         .eq('id', songId);
@@ -461,10 +462,11 @@ router.get("/youtube/quota", (req, res) => {
 router.get("/youtube/metadata", async (req, res) => {
     const url = req.query.url;
     if (!url) return res.status(400).json({ error: 'Missing url' });
+    if (!isSafeMediaUrl(url)) return res.status(400).json({ error: 'Invalid url' });
 
     try {
-        const { exec } = await import('child_process');
-        exec(`yt-dlp --dump-json "${url}"`, (error, stdout, stderr) => {
+        const { execFile } = await import('child_process');
+        execFile('yt-dlp', ['--dump-json', '--', url], (error, stdout, stderr) => {
             if (error) return res.status(500).json({ error: error.message });
             try {
                 const data = JSON.parse(stdout);
@@ -486,6 +488,7 @@ router.get("/youtube/metadata", async (req, res) => {
 router.post("/youtube/download", async (req, res) => {
     const { url, artist, album, title, thumbnail } = req.body;
     if (!url || !title) return res.status(400).json({ error: 'Missing required fields' });
+    if (!isSafeMediaUrl(url)) return res.status(400).json({ error: 'Invalid url' });
 
     const safeArtist = (artist || 'Unknown Artist').replace(/[^\w\s\u0590-\u05FF-]/g, '').trim();
     const safeAlbum = (album || 'Single').replace(/[^\w\s\u0590-\u05FF-]/g, '').trim();
@@ -506,7 +509,7 @@ router.post("/youtube/download", async (req, res) => {
         if (!fs.existsSync(dirPath)) fs.mkdirSync(dirPath, { recursive: true });
 
         const { spawn } = await import('child_process');
-        const cmd = ['-x', '--audio-format', 'mp3', '--audio-quality', '0', '--add-metadata', '--embed-thumbnail', '-o', outputPath, url];
+        const cmd = ['-x', '--audio-format', 'mp3', '--audio-quality', '0', '--add-metadata', '--embed-thumbnail', '-o', outputPath, '--', url];
 
         console.log(`🎵 Starting Download: ${safeTitle} to ${isMounted ? 'EXTERNAL' : 'STAGING'}`);
 
@@ -636,6 +639,9 @@ router.post('/cache', async (req, res) => {
         if (!songId || !filePath) {
             return res.status(400).json({ success: false, error: 'Missing songId or filePath' });
         }
+        if (!isSafeId(String(songId)) || !hasAllowedExtension(filePath, AUDIO_EXTENSIONS)) {
+            return res.status(400).json({ success: false, error: 'Invalid songId or filePath' });
+        }
 
         // Resolve real path (handle external mount aliases like Ran1 vs RANTUNES)
         let resolvedPath = filePath;
@@ -678,6 +684,11 @@ router.get("/cover", async (req, res) => {
         let filePath = decodeURIComponent(req.query.path || '');
         const id = req.query.id;
 
+        // Only image files may be read from disk; anything else falls back to the id lookup.
+        if (filePath && !hasAllowedExtension(filePath, IMAGE_EXTENSIONS)) {
+            filePath = '';
+        }
+
         // 🚀 Local Fallback — tries all known external mount names
         if (filePath && !fs.existsSync(filePath)) {
             const activeRoot = PathManager.getExternalRoot();
@@ -701,7 +712,7 @@ router.get("/cover", async (req, res) => {
         // 🌐 Database/Remote Fallback
         if (id) {
             // Check if it's a song ID first
-            let { data: song } = await supabase
+            let { data: song } = await getSupabase()
                 .from('music_songs')
                 .select('cover_url, thumbnail_url, album:album_id(cover_url)')
                 .eq('id', id)
@@ -711,7 +722,7 @@ router.get("/cover", async (req, res) => {
 
             if (!remoteUrl) {
                 // Maybe it's an album ID
-                const { data: album } = await supabase
+                const { data: album } = await getSupabase()
                     .from('music_albums')
                     .select('cover_url')
                     .eq('id', id)
@@ -738,13 +749,19 @@ const MIME_TYPES = {
 router.get('/stream', verifyAlbumToken, async (req, res) => {
     const { id, path: requestedPath, device_type } = req.query;
 
+    if (id && !isSafeId(String(id))) {
+        return res.status(403).json({ error: 'Invalid stream request' });
+    }
+    // Only audio files may be read from a request-supplied path; otherwise use the song's stored path.
+    const safeRequestedPath = hasAllowedExtension(requestedPath, AUDIO_EXTENSIONS) ? requestedPath : null;
+
     // 1. Resolve Best Source (Lossless > HD > SD)
     let song = null;
     if (id) {
         song = await getBestAvailableSource(id);
     }
 
-    let finalPath = requestedPath || song?.file_path;
+    let finalPath = safeRequestedPath || song?.file_path;
 
     // 🎯 Check internal cache first — serve from local buffer if available
     if (id) {

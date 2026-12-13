@@ -8,10 +8,23 @@
  */
 
 import express from 'express';
+import ipaddr from 'ipaddr.js';
 import { createClient } from '@supabase/supabase-js';
 
 console.log('📦 [AdminRoutes] Module loading...');
 const router = express.Router();
+
+// These endpoints have no authentication, so tenant API keys / OAuth tokens must never be served over them.
+const SECRET_TABLES = new Set(['business_secrets']);
+
+// Mirror sources are other iCaffeOS nodes on the LAN or Tailscale (100.64.0.0/10, fd7a::/48).
+const MIRROR_SOURCE_RANGES = new Set(['private', 'loopback', 'carrierGradeNat', 'uniqueLocal']);
+const toMirrorHost = (value) => {
+    if (typeof value !== 'string' || !ipaddr.isValid(value)) return null;
+    const address = ipaddr.process(value);
+    if (!MIRROR_SOURCE_RANGES.has(address.range())) return null;
+    return address.kind() === 'ipv6' ? `[${address.toString()}]` : address.toString();
+};
 
 /**
  * GET /api/admin/inventory/cross-business-report
@@ -173,6 +186,10 @@ router.get('/docker-dump/:table', async (req, res) => {
     const { businessId, recentDays } = req.query;
 
     console.log(`[AdminRoutes] Fetching ${table} from Docker (businessId: ${businessId}, recentDays: ${recentDays})`);
+
+    if (SECRET_TABLES.has(table)) {
+        return res.status(403).json({ success: false, error: `Table ${table} cannot be dumped` });
+    }
 
     try {
         let query = dockerSupabase.from(table).select('*');
@@ -796,8 +813,7 @@ router.get('/mirror/dump', async (req, res) => {
         { name: 'task_completions', hasBusinessId: true, recentDays: recentDays || 7 },
         { name: 'orders', hasBusinessId: true, recentDays: recentDays || 7 },
         { name: 'order_items', hasBusinessId: true, recentDays: recentDays || 7 },
-        { name: 'discounts', hasBusinessId: true },
-        { name: 'business_secrets', hasBusinessId: true }
+        { name: 'discounts', hasBusinessId: true }
     ];
 
     const dump = {};
@@ -861,7 +877,13 @@ router.post('/mirror/pull', async (req, res) => {
         return res.status(400).json({ success: false, error: 'sourceIp is required' });
     }
 
-    const sourceUrl = `http://${sourceIp}:${process.env.PORT || 8081}/api/admin/mirror/dump?businessId=${businessId || ''}&recentDays=${recentDays || ''}`;
+    const sourceHost = toMirrorHost(sourceIp);
+    if (!sourceHost) {
+        return res.status(400).json({ success: false, error: 'sourceIp must be a LAN or Tailscale IP address' });
+    }
+
+    const query = new URLSearchParams({ businessId: businessId || '', recentDays: recentDays || '' });
+    const sourceUrl = `http://${sourceHost}:${process.env.PORT || 8081}/api/admin/mirror/dump?${query}`;
     
     console.log(`[Mirror] Pulling data from ${sourceUrl}...`);
 
@@ -885,7 +907,7 @@ router.post('/mirror/pull', async (req, res) => {
             'customers', 'loyalty_cards', 'loyalty_transactions',
             'inventory_items', 'prepared_items_inventory', 'suppliers',
             'recurring_tasks', 'tasks', 'task_completions',
-            'orders', 'order_items', 'discounts', 'business_secrets'
+            'orders', 'order_items', 'discounts'
         ];
 
         for (const table of SYNC_ORDER) {

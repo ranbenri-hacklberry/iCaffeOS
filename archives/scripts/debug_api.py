@@ -1,7 +1,8 @@
+import os
 import requests
 
 print("Debugging xAI API...")
-API_KEY = "xai-8AlRjQI4PBNJuGTGWnbl2S5Z5aKODCxDAaCyOqIIRv1zCIqpZo72nhEnCtrI89iuePPeCqfk4OHlAcj3"
+API_KEY = os.environ.get("XAI_API_KEY", "")
 url = "https://api.x.ai/v1/chat/completions"
 
 payload = {

@@ -3,7 +3,7 @@ import json
 import os
 
 # API Keys
-API_KEY = "xai-8AlRjQI4PBNJuGTGWnbl2S5Z5aKODCxDAaCyOqIIRv1zCIqpZo72nhEnCtrI89iuePPeCqfk4OHlAcj3"
+API_KEY = os.environ.get("XAI_API_KEY", "")
 COLLECTION_ID = "collection_b1470bb9-6e71-4f10-91fa-73edd1377bc2"
 MODEL = "grok-code-fast-1"
 

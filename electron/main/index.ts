@@ -4,7 +4,7 @@ const { app, BrowserWindow, ipcMain, screen, powerSaveBlocker, globalShortcut } 
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
-import { exec } from 'child_process';
+import { exec, execFile } from 'child_process';
 import net from 'net';
 import { fileURLToPath } from 'url';
 import { machineId } from 'node-machine-id';
@@ -70,11 +70,23 @@ function getYtDlpPath(): string {
     const resourcePath = path.join(process.resourcesPath, 'binaries', binaryName);
     if (fs.existsSync(resourcePath)) {
         console.log(`Using bundled yt-dlp: ${resourcePath}`);
-        return `"${resourcePath}"`;
+        return resourcePath;
     }
 
     console.warn('Bundled yt-dlp not found, falling back to global PATH');
     return 'yt-dlp';
+}
+
+// URLs come from the renderer; only plain http(s) URLs may reach yt-dlp (no shell, no option injection).
+function isSafeMediaUrl(value: unknown): value is string {
+    if (typeof value !== 'string' || value.length === 0 || value.length > 2048) return false;
+    if (value.trimStart().startsWith('-')) return false;
+    try {
+        const { protocol } = new URL(value);
+        return protocol === 'http:' || protocol === 'https:';
+    } catch {
+        return false;
+    }
 }
 
 // --- IPC HANDLERS ---
@@ -120,8 +132,12 @@ function setupIPC() {
     // --- MUSIC INGESTION (yt-dlp) ---
     ipcMain.handle('music:get-youtube-metadata', async (_, url) => {
         return new Promise((resolve, reject) => {
+            if (!isSafeMediaUrl(url)) {
+                reject('Invalid URL');
+                return;
+            }
             const ytDlp = getYtDlpPath();
-            exec(`${ytDlp} --dump-json --flat-playlist --no-warnings "${url}"`, (error, stdout, stderr) => {
+            execFile(ytDlp, ['--dump-json', '--flat-playlist', '--no-warnings', '--', url], (error, stdout, stderr) => {
                 if (error) {
                     console.error('yt-dlp metadata error:', stderr);
                     reject(stderr || error.message);
@@ -145,6 +161,10 @@ function setupIPC() {
 
     ipcMain.handle('music:download-youtube', async (_, { url, artist, album, title }) => {
         return new Promise((resolve, reject) => {
+            if (!isSafeMediaUrl(url)) {
+                reject('Invalid URL');
+                return;
+            }
             // Sanitize inputs
             const safeArtist = artist.replace(/[^\w\s\u0590-\u05FF-]/g, '').trim() || 'Unknown Artist';
             const safeAlbum = album.replace(/[^\w\s\u0590-\u05FF-]/g, '').trim() || 'Unknown Album';
@@ -173,11 +193,11 @@ function setupIPC() {
             }
 
             const ytDlp = getYtDlpPath();
-            const command = `${ytDlp} -x --audio-format mp3 --audio-quality 0 --add-metadata --embed-thumbnail -o "${outputPath}" "${url}"`;
+            const args = ['-x', '--audio-format', 'mp3', '--audio-quality', '0', '--add-metadata', '--embed-thumbnail', '-o', outputPath, '--', url];
 
-            console.log('🎵 Executing DL:', command);
+            console.log('🎵 Executing DL:', ytDlp, args.join(' '));
 
-            exec(command, (error, stdout, stderr) => {
+            execFile(ytDlp, args, (error, stdout, stderr) => {
                 if (error) {
                     console.error('yt-dlp download error:', stderr);
                     reject(stderr || error.message);

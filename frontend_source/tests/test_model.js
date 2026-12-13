@@ -1,5 +1,5 @@
 // Use global fetch
-const API_KEY = "AIzaSyBzrKmkf5X50ONyoFGR1WGVgG5mrNJLyj4";
+const API_KEY = process.env.GEMINI_API_KEY;
 
 async function testImagen() {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${API_KEY}`;

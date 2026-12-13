@@ -4,7 +4,7 @@ const functions = require('@google-cloud/functions-framework');
  * הגדרות GlobalSMS - עבר ל-REST API (JSON POST)
  */
 const GLOBAL_SMS_CONFIG = {
-  apiKey: '5v$YW#4k2Dn@w96306$H#S7cMp@8t$6R',
+  apiKey: process.env.GLOBAL_SMS_API_KEY,
   // כתובת REST API הנכונה
   endpoint: 
 'https://sapi.itnewsletter.co.il/api/restApiSms/sendSmsToRecipients',

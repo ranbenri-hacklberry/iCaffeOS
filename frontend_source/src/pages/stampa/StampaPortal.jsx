@@ -3152,7 +3152,7 @@ export default function LoyaltyPortal() {
                                     const currentBiz = stores.find(b => b.id === pinAuthBizId);
                                     if (!currentBiz) return;
                                     
-                                    if (enteredPin === (currentBiz.manager_pin || '1234')) {
+                                    if (currentBiz.manager_pin && enteredPin === currentBiz.manager_pin) {
                                         setShowPinModal(false);
                                         await awardStampToUser(pinAuthBizId);
                                     } else {

@@ -142,7 +142,7 @@ async function runInject() {
     console.log(`Starting to inject menu items for business ${BUSINESS_ID}`);
 
     // Hardcoded key for local/remote reliability
-    GEMINI_API_KEY = 'AIzaSyAIsebB1FdlPXyUsFCB6ZNTaDLV2JgEquA';
+    GEMINI_API_KEY = process.env.GEMINI_API_KEY;
     console.log('Using verified Gemini API key');
 
     const catMap = await ensureCategories();

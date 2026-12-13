@@ -1,8 +1,9 @@
+import os
 import google.generativeai as genai
 
 def test_gemini():
     # Key from business_secrets table
-    api_key = "AIzaSyAlQdTNCeBJvCj4fmgWaEB7v7YRl8dKHyI"
+    api_key = os.environ.get("GEMINI_API_KEY", "")
     model_name = "gemini-3-flash-preview"
 
     print(f"--- Gemini API Test (DB Key) ---")

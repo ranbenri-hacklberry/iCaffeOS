@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { X, Truck, Package, Phone, Check, Loader2, User } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/context/AuthContext';
+import { findManagerByPin, resolveBusinessId } from '@/lib/employees/managerPin';
 
 const ShipmentModal = ({
     isOpen,
@@ -12,6 +14,8 @@ const ShipmentModal = ({
     onShipmentConfirmed, // 🆕 Explicit handler for shipment confirmation
     onPaymentClick // 🆕 Handler for payment
 }) => {
+    const { currentUser } = useAuth();
+    const businessId = order?.business_id || resolveBusinessId(currentUser);
     const [step, setStep] = useState('packing'); // 'packing' | 'driver'
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [packedItems, setPackedItems] = useState(new Set());
@@ -31,7 +35,7 @@ const ShipmentModal = ({
 
     // Fetch drivers on mount
     useEffect(() => {
-        if (isOpen) {
+        if (isOpen && businessId) {
             const fetchDrivers = async () => {
                 setIsLoadingDrivers(true);
                 try {
@@ -39,6 +43,7 @@ const ShipmentModal = ({
                     const { data, error } = await supabase
                         .from('employees')
                         .select('id, name, phone, whatsapp_phone')
+                        .eq('business_id', businessId)
                         .eq('is_driver', true);
 
                     if (error) throw error;
@@ -52,7 +57,7 @@ const ShipmentModal = ({
 
             fetchDrivers();
         }
-    }, [isOpen]);
+    }, [isOpen, businessId]);
 
     // Initialize state from order
     useEffect(() => {
@@ -96,20 +101,9 @@ const ShipmentModal = ({
 
         setIsSubmitting(true);
         try {
-            // Check if PIN belongs to a manager
-            // Note: In a real app, do this via RPC to avoid exposing PINs.
-            // Here assuming we can select. If RLS fails, we need another way.
-            // Using a simple check for now based on previous context.
-            const { data, error } = await supabase
-                .from('employees')
-                .select('id')
-                .eq('pin_code', pin)
-                .eq('role', 'manager') // Ensure it is a manager
-                .limit(1);
+            const manager = await findManagerByPin(pin, businessId);
 
-            if (error) throw error;
-
-            if (data && data.length > 0) {
+            if (manager) {
                 setIsLocked(false);
                 setShowPinInput(false);
             } else {
@@ -238,7 +232,7 @@ const ShipmentModal = ({
                 <div className="bg-white px-6 pt-5 pb-0 flex flex-col border-b border-gray-100">
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-4">
-                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors ${step === 'packing' ? 'bg-orange-50 text-orange-600' : 'bg-blue-50 text-blue-600'}`}>
+                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors ${step === 'packing' ? 'bg-gray-100 text-black' : 'bg-blue-50 text-blue-600'}`}>
                                 {step === 'packing' ? <Package size={24} strokeWidth={1.5} /> : <Truck size={24} strokeWidth={1.5} />}
                             </div>
                             <div>
@@ -257,10 +251,10 @@ const ShipmentModal = ({
                     <div className="flex gap-6 relative">
                         <button
                             onClick={() => setStep('packing')}
-                            className={`pb-3 text-sm font-bold transition-colors relative ${step === 'packing' ? 'text-orange-600' : 'text-gray-400 hover:text-gray-600'}`}
+                            className={`pb-3 text-sm font-bold transition-colors relative ${step === 'packing' ? 'text-black' : 'text-gray-400 hover:text-gray-600'}`}
                         >
                             אריזת פריטים
-                            {step === 'packing' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-600 rounded-t-full" />}
+                            {step === 'packing' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-black rounded-t-full" />}
                         </button>
                         <button
                             onClick={() => setStep('driver')}
@@ -290,10 +284,10 @@ const ShipmentModal = ({
                                             onClick={() => handleToggleItem(item.id)}
                                             className={`group flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer select-none active:scale-[0.99] ${packedItems.has(item.id)
                                                 ? 'bg-gray-50 border-gray-200'
-                                                : 'bg-white border-gray-100 hover:border-orange-200 hover:shadow-sm'}`}
+                                                : 'bg-white border-gray-100 hover:border-black/20 hover:shadow-sm'}`}
                                         >
                                             <div className="flex items-center gap-4">
-                                                <div className={`w-6 h-6 rounded-full flex items-center justify-center transition-all border ${packedItems.has(item.id) ? 'bg-green-500 border-green-500 text-white' : 'bg-white border-gray-300 text-transparent group-hover:border-orange-300'}`}>
+                                                <div className={`w-6 h-6 rounded-full flex items-center justify-center transition-all border ${packedItems.has(item.id) ? 'bg-green-500 border-green-500 text-white' : 'bg-white border-gray-300 text-transparent group-hover:border-black/30'}`}>
                                                     <Check size={14} strokeWidth={3} />
                                                 </div>
                                                 <div>
@@ -466,7 +460,7 @@ const ShipmentModal = ({
                             {onPaymentClick && !isPaid && (
                                 <button
                                     onClick={() => onPaymentClick(order)}
-                                    className="flex-1 py-4 bg-amber-500 text-white rounded-xl font-bold text-base shadow-lg shadow-amber-100 hover:bg-amber-600 active:scale-95 transition-all flex items-center justify-center gap-2"
+                                    className="flex-1 py-4 bg-black text-white rounded-xl font-bold text-base shadow-lg shadow-black/10 hover:bg-gray-900 active:scale-95 transition-all flex items-center justify-center gap-2"
                                 >
                                     <span>₪{(order.totalAmount || order.total_amount || 0).toFixed(0)} לתשלום</span>
                                 </button>

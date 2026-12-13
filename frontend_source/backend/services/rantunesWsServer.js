@@ -31,8 +31,14 @@ import { AudioPlayer } from './audioPlayer.js';
 import { PlaybackQueue } from './playbackQueue.js';
 
 export class RantunesWsServer {
-    constructor(port = 8082) {
+    /**
+     * @param {number} port
+     * @param {import('http').Server} [httpServer] Existing server already bound to `port`;
+     *   the WebSocket server then shares it instead of binding the port a second time.
+     */
+    constructor(port = 8082, httpServer = null) {
         this._port = port;
+        this._httpServer = httpServer;
         this._wss = null;
         this._player = new AudioPlayer();
         this._queue = new PlaybackQueue();
@@ -47,7 +53,12 @@ export class RantunesWsServer {
         // Load persisted queue from disk
         await this._queue.load();
 
-        this._wss = new WebSocketServer({ port: this._port });
+        this._wss = this._httpServer
+            ? new WebSocketServer({ server: this._httpServer })
+            : new WebSocketServer({ port: this._port });
+        this._wss.on('error', (err) => {
+            console.error(`❌ [RantunesWS] WebSocket server error on port ${this._port}:`, err.message);
+        });
         console.log(`🔌 [RantunesWS] WebSocket server listening on ws://localhost:${this._port}`);
 
         this._wss.on('connection', (ws, req) => {

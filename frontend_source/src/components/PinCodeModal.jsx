@@ -7,9 +7,11 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, X, AlertCircle, Shield, Delete } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/context/AuthContext';
+import { findManagerByPin, resolveBusinessId } from '@/lib/employees/managerPin';
 
 const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
+    const { currentUser } = useAuth();
     const [pin, setPin] = useState('');
     const [error, setError] = useState('');
     const [isVerifying, setIsVerifying] = useState(false);
@@ -51,18 +53,10 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
         setError('');
 
         try {
-            // Query for manager/admin users with this PIN
-            const { data: managers, error: queryError } = await supabase
-                .from('employees')
-                .select('id, name, access_level')
-                .eq('pin_code', pinCode)
-                .in('access_level', ['admin', 'manager', 'owner']);
+            const manager = await findManagerByPin(pinCode, resolveBusinessId(currentUser));
 
-            if (queryError) throw queryError;
-
-            if (managers && managers.length > 0) {
-                // Valid admin PIN - grant access
-                onSuccess(managers[0]);
+            if (manager) {
+                onSuccess(manager);
                 onClose();
             } else {
                 setError('PIN שגוי או אין הרשאת מנהל');
@@ -214,9 +208,9 @@ const PinCodeModal = ({ isOpen, onClose, onSuccess, featureName }) => {
                                 <button
                                     onClick={handleBackspace}
                                     disabled={isVerifying || pin.length === 0}
-                                    className="w-20 h-14 bg-amber-50 hover:bg-amber-100 active:bg-amber-200 active:scale-95 rounded-xl flex items-center justify-center transition-all duration-100 disabled:opacity-30 select-none touch-manipulation"
+                                    className="w-20 h-14 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 active:scale-95 rounded-xl flex items-center justify-center transition-all duration-100 disabled:opacity-30 select-none touch-manipulation"
                                 >
-                                    <Delete size={22} className="text-amber-700" />
+                                    <Delete size={22} className="text-black" />
                                 </button>
                             </div>
                         </div>

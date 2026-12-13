@@ -2,9 +2,13 @@ import fs from 'fs/promises';
 import path from 'path';
 import { createReadStream, createWriteStream } from 'fs';
 import { pipeline } from 'stream/promises';
+import { isSafeId } from '../utils/requestSafety.js';
 
 const CACHE_DIR = process.env.RANTUNES_CACHE_DIR || './music_cache';
 const MAX_CACHE_SIZE = 10 * 1024 * 1024 * 1024; // 10GB
+
+// songId comes from request params/bodies, so it must never be able to leave CACHE_DIR.
+const cacheFilePath = (songId) => (isSafeId(String(songId)) ? path.join(CACHE_DIR, `${songId}.cache`) : null);
 
 export class CacheService {
     /**
@@ -43,7 +47,8 @@ export class CacheService {
      * Check if a song is cached locally
      */
     static async isCached(songId) {
-        const filePath = path.join(CACHE_DIR, `${songId}.cache`);
+        const filePath = cacheFilePath(songId);
+        if (!filePath) return false;
         try {
             await fs.access(filePath);
             return true;
@@ -56,7 +61,8 @@ export class CacheService {
      * Copy song file to internal cache buffer
      */
     static async cacheSong(songId, sourcePath) {
-        const destPath = path.join(CACHE_DIR, `${songId}.cache`);
+        const destPath = cacheFilePath(songId);
+        if (!destPath) return { success: false, error: 'Invalid song id' };
 
         // Check if already cached
         try {
@@ -94,7 +100,8 @@ export class CacheService {
      * Remove song from cache
      */
     static async removeFromCache(songId) {
-        const filePath = path.join(CACHE_DIR, `${songId}.cache`);
+        const filePath = cacheFilePath(songId);
+        if (!filePath) return { success: false, error: 'Invalid song id' };
         try {
             await fs.unlink(filePath);
             console.log(`🗑️ Removed song ${songId} from internal cache`);
@@ -110,7 +117,8 @@ export class CacheService {
      * Get absolute path for a cached file
      */
     static getCachePath(songId) {
-        return path.resolve(path.join(CACHE_DIR, `${songId}.cache`));
+        const filePath = cacheFilePath(songId);
+        return filePath ? path.resolve(filePath) : null;
     }
 
     /**

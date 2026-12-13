@@ -1,7 +1,7 @@
 const functions = require('@google-cloud/functions-framework');
 
 const GLOBAL_SMS_CONFIG = {
-    apiKey: '5v$YW#4k2Dn@w96306$H#S7cMp@8t$6R',
+    apiKey: process.env.GLOBAL_SMS_API_KEY,
     endpoint: 'https://sapi.itnewsletter.co.il/api/restApiSms/getBalance'
 };
 

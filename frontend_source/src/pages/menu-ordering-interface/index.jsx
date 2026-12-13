@@ -16,6 +16,7 @@ import OrderConfirmationModal from '../../components/ui/OrderConfirmationModal';
 import CustomerInfoModal from '../../components/CustomerInfoModal';
 import PinCodeModal from '../../components/PinCodeModal';
 import { addCoffeePurchase, getLoyaltyCount, handleLoyaltyAdjustment, getLoyaltyRedemptionForOrder } from "../../lib/loyalty";
+import { getSubmitOrderFailure } from '../../lib/orders/submitOrderResult';
 import { supabase } from '../../lib/supabase';
 import { useAuth, APP_VERSION } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -2363,8 +2364,8 @@ const MenuOrderingInterface = () => {
       if (isOnline) {
         // Online: Submit to Supabase normally
         const response = await supabase.rpc('submit_order_v3', orderPayload);
-        orderResult = response.data;
-        orderError = response.error;
+        orderError = getSubmitOrderFailure(response.data, response.error);
+        orderResult = orderError ? null : response.data;
 
         // --- 🚀 AUTO-ARCHIVE LOGIC ---
         // If all items are GRAB_AND_GO, move the order immediately to 'completed' status
@@ -2771,12 +2772,12 @@ const MenuOrderingInterface = () => {
         localStorage.setItem('currentCustomer', JSON.stringify(updatedCustomer));
         setCurrentCustomer(updatedCustomer);
       }
-
-      isSubmittingRef.current = false;
-      setIsProcessingOrder(false);
     } catch (err) {
       console.error('❌ Error in handlePaymentSelect:', err);
       alert(`שגיאה בעיבוד ההזמנה: ${err.message}`);
+    } finally {
+      // Every early return above (failed RPC, unresolved order id, skipped confirmation)
+      // must release the double-submit guard or the POS stops accepting payments.
       isSubmittingRef.current = false;
       setIsProcessingOrder(false);
     }

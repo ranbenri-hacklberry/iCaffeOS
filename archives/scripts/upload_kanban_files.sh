@@ -2,8 +2,8 @@
 
 # Configuration
 COLLECTION_ID="collection_b1470bb9-6e71-4f10-91fa-73edd1377bc2"
-MANAGEMENT_KEY="xai-token-FMhfqMMUtTR7MyfWXATxQ0QYjReoewjmhDilimkHx1NkATh3A2KXEpaKGXev0D4EXDVx0kgnRFdlPK6V"
-API_KEY="xai-8AlRjQI4PBNJuGTGWnbl2S5Z5aKODCxDAaCyOqIIRv1zCIqpZo72nhEnCtrI89iuePPeCqfk4OHlAcj3"
+MANAGEMENT_KEY="${XAI_MANAGEMENT_KEY:?XAI_MANAGEMENT_KEY is not set}"
+API_KEY="${XAI_API_KEY:?XAI_API_KEY is not set}"
 
 # Define files to upload (relative to project root)
 FILES=(

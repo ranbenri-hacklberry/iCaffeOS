@@ -1,46 +1,22 @@
 import { create } from 'zustand';
 import { supabase } from '../lib/supabase.js';
 import { db } from '../db/database.js';
+import { getSubmitOrderFailure } from '../lib/orders/submitOrderResult.js';
 
 export const useStore = create((set, get) => ({
     // --- User State ---
     currentUser: null,
     login: async (pin) => {
         try {
-            // 1. Special Admin / Support PIN '000000' => iCaffe Context
-            if (pin === '000000') {
-                console.log('🚀 Logging in as iCaffe Admin...');
-                let icaffeBiz = null;
+            const storedBusinessId = localStorage.getItem('business_id') || localStorage.getItem('businessId');
+            const belongsToDevice = (employee) => !storedBusinessId || employee?.business_id === storedBusinessId;
 
-                if (navigator.onLine) {
-                    // Try to find the real 'icaffe' business
-                    const { data } = await supabase.from('businesses')
-                        .select('id, name')
-                        .ilike('name', 'icaffe')
-                        .maybeSingle();
-                    icaffeBiz = data;
-                }
-
-                // Create a master session
-                const masterUser = {
-                    id: 'icaffe-master-user',
-                    name: 'iCaffe Support',
-                    pin_code: '000000',
-                    role: 'owner',
-                    business_id: icaffeBiz?.id || 'icaffe-demo-id',
-                    business_name: icaffeBiz?.name || 'iCaffe HQ',
-                    access_level: 'Owner'
-                };
-
-                set({ currentUser: masterUser });
-                return true;
-            }
-
-            // 2. Standard Employee Login
-            let user = await db.employees.where('pin_code').equals(pin).first();
+            let user = (await db.employees.where('pin_code').equals(pin).toArray()).find(belongsToDevice);
 
             if (navigator.onLine) {
-                const { data, error } = await supabase.from('employees').select('*').eq('pin_code', pin).maybeSingle();
+                let query = supabase.from('employees').select('*').eq('pin_code', pin);
+                if (storedBusinessId) query = query.eq('business_id', storedBusinessId);
+                const { data, error } = await query.maybeSingle();
                 if (data && !error) {
                     if (data.business_id) {
                         try {
@@ -49,29 +25,9 @@ export const useStore = create((set, get) => ({
                         } catch (e) { /* ignore */ }
                     }
 
-                    // Update local cache
-                    const existing = await db.employees.where('pin_code').equals(pin).first();
-                    if (!existing) {
-                        await db.employees.add(data);
-                    } else {
-                        if (existing.business_id !== data.business_id || existing.business_name !== data.business_name) {
-                            await db.employees.update(existing.id, data);
-                        }
-                    }
+                    await db.employees.put(data);
                     user = data;
                 }
-            }
-
-            // 3. Fallback to Demo
-            if (!user && pin === '1234') {
-                user = {
-                    id: crypto.randomUUID(),
-                    name: 'Demo Admin',
-                    pin_code: '1234',
-                    role: 'admin',
-                    business_id: 'lite-demo-business',
-                    access_level: 'Owner'
-                };
             }
 
             if (user) {
@@ -103,27 +59,22 @@ export const useStore = create((set, get) => ({
                 return;
             }
 
-            let items = [];
-            if (currentUser?.business_id && currentUser?.id !== 'icaffe-master-user') {
-                const { data, error } = await supabase
-                    .from('menu_items')
-                    .select('*')
-                    .eq('business_id', currentUser.business_id)
-                    .eq('is_active', true);
+            if (!currentUser?.business_id) {
+                set({ menuItems: [] });
+                return;
+            }
 
-                if (!error && data) {
-                    items = data;
-                } else if (error) {
-                    console.error("Supabase menu fetch error", error);
-                }
-            } else {
-                const { data, error } = await supabase
-                    .from('menu_items')
-                    .select('*')
-                    .eq('is_active', true);
-                if (!error && data) {
-                    items = data;
-                }
+            let items = [];
+            const { data, error } = await supabase
+                .from('menu_items')
+                .select('*')
+                .eq('business_id', currentUser.business_id)
+                .eq('is_active', true);
+
+            if (!error && data) {
+                items = data;
+            } else if (error) {
+                console.error("Supabase menu fetch error", error);
             }
 
             set({ menuItems: items });
@@ -275,28 +226,32 @@ export const useStore = create((set, get) => ({
             return { success: false, error: "אין חיבור לרשת. לא ניתן לשלוח הזמנות במצב לא מקוון." };
         }
 
-        const newOrderId = crypto.randomUUID();
+        const finalTotal = cart.reduce((sum, i) => sum + (Number(i.price) || 0) * (i.quantity || 1), 0);
 
         try {
             const { data, error } = await supabase.rpc('submit_order_v3', {
                 p_customer_phone: customerPhone,
                 p_customer_name: customerName,
                 p_items: cart.map(i => ({
+                    item_id: i.id,
                     menu_item_id: i.id,
                     quantity: i.quantity || 1,
+                    price: Number(i.price) || 0,
+                    is_hot_drink: !!i.is_hot_drink,
                     mods: i.selectedOptions || i.mods || []
                 })),
                 p_payment_method: paymentMethod,
                 p_is_paid: true,
-                p_order_id: newOrderId,
+                p_final_total: finalTotal,
                 p_business_id: currentUser.business_id
             });
 
-            if (error) {
-                return { success: false, error: error.message };
+            const failure = getSubmitOrderFailure(data, error);
+            if (failure) {
+                return { success: false, error: failure.message };
             }
 
-            const orderNumber = data?.order_number || '';
+            const orderNumber = data.order_number || '';
             set({ cart: [] });
             get().fetchKDSOrders();
 
@@ -316,7 +271,7 @@ export const useStore = create((set, get) => ({
                 }
             }
 
-            return { success: true, orderId: newOrderId, orderNumber, smsResult };
+            return { success: true, orderId: data.order_id, orderNumber, smsResult };
         } catch (e) {
             console.error("Submit Order Failed", e);
             return { success: false, error: e.message };

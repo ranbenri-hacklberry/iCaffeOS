@@ -14,7 +14,7 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
 // IT Newsletter (Global SMS) Config - Derived from backend/api/smsRoutes.js
 const IT_NEWSLETTER_SEND_URL = 'https://sapi.itnewsletter.co.il/api/restApiSms/sendSms';
-const SYSTEM_SMS_API_KEY = process.env.SMS_API_KEY || '5v$YW#4k2Dn@w96306$H#S7cMp@8t$6R';
+const SYSTEM_SMS_API_KEY = process.env.SMS_API_KEY || process.env.GLOBAL_SMS_API_KEY;
 
 /**
  * 📡 IT Newsletter (Global SMS) Dispatcher

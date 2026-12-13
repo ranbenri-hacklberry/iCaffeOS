@@ -3,7 +3,7 @@ import fetch from 'node-fetch';
 import fs from 'fs';
 import path from 'path';
 
-const API_KEY = 'AIzaSyA4cvvNi-jbhnePCtM_ERiXtVHplkojZYk';
+const API_KEY = process.env.GEMINI_API_KEY;
 
 // The images we are testing with
 const SUBJECT_IMAGE_URL = 'https://gxzsxvbercpkgxraiaex.supabase.co/storage/v1/object/public/menu-images/pansy_pot_seed.jpg'; // Assuming the name

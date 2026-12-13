@@ -1,9 +1,7 @@
 const express = require('express');
 const { createProxyMiddleware } = require('http-proxy-middleware');
 const axios = require('axios');
-const fs = require('fs');
 const cors = require('cors');
-const { execSync } = require('child_process');
 const { createClient } = require('@supabase/supabase-js');
 
 const app = express();
@@ -29,26 +27,6 @@ app.get('/api/debug/orders-audit', async (req, res) => {
         res.json({ success: true, orders: orders || [], error: ordErr });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
-    }
-});
-
-app.get('/api/debug/read-file', (req, res) => {
-    const filePath = req.query.path;
-    try {
-        const content = fs.readFileSync(filePath, 'utf8');
-        res.send(content);
-    } catch (err) {
-        res.status(500).send(err.message);
-    }
-});
-
-app.get('/api/debug/ls', (req, res) => {
-    const dirPath = req.query.path;
-    try {
-        const results = execSync(`ls -F ${dirPath}`).toString();
-        res.send(results);
-    } catch (err) {
-        res.status(500).send(err.message);
     }
 });
 
