@@ -1,4 +1,5 @@
 import React, { useState, useCallback, memo, useMemo } from 'react';
+import { openSafeUrl } from '@/utils/safeHtml';
 import { Clock, Edit, MapPin, Package, Phone, Truck, Eye, AlertCircle, Image as ImageIcon, Check } from 'lucide-react';
 import { sortItems } from '@/utils/kdsUtils';
 import { getShortName, getModColorClass } from '@/config/modifierShortNames';
@@ -197,7 +198,7 @@ const KanbanOrderCard = memo(({
 
             <div className="flex gap-2 items-center">
               <div
-                onClick={(e) => { e.stopPropagation(); window.open(order.payment_screenshot_url, '_blank'); }}
+                onClick={(e) => { e.stopPropagation(); openSafeUrl(order.payment_screenshot_url); }}
                 className="w-12 h-12 rounded-lg border border-gray-200 overflow-hidden cursor-pointer hover:scale-105 transition-transform bg-white shrink-0"
               >
                 <img src={order.payment_screenshot_url} alt="Proof" className="w-full h-full object-cover" />
