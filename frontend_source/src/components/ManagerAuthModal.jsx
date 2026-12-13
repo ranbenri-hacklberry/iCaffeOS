@@ -2,7 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Lock, Send, Check, Loader2, AlertCircle } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
+import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { findManagerByPin, resolveBusinessId } from '@/lib/employees/managerPin';
 
 /**
  * ManagerAuthModal - PIN and Push authentication for manager actions
@@ -16,9 +18,12 @@ const ManagerAuthModal = ({
     mode = 'pin',
     actionDescription = 'אימות מנהל',
     onSuccess,
-    onCancel
+    onCancel,
+    onClose
 }) => {
     const { isDarkMode } = useTheme();
+    const { currentUser } = useAuth();
+    const handleCancel = onCancel || onClose;
     const [activeTab, setActiveTab] = useState(mode);
     const [pin, setPin] = useState('');
     const [error, setError] = useState('');
@@ -91,23 +96,18 @@ const ManagerAuthModal = ({
 
         setIsLoading(true);
         try {
-            // TODO: Verify PIN against manager PINs in DB
-            const { data, error: verifyError } = await supabase.rpc('verify_manager_pin', {
-                p_pin: pin
-            });
+            const manager = await findManagerByPin(pin, resolveBusinessId(currentUser));
 
-            if (verifyError) throw verifyError;
-
-            if (data?.valid) {
-                onSuccess(data.manager_id);
+            if (manager) {
+                onSuccess(manager.id);
             } else {
                 setError('קוד שגוי, נסה שוב');
                 setPin('');
             }
         } catch (err) {
             console.error('PIN verification error:', err);
-            // Fallback: accept any 4+ digit PIN for now
-            onSuccess('local-pin-auth');
+            setError('שגיאה באימות הקוד, נסה שוב');
+            setPin('');
         } finally {
             setIsLoading(false);
         }
@@ -162,7 +162,7 @@ const ManagerAuthModal = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
-            onClick={onCancel}
+            onClick={handleCancel}
         >
             <motion.div
                 initial={{ scale: 0.9, opacity: 0 }}
@@ -180,7 +180,7 @@ const ManagerAuthModal = ({
                         <h2 className="text-lg font-bold">אימות מנהל</h2>
                     </div>
                     <button
-                        onClick={onCancel}
+                        onClick={handleCancel}
                         className={`p-2 rounded-full hover:bg-opacity-20 ${isDarkMode ? 'hover:bg-white' : 'hover:bg-gray-500'
                             }`}
                     >

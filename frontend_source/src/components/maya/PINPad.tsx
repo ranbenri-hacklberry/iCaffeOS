@@ -71,8 +71,9 @@ export const PINPad: React.FC<PINPadProps> = ({
     setError('');
 
     try {
-      const bid = localStorage.getItem('business_id') || localStorage.getItem('businessId') || '22222222-2222-2222-2222-222222222222';
-      console.log(`🔐 [PIN] Verifying PIN: ${targetPin} for Biz: ${bid}`);
+      const storedBusinessId = localStorage.getItem('business_id') || localStorage.getItem('businessId');
+      const bid = storedBusinessId || '22222222-2222-2222-2222-222222222222';
+      console.log(`🔐 [PIN] Verifying PIN for Biz: ${bid}`);
 
       let res = await supabase.rpc('verify_employee_pin', {
         p_pin: targetPin,
@@ -81,9 +82,9 @@ export const PINPad: React.FC<PINPadProps> = ({
       let data = res.data;
       let error = res.error;
 
-      // 2. FALLBACK: If no match found for this business, try GLOBAL search in LOCAL DB
-      if (!data || data.length === 0) {
-        console.log('🔍 [PIN] Trying global local search...');
+      // A device already bound to a business must never resolve a PIN from another tenant.
+      if ((!data || data.length === 0) && !storedBusinessId) {
+        console.log('🔍 [PIN] No business context on this device, trying global local search...');
         const globalRes = await supabase.rpc('verify_employee_pin', {
           p_pin: targetPin,
           p_business_id: null
@@ -94,19 +95,10 @@ export const PINPad: React.FC<PINPadProps> = ({
         }
       }
 
-      // 3. REMOVED CLOUD FALLBACKS - System is now strictly local for PIN verification.
-
-      // 5. MASTER RESCUE: If Rani's PIN (2102) but still failing
-      if ((!data || data.length === 0) && targetPin === '2102') {
-        console.warn('👑 [PIN] Rani detected but DB failed. Forcing rescue identification.');
-        data = [{
-          id: '8b844dfa-c7f6-49ad-93af-3d4b073d1f14',
-          name: 'רני (Rescue Mode)',
-          access_level: 'owner',
-          is_super_admin: true,
-          business_id: '22222222-2222-2222-2222-222222222222'
-        }];
-        error = null;
+      // One verify_employee_pin variant returns every employee's pin_hash without comparing the PIN.
+      if (Array.isArray(data) && data.some((row: any) => row && 'pin_hash' in row)) {
+        console.error('❌ [PIN] verify_employee_pin returned unverified pin_hash rows; refusing login.');
+        data = [];
       }
 
       if (error && (!data || data.length === 0)) {
