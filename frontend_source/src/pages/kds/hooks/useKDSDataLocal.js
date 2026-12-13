@@ -22,6 +22,7 @@ import { useKDSSms } from '@/pages/kds/hooks/useKDSSms';
 
 import { supabase } from '@/lib/supabase';
 import { v4 as uuidv4 } from 'uuid';
+import { enqueueStatusUpdate, flushStatusQueue } from '@/lib/kds/kdsStatusQueue';
 
 export const useKDSDataLocal = () => {
     const { currentUser } = useAuth();
@@ -853,20 +854,33 @@ export const useKDSDataLocal = () => {
         // ═══════════════════════════════════════════════════════════════
         try {
             // supabase already imported at top of file
-            const { data, error } = await supabase.rpc('update_order_status_v3', {
-                p_order_id: realId,
-                p_new_status: nextStatus,
-                p_business_id: order.business_id,
-                p_item_status: itemStatusForItems
-            });
-
-            if (error) {
-                console.error(`❌ Supabase updateOrderStatus FAILED for ${realId}:`, error);
-                console.timeEnd(`KDS_Update_Order_${orderId}`);
-                return;
+            let data = null;
+            let error = null;
+            try {
+                ({ data, error } = await supabase.rpc('update_order_status_v3', {
+                    p_order_id: realId,
+                    p_new_status: nextStatus,
+                    p_business_id: order.business_id,
+                    p_item_status: itemStatusForItems
+                }));
+            } catch (networkErr) {
+                error = networkErr;
             }
 
-            console.log(`📤 Supabase updateOrderStatus succeeded for ${realId}:`, data);
+            // 📴 OFFLINE-SAFE: instead of dropping the barista's tap, queue it and
+            // apply it locally (pending_sync) — replayed when the connection returns.
+            const queuedOffline = !!error;
+            if (queuedOffline) {
+                console.warn(`📴 Supabase updateOrderStatus failed for ${realId} — queued for retry:`, error);
+                enqueueStatusUpdate({
+                    orderId: realId,
+                    newStatus: nextStatus,
+                    businessId: order.business_id,
+                    itemStatus: itemStatusForItems
+                });
+            } else {
+                console.log(`📤 Supabase updateOrderStatus succeeded for ${realId}:`, data);
+            }
 
             // ✅ CONFIRMED WRITE: Now mirror to Dexie
             const dexiePayload = {
@@ -874,7 +888,7 @@ export const useKDSDataLocal = () => {
                 updated_at: now,
                 _localUpdatedAt: now,
                 ...(nextStatus === 'ready' && { ready_at: now }),
-                pending_sync: false
+                pending_sync: queuedOffline
             };
 
             await db.transaction('rw', db.orders, db.order_items, async () => {
@@ -904,7 +918,7 @@ export const useKDSDataLocal = () => {
             recentLocalUpdates.current.set(realId, { status: nextStatus, timestamp: Date.now() });
 
             // 🔔 Trigger SMS if ready
-            if (nextStatus === 'ready' && navigator.onLine) {
+            if (nextStatus === 'ready' && navigator.onLine && !queuedOffline) {
                 const phone = String(order.customer_phone || '').trim();
                 const digits = phone.replace(/\D/g, '');
                 if (phone && !phone.startsWith('GUEST') && phone !== '0500000000' && phone !== 'null' && digits.length >= 9) {
@@ -921,6 +935,35 @@ export const useKDSDataLocal = () => {
 
         console.timeEnd(`KDS_Update_Order_${orderId}`);
     }, [handleSendSms]);
+
+    // 🔁 Replay queued KDS status changes when the connection returns (and every 30s).
+    useEffect(() => {
+        if (!businessId) return;
+        let cancelled = false;
+        const flush = async () => {
+            if (cancelled || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+            const result = await flushStatusQueue(
+                (entry) => supabase.rpc('update_order_status_v3', {
+                    p_order_id: entry.orderId,
+                    p_new_status: entry.newStatus,
+                    p_business_id: entry.businessId,
+                    p_item_status: entry.itemStatus
+                }),
+                async (entry) => {
+                    await db.orders.update(entry.orderId, { pending_sync: false });
+                }
+            );
+            if (result.sent > 0) console.log(`✅ [KDS queue] replayed ${result.sent} status update(s)`);
+        };
+        flush();
+        const interval = setInterval(flush, 30000);
+        window.addEventListener('online', flush);
+        return () => {
+            cancelled = true;
+            clearInterval(interval);
+            window.removeEventListener('online', flush);
+        };
+    }, [businessId]);
 
     const fireItem = useCallback(async (itemId) => {
         const payload = {
