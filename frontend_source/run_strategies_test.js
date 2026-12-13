@@ -2,7 +2,7 @@
 import fetch from 'node-fetch';
 import fs from 'fs';
 
-const API_KEY = 'AIzaSyA4cvvNi-jbhnePCtM_ERiXtVHplkojZYk';
+const API_KEY = process.env.GEMINI_API_KEY;
 const SUBJECT_PATH = '/Users/user/.gemini/antigravity/brain/da216269-b98f-45d1-ab2f-eed19dd6268e/uploaded_image_1_1769088695619.jpg';
 const BACK_PATH = '/Users/user/.gemini/antigravity/brain/da216269-b98f-45d1-ab2f-eed19dd6268e/uploaded_image_0_1769088695619.jpg';
 

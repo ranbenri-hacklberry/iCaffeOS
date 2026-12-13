@@ -7,7 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Initialize Gemini with the provided API key
-const API_KEY = "AIzaSyBzrKmkf5X50ONyoFGR1WGVgG5mrNJLyj4";
+const API_KEY = process.env.GEMINI_API_KEY;
 const genAI = new GoogleGenerativeAI(API_KEY);
 
 function fileToGenerativePart(filePath, mimeType) {

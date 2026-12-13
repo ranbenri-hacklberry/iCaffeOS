@@ -258,7 +258,7 @@ app.get("/api/sync/wellness", async (req, res) => {
 // === SMS PROXY (No Auth Required for Balance Check to display on Login Screen) ===
 app.get("/api/sms/balance", async (req, res) => {
     try {
-        const SMS_API_KEY = '5v$YW#4k2Dn@w96306$H#S7cMp@8t$6R';
+        const SMS_API_KEY = process.env.GLOBAL_SMS_API_KEY;
         const ENDPOINT = 'https://sapi.itnewsletter.co.il/api/restApiSms/getBalance';
 
         console.log('📨 Checking SMS balance via Proxy...');

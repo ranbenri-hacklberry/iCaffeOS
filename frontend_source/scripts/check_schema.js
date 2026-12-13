@@ -1,7 +1,7 @@
 
 import fetch from 'node-fetch';
 
-const API_KEY = 'af8e1af12588e6e075528afc7a292f8b1e1b9e24468da9128dd962d0ae6e77df';
+const API_KEY = process.env.MCP_API_KEY;
 const BASE_URL = 'https://ai.hacklberryfinn.com';
 
 async function main() {

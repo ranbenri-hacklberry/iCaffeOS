@@ -61,8 +61,13 @@ async function sendSmsSecure(to, text, specificSmsKey = null, specificSenderId =
         if (!tryModem) {
             throw new Error('Hebrew message bypass');
         }
+        const modemPassword = process.env.MODEM_PASSWORD;
+        if (!modemPassword) {
+            throw new Error('MODEM_PASSWORD is not configured');
+        }
+        const modemUser = process.env.MODEM_USERNAME || 'icaffeos';
         console.log(`📡 [SMS Gateway] Trying Teltonika RUT950 local router for ${cleanPhone}...`);
-        const modemUrl = `https://192.168.1.1:4433/cgi-bin/sms_send?username=icaffeos&password=Nati1111&number=${cleanPhone}&text=${encodeURIComponent(text)}`;
+        const modemUrl = `https://192.168.1.1:4433/cgi-bin/sms_send?username=${encodeURIComponent(modemUser)}&password=${encodeURIComponent(modemPassword)}&number=${cleanPhone}&text=${encodeURIComponent(text)}`;
         
         const result = await new Promise((resolve, reject) => {
             const req = https.get(modemUrl, { rejectUnauthorized: false, timeout: 5000 }, (res) => {
@@ -90,10 +95,10 @@ async function sendSmsSecure(to, text, specificSmsKey = null, specificSenderId =
 
         // ── Try Network Bridge to production server if configured ──
         const bridgeUrl = process.env.MODEM_BRIDGE_URL;
-        if (!skipBridge && bridgeUrl) {
+        const bridgeKey = process.env.MODEM_BRIDGE_KEY;
+        if (!skipBridge && bridgeUrl && bridgeKey) {
             console.log(`🔌 [SMS Gateway] Routing SMS via network bridge: ${bridgeUrl}`);
             try {
-                const bridgeKey = process.env.MODEM_BRIDGE_KEY || 'icaffeos_modem_secure_bridge_key_2026_xyz';
                 const bridgeRes = await fetch(`${bridgeUrl.replace(/\/$/, '')}/api/hardware/send-modem-sms`, {
                     method: 'POST',
                     headers: { 
@@ -122,8 +127,12 @@ async function sendSmsSecure(to, text, specificSmsKey = null, specificSenderId =
     }
 
     // 2. Fallback to GlobalSMS REST API
-    const smsKey = specificSmsKey || '5v$YW#4k2Dn@w96306$H#S7cMp@8t$6R';
+    const smsKey = specificSmsKey || process.env.GLOBAL_SMS_API_KEY;
     const smsSenderId = specificSenderId || '0548317887';
+    if (!smsKey) {
+        console.error('❌ [SMS Gateway] No GlobalSMS key (business secret or GLOBAL_SMS_API_KEY) configured');
+        return { success: false, error: 'SMS provider is not configured' };
+    }
     
     try {
         const GLOBAL_SMS_URL = 'https://sapi.itnewsletter.co.il/api/restApiSms/sendSmsToRecipients';
@@ -1279,10 +1288,10 @@ app.post('/api/public/register', async (req, res) => {
         console.log(`🎉 Registered new business: ${businessName} (ID: ${newBusinessId})`);
 
         // 3. Notify Admin (Rani) via Pushover
-        const pushoverAppToken = process.env.PUSHOVER_APP_TOKEN || 'u8fpoxbwcax8fifun88c31r8p7f5pp';
+        const pushoverAppToken = process.env.PUSHOVER_APP_TOKEN;
         const pushoverUserKey = process.env.PUSHOVER_USER_KEY;
 
-        if (pushoverUserKey) {
+        if (pushoverUserKey && pushoverAppToken) {
             try {
                 const pushoverResponse = await fetch('https://api.pushover.net/1/messages.json', {
                     method: 'POST',
@@ -1307,7 +1316,7 @@ app.post('/api/public/register', async (req, res) => {
                 console.error('❌ [Pushover] Notification dispatch error:', pErr.message || pErr);
             }
         } else {
-            console.warn('⚠️ [Pushover] PUSHOVER_USER_KEY not set in env, skipping notification');
+            console.warn('⚠️ [Pushover] PUSHOVER_USER_KEY / PUSHOVER_APP_TOKEN not set in env, skipping notification');
         }
 
         res.status(200).json({ 
@@ -1325,7 +1334,11 @@ app.post('/api/public/register', async (req, res) => {
 // === QUICK BUSINESS APPROVAL ENDPOINT ===
 app.get('/api/public/approve-business', async (req, res) => {
     const { id, key } = req.query;
-    const serverKey = process.env.MODEM_BRIDGE_KEY || 'icaffeos_modem_secure_bridge_key_2026_xyz';
+    const serverKey = process.env.MODEM_BRIDGE_KEY;
+
+    if (!serverKey) {
+        return res.status(503).send('<h3>אישור עסקים אינו מוגדר בשרת (MODEM_BRIDGE_KEY)</h3>');
+    }
 
     if (!id || !key) {
         return res.status(400).send('<h3>פרטים חסרים (מזהה עסק או מפתח אבטחה)</h3>');
@@ -1648,7 +1661,11 @@ app.post('/api/auth/otp/verify', async (req, res) => {
         }
 
         // Generate central session JWT signed with Supabase JWT Secret
-        const jwtSecret = process.env.SUPABASE_JWT_SECRET || 'super-secret-jwt-key-with-at-least-32-characters-long';
+        const jwtSecret = process.env.SUPABASE_JWT_SECRET;
+        if (!jwtSecret) {
+            console.error('❌ OTP Verification: SUPABASE_JWT_SECRET is not configured');
+            return res.status(503).json({ error: 'שירות ההתחברות אינו מוגדר' });
+        }
         const tokenPayload = {
             aud: 'authenticated',
             exp: Math.floor(Date.now() / 1000) + (60 * 60 * 24 * 7), // Valid for 7 days
@@ -2150,9 +2167,6 @@ app.get("/api/sync/wellness", async (req, res) => {
         });
     }
 });
-
-// ADMIN SECURITY: Simple shared secret for management routes
-const ADMIN_SECRET = 'kadense_admin_2026';
 
 // 📡 NOTIFICATION ENDPOINT (Mock for SMS/WhatsApp)
 app.post("/api/admin/notify-online", async (req, res) => {
@@ -2994,7 +3008,10 @@ app.get("/api/admin/table-metadata", async (req, res) => {
 // === SMS PROXY (No Auth Required for Balance Check to display on Login Screen) ===
 app.get("/api/sms/balance", async (req, res) => {
     try {
-        const SMS_API_KEY = '5v$YW#4k2Dn@w96306$H#S7cMp@8t$6R';
+        const SMS_API_KEY = process.env.GLOBAL_SMS_API_KEY;
+        if (!SMS_API_KEY) {
+            return res.json({ success: false, error: 'GLOBAL_SMS_API_KEY is not configured' });
+        }
         const ENDPOINT = 'https://sapi.itnewsletter.co.il/api/restApiSms/getBalance';
 
         console.log('📨 Checking SMS balance via Proxy...');

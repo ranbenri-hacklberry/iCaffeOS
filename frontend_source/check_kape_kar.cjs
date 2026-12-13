@@ -1,5 +1,5 @@
 const { createClient } = require('@supabase/supabase-js');
-const s = createClient('https://gxzsxvbercpkgxraiaex.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd4enN4dmJlcmNwa2d4cmFpYWV4Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2MTU2MzI3MCwiZXhwIjoyMDc3MTM5MjcwfQ.Z044cIO-6HflCAf5MD9rAIUjEzjnSH-wPSFpA9IfVXo');
+const s = createClient('https://gxzsxvbercpkgxraiaex.supabase.co',process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 // The 2 milk groups found: "שתייה / חלב" and "סוג חלב"
 // Let's see their values

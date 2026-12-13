@@ -68,7 +68,9 @@ export default defineConfig(async ({ mode }) => {
             // ── Try Teltonika Modem First ──
             try {
               const https = await import('https');
-              const modemUrl = `https://192.168.1.1:4433/cgi-bin/sms_send?username=icaffeos&password=Nati1111&number=${phone}&text=${encodeURIComponent(text)}`;
+              if (!env.MODEM_PASSWORD) throw new Error('MODEM_PASSWORD is not configured');
+              const modemUser = encodeURIComponent(env.MODEM_USERNAME || 'icaffeos');
+              const modemUrl = `https://192.168.1.1:4433/cgi-bin/sms_send?username=${modemUser}&password=${encodeURIComponent(env.MODEM_PASSWORD)}&number=${phone}&text=${encodeURIComponent(text)}`;
 
               const modemResult = await new Promise((resolve, reject) => {
                 const modemReq = https.get(modemUrl, { rejectUnauthorized: false, timeout: 8000 }, (modemRes) => {

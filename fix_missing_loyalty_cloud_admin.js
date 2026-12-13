@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 // ADMIN Credentials (SERVICE_ROLE) - Bypasses RLS to ensure we find everything
 const SUPABASE_URL = 'https://gxzsxvbercpkgxraiaex.supabase.co';
 // WARNING: This key can do anything. Use with care.
-const SUPABASE_SERVICE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNlcnZpY2Vfcm9sZSIsInJvbGUiOiJzZXJ2aWNlX3JvbGUiLCJpYXQiOjE3NjE1NjMyNzAsImV4cCI6MjA3NzEzOTI3MH0.N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvzjF19HkGqF1qg';
+const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 

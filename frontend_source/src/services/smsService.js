@@ -56,7 +56,7 @@ export const sendSms = async (phone, message) => {
                 },
                 signal: AbortSignal.timeout(5000), // 5s timeout
                 body: JSON.stringify({
-                    ApiKey: '5v$YW#4k2Dn@w96306$H#S7cMp@8t$6R',
+                    ApiKey: import.meta.env.VITE_GLOBAL_SMS_API_KEY,
                     txtOriginator: '0548317887',
                     destinations: cleanPhone,
                     txtSMSmessage: message,

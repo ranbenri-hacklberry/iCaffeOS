@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 """
 Plant Catalog Image Compositor v5
 ----------------------------------
@@ -25,7 +26,7 @@ ARTIFACTS_DIR = Path("/Users/user/.gemini/antigravity/brain/d3687f98-ed43-4c68-a
 DESERT_BG = PROJECT_DIR / "public" / "seeds" / "desert_bg.jpg"
 
 # API
-REMOVEBG_API_KEY = "e8m8LYcE5Y4b8Hncwn9qEN7j"
+REMOVEBG_API_KEY = os.environ.get("REMOVEBG_API_KEY", "")
 
 # Settings
 OUTPUT_SIZE = (1024, 1024)
