@@ -44,6 +44,8 @@ backend/music_cache/
 postgres_data/
 **/venv/
 **/.venv/
+__pycache__/
+*.pyc
 backend/studio_output/
 backend/temp_uploads/
 backend/scratch/
