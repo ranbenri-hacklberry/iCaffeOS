@@ -6345,8 +6345,11 @@ const staticApp = express();
 staticApp.use(cors());
 staticApp.use('/cafe-images', express.static(path.join(process.cwd(), 'public/cafe-images')));
 staticApp.use('/images', express.static(path.join(process.cwd(), 'public/images')));
-staticApp.listen(8082, '0.0.0.0', () => {
+const staticServer = staticApp.listen(8082, '0.0.0.0', () => {
     console.log('✅ Static helper server listening on port 8082');
+});
+staticServer.on('error', (err) => {
+    console.error('❌ Static helper server failed on port 8082:', err.message);
 });
 
 // ------------------------------------------------------------------
@@ -6951,7 +6954,8 @@ app.post('/api/translate', async (req, res) => {
 // ---------------------------------------------------------
 try {
     console.log('🔌 [RanTunes] Initializing WebSocket Server on port 8082...');
-    const rantunesWs = new RantunesWsServer(8082);
+    // Port 8082 is already bound by the static helper server above; share it rather than binding twice.
+    const rantunesWs = new RantunesWsServer(8082, staticServer);
     await rantunesWs.start();
 
     console.log('💿 [RanTunes] Initializing Drive Watcher...');
