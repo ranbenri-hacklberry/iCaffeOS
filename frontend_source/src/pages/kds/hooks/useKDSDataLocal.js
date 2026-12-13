@@ -17,6 +17,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useAuth } from '@/context/AuthContext';
 import db from '@/db/database';
 import { groupOrderItems, isHotDrink as isHotDrinkUtil, isKitchenPrep } from '@/utils/kdsUtils';
+import { isForeignRecord, orderItemBelongsToBusiness } from '@/utils/tenantGuard';
 import { useKDSSms } from '@/pages/kds/hooks/useKDSSms';
 
 import { supabase } from '@/lib/supabase';
@@ -120,12 +121,22 @@ export const useKDSDataLocal = () => {
                 event: '*',
                 schema: 'public',
                 table: 'order_items'
-            }, (payload) => {
+            }, async (payload) => {
                 // Skip echo from our own writes
                 const itemOrderId = payload.new?.order_id || payload.old?.order_id;
                 const selfWrite = recentSelfWrites.current.get(itemOrderId);
                 if (selfWrite && Date.now() - selfWrite < 3000) {
                     return; // 🔇 Silently skip — we already updated Dexie
+                }
+
+                if (payload.eventType !== 'DELETE') {
+                    let belongsHere = false;
+                    try {
+                        belongsHere = await orderItemBelongsToBusiness(payload.new, businessId);
+                    } catch (e) {
+                        console.warn('Realtime ownership check failed:', e);
+                    }
+                    if (!belongsHere) return;
                 }
 
                 console.log(`🔔 KDS Realtime (items): ${payload.eventType}`, payload.new?.id);
@@ -147,6 +158,7 @@ export const useKDSDataLocal = () => {
                 schema: 'public',
                 table: 'menu_items'
             }, (payload) => {
+                if (isForeignRecord(payload.new, businessId)) return;
                 console.log(`🔔 KDS Realtime (menu_items): ${payload.eventType}`, payload.new?.id);
                 if (payload.eventType === 'UPDATE' && payload.new) {
                     db.menu_items.update(payload.new.id, payload.new)

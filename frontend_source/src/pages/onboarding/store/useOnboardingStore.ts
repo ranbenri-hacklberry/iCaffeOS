@@ -387,7 +387,9 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
                 if (isNumericId) {
                     const syncId = Number(itemId);
                     try {
-                        await queueAction('UPDATE', dbItem, 'menu_items', syncId);
+                        // queueAction returns null while background queuing is disabled; nothing was stored.
+                        const queued = await queueAction('UPDATE', dbItem, 'menu_items', syncId);
+                        if (!queued) throw new Error('offline queue unavailable');
                         // Using browser console as notification since we don't have a Toast system here easily
                         console.log('✅ Changes saved to Offline Queue (Server Unreachable)');
                         // Optionally notify UI
@@ -413,7 +415,8 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
                 await supabase.from('menu_items').update({ is_deleted: true }).eq('id', Number(itemId));
             } catch (err: any) {
                 console.warn(`❌ Delete failed online, queuing offline action for ${itemId}`);
-                await queueAction('DELETE', {}, 'menu_items', Number(itemId));
+                const queued = await queueAction('DELETE', {}, 'menu_items', Number(itemId));
+                if (!queued) alert(`מחיקת הפריט לא נשמרה בשרת: ${err.message || 'תקשורת נכשלה'}`);
             }
             // Optional: clean up recurring tasks logic if needed, but soft delete is safer
         }

@@ -15,6 +15,7 @@ import { db, sync_meta, clearAllData } from '../db/database.js';
 import { supabase } from '../lib/supabase.js';
 import { syncQueue, getPendingActions } from './offlineQueue.js';
 import { getBackendApiUrl } from '../utils/apiUtils.js';
+import { isForeignRecord, orderItemBelongsToBusiness } from '../utils/tenantGuard.js';
 
 // Sync configuration
 const SYNC_CONFIG = {
@@ -1007,6 +1008,7 @@ export const subscribeToOrderItems = (businessId, onUpdate) => {
                 console.log('📡 Order item change detected:', payload.eventType);
 
                 if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+                    if (!(await orderItemBelongsToBusiness(payload.new, businessId))) return;
                     await db.order_items.put(payload.new);
                 } else if (payload.eventType === 'DELETE') {
                     await db.order_items.delete(payload.old.id);
@@ -1056,6 +1058,11 @@ export const subscribeToAllChanges = (businessId, tables = ['orders', 'order_ite
                         if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
                             const record = payload.new;
                             if (!record || !record.id) return;
+
+                            const isOwnRecord = table === 'order_items'
+                                ? await orderItemBelongsToBusiness(record, businessId)
+                                : !isForeignRecord(record, businessId);
+                            if (!isOwnRecord) return;
 
                             // Conflict Check: Do we have a pending local change?
                             const localRecord = await db[table].get(record.id);
