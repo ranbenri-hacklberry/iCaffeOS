@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { supabase } from '../lib/supabase.js';
 import { db } from '../db/database.js';
+import { getSubmitOrderFailure } from '../lib/orders/submitOrderResult.js';
 
 export const useStore = create((set, get) => ({
     // --- User State ---
@@ -225,28 +226,32 @@ export const useStore = create((set, get) => ({
             return { success: false, error: "אין חיבור לרשת. לא ניתן לשלוח הזמנות במצב לא מקוון." };
         }
 
-        const newOrderId = crypto.randomUUID();
+        const finalTotal = cart.reduce((sum, i) => sum + (Number(i.price) || 0) * (i.quantity || 1), 0);
 
         try {
             const { data, error } = await supabase.rpc('submit_order_v3', {
                 p_customer_phone: customerPhone,
                 p_customer_name: customerName,
                 p_items: cart.map(i => ({
+                    item_id: i.id,
                     menu_item_id: i.id,
                     quantity: i.quantity || 1,
+                    price: Number(i.price) || 0,
+                    is_hot_drink: !!i.is_hot_drink,
                     mods: i.selectedOptions || i.mods || []
                 })),
                 p_payment_method: paymentMethod,
                 p_is_paid: true,
-                p_order_id: newOrderId,
+                p_final_total: finalTotal,
                 p_business_id: currentUser.business_id
             });
 
-            if (error) {
-                return { success: false, error: error.message };
+            const failure = getSubmitOrderFailure(data, error);
+            if (failure) {
+                return { success: false, error: failure.message };
             }
 
-            const orderNumber = data?.order_number || '';
+            const orderNumber = data.order_number || '';
             set({ cart: [] });
             get().fetchKDSOrders();
 
@@ -266,7 +271,7 @@ export const useStore = create((set, get) => ({
                 }
             }
 
-            return { success: true, orderId: newOrderId, orderNumber, smsResult };
+            return { success: true, orderId: data.order_id, orderNumber, smsResult };
         } catch (e) {
             console.error("Submit Order Failed", e);
             return { success: false, error: e.message };
