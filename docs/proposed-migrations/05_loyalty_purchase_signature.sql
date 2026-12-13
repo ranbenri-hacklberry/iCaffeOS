@@ -1,0 +1,17 @@
+-- 05_loyalty_purchase_signature.sql
+-- REVIEWED, NOT APPLIED. Risk: medium (loyalty balances).
+-- Problem: submit_order_v3 does
+--   PERFORM handle_loyalty_purchase(text, uuid, int, uuid, int)
+-- which matches no existing overload; the error is swallowed, so the server never credits loyalty.
+-- The ONLY working credit path today is the client-side call after a successful order.
+--
+-- Do NOT simply fix the signature: the client would then credit as well -> double credit.
+-- Plan:
+--   1. Pick ONE writer. Recommended: the server (atomic, idempotent per order_id).
+--   2. Make handle_loyalty_purchase idempotent: unique (order_id, card_id) on loyalty_transactions,
+--      "insert ... on conflict do nothing", and update points with "points = points + x" (no read-modify-write).
+--   3. Keep 9+1: every 10th coffee free -> redemption must DEDUCT 10 points (today points are never reset).
+--   4. Ship the DB change and the client change (remove the client credit call) in the same release.
+--
+-- Discovery:
+select p.oid::regprocedure from pg_proc p where p.proname like 'handle_loyalty%';
