@@ -82,11 +82,13 @@ const server = http.createServer((req, res) => {
     }
   }
 
-  // Serve static files
-  let filePath = path.join(DIST_DIR, url === '/' ? 'index.html' : url.split('?')[0]);
+  // Serve static files (never outside DIST_DIR, even for raw "/../" request paths)
+  const requestPath = url === '/' ? 'index.html' : url.split('?')[0];
+  let filePath = path.resolve(DIST_DIR, `.${path.sep}${requestPath}`);
+  const isInsideDist = filePath.startsWith(DIST_DIR + path.sep);
 
   // Check if file exists
-  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+  if (!isInsideDist || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     // SPA fallback: serve index.html for any non-file route
     filePath = path.join(DIST_DIR, 'index.html');
   }

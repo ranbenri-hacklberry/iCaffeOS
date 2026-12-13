@@ -17,7 +17,7 @@ import os from 'os';
 import express from "express";
 import cors from "cors";
 import { createClient } from "@supabase/supabase-js";
-import { exec, execSync } from 'child_process';
+import { exec, execSync, execFile } from 'child_process';
 import { fileURLToPath } from 'url';
 import multer from 'multer';
 import { SerialPort } from 'serialport';
@@ -27,6 +27,7 @@ import net from 'net';
 import * as mm from 'music-metadata';
 import fetch from 'node-fetch';
 import musicCoverRouter from './backend/api/musicCoverRoute.js';
+import { AUDIO_EXTENSIONS, hasAllowedExtension, isSafeId, isSafeMediaUrl } from './backend/utils/requestSafety.js';
 import { getYouTubeApiKey as getYTKeyFromSecrets, getSecrets, getSmsApiKey } from './backend/services/secretsService.js';
 import ocrRoutes from './backend/api/ocrRoutes.js';
 import RantunesWsServer from './backend/services/rantunesWsServer.js';
@@ -860,12 +861,12 @@ app.get("/music/youtube/playlist-items", async (req, res) => {
 app.get("/music/youtube/metadata", async (req, res) => {
     const url = req.query.url;
     if (!url) return res.status(400).json({ error: 'Missing URL' });
+    if (!isSafeMediaUrl(url)) return res.status(400).json({ error: 'Invalid URL' });
 
     try {
         console.log(`🔍 [YouTube] Fetching metadata for: ${url}`);
         // Use yt-dlp to get JSON metadata
-        const cmd = `yt-dlp --dump-json --flat-playlist --no-warnings "${url}"`;
-        exec(cmd, (error, stdout, stderr) => {
+        execFile('yt-dlp', ['--dump-json', '--flat-playlist', '--no-warnings', '--', url], (error, stdout, stderr) => {
             if (error) {
                 console.error('yt-dlp metadata error:', stderr);
                 return res.status(500).json({ error: stderr || error.message });
@@ -891,6 +892,7 @@ app.get("/music/youtube/metadata", async (req, res) => {
 app.post("/music/youtube/download", async (req, res) => {
     const { url, artist, album, title, thumbnail } = req.body;
     if (!url || !title) return res.status(400).json({ error: 'Missing required fields' });
+    if (!isSafeMediaUrl(url)) return res.status(400).json({ error: 'Invalid URL' });
 
     // Sanitize inputs
     const safeArtist = (artist || 'Unknown Artist').replace(/[^\w\s\u0590-\u05FF-]/g, '').trim();
@@ -912,9 +914,9 @@ app.post("/music/youtube/download", async (req, res) => {
             fs.mkdirSync(dirPath, { recursive: true });
         }
 
-        const cmd = `yt-dlp -x --audio-format mp3 --audio-quality 0 --add-metadata --embed-thumbnail -o "${outputPath}" "${url}"`;
+        const args = ['-x', '--audio-format', 'mp3', '--audio-quality', '0', '--add-metadata', '--embed-thumbnail', '-o', outputPath, '--', url];
 
-        exec(cmd, async (error, stdout, stderr) => {
+        execFile('yt-dlp', args, async (error, stdout, stderr) => {
             if (error) {
                 console.error('yt-dlp download error:', stderr);
                 return res.status(500).json({ error: stderr || error.message });
@@ -2170,6 +2172,7 @@ app.get("/api/admin/docker-dump/:table", enforceBusinessId, async (req, res) => 
 
     if (!localSupabase) return res.status(503).json({ error: "Docker DB not available" });
     if (!table) return res.status(400).json({ error: "Table name required" });
+    if (table === 'business_secrets') return res.status(403).json({ error: `Table ${table} cannot be dumped` });
 
     console.log(`📦 [DockerDump] Fetching ${table} for business ${businessId}...`);
 
@@ -3116,12 +3119,8 @@ app.post("/api/sync-cloud-to-local", async (req, res) => {
 
         const { businessId, clearLocal } = req.body;
 
-        if (clearLocal) {
-            try {
-                await localSupabase.from('order_items').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-                await localSupabase.from('orders').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-            } catch (e) { console.warn('Cleanup failed:', e.message); }
-        }
+        // clearLocal is honoured per table inside the background loop below, scoped to
+        // businessId and preserving pending_sync rows that have not reached the cloud yet.
 
         // Return success immediately
         res.json({ message: "Sync started", estimatedTime: "60s" });
@@ -4507,8 +4506,8 @@ app.get("/music/stream", (req, res) => {
             return res.status(400).json({ error: 'Missing path parameter' });
         }
 
-        // Security: Prevent directory traversal
-        if (filePath.includes('..')) {
+        // Security: Prevent directory traversal and reading non-audio files
+        if (filePath.includes('..') || !hasAllowedExtension(filePath, AUDIO_EXTENSIONS) || (songId && !isSafeId(songId))) {
             return res.status(403).json({ error: 'Invalid path' });
         }
 
@@ -6148,7 +6147,7 @@ const getYtDlpPath = () => {
     ];
 
     for (const p of possiblePaths) {
-        if (fs.existsSync(p)) return `"${p}"`;
+        if (fs.existsSync(p)) return p;
     }
 
     // Default to global
@@ -6170,6 +6169,7 @@ const checkDiskSpace = (mountPoint) => {
 app.post("/music/ingest/metadata", async (req, res) => {
     const { url } = req.body;
     if (!url) return res.status(400).json({ error: "URL required" });
+    if (!isSafeMediaUrl(url)) return res.status(400).json({ error: "Invalid URL" });
 
     // Trust check: Admin or Trusted Network only
     if (!req.isTrusted) {
@@ -6177,7 +6177,7 @@ app.post("/music/ingest/metadata", async (req, res) => {
     }
 
     const ytDlp = getYtDlpPath();
-    exec(`${ytDlp} --dump-json --flat-playlist --no-warnings "${url}"`, (error, stdout, stderr) => {
+    execFile(ytDlp, ['--dump-json', '--flat-playlist', '--no-warnings', '--', url], (error, stdout, stderr) => {
         if (error) {
             console.error('yt-dlp metadata error:', stderr);
             return res.status(500).json({ error: stderr || error.message });
@@ -6201,6 +6201,7 @@ app.post("/music/ingest/metadata", async (req, res) => {
 app.post("/music/ingest/download", async (req, res) => {
     const { url, artist, album, title } = req.body;
     if (!url || !artist || !title) return res.status(400).json({ error: "Missing required fields" });
+    if (!isSafeMediaUrl(url)) return res.status(400).json({ error: "Invalid URL" });
 
     // Trust check
     if (!req.isTrusted) {
@@ -6240,9 +6241,9 @@ app.post("/music/ingest/download", async (req, res) => {
 
     // 3. Download
     const ytDlp = getYtDlpPath();
-    const command = `${ytDlp} -x --audio-format mp3 --audio-quality 0 --add-metadata --embed-thumbnail -o "${outputPath}" "${url}"`;
+    const args = ['-x', '--audio-format', 'mp3', '--audio-quality', '0', '--add-metadata', '--embed-thumbnail', '-o', outputPath, '--', url];
 
-    exec(command, (error, stdout, stderr) => {
+    execFile(ytDlp, args, (error, stdout, stderr) => {
         if (error) {
             console.error('yt-dlp download error:', stderr);
             return res.status(500).json({ error: stderr || error.message });

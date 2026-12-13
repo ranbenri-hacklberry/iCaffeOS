@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs/promises';
 import { existsSync, readdirSync } from 'fs';
 import * as mm from 'music-metadata';
+import { IMAGE_EXTENSIONS, hasAllowedExtension } from '../utils/requestSafety.js';
 
 const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 const AUDIO_EXTS = new Set(['.mp3', '.flac', '.m4a', '.aac', '.ogg', '.wav']);
@@ -79,7 +80,7 @@ router.get('/', async (req, res) => {
                 // Security: prevent directory traversal
                 const safePath = path.normalize(decodeURIComponent(coverPath)).replace(/^(\.\.[\/\\])+/, '');
 
-                if (existsSync(safePath)) {
+                if (hasAllowedExtension(safePath, IMAGE_EXTENSIONS) && existsSync(safePath)) {
                     const ext = path.extname(safePath).toLowerCase();
                     const contentType = {
                         '.jpg': 'image/jpeg',
