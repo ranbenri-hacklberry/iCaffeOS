@@ -1,0 +1,11 @@
+{
+  "name": "icaffeos-floor-setup",
+  "private": true,
+  "type": "module",
+  "description": "iCaffeOS onboarding floor-setup service (Chapter 10 seating): stores the floor-plan layout and the empty-room style photo on local disk (outside public/ and git, metadata stripped) and runs the optional local FLUX redraw on ComfyUI. Binds 127.0.0.1 only; no cloud calls.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "node server.mjs"
+  }
+}

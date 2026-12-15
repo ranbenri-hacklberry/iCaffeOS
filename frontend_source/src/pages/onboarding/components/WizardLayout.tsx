@@ -4,6 +4,8 @@ import { useOnboardingStore } from '@/pages/onboarding/store/useOnboardingStore'
 import BrandIdentityDesigner from '@/pages/onboarding/components/BrandIdentityDesigner';
 import MenuDataImporter from '@/pages/onboarding/components/MenuDataImporter';
 import MenuReviewDashboard from '@/pages/onboarding/components/MenuReviewDashboard';
+// Chapter 10 seating: optional dining-room step (floor-plan editor, local only)
+import DiningRoomStep from '@/pages/onboarding/floor/DiningRoomStep';
 import { useTheme } from '@/context/ThemeContext';
 import { ChevronLeft, AlertTriangle, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -33,6 +35,7 @@ const WizardLayout = () => {
             case 1: return <BrandIdentityDesigner />;
             case 2: return <MenuDataImporter />;
             case 3: return <MenuReviewDashboard />;
+            case 4: return <DiningRoomStep businessId={currentUser?.business_id} user={currentUser} onSkip={() => navigate('/owner-settings')} onDone={() => navigate('/owner-settings')} />;
             default: return <BrandIdentityDesigner />;
         }
     };
@@ -60,7 +63,7 @@ const WizardLayout = () => {
                 </div>
 
                 <div className="flex items-center gap-2">
-                    {[1, 2, 3].map((s) => (
+                    {[1, 2, 3, 4].map((s) => (
                         <div key={s} className="flex items-center gap-2">
                             <button
                                 onClick={() => setStep(s)}
@@ -71,7 +74,7 @@ const WizardLayout = () => {
                             >
                                 {s}
                             </button>
-                            {s < 3 && <div className={`w-6 h-[2px] rounded-full ${step > s ? 'bg-indigo-500/50' : 'bg-slate-700/30'}`} />}
+                            {s < 4 && <div className={`w-6 h-[2px] rounded-full ${step > s ? 'bg-indigo-500/50' : 'bg-slate-700/30'}`} />}
                         </div>
                     ))}
                 </div>

@@ -62,3 +62,6 @@ token.pickle
 service-account*.json
 client_secret*.json
 *.pem
+
+# Chapter 10 floor-setup service: room photos, layouts and FLUX proposals (local only, never committed)
+/data/floor-setup/

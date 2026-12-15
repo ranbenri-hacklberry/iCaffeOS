@@ -227,6 +227,8 @@ export default defineConfig(async ({ mode }) => {
         // Menu import AI service (services/menu-import, 127.0.0.1 only): mapping, enrichment, FLUX images, background removal.
         // xfwd lets the service rate-limit per real client. Must stay before "/api". NOT exposed beyond this narrow prefix.
         "/api/menu-import": { target: env.MENU_IMPORT_URL || "http://127.0.0.1:8799", changeOrigin: false, secure: false, xfwd: true },
+        // Floor-setup service (services/floor-setup, 127.0.0.1 only): onboarding floor plan, style photo, local FLUX redraw.
+        "/api/floor-setup": { target: env.FLOOR_SETUP_URL || "http://127.0.0.1:8806", changeOrigin: false, secure: false, xfwd: true },
         "/api/social/meta": { target: env.SOCIAL_META_URL || "http://127.0.0.1:8796", changeOrigin: false, secure: false },
         "/api/social/hub": { target: env.SOCIAL_META_URL || "http://127.0.0.1:8796", changeOrigin: false, secure: false },
         "/item": { target: backendTarget, changeOrigin: true, secure: false },
