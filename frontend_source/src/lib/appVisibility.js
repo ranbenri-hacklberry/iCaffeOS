@@ -4,6 +4,7 @@ export const HOME_APP_IDS = [
   'kiosk',
   'kds',
   'music',
+  'host',
   'manager',
   'prep',
   'inventory',

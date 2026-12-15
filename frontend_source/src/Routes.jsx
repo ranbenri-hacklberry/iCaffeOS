@@ -31,6 +31,8 @@ import PosEntryGuard from "./components/PosEntryGuard";
 import ModeSelectionScreen from "./pages/login/ModeSelectionScreen";
 import HierarchicalDashboard from "./pages/login/HierarchicalDashboard";
 import ConnectPage from "./pages/login/ConnectPage";
+import PairPage from "./pages/login/PairPage";
+import TableLanding from "./guest/TableLanding";
 const MenuOrderingInterface = lazy(() => import('./pages/menu-ordering-interface'));
 import KdsScreen from './pages/kds';
 import KdsDesktopPreview from './pages/kds/KdsDesktopPreview';
@@ -78,6 +80,11 @@ import SMSDashboard from './components/SMSDashboard';
 import StaffDashboard from './pages/hotel/StaffDashboard';
 import HotelDashboard from './pages/hotel/HotelDashboard';
 import CustomerKiosk from './pages/customer-kiosk';
+import WaiterApp from './waiter/WaiterApp';
+import DeviceSimulator from './waiter/DeviceSimulator';
+import HostApp from './host/HostApp';
+const LoyaltySettings = lazy(() => import('./loyalty/LoyaltySettings'));
+import DeviceTypeGate from './components/DeviceTypeGate';
 
 
 // Wrapper for AdGenerator to provide props
@@ -160,6 +167,9 @@ const ProtectedRoute = ({ children }) => {
     '/social',
     '/dexie-admin',
     '/kiosk', // customer self-order kiosk (logged-in business device)
+    '/waiter', // waiter mobile shell (device type: waiter)
+    '/tables', // host table map (device type: host)
+    '/loyalty', // customer club settings (owner)
     '/pos',
   ];
   const isDeviceModeExempt = DEVICE_MODE_EXEMPT.some(
@@ -227,12 +237,15 @@ const AppRoutes = () => {
   const location = useLocation();
 
   return (
+    <DeviceTypeGate>
     <RouterRoutes location={location}>
       {/* Public Routes */}
       <Route path="/login" element={<PageTransition><LoginGateway /></PageTransition>} />
       <Route path="/approve" element={<PageTransition><ManagerApprovePage /></PageTransition>} />
       <Route path="/invite" element={<PageTransition><EmployeeInvitePage /></PageTransition>} />
       <Route path="/connect" element={<ConnectPage />} />
+      <Route path="/pair" element={<PairPage />} />
+      <Route path="/t/:code" element={<TableLanding />} />
       <Route path="/complete-profile" element={<CompleteProfile />} />
       <Route path="/face-scanner-test" element={<PageTransition><FaceScannerTest /></PageTransition>} />
       <Route path="/admin/enroll-face" element={<PageTransition><EnrollFace /></PageTransition>} />
@@ -298,6 +311,26 @@ const AppRoutes = () => {
       <Route path="/kiosk" element={
         <ProtectedRoute>
           <CustomerKiosk />
+        </ProtectedRoute>
+      } />
+
+      {/* Waiter mobile shell: table map → POS scoped to a table. Single entry: src/waiter/WaiterApp.jsx */}
+      <Route path="/waiter" element={
+        <ProtectedRoute>
+          <DeviceSimulator><WaiterApp mode="waiter" /></DeviceSimulator>
+        </ProtectedRoute>
+      } />
+      {/* Host (מארחת): same map + table POS, every other route stays reachable */}
+      <Route path="/tables" element={
+        <ProtectedRoute>
+          <DeviceSimulator scope="host"><HostApp /></DeviceSimulator>
+        </ProtectedRoute>
+      } />
+
+      {/* Customer club (מועדון לקוחות): owner settings. ?demo=1 = labelled local demo seed. */}
+      <Route path="/loyalty" element={
+        <ProtectedRoute>
+          <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" />}><LoyaltySettings /></Suspense>
         </ProtectedRoute>
       } />
 
@@ -511,6 +544,7 @@ const AppRoutes = () => {
       <Route path="*" element={<NotFound />} />
 
     </RouterRoutes>
+    </DeviceTypeGate>
   );
 };
 
@@ -574,6 +608,7 @@ const realSDK = {
 };
 
 import MayaOverlay from "./components/maya/MayaOverlay";
+import ThemeSync from "./theme/ThemeSync";
 
 const Routes = () => {
   const Router = isElectron() ? HashRouter : BrowserRouter;
@@ -588,6 +623,7 @@ const Routes = () => {
               <ConnectivityStatus />
               {/* <SyncStatusModal /> - USER REQUESTED TO HIDE THIS MODAL */}
               <ScrollToTop />
+              <ThemeSync />
               <MayaOverlay />
               <OrderPusher /> {/* 🔄 Added Background Sync inside AuthProvider */}
               <ManagerModeIndicator />

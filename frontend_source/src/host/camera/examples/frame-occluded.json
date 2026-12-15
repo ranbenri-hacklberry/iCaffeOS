@@ -1,0 +1,13 @@
+{
+  "camera_id": "ceiling-1",
+  "captured_at": "2026-12-05T19:42:20+02:00",
+  "model": "qwen3.5:9b-q8_0",
+  "frame_w": 1920,
+  "frame_h": 1080,
+  "tables": [
+    { "table_id": "T1", "zone_confidence": 0.2, "people_count": 0, "people_confidence": 0.2,
+      "props": { "menus": 0, "set_cutlery": false, "food_plates": 0, "empty_dirty_plates": 0, "bill_tray": false },
+      "inferred_stage": "unknown", "stage_confidence": 0.1, "notes": "zone hidden behind a pillar or a waiter" }
+  ],
+  "unassigned_people_count": 0
+}

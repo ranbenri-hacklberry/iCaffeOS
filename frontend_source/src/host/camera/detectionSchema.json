@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://icaffeos.local/schemas/ceiling-camera-detection.v1.json",
+  "title": "Ceiling camera detection frame (v1)",
+  "description": "What the local vision model returns for ONE camera snapshot. Compact on purpose: small models follow it reliably. Camera output is advisory; POS/KDS stay authoritative (see docs/ceiling-camera-detection.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["camera_id", "captured_at", "model", "frame_w", "frame_h", "tables", "unassigned_people_count"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1, "description": "Optional. The adapter fills 1 when absent." },
+    "camera_id": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "captured_at": { "type": "string", "format": "date-time", "description": "ISO-8601 time the frame was grabbed (set by the capture service, NOT by the model)." },
+    "model": { "type": "string", "minLength": 1, "maxLength": 80, "description": "e.g. qwen3.5:9b-q8_0 (set by the capture service)." },
+    "frame_w": { "type": "integer", "minimum": 1 },
+    "frame_h": { "type": "integer", "minimum": 1 },
+    "tables": {
+      "type": "array",
+      "maxItems": 60,
+      "items": { "$ref": "#/definitions/table" }
+    },
+    "unassigned_people_count": { "type": "integer", "minimum": 0, "maximum": 100, "description": "People visible who are not inside any table zone (standing, waiting, walking). Staff included." }
+  },
+  "definitions": {
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "stage": { "type": "string", "enum": ["free", "seated", "ordered", "eating", "bill", "bussing", "unknown"] },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["table_id", "zone_confidence", "people_count", "people_confidence", "props", "inferred_stage", "stage_confidence"],
+      "properties": {
+        "table_id": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Exactly an id from the zone map in the prompt." },
+        "zone_confidence": { "$ref": "#/definitions/confidence", "description": "How sure the model is that the zone is visible and unobstructed (low = occluded / camera moved)." },
+        "people_count": { "type": "integer", "minimum": 0, "maximum": 30, "description": "People seated or standing at this table (staff passing by do not count)." },
+        "people_confidence": { "$ref": "#/definitions/confidence" },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["menus", "set_cutlery", "food_plates", "empty_dirty_plates", "bill_tray"],
+          "properties": {
+            "menus": { "type": "integer", "minimum": 0, "maximum": 20, "description": "Menus / menu cards lying on the table." },
+            "set_cutlery": { "type": "boolean", "description": "Table is set: cutlery and/or napkins in front of the seats." },
+            "food_plates": { "type": "integer", "minimum": 0, "maximum": 30, "description": "Plates or bowls with food on them." },
+            "empty_dirty_plates": { "type": "integer", "minimum": 0, "maximum": 40, "description": "Used / emptied plates, cups or glasses with leftovers." },
+            "bill_tray": { "type": "boolean", "description": "A small bill tray / folder is on the table." }
+          }
+        },
+        "inferred_stage": { "$ref": "#/definitions/stage" },
+        "stage_confidence": { "$ref": "#/definitions/confidence" },
+        "attention": {
+          "type": "array",
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["waving_for_waiter", "standing_waiting", "spill_or_broken", "other"] },
+          "description": "Optional. Visible 'needs a human' cues. Info only, never changes a stage."
+        },
+        "notes": { "type": "string", "maxLength": 120, "description": "Optional, short, English. No descriptions of faces, clothing or identity." }
+      }
+    }
+  }
+}

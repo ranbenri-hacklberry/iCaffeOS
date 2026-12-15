@@ -1,0 +1,112 @@
+/* Host desk (tablet/desktop): [details | map | list] is one horizontal track. The map width is fixed
+   as (stage − panel), so opening a table slides the track instead of shrinking the map. Phone stays a column. */
+.host-stage {
+  --host-panel: 22rem;
+  --host-glide: 360ms;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}
+.host-track { display: contents; }
+.host-list-tab { display: none; }
+
+@media (max-width: 767px) {
+  .host-slot-list { order: 0; }
+  .host-slot-details { order: 1; }
+  .host-slot-map { order: 2; }
+}
+
+@media (min-width: 768px) {
+  .host-stage {
+    position: relative;
+    overflow: hidden;
+    direction: ltr; /* isolate the track from the RTL shell so translateX is physical-left */
+  }
+  .host-track {
+    display: flex;
+    flex-direction: row;
+    direction: ltr; /* physical: details (left) · map · reservations (right) */
+    box-sizing: border-box;
+    /* Width is locked in CSS (stage + panel). Do NOT use flex: 0 0 calc(100% + panel)
+       — the stage is a COLUMN, so that flex-basis becomes HEIGHT (stage + 22rem) and
+       clips the seating confirm button (and print-bill) below the overflow:hidden stage. */
+    flex: 1 1 0;
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    align-self: flex-start; /* keep the explicit width; don't stretch to the stage only */
+    width: calc(100% + var(--host-panel));
+    min-width: calc(100% + var(--host-panel));
+    max-width: none;
+    transform: translate3d(calc(-1 * var(--host-panel)), 0, 0);
+    transition: transform var(--host-glide) ease-in-out;
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+  .host-stage[data-lane="details"] .host-track {
+    transform: translate3d(0, 0, 0);
+  }
+  .host-stage .host-slot-details,
+  .host-stage .host-slot-list,
+  .host-stage .host-slot-map {
+    order: 0;
+  }
+  .host-stage .host-slot-panel {
+    box-sizing: border-box;
+    flex: 0 0 var(--host-panel);
+    width: var(--host-panel);
+    min-width: var(--host-panel);
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    direction: rtl;
+  }
+  .host-stage .host-slot-panel > * {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    position: relative;
+    top: auto;
+  }
+  /* beat Tailwind flex-1 on <main> so the map width stays fixed (stage − panel) */
+  .host-stage .host-slot-map {
+    box-sizing: border-box;
+    flex: 0 0 calc(100% - 2 * var(--host-panel));
+    width: calc(100% - 2 * var(--host-panel));
+    min-width: 0;
+    height: 100%;
+    overflow-y: auto;
+    direction: rtl;
+  }
+  .host-stage[data-lane="details"] .host-list-tab {
+    display: flex;
+    position: absolute;
+    top: 50%;
+    right: 0;
+    z-index: 20;
+    transform: translateY(-50%);
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 4.5rem;
+    width: 2.25rem;
+    padding: 0.6rem 0.15rem 0.6rem 0.2rem;
+    border: 1px solid rgb(226 232 240);
+    border-right: 0;
+    border-radius: 0.75rem 0 0 0.75rem;
+    background: #fff;
+    color: #475569;
+    box-shadow: -4px 0 16px -8px rgb(15 23 42 / 0.18);
+  }
+  .host-stage[data-lane="details"] .host-list-tab:hover { background: #f8fafc; color: #0f172a; }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: reduce) {
+  .host-track { transition: none; }
+}

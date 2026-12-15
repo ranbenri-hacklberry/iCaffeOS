@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "camera_id": "ceiling-1",
+  "captured_at": "2026-12-05T19:42:10+02:00",
+  "model": "qwen3.5:9b-q8_0",
+  "frame_w": 1920,
+  "frame_h": 1080,
+  "tables": [
+    { "table_id": "T1", "zone_confidence": 0.95, "people_count": 0, "people_confidence": 0.95,
+      "props": { "menus": 0, "set_cutlery": false, "food_plates": 0, "empty_dirty_plates": 0, "bill_tray": false },
+      "inferred_stage": "free", "stage_confidence": 0.93 },
+    { "table_id": "T2", "zone_confidence": 0.92, "people_count": 2, "people_confidence": 0.9,
+      "props": { "menus": 2, "set_cutlery": false, "food_plates": 0, "empty_dirty_plates": 0, "bill_tray": false },
+      "inferred_stage": "seated", "stage_confidence": 0.88 },
+    { "table_id": "T3", "zone_confidence": 0.9, "people_count": 4, "people_confidence": 0.85,
+      "props": { "menus": 0, "set_cutlery": true, "food_plates": 0, "empty_dirty_plates": 0, "bill_tray": false },
+      "inferred_stage": "ordered", "stage_confidence": 0.8 },
+    { "table_id": "T4", "zone_confidence": 0.9, "people_count": 3, "people_confidence": 0.9,
+      "props": { "menus": 0, "set_cutlery": true, "food_plates": 3, "empty_dirty_plates": 0, "bill_tray": false },
+      "inferred_stage": "eating", "stage_confidence": 0.94 },
+    { "table_id": "T5", "zone_confidence": 0.88, "people_count": 2, "people_confidence": 0.8,
+      "props": { "menus": 0, "set_cutlery": false, "food_plates": 0, "empty_dirty_plates": 2, "bill_tray": true },
+      "inferred_stage": "bill", "stage_confidence": 0.86, "attention": ["waving_for_waiter"] },
+    { "table_id": "T6", "zone_confidence": 0.9, "people_count": 0, "people_confidence": 0.92,
+      "props": { "menus": 0, "set_cutlery": false, "food_plates": 0, "empty_dirty_plates": 5, "bill_tray": false },
+      "inferred_stage": "bussing", "stage_confidence": 0.9, "notes": "dirty dishes, nobody seated" }
+  ],
+  "unassigned_people_count": 1
+}
