@@ -19,7 +19,7 @@ services:
     ports:
       - "4028:4028"
     environment:
-      - VITE_CORTEX_API_URL=https://cortex-api.hacklberryfinn.com
+      - VITE_CORTEX_API_URL=http://localhost:8000
     command: npm run dev
 
   rantunes:

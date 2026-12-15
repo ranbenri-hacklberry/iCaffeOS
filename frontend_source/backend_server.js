@@ -21,7 +21,9 @@ import { exec, execSync, execFile } from 'child_process';
 import { fileURLToPath } from 'url';
 import multer from 'multer';
 import { SerialPort } from 'serialport';
-import { uploadBackupToDrive, getLastBackupTime } from './src/services/dbBackupService.mjs';
+import { loadDbBackupService, loadWhatsAppManager } from './backend/services/optionalModules.js';
+import { createSecurityGate, DANGEROUS_PATHS, PROTECTED_PREFIXES, resolveBindHost, resolveCorsOrigin } from './backend/middleware/securityGate.js';
+const { uploadBackupToDrive, getLastBackupTime } = await loadDbBackupService();
 import { Bonjour } from 'bonjour-service';
 import net from 'net';
 import * as mm from 'music-metadata';
@@ -197,9 +199,9 @@ function findBestCoverArt(searchDirs) {
 const app = express();
 app.set('trust proxy', 1);
 app.use(cors({
-    origin: '*',
+    origin: resolveCorsOrigin(), // CORS_ORIGINS env (comma-separated); default '*' as before
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-iCaffe-Token']
 }));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.static('public'));
@@ -243,6 +245,14 @@ const networkSecurity = (req, res, next) => {
 };
 
 app.use(networkSecurity);
+
+// === SECURITY GATE (see backend/middleware/securityGate.js) ===
+// Dangerous endpoints: always LAN/Tailscale/loopback only (+ BACKEND_API_TOKEN when set).
+// Other sensitive prefixes: BACKEND_AUTH_MODE=report (default, log only) | enforce | off.
+const securityGate = createSecurityGate();
+console.log('[SecurityGate] mode=' + securityGate.mode + ' token=' + (securityGate.hasToken ? 'set' : 'not set'));
+for (const p of DANGEROUS_PATHS) app.use(p, securityGate.dangerous);
+for (const p of PROTECTED_PREFIXES) app.use(p, securityGate.apiAuth);
 
 // === SERVICE DISCOVERY (mDNS) ===
 const bonjour = new Bonjour();
@@ -610,7 +620,7 @@ app.get('/api/system/capture-screenshot', (req, res) => {
 
 
 // === WHATSAPP & SMS MANAGER (LOCAL) ===
-import whatsAppManager from './src/services/whatsappManager.mjs';
+const whatsAppManager = await loadWhatsAppManager();
 
 // === MAYA API ROUTES ===
 import mayaRoutes from './backend/api/mayaRoutes.js';
@@ -1287,38 +1297,6 @@ app.post('/api/public/register', async (req, res) => {
 
         console.log(`🎉 Registered new business: ${businessName} (ID: ${newBusinessId})`);
 
-        // 3. Notify Admin (Rani) via Pushover
-        const pushoverAppToken = process.env.PUSHOVER_APP_TOKEN;
-        const pushoverUserKey = process.env.PUSHOVER_USER_KEY;
-
-        if (pushoverUserKey && pushoverAppToken) {
-            try {
-                const pushoverResponse = await fetch('https://api.pushover.net/1/messages.json', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        token: pushoverAppToken,
-                        user: pushoverUserKey,
-                        title: '🎉 עסק חדש נרשם והופעל אוטומטית!',
-                        message: `שם העסק: ${businessName}\nבעלים: ${ownerName}\nטלפון: ${phone}\nסוג מועדון: ${clubType}\nקישור: ${businessLink}`,
-                        priority: 1,
-                        sound: 'cashregister'
-                    })
-                });
-                
-                if (pushoverResponse.ok) {
-                    console.log('📱 [Pushover] Admin notified of registration successfully');
-                } else {
-                    const errorText = await pushoverResponse.text();
-                    console.error('❌ [Pushover] Failed to send notification:', errorText);
-                }
-            } catch (pErr) {
-                console.error('❌ [Pushover] Notification dispatch error:', pErr.message || pErr);
-            }
-        } else {
-            console.warn('⚠️ [Pushover] PUSHOVER_USER_KEY / PUSHOVER_APP_TOKEN not set in env, skipping notification');
-        }
-
         res.status(200).json({ 
             success: true, 
             businessId: newBusinessId,
@@ -1453,28 +1431,6 @@ app.post('/api/auth/otp/send', async (req, res) => {
         }
 
         console.log(`🔑 [OTP] Code ${code} generated for phone ${cleanPhone}`);
-
-        // Send OTP Code to owner/admin via Pushover for development/testing convenience
-        const pushoverUserKey = process.env.PUSHOVER_USER_KEY;
-        const pushoverAppToken = process.env.PUSHOVER_APP_TOKEN;
-        if (pushoverUserKey && pushoverAppToken) {
-            try {
-                await fetch('https://api.pushover.net/1/messages.json', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        token: pushoverAppToken,
-                        user: pushoverUserKey,
-                        title: '🔑 קוד אימות iCaffeOS',
-                        message: `קוד האימות עבור ${cleanPhone} הוא: ${code}`,
-                        sound: 'classical'
-                    })
-                });
-                console.log(`📱 [Pushover] Sent OTP code ${code} to admin via push notification`);
-            } catch (pErr) {
-                console.error('❌ [Pushover] Failed to send OTP code to admin:', pErr.message || pErr);
-            }
-        }
 
         // Dispatch SMS via the local SMS utility / GlobalSMS logic
         const smsKey = await getSmsApiKey(businessId);
@@ -6336,8 +6292,9 @@ app.get('/api/kds/orders', async (req, res) => {
 
 // ------------------------------------------------------------------
 const PORT = process.env.PORT || 8081;
-app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server running on port ${PORT}`);
+const BIND_HOST = resolveBindHost(); // BIND_HOST env; default '0.0.0.0' (unchanged)
+app.listen(PORT, BIND_HOST, () => {
+    console.log('Server running on ' + BIND_HOST + ':' + PORT);
 });
 
 // Helper static server on port 8082 for serving images to old Capacitor client builds directly
@@ -6345,7 +6302,7 @@ const staticApp = express();
 staticApp.use(cors());
 staticApp.use('/cafe-images', express.static(path.join(process.cwd(), 'public/cafe-images')));
 staticApp.use('/images', express.static(path.join(process.cwd(), 'public/images')));
-const staticServer = staticApp.listen(8082, '0.0.0.0', () => {
+const staticServer = staticApp.listen(8082, BIND_HOST, () => {
     console.log('✅ Static helper server listening on port 8082');
 });
 staticServer.on('error', (err) => {

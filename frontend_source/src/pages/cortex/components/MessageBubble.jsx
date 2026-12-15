@@ -3,16 +3,12 @@
  *
  * Renders a single chat message.
  * Assistant messages support:
- *   1. [SYSTEM_ACTION]{...} blocks → rendered as SystemActionCard
- *   2. Inline "golden answer" editing → hover Edit3 icon → textarea → save RPC
+ *   1. Inline "golden answer" editing → hover Edit3 icon → textarea → save RPC
  */
 
 import { useCallback, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import PrivacyShield from "./PrivacyShield";
-import SystemActionCard from "./SystemActionCard";
-import { parseSystemActions } from "../useSystemAction";
-import { useSystemAction } from "../useSystemAction";
 
 // ── Lucide-style inline icons ──────────────────────────────────────────────
 
@@ -169,39 +165,18 @@ function GoldenEditor({ content, onSave, onCancel }) {
   );
 }
 
-// ── AssistantContent (with SystemAction support) ───────────────────────────
+// ── AssistantContent ───────────────────────────
 
 function AssistantContent({ content, isStreaming }) {
-  const { executionMap, execute, cancel } = useSystemAction();
-
-  const hasAction = content.includes("[SYSTEM_ACTION]");
-  const segments  = (hasAction && !isStreaming)
-    ? parseSystemActions(content)
-    : [{ type: "text", content }];
+  const trimmed = content.trim();
 
   return (
     <>
-      {segments.map((seg, i) => {
-        if (seg.type === "action") {
-          return (
-            <SystemActionCard
-              key={seg.id ?? i}
-              payload={seg.payload}
-              actionId={seg.id}
-              execution={executionMap[seg.id]}
-              onExecute={execute}
-              onCancel={cancel}
-            />
-          );
-        }
-        const trimmed = seg.content.trim();
-        if (!trimmed) return null;
-        return (
-          <span key={i} className="whitespace-pre-wrap break-words"
-            dangerouslySetInnerHTML={{ __html: renderText(trimmed) }}
-          />
-        );
-      })}
+      {trimmed && (
+        <span className="whitespace-pre-wrap break-words"
+          dangerouslySetInnerHTML={{ __html: renderText(trimmed) }}
+        />
+      )}
       {isStreaming && <StreamCursor />}
     </>
   );
@@ -224,55 +199,11 @@ export default function MessageBubble({ msg, onSaveGolden }) {
   const [editing, setEditing] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
-  const hasAction  = !isUser && !isStreaming && msg.content?.includes("[SYSTEM_ACTION]");
   const canEdit    = !isUser && isComplete && !isStreaming && !!onSaveGolden;
 
   const handleSave = useCallback(async (goldenAnswer) => {
     await onSaveGolden(msg.id, goldenAnswer);
   }, [onSaveGolden, msg.id]);
-
-  // ── Wrapper for messages with system actions (full-width) ────────────
-  if (hasAction && !editing) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.18, ease: "easeOut" }}
-        className="flex items-end gap-1.5 justify-start"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-      >
-        <div className="w-5 h-5 rounded-full bg-indigo-600/40 border border-indigo-500/30 grid place-items-center shrink-0 mb-0.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <AssistantContent content={msg.content} isStreaming={isStreaming} />
-          <div className="flex items-center gap-2 mt-1">
-            <span className="text-[10px] text-slate-600">
-              {msg.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-            </span>
-            {msg.usage && (
-              <span className="text-[10px] font-mono text-slate-700 bg-white/[0.04] px-1.5 py-0.5 rounded border border-white/[0.05]">
-                {msg.usage.prompt_tokens} in / {msg.usage.candidates_tokens} out
-              </span>
-            )}
-            {/* Edit button for full-width messages */}
-            <AnimatePresence>
-              {canEdit && isHovered && (
-                <motion.button
-                  initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}
-                  onClick={() => setEditing(true)}
-                  className="ml-1 p-1 rounded-md text-amber-500/60 hover:text-amber-400 hover:bg-amber-500/10 transition"
-                  title="Edit as Golden Answer"
-                >
-                  <Edit3Icon className="w-3 h-3" />
-                </motion.button>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
-      </motion.div>
-    );
-  }
 
   // ── Standard bubble ──────────────────────────────────────────────────
   return (

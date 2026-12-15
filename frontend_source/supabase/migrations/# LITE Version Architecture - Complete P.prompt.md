@@ -785,19 +785,19 @@ export function resumeSync() {
 ## 🚀 Deployment Strategy
 
 ### FULL System
-- URL: `https://icaffe.hacklberryfinn.com`
+- URL: `(expired domain removed)`
 - Port: 4028
 - Target: Desktop/Admin
 - Bundle: 580 KB
 
 ### LITE System
-- URL: `https://lite.icaffe.hacklberryfinn.com` (or same domain with `/lite` path)
+- URL: `(expired domain removed)` (or same domain with `/lite` path)
 - Port: 2102
 - Target: Budget tablets/POS
 - Bundle: 140 KB
 
 ### Shared Backend
-- URL: `https://api.icaffe.hacklberryfinn.com`
+- URL: `(expired domain removed)`
 - Port: 8081
 - Both systems use same API
 

@@ -237,7 +237,14 @@ serve(async (req) => {
 
         const { data: { user } } = await supabaseClient.auth.getUser()
 
-        let actingBusinessId = bodyBusinessId;
+        // SECURITY (PR #2): a body business_id is caller-controlled. Clients still use the anon
+        // key without a user JWT (see PR #1 R-C2), so the body fallback stays allowed by default.
+        // Set GOOGLE_AUTH_REQUIRE_USER=true once clients send a real user JWT to refuse it.
+        const requireUser = Deno.env.get('GOOGLE_AUTH_REQUIRE_USER') === 'true';
+        let actingBusinessId = requireUser ? null : bodyBusinessId;
+        if (!user && bodyBusinessId) {
+            console.warn('[google-auth] request trusted body business_id without a verified user', { requireUser });
+        }
         if (user) {
             const { data: employeeData } = await supabaseClient
                 .from('employees')

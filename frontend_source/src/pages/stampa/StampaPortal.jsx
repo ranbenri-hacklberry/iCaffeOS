@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { safeUrl } from '@/utils/safeHtml';
 import { createClient } from '@supabase/supabase-js';
 import { useLocationCluster } from '../../hooks/useLocationCluster';
 import RegionSelectorOverride from '../../components/RegionSelectorOverride';
@@ -2172,7 +2173,7 @@ export default function LoyaltyPortal() {
                                                     <h4 className="text-sm font-bold tracking-wide text-[#f5f0eb]">{promo.title}</h4>
                                                     <p className="text-xs text-[#f5f0eb]/60 mt-1">{promo.description}</p>
                                                     {promo.image_url && (
-                                                        <a href={promo.image_url} target="_blank" rel="noreferrer" className="text-[10px] text-[#c59b27] underline mt-1 block">
+                                                        <a href={safeUrl(promo.image_url)} target="_blank" rel="noreferrer" className="text-[10px] text-[#c59b27] underline mt-1 block">
                                                             {i18n.language === 'he' ? 'צפה בתמונה' : 'View Image'}
                                                         </a>
                                                     )}

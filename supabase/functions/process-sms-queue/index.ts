@@ -4,6 +4,19 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 const CLOUD_FUNCTION_URL = 'https://us-central1-repos-477613.cloudfunctions.net/sendSms';
 
 Deno.serve(async (req) => {
+    // SECURITY (PR #2): optional caller check. When SMS_QUEUE_CRON_SECRET is set, only callers
+    // that send it (Authorization: Bearer <secret> or x-cron-secret) can trigger SMS sending.
+    const cronSecret = Deno.env.get('SMS_QUEUE_CRON_SECRET');
+    if (cronSecret) {
+        const auth = req.headers.get('authorization') ?? '';
+        const provided = req.headers.get('x-cron-secret') ?? (auth.startsWith('Bearer ') ? auth.slice(7) : '');
+        if (provided !== cronSecret) {
+            return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+                status: 401,
+                headers: { 'Content-Type': 'application/json' },
+            });
+        }
+    }
     try {
         const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
         const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;

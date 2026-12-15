@@ -263,13 +263,7 @@ export const AuthProvider = ({ children }) => {
 
                         setCurrentUser(sessionUser);
 
-                        // DEEP FIX: If accessing through icaffe domain, ensure we don't get stuck in old kiosk mode
-                        const isIffeDomain = window.location.hostname === 'icaffe.hacklberryfinn.com';
-                        if (isIffeDomain && storedMode === 'kiosk') {
-                            console.log('🧹 Clearing old kiosk mode for production domain');
-                            localStorage.removeItem('kiosk_mode');
-                            setDeviceMode(null);
-                        } else if (storedMode) {
+                        if (storedMode) {
                             setDeviceMode(storedMode);
                         }
 

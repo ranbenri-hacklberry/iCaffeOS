@@ -5,7 +5,6 @@
 import { getActiveEndpoint } from '../services/networkResolver';
 
 export const CORTEX_CLOUD_URL = 'https://aimanageragentrani-625352399481.europe-west1.run.app';
-export const BACKEND_CLOUD_URL = 'https://api-icaffe.hacklberryfinn.com'; // Fallback for general backend if needed
 
 export const isElectron = () => window.navigator.userAgent.toLowerCase().includes('electron');
 

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { isLocalInstance } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import { resolveUrl, CORTEX_CLOUD_URL, BACKEND_CLOUD_URL } from '../utils/apiUtils';
+import { resolveUrl, CORTEX_CLOUD_URL } from '../utils/apiUtils';
 import db from '../db/database';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
@@ -39,16 +39,14 @@ const ConnectivityStatus = ({ mode = 'fixed', invert = false, forceShow = false,
     useEffect(() => {
         const checkStatus = async () => {
             const isLocalClient = window.location.hostname !== new URL(CORTEX_CLOUD_URL).hostname &&
-                window.location.hostname !== new URL(BACKEND_CLOUD_URL).hostname &&
                 window.location.hostname !== 'icaffe.vercel.app';
             setIsLocal(isLocalClient);
 
             try {
                 const baseUrl = await resolveUrl();
-                if (baseUrl === BACKEND_CLOUD_URL || baseUrl === CORTEX_CLOUD_URL) {
+                if (baseUrl === CORTEX_CLOUD_URL) {
                     const isCloudDomain = window.location.hostname.includes('vercel.app') ||
-                        window.location.hostname.includes('run.app') ||
-                        window.location.hostname.includes('hacklberryfinn.com');
+                        window.location.hostname.includes('run.app');
 
                     setIsN150Down(!isCloudDomain);
                     setMachineName(isCloudDomain ? 'Cloud' : 'Offline');

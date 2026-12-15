@@ -62,3 +62,7 @@ token.pickle
 service-account*.json
 client_secret*.json
 *.pem
+
+# Proposed (not applied) SQL is reviewed documentation
+!docs/proposed-migrations/*.sql
+**/__pycache__/

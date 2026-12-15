@@ -78,7 +78,6 @@ app = FastAPI(
 
 # ── CORS (Hybrid Ingress Standard) ─────────────────────────────────────
 _default_origins = [
-    "https://cortex.hacklberryfinn.com", # Vercel Production
     "http://localhost:5173",             # Local POS Dev
     "http://localhost:3000",             # Local Music Dev
     "http://localhost:4028",             # Local PWA Dev

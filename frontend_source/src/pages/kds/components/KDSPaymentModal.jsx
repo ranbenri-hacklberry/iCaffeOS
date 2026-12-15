@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { safeUrl, openSafeUrl } from '@/utils/safeHtml';
 import { X, Check, CreditCard, Banknote, Gift, Star, Clock, History, Trophy, PartyPopper } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import db from '@/db/database';
@@ -218,7 +219,7 @@ const KDSPaymentModal = ({
                     <div className="p-4 border-b bg-orange-50 flex items-center justify-between">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center hover:scale-110 cursor-pointer transition-transform"
-                                onClick={() => window.open(order.payment_screenshot_url, '_blank')}
+                                onClick={() => openSafeUrl(order.payment_screenshot_url)}
                             >
                                 <Star size={20} />
                             </div>
@@ -233,7 +234,7 @@ const KDSPaymentModal = ({
                     </div>
                     <div className="p-4 overflow-y-auto bg-slate-50/50">
                         <div className="bg-white rounded-xl overflow-hidden mb-4 border border-slate-200 shadow-sm flex items-center justify-center p-1">
-                            <a href={order.payment_screenshot_url} target="_blank" rel="noreferrer" className="block relative group w-full">
+                            <a href={safeUrl(order.payment_screenshot_url)} target="_blank" rel="noreferrer" className="block relative group w-full">
                                 <img src={order.payment_screenshot_url} alt="Proof" className="w-full h-auto object-contain max-h-[40vh] rounded-lg" />
                                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center rounded-lg">
                                     <span className="opacity-0 group-hover:opacity-100 bg-black/70 text-white px-3 py-1 rounded-full text-xs font-bold pointer-events-none">לחץ להגדלה</span>
