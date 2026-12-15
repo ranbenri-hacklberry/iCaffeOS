@@ -34,10 +34,18 @@ Committed: service_role and anon JWTs (signed with the project JWT secret), and 
 
 ## 2. xAI API key + management token
 
+**Status (2026-12-15): ROTATED.** The old key was revoked and a new key was issued and stored securely
+(not in this repo). Maya is not in use at the moment; the new key will be placed on the production
+cart (server-side only: `business_secrets.grok_api_key` or `GROK_API_KEY`, never `VITE_*`) when Maya
+comes back into use. Original steps, for reference:
+
 1. console.x.ai → API Keys → revoke the committed key, create a new one. Revoke/recreate the management key.
 2. Set `XAI_API_KEY`, `XAI_MANAGEMENT_KEY` (scripts/backend only — never `VITE_*`).
 
 ## 3. Google / Gemini API keys (4 keys)
+
+**Status (2026-12-15): ROTATED.** All old keys were deleted and one new key was created and stored
+securely (not in this repo). Original steps, for reference:
 
 One was shipped in the browser bundle.
 
@@ -59,25 +67,34 @@ One was shipped in the browser bundle.
 
 ## 6. Pushover
 
-1. pushover.net → Your Applications → the app → regenerate the API token (or create a new app and delete the old one).
-2. Set `PUSHOVER_APP_TOKEN` (and the user key var if used).
+**Status (2026-12-15): RETIRED — removed, no rotation needed.** The Pushover account is no longer
+active, and the Pushover notification calls were removed from `backend_server.js`.
 
 ## 7. remove.bg
 
-1. remove.bg → Dashboard → API Keys → delete the committed key, create a new one.
-2. Set `REMOVEBG_API_KEY` (scripts only).
+**Status (2026-12-15): RETIRED — removed, no rotation needed.** The remove.bg API was shut down on
+2026-12-01, so the old key is dead. The script that called it (`scripts/plant_composite.py`) was
+deleted. (The local `/studio/remove-bg` endpoint uses the local `rembg` library and is unrelated.)
 
-## 8. MCP keys (ai.hacklberryfinn.com)
+## 8. MCP server (retired cloud MCP endpoint)
 
-1. On the MCP server, revoke the committed key and issue a new one.
-2. Set `MCP_API_KEY` (server-side only). Remove any `VITE_MCP_*` key from the frontend build.
+**Status (2026-12-15): RETIRED — removed, no rotation needed.** The MCP server is no longer in use and
+its domain expired and was not renewed. Because someone else could re-register that domain, every
+reference to it was removed: the frontend MCP client, its use in the Maya page, the MCP schema script,
+and the old cloud-domain URLs in config, CORS and docs.
 
 ## 9. Lab / Cortex token
 
-1. The frontend used to fall back to a hardcoded lab token when `VITE_LAB_JWT` was unset (removed in PR #2). The lab server must stop accepting that default value.
-2. Issue a real token on the lab server; if the browser must send it, set `VITE_LAB_JWT` (and treat it as public).
+**Status (2026-12-15): RETIRED — removed, no rotation needed.** There is no separate lab server: no
+server implemented the lab execute endpoint. The Cortex "system actions" feature that posted commands
+there (its hook, its card and the rendering in the message bubble) was removed, so the UI no longer
+offers running system commands.
 
 ## 10. Seeded PINs and passwords from migrations
+
+**Status (2026-12-15): owner accepted the risk — kept as-is.** The owner decided not to change the
+seeded PINs, since the cart machine is only reachable via Tailscale SSH. (Note: the PINs are the login
+to the app screens on the cart itself, not the SSH credentials.)
 
 Seeds in migrations created accounts with well-known credentials: super-admin PIN `2102`, PIN `1234` for `ran@mail.com`, owner PIN `5555`, and the `MASTER_KEY_IF_NEEDED` master password accepted by `authenticate_employee()`.
 
@@ -99,12 +116,12 @@ Rotation is what protects you. Rewriting history (git filter-repo / BFG) only re
 ## Checklist
 
 - [ ] Supabase JWT secret rotated, anon + service_role updated everywhere
-- [ ] xAI key + management key
-- [ ] Gemini keys ×4 (restricted)
+- [x] xAI key + management key (rotated 2026-12-15)
+- [x] Gemini keys ×4 (rotated 2026-12-15)
 - [ ] GlobalSMS
 - [ ] Teltonika modem password + MODEM_BRIDGE_KEY
-- [ ] Pushover
-- [ ] remove.bg
-- [ ] MCP key
-- [ ] Lab token
-- [ ] Seeded PINs 2102 / 1234 / 5555 + master key
+- [x] Pushover (retired/removed 2026-12-15, no rotation needed)
+- [x] remove.bg (retired/removed 2026-12-15, no rotation needed)
+- [x] MCP key (retired/removed 2026-12-15, no rotation needed)
+- [x] Lab token (retired/removed 2026-12-15, no rotation needed)
+- [x] Seeded PINs 2102 / 1234 / 5555 + master key (owner accepted risk, kept as-is)

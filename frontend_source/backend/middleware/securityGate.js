@@ -108,7 +108,6 @@ export const DANGEROUS_PATHS = [
     '/upload-apk',
     '/api/run-e2e',
     '/api/e2e/reset',
-    '/api/lab/execute',
     '/api/sms/send',
     '/api/whatsapp/send',
     '/api/promotions/send-regional',

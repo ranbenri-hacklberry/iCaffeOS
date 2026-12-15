@@ -1297,38 +1297,6 @@ app.post('/api/public/register', async (req, res) => {
 
         console.log(`🎉 Registered new business: ${businessName} (ID: ${newBusinessId})`);
 
-        // 3. Notify Admin (Rani) via Pushover
-        const pushoverAppToken = process.env.PUSHOVER_APP_TOKEN;
-        const pushoverUserKey = process.env.PUSHOVER_USER_KEY;
-
-        if (pushoverUserKey && pushoverAppToken) {
-            try {
-                const pushoverResponse = await fetch('https://api.pushover.net/1/messages.json', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        token: pushoverAppToken,
-                        user: pushoverUserKey,
-                        title: '🎉 עסק חדש נרשם והופעל אוטומטית!',
-                        message: `שם העסק: ${businessName}\nבעלים: ${ownerName}\nטלפון: ${phone}\nסוג מועדון: ${clubType}\nקישור: ${businessLink}`,
-                        priority: 1,
-                        sound: 'cashregister'
-                    })
-                });
-                
-                if (pushoverResponse.ok) {
-                    console.log('📱 [Pushover] Admin notified of registration successfully');
-                } else {
-                    const errorText = await pushoverResponse.text();
-                    console.error('❌ [Pushover] Failed to send notification:', errorText);
-                }
-            } catch (pErr) {
-                console.error('❌ [Pushover] Notification dispatch error:', pErr.message || pErr);
-            }
-        } else {
-            console.warn('⚠️ [Pushover] PUSHOVER_USER_KEY / PUSHOVER_APP_TOKEN not set in env, skipping notification');
-        }
-
         res.status(200).json({ 
             success: true, 
             businessId: newBusinessId,
@@ -1463,28 +1431,6 @@ app.post('/api/auth/otp/send', async (req, res) => {
         }
 
         console.log(`🔑 [OTP] Code ${code} generated for phone ${cleanPhone}`);
-
-        // Send OTP Code to owner/admin via Pushover for development/testing convenience
-        const pushoverUserKey = process.env.PUSHOVER_USER_KEY;
-        const pushoverAppToken = process.env.PUSHOVER_APP_TOKEN;
-        if (pushoverUserKey && pushoverAppToken) {
-            try {
-                await fetch('https://api.pushover.net/1/messages.json', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        token: pushoverAppToken,
-                        user: pushoverUserKey,
-                        title: '🔑 קוד אימות iCaffeOS',
-                        message: `קוד האימות עבור ${cleanPhone} הוא: ${code}`,
-                        sound: 'classical'
-                    })
-                });
-                console.log(`📱 [Pushover] Sent OTP code ${code} to admin via push notification`);
-            } catch (pErr) {
-                console.error('❌ [Pushover] Failed to send OTP code to admin:', pErr.message || pErr);
-            }
-        }
 
         // Dispatch SMS via the local SMS utility / GlobalSMS logic
         const smsKey = await getSmsApiKey(businessId);
