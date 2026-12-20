@@ -10,6 +10,9 @@ backend.log
 server.log
 *.sql
 !supabase/migrations/*.sql
+# Reviewed by hand and applied manually; never picked up by `supabase db push`.
+!docs/proposed-migrations/*.sql
+!docs/proposed-migrations/test/*.sql
 *.db
 *.sqlite
 remote_db_dump.sql
