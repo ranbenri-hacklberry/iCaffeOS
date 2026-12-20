@@ -405,10 +405,12 @@ export function useOrders({ businessId, filters = {} } = {}) {
 
             // 2. Push to Supabase
             if (!isLocal) {
-                const { error } = await supabase
+                let query = supabase
                     .from('orders')
                     .update(fields) // Send original fields without local flags
                     .eq('id', orderId);
+                if (businessId) query = query.eq('business_id', businessId);
+                const { error } = await query;
 
                 if (error) throw error;
             }
@@ -422,7 +424,7 @@ export function useOrders({ businessId, filters = {} } = {}) {
             console.error('[useOrders-V2] updateOrderFields error:', err);
             return false;
         }
-    }, []);
+    }, [businessId]);
 
     // Mark order as seen (stops alert)
     // ✅ FIXED: Now passes p_seen_at parameter for efficiency (Maya's 10/10 fix)

@@ -501,7 +501,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
             };
 
             if (isEditMode && item) {
-                const { error } = await supabase.from("inventory_items").update(payload).eq("id", item.id);
+                const { error } = await supabase.from("inventory_items").update(payload).eq("id", item.id).eq("business_id", businessId);
                 if (error) throw error;
             } else {
                 const { error } = await supabase.from("inventory_items").insert(payload);
@@ -525,7 +525,7 @@ const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
         if (!item) return;
         if (!window.confirm(`האם למחוק את "${item.name}" מהמלאי? פעולה זו בלתי הפיכה.`)) return;
         try {
-            const { error } = await supabase.from("inventory_items").delete().eq("id", item.id);
+            const { error } = await supabase.from("inventory_items").delete().eq("id", item.id).eq("business_id", businessId);
             if (error) throw error;
             onSaved();
             onClose();
