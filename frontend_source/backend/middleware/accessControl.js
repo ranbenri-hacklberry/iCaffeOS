@@ -54,6 +54,10 @@ const PRIVILEGED_ROUTES = [
     /^\/api\/run-e2e\/?$/i,
     /^\/api\/e2e\//i,
     /^\/api\/lab(\/|$)/i,
+    // Legacy service-role order/loyalty writes that take totals from the request body.
+    /^\/orders(\/[^/]+)?\/?$/i,
+    /^\/submit-order\/?$/i,
+    /^\/loyalty\/?$/i,
 ];
 
 const BUSINESS_PARAM_NAMES = ['businessId', 'business_id', 'p_business_id'];

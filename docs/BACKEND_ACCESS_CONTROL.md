@@ -6,6 +6,7 @@ The Express backend used to accept every request from anywhere, with CORS `*`. I
    - Table purge, backups, mirror/dump, destructive sync and `archive-stale`.
    - SMS and WhatsApp sending.
    - `/upload-apk`, the E2E runner and `/api/lab/*`.
+   - The legacy `POST /orders`, `PUT /orders/:id`, `POST /submit-order` and `/loyalty` routes. They write orders and loyalty with the service key and take totals from the request body; nothing in this repo calls them.
 2. **Auth mode** for everything else, controlled by `BACKEND_AUTH_MODE`. The default is `report-only`: nothing new is blocked; the server only logs what stricter modes would reject.
 
 Implementation: `frontend_source/backend/middleware/accessControl.js` (tests in `accessControl.test.js`).

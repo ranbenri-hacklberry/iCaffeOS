@@ -109,6 +109,15 @@ describe('route classification', () => {
         expect(isPrivilegedRoute('/api/lab/execute')).toBe(true);
         expect(isPrivilegedRoute('/api/sms/balance')).toBe(false);
     });
+
+    it('treats the legacy order and loyalty writes as privileged', () => {
+        expect(isPrivilegedRoute('/orders')).toBe(true);
+        expect(isPrivilegedRoute('/orders/123')).toBe(true);
+        expect(isPrivilegedRoute('/submit-order')).toBe(true);
+        expect(isPrivilegedRoute('/loyalty')).toBe(true);
+        expect(isPrivilegedRoute('/api/kds/orders')).toBe(false);
+        expect(isPrivilegedRoute('/item/5')).toBe(false);
+    });
 });
 
 describe('isLocalOrigin', () => {
