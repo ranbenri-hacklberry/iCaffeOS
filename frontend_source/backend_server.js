@@ -1468,7 +1468,7 @@ app.post('/api/auth/otp/send', async (req, res) => {
                 .catch(err => console.warn('⚠️ Supabase OTP upsert network error:', err.message));
         }
 
-        console.log(`🔑 [OTP] Code ${code} generated for phone ${cleanPhone}`);
+        console.log(`🔑 [OTP] Code generated for phone ${cleanPhone}`);
 
         // Send OTP Code to owner/admin via Pushover for development/testing convenience
         const pushoverUserKey = process.env.PUSHOVER_USER_KEY;
@@ -1486,14 +1486,14 @@ app.post('/api/auth/otp/send', async (req, res) => {
                         sound: 'classical'
                     })
                 });
-                console.log(`📱 [Pushover] Sent OTP code ${code} to admin via push notification`);
+                console.log('📱 [Pushover] Sent OTP code to admin via push notification');
             } catch (pErr) {
                 console.error('❌ [Pushover] Failed to send OTP code to admin:', pErr.message || pErr);
             }
         }
 
         // Dispatch SMS via the local SMS utility / GlobalSMS logic
-        const smsKey = await getSmsApiKey(businessId);
+        const smsKey = (await getSmsApiKey(businessId)) || process.env.GLOBAL_SMS_API_KEY;
         let smsSenderId = '0548317887';
         
         try {
@@ -1541,19 +1541,21 @@ app.post('/api/auth/otp/send', async (req, res) => {
                     return res.json({
                         success: true,
                         bridgeMode: true,
-                        message: `SMS routed via network bridge: ${sanitizedMsg}`
+                        message: 'SMS routed via network bridge'
                     });
                 } catch (bridgeErr) {
                     console.error('❌ [Modem Bridge Client] Network bridge dispatch failed:', bridgeErr.message);
                 }
             }
 
-            console.warn('⚠️ No SMS API key found. Bypassing sending SMS in dev mode.');
-            return res.json({ 
-                success: true, 
-                devMode: true, 
-                message: `SMS API key missing. Code logged: ${code}` 
-            });
+            // Returning the code lets anyone log in as any phone number, so it is only echoed
+            // when a developer explicitly opts in.
+            if (process.env.OTP_DEV_ECHO === 'true') {
+                console.warn('⚠️ No SMS API key found. OTP_DEV_ECHO=true: returning the code in the response.');
+                return res.json({ success: true, devMode: true, message: `SMS API key missing. Code: ${code}` });
+            }
+            console.error('❌ [OTP] No SMS provider configured (business secret, GLOBAL_SMS_API_KEY or MODEM_BRIDGE_URL)');
+            return res.status(503).json({ error: 'שליחת SMS אינה מוגדרת בשרת' });
         }
 
         const smsText = `קוד האימות החד-פעמי שלך ל-iCaffeOS הוא: ${code}`;
@@ -1563,12 +1565,10 @@ app.post('/api/auth/otp/send', async (req, res) => {
             return res.json({ success: true, messageId: result.result || 'ok', provider: result.provider });
         } else {
             console.error('❌ OTP SMS Dispatch Failed:', result.error);
-            // Non-blocking fallback for development
-            return res.json({ 
-                success: true, 
-                devMode: true, 
-                message: `SMS failed to deliver. Code logged: ${code}` 
-            });
+            if (process.env.OTP_DEV_ECHO === 'true') {
+                return res.json({ success: true, devMode: true, message: `SMS failed to deliver. Code: ${code}` });
+            }
+            return res.status(502).json({ error: 'שליחת קוד האימות נכשלה, נסה שוב' });
         }
 
     } catch (err) {
