@@ -9,6 +9,7 @@
 
 import express from 'express';
 import ipaddr from 'ipaddr.js';
+import { getRequestBusinessId } from '../middleware/accessControl.js';
 import { createClientOrUnconfigured } from '../utils/supabaseClient.js';
 
 console.log('📦 [AdminRoutes] Module loading...');
@@ -871,7 +872,8 @@ router.get('/mirror/dump', async (req, res) => {
  * Pulls a full dump from a source IP and upserts it into the local database
  */
 router.post('/mirror/pull', async (req, res) => {
-    const { sourceIp, businessId, recentDays } = req.body;
+    const { sourceIp, recentDays } = req.body;
+    const businessId = getRequestBusinessId(req);
     
     if (!sourceIp) {
         return res.status(400).json({ success: false, error: 'sourceIp is required' });

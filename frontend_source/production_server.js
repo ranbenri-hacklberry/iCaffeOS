@@ -38,6 +38,10 @@ const MIME = {
   '.map': 'application/json',
 };
 
+// PROXY_FORWARD_CLIENT_IP=true adds X-Forwarded-For on local targets so the backend can tell
+// LAN tablets from processes on this machine (see docs/BACKEND_ACCESS_CONTROL.md).
+const forwardsClientIp = (route) => process.env.PROXY_FORWARD_CLIENT_IP === 'true' && route.target.startsWith('http://127.0.0.1');
+
 // Create proxy
 const proxy = httpProxy.createProxyServer({ ws: true, timeout: 30000 });
 
@@ -78,6 +82,7 @@ const server = http.createServer((req, res) => {
         target: route.target, 
         changeOrigin: true,
         secure: false,
+        xfwd: forwardsClientIp(route),
       });
     }
   }
@@ -122,7 +127,7 @@ server.on('upgrade', (req, socket, head) => {
       if (route.strip) {
         req.url = req.url.replace(new RegExp(`^${route.prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), '') || '/';
       }
-      return proxy.ws(req, socket, head, { target: route.target, changeOrigin: true });
+      return proxy.ws(req, socket, head, { target: route.target, changeOrigin: true, xfwd: forwardsClientIp(route) });
     }
   }
   socket.destroy();

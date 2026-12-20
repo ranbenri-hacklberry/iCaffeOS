@@ -27,6 +27,8 @@ import * as mm from 'music-metadata';
 import fetch from 'node-fetch';
 import musicCoverRouter from './backend/api/musicCoverRoute.js';
 import { AUDIO_EXTENSIONS, hasAllowedExtension, isSafeId, isSafeMediaUrl } from './backend/utils/requestSafety.js';
+import { createAccessControl, getRequestBusinessId, resolveClient } from './backend/middleware/accessControl.js';
+import { createRateLimiter } from './backend/utils/rateLimit.js';
 import { getYouTubeApiKey as getYTKeyFromSecrets, getSecrets, getSmsApiKey } from './backend/services/secretsService.js';
 import ocrRoutes from './backend/api/ocrRoutes.js';
 import RantunesWsServer from './backend/services/rantunesWsServer.js';
@@ -214,10 +216,12 @@ function findBestCoverArt(searchDirs) {
 
 const app = express();
 app.set('trust proxy', 1);
+// BACKEND_CORS_ORIGINS (comma separated) narrows CORS once every client origin is known; unset keeps '*'.
+const corsOrigins = (process.env.BACKEND_CORS_ORIGINS || '').split(',').map(o => o.trim()).filter(Boolean);
 app.use(cors({
-    origin: '*',
+    origin: corsOrigins.length > 0 ? corsOrigins : '*',
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Device-Trusted-Token', 'X-Business-Id']
 }));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.static('public'));
@@ -231,36 +235,27 @@ app.use((req, res, next) => {
 });
 
 // === SECURITY & NETWORK MIDDLEWARE ===
-const SECURITY_CONFIG = {
-    TAILSCALE_PREFIX: '100.', // Tailscale usually uses 100.x.y.z
-    LOCAL_SUBNETS: ['192.168.', '10.', '172.16.']
-};
+// Client classification uses the TCP peer (forwarding headers only from loopback proxies),
+// not req.ip: with 'trust proxy' enabled, any caller could set X-Forwarded-For to 127.0.0.1.
+const accessControl = createAccessControl();
 
 const networkSecurity = (req, res, next) => {
-    let ip = req.ip || req.connection.remoteAddress || '';
-
-    // Normalize IPv6 mapped IPv4
-    if (ip.substr(0, 7) == "::ffff:") {
-        ip = ip.substr(7);
-    }
-
-    const isLocalhost = ip === '127.0.0.1' || ip === '::1';
-    const isTailscale = ip.startsWith(SECURITY_CONFIG.TAILSCALE_PREFIX);
-    const isLocalNetwork = SECURITY_CONFIG.LOCAL_SUBNETS.some(subnet => ip.startsWith(subnet));
+    const client = resolveClient(req, { trustLoopbackProxies: accessControl.config.trustLoopbackProxies });
 
     // Grant full trust to Localhost and Tailscale
-    req.isTrusted = isLocalhost || isTailscale;
-    req.isLocal = isLocalNetwork || req.isTrusted;
+    req.isTrusted = client.network === 'loopback' || client.network === 'tailscale';
+    req.isLocal = req.isTrusted || client.network === 'lan';
 
     // Log access level
     if (!req.isLocal) {
-        console.log(`⚠️ [Security] External Access Attempt from ${ip}`);
+        console.log(`⚠️ [Security] External Access Attempt from ${client.ip || 'unknown'}`);
     }
 
     next();
 };
 
 app.use(networkSecurity);
+app.use(accessControl);
 
 // === SERVICE DISCOVERY (mDNS) ===
 const bonjour = new Bonjour();
@@ -1209,7 +1204,8 @@ app.delete("/music/artist/:id", async (req, res) => {
 
 // 4. Global SMS Send (using DB Key)
 app.post('/api/sms/send', async (req, res) => {
-    const { to, text, businessId } = req.body;
+    const { to, text } = req.body;
+    const businessId = getRequestBusinessId(req);
 
     try {
         // 🔒 REFACTORED: Fetch SMS API Key from business_secrets
@@ -1446,6 +1442,10 @@ app.get('/api/public/approve-business', async (req, res) => {
 const inMemoryOtps = new Map();
 
 // 1. Send OTP Code
+// Public endpoint that sends SMS at the business's cost: cap per phone and per client.
+const otpPhoneLimiter = createRateLimiter({ max: 3, windowMs: 10 * 60 * 1000 });
+const otpClientLimiter = createRateLimiter({ max: 30, windowMs: 60 * 60 * 1000 });
+
 app.post('/api/auth/otp/send', async (req, res) => {
     const { phone, businessId = '11111111-1111-1111-1111-111111111111' } = req.body;
 
@@ -1454,6 +1454,10 @@ app.post('/api/auth/otp/send', async (req, res) => {
     }
 
     const cleanPhone = phone.replace(/\D/g, '');
+    const clientIp = resolveClient(req, { trustLoopbackProxies: accessControl.config.trustLoopbackProxies }).ip;
+    if (!otpPhoneLimiter.allow(cleanPhone) || !otpClientLimiter.allow(clientIp)) {
+        return res.status(429).json({ error: 'יותר מדי בקשות קוד. נסה שוב בעוד מספר דקות.' });
+    }
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString(); // 5 minutes expiration
 
@@ -1948,8 +1952,8 @@ const MULTI_TENANT_TABLES = [
  * fetch data from another by omitting the businessId.
  */
 const enforceBusinessId = (req, res, next) => {
-    const businessId = req.query.businessId || req.body.businessId || req.headers['x-business-id'];
-    const table = req.params.table || req.body.table || req.query.table;
+    const businessId = getRequestBusinessId(req) || req.headers['x-business-id'];
+    const table = req.params.table || req.body?.table || req.query.table;
 
     // If it's a multi-tenant table, businessId MUST be provided
     if (table && MULTI_TENANT_TABLES.includes(table) && !businessId) {
@@ -3150,7 +3154,8 @@ app.post("/api/sync-cloud-to-local", async (req, res) => {
             return res.status(409).json({ error: "Sync in progress", progress: syncStatus.progress });
         }
 
-        const { businessId, clearLocal } = req.body;
+        const { clearLocal } = req.body;
+        const businessId = getRequestBusinessId(req);
 
         // clearLocal is honoured per table inside the background loop below, scoped to
         // businessId and preserving pending_sync rows that have not reached the cloud yet.
@@ -3570,7 +3575,8 @@ setInterval(async () => {
 
 // NEW: Endpoint to archive/complete stale orders
 app.post('/api/orders/archive-stale', async (req, res) => {
-    const { businessId, olderThanHours = 24, fromStatuses = ['new', 'in_progress', 'ready', 'held', 'pending'] } = req.body;
+    const { olderThanHours = 24, fromStatuses = ['new', 'in_progress', 'ready', 'held', 'pending'] } = req.body;
+    const businessId = getRequestBusinessId(req);
 
     if (!localSupabase) return res.status(500).json({ error: 'Local database not available' });
 
@@ -3684,7 +3690,7 @@ const performDatabaseBackup = async (businessId) => {
 };
 
 app.post('/api/admin/backup/trigger', async (req, res) => {
-    const { businessId } = req.body;
+    const businessId = getRequestBusinessId(req);
     try {
         const result = await performDatabaseBackup(businessId);
         res.json(result);
@@ -6354,8 +6360,17 @@ app.get('/api/kds/orders', async (req, res) => {
 
 // ------------------------------------------------------------------
 const PORT = process.env.PORT || 8081;
-app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server running on port ${PORT}`);
+// 0.0.0.0 keeps LAN devices working; set BACKEND_HOST=127.0.0.1 (or the Tailscale IP) when only
+// local proxies / the tailnet should reach the API.
+const BACKEND_HOST = process.env.BACKEND_HOST || '0.0.0.0';
+// Express 5 hands listen errors to this callback instead of throwing, which would leave a process
+// that serves nothing; exit so the supervisor (pm2/systemd) notices.
+app.listen(PORT, BACKEND_HOST, (err) => {
+    if (err) {
+        console.error(`❌ Could not listen on ${BACKEND_HOST}:${PORT}:`, err.message);
+        process.exit(1);
+    }
+    console.log(`Server running on ${BACKEND_HOST}:${PORT}`);
 });
 
 // Helper static server on port 8082 for serving images to old Capacitor client builds directly
