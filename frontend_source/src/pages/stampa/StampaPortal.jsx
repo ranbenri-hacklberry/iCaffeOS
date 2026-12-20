@@ -6,6 +6,7 @@ import PushNotificationManager from '../../components/PushNotificationManager';
 import jsQR from 'jsqr';
 import { useTranslation } from 'react-i18next';
 import StampaLogo from '../../components/StampaLogo';
+import { safeExternalUrl } from '../../utils/safeUrl';
 
 const getSupabaseUrl = () => {
     const defaultUrl = import.meta.env.VITE_LOCAL_SUPABASE_URL || 'http://100.82.152.52:54321';
@@ -1362,8 +1363,8 @@ export default function LoyaltyPortal() {
         setAuthLoading(true);
         setAuthError('');
 
+        const backendUrl = getBackendUrl();
         try {
-            const backendUrl = getBackendUrl();
             const response = await fetch(`${backendUrl}/api/auth/otp/send`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -2171,8 +2172,8 @@ export default function LoyaltyPortal() {
                                                 <div>
                                                     <h4 className="text-sm font-bold tracking-wide text-[#f5f0eb]">{promo.title}</h4>
                                                     <p className="text-xs text-[#f5f0eb]/60 mt-1">{promo.description}</p>
-                                                    {promo.image_url && (
-                                                        <a href={promo.image_url} target="_blank" rel="noreferrer" className="text-[10px] text-[#c59b27] underline mt-1 block">
+                                                    {safeExternalUrl(promo.image_url) && (
+                                                        <a href={safeExternalUrl(promo.image_url)} target="_blank" rel="noopener noreferrer" className="text-[10px] text-[#c59b27] underline mt-1 block">
                                                             {i18n.language === 'he' ? 'צפה בתמונה' : 'View Image'}
                                                         </a>
                                                     )}

@@ -16,6 +16,8 @@ import OrderConfirmationModal from '../../components/ui/OrderConfirmationModal';
 import CustomerInfoModal from '../../components/CustomerInfoModal';
 import PinCodeModal from '../../components/PinCodeModal';
 import { addCoffeePurchase, getLoyaltyCount, handleLoyaltyAdjustment, getLoyaltyRedemptionForOrder } from "../../lib/loyalty";
+import { cartDrinkPrices, freeDrinksDiscount, simulateDrinkCard } from "../../lib/loyaltyCard";
+import { diffEditedCart } from "../../lib/orders/editedCart";
 import { getSubmitOrderFailure } from '../../lib/orders/submitOrderResult';
 import { supabase } from '../../lib/supabase';
 import { useAuth, APP_VERSION } from '../../context/AuthContext';
@@ -285,7 +287,6 @@ const MenuOrderingInterface = () => {
   // ===== Loyalty Hook (replaces loyalty state + fetch logic) =====
   const {
     loyaltyPoints,
-    loyaltyFreeCoffees,
     loyaltyDiscount,
     loyaltyFreeItemsCount,
     adjustedLoyaltyPoints: hookAdjustedLoyaltyPoints, // From hook, used for SmartCart
@@ -884,12 +885,8 @@ const MenuOrderingInterface = () => {
     if (origin === 'kds') {
       // [CLEANED] console.log('✅ Navigating back to KDS');
 
-      // Determine if changes were made (any ADD_ITEM or REMOVE_ITEM in cart history)
-      const hadChanges = cartHistory.some(h =>
-        h.type === 'ADD_ITEM' ||
-        h.type === 'REMOVE_ITEM' ||
-        h.type === 'UPDATE_ITEM'
-      );
+      // Computed when the order was saved; the cart is already cleared here.
+      const hadChanges = confirmationData?.hadChanges ?? true;
 
       // Priority: use navigationTarget from confirmation if available
       // Otherwise, use returnToActiveOnChange logic
@@ -926,7 +923,7 @@ const MenuOrderingInterface = () => {
     setShowConfirmationModal(null);
     handleCategoryChange(null);
     window.scrollTo(0, 0);
-  }, [showConfirmationModal, navigate, cartHistory, handleCategoryChange, fromKDSParam, location.search]);
+  }, [showConfirmationModal, navigate, handleCategoryChange, fromKDSParam, location.search]);
 
   // Handle back button from header
   const handleBack = () => {
@@ -1685,91 +1682,25 @@ const MenuOrderingInterface = () => {
       // [CLEANED] });
     }
 
-    // Create a flat list of all coffee items in cart (expanding quantities)
-    const coffeeItems = [];
-
-    cartItems.forEach(item => {
-      // Check if item is a coffee/drink eligible for loyalty
-      // We use ONLY the is_hot_drink flag from DB as requested
-      const isCoffee = item.is_hot_drink;
-
-      if (isCoffee) {
-        for (let i = 0; i < item.quantity; i++) {
-          // We store the full price of this specific item (including modifiers)
-          coffeeItems.push({ price: item.price });
-        }
-      }
-    });
-
-    const cartCoffeeCount = coffeeItems.length;
+    // 9+1 drink card (lib/loyaltyCard.js): adjustedLoyaltyPoints is the stamps on the current
+    // card, so the stored "free coffees" (points_balance / 10) are not added again.
+    const drinkPrices = cartDrinkPrices(cartItems);
 
     // *** CRITICAL: No coffee items = no discount ***
-    if (cartCoffeeCount === 0) {
+    if (drinkPrices.length === 0) {
       setLoyaltyDiscount(0);
       setLoyaltyFreeItemsCount(0);
       return;
     }
 
-    // ============================================
-    // SIMPLE LOYALTY CALCULATION - NO CREDITS!
-    // ============================================
-    // Rule: Buy 9, get 10th free (immediately, not saved)
-    // Points: 0-9, resets to 0 when reaching 10
-    // ============================================
-
-    // Get starting points (adjusted for edit mode)
-    const startPoints = adjustedLoyaltyPoints;
-
-    // Simple simulation: for each coffee, add point. On 10, it's free.
-    let simPoints = startPoints;
-    let freeCount = 0;
-
-    for (let i = 0; i < cartCoffeeCount; i++) {
-      simPoints++;
-      if (simPoints >= 10) {
-        // 10th coffee is FREE!
-        freeCount++;
-        simPoints = 0; // Reset for next cycle
-      }
+    const { freeDrinks } = simulateDrinkCard(adjustedLoyaltyPoints, drinkPrices.length);
+    const discount = freeDrinksDiscount(drinkPrices, freeDrinks);
+    if (freeDrinks > 0) {
+      console.log('🎁 Applying discount:', { freeDrinks, totalDiscount: discount });
     }
-
-    // FIX: Add existing free coffees from database (credits already earned)
-    const freeItemsCount = freeCount + loyaltyFreeCoffees;
-
-    // [CLEANED] console.log('💰 Loyalty Calculation (Simple):', {
-    // [CLEANED] startPoints,
-    // [CLEANED]   cartCoffeeCount,
-    // [CLEANED]   freeItemsCount,
-    // [CLEANED]   finalSimPoints: simPoints
-    // [CLEANED]     });
-
-    let discount = 0;
-
-    if (freeItemsCount > 0 && coffeeItems.length > 0) {
-      // Sort cart items by price (ascending) to discount the cheapest ones first
-      // as per business rule: "אם יש יותר מקפה אחד באותה קנייה אז הזול מבינהם"
-      coffeeItems.sort((a, b) => a.price - b.price);
-
-      // Take the cheapest 'freeItemsCount' items (but not more than what's in cart)
-      const itemsToDiscount = Math.min(freeItemsCount, coffeeItems.length);
-      for (let i = 0; i < itemsToDiscount; i++) {
-        discount += coffeeItems[i].price;
-      }
-
-      console.log('🎁 Applying discount:', {
-        freeItemsCount,
-        itemsToDiscount,
-        discountedItems: coffeeItems.slice(0, itemsToDiscount).map(c => c.price),
-        totalDiscount: discount
-      });
-      setLoyaltyDiscount(discount);
-      setLoyaltyFreeItemsCount(freeItemsCount);
-    } else {
-      // RESET: If no free items, ensure discount is 0
-      setLoyaltyDiscount(0);
-      setLoyaltyFreeItemsCount(0);
-    }
-  }, [cartItems, currentCustomer, loyaltyPoints, loyaltyFreeCoffees, isEditMode, editingOrderData, adjustedLoyaltyPoints]);
+    setLoyaltyDiscount(discount);
+    setLoyaltyFreeItemsCount(freeDrinks);
+  }, [cartItems, currentCustomer, isEditMode, editingOrderData, adjustedLoyaltyPoints]);
 
   // Calculate soldier discount amount
   const soldierDiscountAmount = useMemo(() => {
@@ -1892,7 +1823,7 @@ const MenuOrderingInterface = () => {
       // אם אין שינוי במחיר ואין הוספת פריטים חדשים, בצע עדכון ישיר ללא מודאל תשלום ובלי הודעת אישור
       // אם אין שינוי במחיר ואין הוספת פריטים חדשים, וגם ההזמנה כבר שולמה, בצע עדכון ישיר ללא מודאל
       // אם ההזמנה לא שולמה, אנחנו רוצים לאפשר תשלום ולכן לא נדלג על המודאל
-      const hasAddedItems = cartHistory.some(h => h.type === 'ADD_ITEM');
+      const hasAddedItems = diffEditedCart(editingOrderData?.originalItems, cartItems).added;
 
       if (Math.abs(priceDifference) === 0 && !hasAddedItems && editingOrderData?.isPaid) {
         // [CLEANED] console.log('✏️ No price change and no new items, updating directly (skip confirmation)...');
@@ -2646,8 +2577,9 @@ const MenuOrderingInterface = () => {
       // User requested: "Added dishes or refunded dishes -> Active Screen"
       // "No changes -> History Screen"
 
-      const itemsAdded = cartHistory.some(h => h.type === 'ADD_ITEM');
-      const itemsRefunded = cartHistory.some(h => h.type === 'REMOVE_ITEM' || h.type === 'DECREASE_QUANTITY');
+      const cartDiff = diffEditedCart(isEditMode ? editingOrderData?.originalItems : [], cartItems);
+      const itemsAdded = cartDiff.added;
+      const itemsRefunded = cartDiff.removed;
       // Recalculate price difference inside this scope to avoid ReferenceError
       const originalTotal = isEditMode ? (editingOrderData?.originalTotal || 0) : 0;
       // Note: cartTotal is passed as 'amountToPay' in some contexts, but here 'cartTotal' variable from state is correct?
@@ -2702,7 +2634,8 @@ const MenuOrderingInterface = () => {
         isEdit: isEditMode,
         businessId: currentUser?.business_id,
         // Pass info for navigation after close
-        navigationTarget: 'active'
+        navigationTarget: 'active',
+        hadChanges: hasChanges
       });
 
       // Background fetch order number
@@ -2745,8 +2678,7 @@ const MenuOrderingInterface = () => {
             const redeemedDelta = currentRedeemedCount - originalRedeemedCount;
             return await handleLoyaltyAdjustment(realPhone, orderId, pointsDelta, currentUser, redeemedDelta);
           } else {
-            const creditsUsedFromDB = Math.min(loyaltyFreeCoffees, currentRedeemedCount);
-            return await addCoffeePurchase(realPhone, orderId, currentCoffeeCount, currentUser, creditsUsedFromDB);
+            return await addCoffeePurchase(realPhone, orderId, currentCoffeeCount, currentUser, currentRedeemedCount);
           }
         };
 
@@ -3041,7 +2973,6 @@ const MenuOrderingInterface = () => {
               className="h-full flex flex-col"
               loyaltyDiscount={loyaltyDiscount}
               loyaltyPoints={adjustedLoyaltyPoints}
-              loyaltyFreeCoffees={loyaltyFreeCoffees}
               finalTotal={finalTotal}
               cartHistory={cartHistory}
               isRestrictedMode={isRestrictedMode}

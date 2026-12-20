@@ -568,6 +568,12 @@ db.version(27).stores({
     rantunes_cache_stats: 'song_id, last_played_at, play_count, is_cached, file_size',
     playback_queue: '++id, track_id, position, is_current, added_at'
 });
+
+// Version 28: KDS status changes waiting for the server (services/kdsWriteQueue.js).
+// Dexie 4 carries every table above forward, so only the new table is declared.
+db.version(28).stores({
+    kds_write_queue: '++id, key, kind, createdAt'
+});
 export const {
     active_order_items,
     businesses,

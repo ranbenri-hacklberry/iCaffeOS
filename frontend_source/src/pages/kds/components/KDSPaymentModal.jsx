@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { X, Check, CreditCard, Banknote, Gift, Star, Clock, History, Trophy, PartyPopper } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import db from '@/db/database';
+import { openExternalUrl, safeExternalUrl } from '@/utils/safeUrl';
+import { CARD_SIZE, stampsOnCard } from '@/lib/loyaltyCard';
 
 /**
  * KDS Payment Modal - Used to collect payment for orders from KDS
@@ -107,7 +109,7 @@ const KDSPaymentModal = ({
         { id: 'bit', label: 'ביט', icon: CreditCard, color: 'bg-cyan-100 text-cyan-700 hover:bg-cyan-200' },
         { id: 'paybox', label: 'פייבוקס', icon: CreditCard, color: 'bg-pink-100 text-pink-700 hover:bg-pink-200' },
         { id: 'gift_card', label: 'שובר', icon: Gift, color: 'bg-purple-100 text-purple-700 hover:bg-purple-200' },
-        { id: 'oth', label: 'OTH', icon: Star, color: 'bg-orange-100 text-orange-700 hover:bg-orange-200' },
+        { id: 'oth', label: 'OTH', icon: Star, color: 'bg-black text-white hover:bg-gray-800' },
     ];
 
     const PAYMENT_INSTRUCTIONS = {
@@ -148,10 +150,10 @@ const KDSPaymentModal = ({
             title: 'על חשבון הבית',
             subtitle: 'אישור הנהלה',
             icon: Star,
-            iconBg: 'bg-orange-50',
-            iconColor: 'text-orange-600',
-            amountBg: 'bg-orange-50 border-orange-200',
-            amountColor: 'text-orange-600',
+            iconBg: 'bg-gray-100',
+            iconColor: 'text-black',
+            amountBg: 'bg-gray-50 border-black',
+            amountColor: 'text-black',
             instructions: ['ההזמנה תירשם כ"על חשבון הבית"'],
             confirmText: 'אישור'
         },
@@ -212,13 +214,14 @@ const KDSPaymentModal = ({
     // New Verification UI
     if (step === 'verification') {
         const methodLabel = order.payment_method === 'bit' ? 'Bit' : order.payment_method === 'paybox' ? 'PayBox' : 'העברה'
+        const screenshotUrl = safeExternalUrl(order.payment_screenshot_url);
         return (
             <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[10001] flex items-center justify-center p-4" dir="rtl" onClick={onClose}>
                 <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]" onClick={e => e.stopPropagation()}>
-                    <div className="p-4 border-b bg-orange-50 flex items-center justify-between">
+                    <div className="p-4 border-b bg-gray-50 flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center hover:scale-110 cursor-pointer transition-transform"
-                                onClick={() => window.open(order.payment_screenshot_url, '_blank')}
+                            <div className="w-10 h-10 bg-black text-white rounded-full flex items-center justify-center hover:scale-110 cursor-pointer transition-transform"
+                                onClick={() => openExternalUrl(order.payment_screenshot_url)}
                             >
                                 <Star size={20} />
                             </div>
@@ -227,13 +230,13 @@ const KDSPaymentModal = ({
                                 <p className="text-xs text-slate-500 font-bold">יש לאמת את האסמכתא לפני אישור</p>
                             </div>
                         </div>
-                        <button onClick={onClose} className="p-1.5 rounded-full hover:bg-orange-100 text-orange-400 hover:text-orange-600 transition-colors">
+                        <button onClick={onClose} className="p-1.5 rounded-full hover:bg-gray-100 text-gray-500 hover:text-black transition-colors">
                             <X size={20} />
                         </button>
                     </div>
                     <div className="p-4 overflow-y-auto bg-slate-50/50">
                         <div className="bg-white rounded-xl overflow-hidden mb-4 border border-slate-200 shadow-sm flex items-center justify-center p-1">
-                            <a href={order.payment_screenshot_url} target="_blank" rel="noreferrer" className="block relative group w-full">
+                            <a href={screenshotUrl ?? undefined} target="_blank" rel="noopener noreferrer" className="block relative group w-full">
                                 <img src={order.payment_screenshot_url} alt="Proof" className="w-full h-auto object-contain max-h-[40vh] rounded-lg" />
                                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center rounded-lg">
                                     <span className="opacity-0 group-hover:opacity-100 bg-black/70 text-white px-3 py-1 rounded-full text-xs font-bold pointer-events-none">לחץ להגדלה</span>
@@ -331,12 +334,12 @@ const KDSPaymentModal = ({
                             {loyaltyInfo && (
                                 <div className="flex items-center justify-between pt-3 border-t border-slate-200 animate-in slide-in-from-bottom-2">
                                     <div className="flex items-center gap-2">
-                                        <div className="bg-orange-100 p-1.5 rounded-lg text-orange-600">
+                                        <div className="bg-black p-1.5 rounded-lg text-white">
                                             <Trophy size={16} />
                                         </div>
                                         <span className="text-xs font-black text-slate-800">יתרת נקודות חבר</span>
                                     </div>
-                                    <span className="text-xl font-black text-orange-600">{loyaltyInfo.points_balance || 0}</span>
+                                    <span className="text-xl font-black text-black" dir="ltr">{stampsOnCard(loyaltyInfo.points_balance)}/{CARD_SIZE}</span>
                                 </div>
                             )}
                         </div>

@@ -1,12 +1,12 @@
 import express from 'express';
-import { createClient } from "@supabase/supabase-js";
+import { createClientOrUnconfigured } from '../utils/supabaseClient.js';
 
 const router = express.Router();
 
 // Hybrid Supabase Client (Standardized as in backend_server.js)
 const REMOTE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const REMOTE_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.VITE_SUPABASE_SERVICE_KEY;
-const supabase = createClient(REMOTE_URL, REMOTE_KEY || process.env.VITE_LOCAL_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY);
+const supabase = createClientOrUnconfigured(REMOTE_URL, REMOTE_KEY || process.env.VITE_LOCAL_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY, undefined, 'AbrakadabraRoutes');
 
 /**
  * 🍳 PREP KITCHEN (Claude Integration)

@@ -5,6 +5,10 @@ import { supabase } from '@/lib/supabase';
 import { Clock, CheckCircle, RotateCcw, AlertTriangle, LayoutGrid, Check, Plus, Edit, Flame, CreditCard, X, Image, ChevronRight } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import KDSPaymentModal from '@/pages/kds/components/KDSPaymentModal';
+import { safeExternalUrl } from '@/utils/safeUrl';
+
+const POLL_INTERVAL_MS = 3000;
+const REALTIME_FALLBACK_POLL_MS = 15000;
 
 // --- Shared Helpers ---
 const isDrink = (item) => {
@@ -75,9 +79,9 @@ const getModColor = (text) => {
         return 'bg-green-50 text-green-700 border-green-100';
 
     if (t.includes('סויה') || t.includes('שיבולת שועל') || t.includes('שיבולת'))
-        return 'bg-amber-50 text-amber-800 border-amber-100';
+        return 'bg-black text-white border-black';
     if (t.includes('שקדים'))
-        return 'bg-amber-50 text-amber-900 border-amber-200';
+        return 'bg-black text-white border-black';
     if (t.includes('נטול') || t.includes('דקף') || t.includes('ללא לקטוז'))
         return 'bg-blue-50 text-blue-700 border-blue-100';
 
@@ -134,12 +138,12 @@ const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPayme
 
     const renderItemRow = (item, idx) => (
         <div key={idx} className="flex items-start gap-2 py-1 border-b border-dashed border-gray-100 last:border-0 w-full">
-            <span className={`flex items-center justify-center w-7 h-7 rounded-lg font-black text-base shrink-0 mt-0 ${item.quantity > 1 ? 'bg-orange-600 text-white ring-2 ring-orange-200' : (isDelayedCard ? 'bg-gray-300 text-gray-600' : 'bg-slate-900 text-white')}`}>
+            <span className={`flex items-center justify-center w-7 h-7 rounded-lg font-black text-base shrink-0 mt-0 ${item.quantity > 1 ? 'bg-black text-white ring-2 ring-gray-300' : (isDelayedCard ? 'bg-gray-300 text-gray-600' : 'bg-slate-900 text-white')}`}>
                 {item.quantity}
             </span>
             <div className="flex-1 min-w-0 pr-1 text-right">
                 <div className="leading-snug break-words">
-                    <span className={`font-bold text-base ${item.quantity > 1 ? 'text-orange-700' : 'text-gray-900'}`}>
+                    <span className={`font-bold text-base ${item.quantity > 1 ? 'text-black' : 'text-gray-900'}`}>
                         {item.name}
                     </span>
                     {item.modifiers && item.modifiers.length > 0 && (
@@ -255,7 +259,7 @@ const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPayme
                             onClick={async () => {
                                 if (onPaymentCollected) { setIsUpdating(true); await onPaymentCollected(order); setIsUpdating(false); }
                             }}
-                            className={`w-full py-2.5 bg-white border-2 border-amber-500 text-amber-700 rounded-xl font-black text-lg active:scale-[0.98] transition-all flex items-center justify-center gap-3 hover:bg-amber-50 ${isUpdating ? 'opacity-50' : ''}`}
+                            className={`w-full py-2.5 bg-white border-2 border-black text-black rounded-xl font-black text-lg active:scale-[0.98] transition-all flex items-center justify-center gap-3 hover:bg-gray-50 ${isUpdating ? 'opacity-50' : ''}`}
                         >
                             <span>{isUpdating ? '...' : `לתשלום (₪${order.totalAmount?.toFixed(0)})`}</span>
                         </button>
@@ -287,9 +291,9 @@ const ManagerOrderCard = ({ order, isReady = false, onOrderStatusUpdate, onPayme
                             {!order.isPaid && (
                                 <button
                                     onClick={async () => { if (onPaymentCollected) { setIsUpdating(true); await onPaymentCollected(order); setIsUpdating(false); } }}
-                                    className="w-12 bg-white border-2 border-amber-400 rounded-xl shadow-sm flex flex-col items-center justify-center hover:bg-amber-50 shrink-0 relative overflow-hidden"
+                                    className="w-12 bg-white border-2 border-black rounded-xl shadow-sm flex flex-col items-center justify-center hover:bg-gray-50 shrink-0 relative overflow-hidden"
                                 >
-                                    <span className="text-amber-600 font-bold text-xs absolute top-1">₪</span>
+                                    <span className="text-black font-bold text-xs absolute top-1">₪</span>
                                     <span className="text-[10px] font-bold text-red-600 absolute bottom-1">
                                         {order.totalAmount?.toFixed(0)}
                                     </span>
@@ -502,6 +506,9 @@ const ManagerKDS = () => {
 
         console.log('📡 [ManagerKDS] Initializing real-time subscription for business:', currentUser.business_id);
 
+        let realtimeSubscribed = false;
+        let lastPollAt = Date.now();
+
         // 🟢 Real-time Subscription 
         const channel = supabase
             .channel(`kds-manager-${currentUser.business_id}`)
@@ -526,13 +533,17 @@ const ManagerKDS = () => {
             })
             .subscribe((status) => {
                 console.log('📡 [Realtime] Subscription status:', status);
+                realtimeSubscribed = status === 'SUBSCRIBED';
             });
 
-        // 🕒 Polling Fallback (Fast 3s)
+        // 🕒 Polling fallback: every 3s while Realtime is down, every 15s while it is subscribed
         const interval = setInterval(() => {
+            const pollEveryMs = realtimeSubscribed ? REALTIME_FALLBACK_POLL_MS : POLL_INTERVAL_MS;
+            if (Date.now() - lastPollAt < pollEveryMs) return;
+            lastPollAt = Date.now();
             fetchKDS();
             fetchPendingPayments();
-        }, 3000);
+        }, POLL_INTERVAL_MS);
 
         return () => {
             console.log('🚫 [ManagerKDS] Cleaning up subscription and interval');
@@ -548,6 +559,7 @@ const ManagerKDS = () => {
     }, [statusTab]);
 
     const handleApprovePayment = async (orderId) => {
+        if (!currentUser?.business_id) return;
         setVerifyingPayment(orderId);
         try {
             const { error } = await supabase
@@ -557,7 +569,8 @@ const ManagerKDS = () => {
                     payment_verified: true,
                     is_paid: true
                 })
-                .eq('id', orderId);
+                .eq('id', orderId)
+                .eq('business_id', currentUser.business_id);
 
             if (error) throw error;
             fetchPendingPayments();
@@ -570,13 +583,15 @@ const ManagerKDS = () => {
     };
 
     const handleRejectPayment = async (orderId) => {
+        if (!currentUser?.business_id) return;
         if (!confirm('האם לדחות את התשלום ולבטל את ההזמנה?')) return;
         setVerifyingPayment(orderId);
         try {
             const { error } = await supabase
                 .from('orders')
                 .update({ order_status: 'cancelled', payment_verified: false })
-                .eq('id', orderId);
+                .eq('id', orderId)
+                .eq('business_id', currentUser.business_id);
 
             if (error) throw error;
             fetchPendingPayments();
@@ -636,7 +651,7 @@ const ManagerKDS = () => {
                     </button>
                     <button
                         onClick={() => { setStatusTab('payments'); fetchPendingPayments(); }}
-                        className={`flex-1 py-3.5 text-sm font-black rounded-xl transition-all flex items-center justify-center gap-1.5 ${statusTab === 'payments' ? 'bg-amber-500 text-white shadow-md' : 'text-gray-400 hover:bg-gray-50'}`}
+                        className={`flex-1 py-3.5 text-sm font-black rounded-xl transition-all flex items-center justify-center gap-1.5 ${statusTab === 'payments' ? 'bg-black text-white shadow-md' : 'text-gray-400 hover:bg-gray-50'}`}
                     >
                         <CreditCard size={18} strokeWidth={2.5} />
                         <span>תשלום ({pendingPayments.length})</span>
@@ -660,7 +675,7 @@ const ManagerKDS = () => {
                                     key={payment.id}
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    className="bg-white rounded-2xl p-4 border-2 border-amber-400 shadow-md"
+                                    className="bg-white rounded-2xl p-4 border-2 border-black shadow-md"
                                 >
                                     {/* Header */}
                                     <div className="flex justify-between items-start mb-3">
@@ -669,8 +684,8 @@ const ManagerKDS = () => {
                                             <div className="text-xs text-gray-400">#{payment.order_number} • {payment.customer_phone}</div>
                                         </div>
                                         <div className="text-right">
-                                            <div className="text-xl font-black text-amber-600">₪{payment.total_amount}</div>
-                                            <div className="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full mt-1">
+                                            <div className="text-xl font-black text-black">₪{payment.total_amount}</div>
+                                            <div className="text-xs font-bold text-white bg-black px-2 py-0.5 rounded-full mt-1">
                                                 {payment.payment_method === 'bit' ? 'ביט' : 'פייבוקס'}
                                             </div>
                                         </div>
@@ -686,10 +701,10 @@ const ManagerKDS = () => {
                                     )}
 
                                     {/* Payment Screenshot */}
-                                    {payment.payment_screenshot_url && (
+                                    {safeExternalUrl(payment.payment_screenshot_url) && (
                                         <div className="mb-3">
                                             <a
-                                                href={payment.payment_screenshot_url}
+                                                href={safeExternalUrl(payment.payment_screenshot_url)}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="flex items-center gap-2 text-sm text-blue-600 hover:underline"

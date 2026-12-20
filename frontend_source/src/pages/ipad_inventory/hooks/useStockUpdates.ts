@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
-export const useStockUpdates = () => {
+export const useStockUpdates = (businessId?: string) => {
     const [isUpdating, setIsUpdating] = useState(false);
 
     const updateStock = async (itemId: string, newStock: number, userId?: string, source: string = 'manual') => {
@@ -16,7 +16,7 @@ export const useStockUpdates = () => {
 
             if (error) {
                 console.warn('RPC update_inventory_stock failed, falling back to direct table update:', error);
-                const { error: directErr } = await supabase
+                let fallback = supabase
                     .from('inventory_items')
                     .update({
                         current_stock: newStock,
@@ -24,6 +24,8 @@ export const useStockUpdates = () => {
                         last_updated: new Date().toISOString()
                     })
                     .eq('id', itemId);
+                if (businessId) fallback = fallback.eq('business_id', businessId);
+                const { error: directErr } = await fallback;
                 if (directErr) throw directErr;
             }
             return { success: true, data };

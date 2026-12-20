@@ -9,7 +9,8 @@
 
 import express from 'express';
 import ipaddr from 'ipaddr.js';
-import { createClient } from '@supabase/supabase-js';
+import { getRequestBusinessId } from '../middleware/accessControl.js';
+import { createClientOrUnconfigured } from '../utils/supabaseClient.js';
 
 console.log('📦 [AdminRoutes] Module loading...');
 const router = express.Router();
@@ -82,12 +83,12 @@ const REMOTE_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.VITE_SUPABASE
 
 if (!REMOTE_KEY) console.warn("⚠️ [AdminRoutes] Missing SUPABASE_SERVICE_KEY. Sync might fail due to RLS.");
 
-const cloudSupabase = createClient(REMOTE_URL, REMOTE_KEY, {
+const cloudSupabase = createClientOrUnconfigured(REMOTE_URL, REMOTE_KEY, {
     auth: {
         autoRefreshToken: false,
         persistSession: false
     }
-});
+}, 'AdminRoutes cloud');
 
 // 2. Docker Local Supabase Client (Service Role)
 const DOCKER_URL = process.env.LOCAL_SUPABASE_URL || 'http://127.0.0.1:54321';
@@ -98,12 +99,12 @@ const DOCKER_KEY = process.env.VITE_LOCAL_SERVICE_ROLE_KEY ||
 
 if (!DOCKER_KEY) console.warn("⚠️ [AdminRoutes] Missing DOCKER_KEY.");
 
-const dockerSupabase = createClient(DOCKER_URL, DOCKER_KEY, {
+const dockerSupabase = createClientOrUnconfigured(DOCKER_URL, DOCKER_KEY, {
     auth: {
         autoRefreshToken: false,
         persistSession: false
     }
-});
+}, 'AdminRoutes docker');
 
 
 /**
@@ -871,7 +872,8 @@ router.get('/mirror/dump', async (req, res) => {
  * Pulls a full dump from a source IP and upserts it into the local database
  */
 router.post('/mirror/pull', async (req, res) => {
-    const { sourceIp, businessId, recentDays } = req.body;
+    const { sourceIp, recentDays } = req.body;
+    const businessId = getRequestBusinessId(req);
     
     if (!sourceIp) {
         return res.status(400).json({ success: false, error: 'sourceIp is required' });

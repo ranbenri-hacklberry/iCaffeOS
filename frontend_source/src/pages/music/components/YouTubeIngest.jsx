@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Download, Search, Music, Disc, User, Check, AlertCircle, Loader2, Link, X, List, Layers, Lock, ShieldCheck } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getBackendApiUrl } from '@/utils/apiUtils';
+import { useAuth } from '@/context/AuthContext';
+import { findManagerByPin, resolveBusinessId } from '@/lib/employees/managerPin';
 import YouTubeSearch from './YouTubeSearch';
 
 const YouTubeIngest = ({ onClose, onSuccess, initialVideo = null, initialQuery = '', initialTracks = null, context = null, isManager = false }) => {
+    const { currentUser } = useAuth();
     const [mode, setMode] = useState(initialVideo ? 'url' : 'search'); // search, url
     const [url, setUrl] = useState(initialVideo ? `https://www.youtube.com/watch?v=${initialVideo.id}` : '');
     const [step, setStep] = useState(initialVideo ? 'analyzing' : (initialTracks ? 'review_batch' : 'input')); // input, analyzing, review, review_batch, downloading, success, error, batch_downloading
@@ -232,11 +234,9 @@ const YouTubeIngest = ({ onClose, onSuccess, initialVideo = null, initialQuery =
         setIsVerifyingPin(true);
         setError(null);
         try {
-            const { data, error: rpcError } = await supabase.rpc('verify_manager_pin', { p_pin: pinEntry });
+            const manager = await findManagerByPin(pinEntry, resolveBusinessId(currentUser));
 
-            if (rpcError) throw rpcError;
-
-            if (data?.valid) {
+            if (manager) {
                 if (pendingAction?.type === 'single') {
                     handleDownload();
                 } else if (pendingAction?.type === 'batch') {

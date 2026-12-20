@@ -226,7 +226,7 @@ const TaskManagementView = ({ tasks, onComplete, title, tabType }) => {
 
     const handleSaveItem = async (itemId) => {
         const newVal = stockUpdates[itemId];
-        if (newVal === undefined) return;
+        if (newVal === undefined || !currentUser?.business_id) return;
 
         setSavingItem(itemId);
         try {
@@ -239,7 +239,8 @@ const TaskManagementView = ({ tasks, onComplete, title, tabType }) => {
                     // We might not have 'counted_by' column in all schemas, but usually harmless if ignored or we can verify
                     // checking schema helps. For now, stock and time are critical.
                 })
-                .eq('id', itemId);
+                .eq('id', itemId)
+                .eq('business_id', currentUser.business_id);
 
             if (error) throw error;
 

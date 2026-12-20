@@ -9,6 +9,9 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useOrders } from '@/hooks/useOrders';
 import OrderCard from '@/pages/kds/components/OrderCard';
+import db from '@/db/database';
+import { supabase } from '@/lib/supabase';
+import { canUseDriverScreen } from './driverAccess';
 import {
     ArrowRight, Truck, RefreshCw, AlertTriangle, Package
 } from 'lucide-react';
@@ -16,7 +19,7 @@ import {
 export default function DriverPage() {
     const navigate = useNavigate();
     const { currentUser: user } = useAuth();
-    const [hasAccess, setHasAccess] = useState(true);
+    const [hasAccess, setHasAccess] = useState(null);
     const [activeTab, setActiveTab] = useState('ready'); // 'ready' | 'shipped'
 
     // Get ALL delivery orders (Client-side filtering is safer for now)
@@ -47,15 +50,43 @@ export default function DriverPage() {
     const totalReady = myOrders.ready.length;
     const totalShipped = myOrders.shipped.length;
 
-    // Check driver access
+    // Check driver access: managers, or employees flagged is_driver (local copy first, works offline)
     useEffect(() => {
-        setHasAccess(true);
+        let cancelled = false;
+        const checkAccess = async () => {
+            let employeeRecord = null;
+            if (user?.id && !canUseDriverScreen(user)) {
+                employeeRecord = await db.employees.get(user.id).catch(() => null);
+                if (!employeeRecord && navigator.onLine && user.business_id) {
+                    const { data } = await supabase
+                        .from('employees')
+                        .select('is_driver')
+                        .eq('id', user.id)
+                        .eq('business_id', user.business_id)
+                        .maybeSingle();
+                    employeeRecord = data;
+                }
+            }
+            if (!cancelled) setHasAccess(canUseDriverScreen(user, employeeRecord));
+        };
+        checkAccess().catch(() => {
+            if (!cancelled) setHasAccess(false);
+        });
+        return () => { cancelled = true; };
     }, [user]);
 
     // Handle status update
     const handleStatusUpdate = async (orderId, newStatus) => {
         await updateStatus(orderId, newStatus);
     };
+
+    if (hasAccess === null) {
+        return (
+            <div className="h-screen flex items-center justify-center bg-gray-900 font-heebo" dir="rtl">
+                <RefreshCw size={28} className="text-gray-400 animate-spin" />
+            </div>
+        );
+    }
 
     // Access denied screen
     if (!hasAccess) {
@@ -105,7 +136,7 @@ export default function DriverPage() {
                     <button
                         onClick={() => setActiveTab('ready')}
                         className={`relative p-3 rounded-xl border-2 transition-all flex items-center justify-between overflow-hidden ${activeTab === 'ready'
-                            ? 'bg-orange-500 border-orange-500 text-white shadow-lg shadow-orange-900/20'
+                            ? 'bg-black border-black text-white shadow-lg shadow-black/20'
                             : 'bg-gray-800 border-gray-700 text-gray-400 hover:border-gray-600'
                             }`}
                     >

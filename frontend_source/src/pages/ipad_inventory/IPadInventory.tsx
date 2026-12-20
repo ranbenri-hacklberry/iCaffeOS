@@ -54,7 +54,7 @@ export const IPadInventory: React.FC<IPadInventoryProps> = ({ onExit }) => {
 
     // Data Hooks
     const { items, suppliers, loading: dataLoading, refresh: refreshData } = useInventoryData(businessId);
-    const { updateStock } = useStockUpdates();
+    const { updateStock } = useStockUpdates(businessId);
     const { orders, loading: ordersLoading, refresh: refreshOrders } = useIncomingOrders(businessId);
     const { scanInvoice, isProcessing: isScanning } = useInvoiceOCR();
     const {

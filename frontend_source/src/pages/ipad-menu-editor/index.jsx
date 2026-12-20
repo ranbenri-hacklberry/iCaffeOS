@@ -7,6 +7,7 @@ import PreviewPanel from '@/pages/ipad-menu-editor/PreviewPanel';
 import ManagerAuthModal from '@/components/ManagerAuthModal';
 import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
+import { findManagerByPin, resolveBusinessId } from '@/lib/employees/managerPin';
 import ConnectionStatusBar from '@/components/ConnectionStatusBar';
 import MiniMusicPlayer from '@/components/music/MiniMusicPlayer';
 import UnifiedHeader from '@/components/UnifiedHeader';
@@ -259,7 +260,7 @@ const IPadMenuEditor = () => {
         return (
             <div className={`fixed inset-0 z-50 flex items-center justify-center ${isDarkMode ? 'bg-slate-900' : 'bg-slate-100'}`} dir="rtl">
                 <div className="text-center space-y-6 max-w-sm w-full p-8 bg-white opacity-1 shadow-2xl rounded-3xl" style={{ backgroundColor: isDarkMode ? '#1e293b' : 'white' }}>
-                    <div className="w-20 h-20 bg-orange-500 rounded-2xl mx-auto flex items-center justify-center shadow-lg">
+                    <div className="w-20 h-20 bg-black rounded-2xl mx-auto flex items-center justify-center shadow-lg">
                         <Lock size={32} className="text-white" />
                     </div>
                     <div>
@@ -267,8 +268,8 @@ const IPadMenuEditor = () => {
                         <p className={`text-sm ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>הזן קוד מנהל</p>
                     </div>
                     <PinEntry onVerify={async (pin) => {
-                        const { data } = await supabase.rpc('verify_manager_pin', { p_pin: pin });
-                        if (data?.valid) { setIsUnlocked(true); return true; }
+                        const manager = await findManagerByPin(pin, resolveBusinessId(currentUser)).catch(() => null);
+                        if (manager) { setIsUnlocked(true); return true; }
                         return false;
                     }} />
                     <button onClick={() => navigate('/mode-selection')} className="text-sm text-slate-400 underline">חזור</button>
@@ -328,8 +329,8 @@ const PinEntry = ({ onVerify }) => {
         <div className="flex flex-col items-center gap-4">
             <div className="flex gap-2">
                 {[0, 1, 2, 3].map(i => (
-                    <div key={i} className={`w-12 h-14 rounded-xl border-2 flex items-center justify-center ${pin.length > i ? 'border-orange-500 bg-orange-500/10' : 'border-slate-200'}`}>
-                        {pin.length > i && <div className="w-3 h-3 rounded-full bg-orange-500" />}
+                    <div key={i} className={`w-12 h-14 rounded-xl border-2 flex items-center justify-center ${pin.length > i ? 'border-black bg-black/10' : 'border-slate-200'}`}>
+                        {pin.length > i && <div className="w-3 h-3 rounded-full bg-black" />}
                     </div>
                 ))}
             </div>

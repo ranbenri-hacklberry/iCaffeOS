@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { bearerToken, resolveActingBusiness } from '../_shared/callerContext.ts'
 
 const CORS_HEADERS = {
     'Access-Control-Allow-Origin': '*',
@@ -228,31 +229,52 @@ serve(async (req) => {
         // 1. Read body
         const { action, code, business_id: bodyBusinessId, user_email: bodyEmail, file_base64, filename, folder_type, target_email, role } = await req.json()
 
-        // 2. Auth Check (Supabase User or Manual Context)
-        const supabaseClient = createClient(
+        // 2. Auth check. The business comes from the signed-in Supabase user's employee record.
+        // GOOGLE_AUTH_TRUST_BODY_BUSINESS=true restores the old behaviour of trusting the body's
+        // business_id (needed while the app has no Supabase Auth session); with it, any caller
+        // holding the public anon key can act for any business.
+        const callerLookup = createClient(
             Deno.env.get('SUPABASE_URL') ?? '',
-            Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-            { global: { headers: { Authorization: req.headers.get('Authorization')! } } }
+            Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
         )
 
-        const { data: { user } } = await supabaseClient.auth.getUser()
+        const token = bearerToken(req);
+        const { data: { user } } = token
+            ? await callerLookup.auth.getUser(token)
+            : { data: { user: null } };
 
-        let actingBusinessId = bodyBusinessId;
+        let verifiedBusinessId: string | null = null;
         if (user) {
-            const { data: employeeData } = await supabaseClient
+            const { data: byAuthId } = await callerLookup
                 .from('employees')
-                .select('business_id, email')
-                .eq('email', user.email)
-                .single();
-            if (employeeData) actingBusinessId = employeeData.business_id;
+                .select('business_id')
+                .eq('auth_user_id', user.id)
+                .limit(1)
+                .maybeSingle();
+            verifiedBusinessId = byAuthId?.business_id ?? null;
+            if (!verifiedBusinessId && user.email) {
+                const { data: byEmail } = await callerLookup
+                    .from('employees')
+                    .select('business_id')
+                    .eq('email', user.email)
+                    .limit(1)
+                    .maybeSingle();
+                verifiedBusinessId = byEmail?.business_id ?? null;
+            }
         }
 
-        if (!actingBusinessId) {
-            return new Response(JSON.stringify({ error: 'Unauthorized: No valid business context.' }), {
+        const trustBodyBusiness = Deno.env.get('GOOGLE_AUTH_TRUST_BODY_BUSINESS') === 'true';
+        const decision = resolveActingBusiness({ verifiedBusinessId, bodyBusinessId, trustBodyBusiness });
+        if ('status' in decision) {
+            return new Response(JSON.stringify({ error: decision.error }), {
                 headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
-                status: 401,
+                status: decision.status,
             })
         }
+        if (!verifiedBusinessId) {
+            console.warn(`⚠️ google-auth: trusting body business_id ${decision.businessId} (GOOGLE_AUTH_TRUST_BODY_BUSINESS=true)`);
+        }
+        const actingBusinessId = decision.businessId;
 
         // Google OAuth Configuration
         const GOOGLE_CLIENT_ID = Deno.env.get("GOOGLE_CLIENT_ID")!;

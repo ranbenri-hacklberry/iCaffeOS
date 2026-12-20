@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Search, Download, Music, Youtube, Loader2, Check, X, ArrowRight, ChevronRight, Cloud, CloudOff, AlertTriangle, List, Disc, Play } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/context/AuthContext';
-import { supabase } from '@/lib/supabase';
+import { findManagerByPin, resolveBusinessId } from '@/lib/employees/managerPin';
 import UnifiedHeader from '@/components/UnifiedHeader';
 import { getBackendApiUrl } from '@/utils/apiUtils';
 
@@ -237,9 +237,8 @@ const YouTubePage = () => {
         setIsVerifyingPin(true);
         setPinError(null);
         try {
-            const { data, error: rpcError } = await supabase.rpc('verify_manager_pin', { p_pin: pinEntry });
-            if (rpcError) throw rpcError;
-            if (data?.valid) {
+            const manager = await findManagerByPin(pinEntry, resolveBusinessId(currentUser));
+            if (manager) {
                 setShowPinVerify(false);
                 setPinEntry('');
                 if (pendingDownloadAction) {

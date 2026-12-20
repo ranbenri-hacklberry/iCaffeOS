@@ -10,6 +10,12 @@
  */
 
 import { useCallback, useRef, useState } from "react";
+import { checkCommand, isLocalPage } from "./commandPolicy";
+
+// VITE_ variables are bundled into the page, so this token only identifies the app; the
+// Edge Hub must also restrict who can reach it and which commands it runs.
+const LAB_JWT = import.meta.env.VITE_LAB_JWT;
+const LOCAL_HOSTS = ["icaffeos.tail9a5357.ts.net"];
 
 // ── Parser ─────────────────────────────────────────────────────────────────
 
@@ -117,6 +123,20 @@ export function useSystemAction() {
   }, []);
 
   const execute = useCallback(async (actionId, command) => {
+    const check = checkCommand(command);
+    const refusal = !LAB_JWT
+      ? "Execution is disabled: VITE_LAB_JWT is not configured"
+      : !isLocalPage(window.location.hostname, LOCAL_HOSTS)
+        ? "Execution is only available on the café network"
+        : !check.allowed
+          ? `Blocked: ${check.reason}`
+          : null;
+    if (refusal) {
+      patch(actionId, { status: "failed", logs: [`❌ ${refusal}`], exitCode: null });
+      return;
+    }
+    if (!window.confirm(`Run this command on the Edge Hub?\n\n$ ${check.command}`)) return;
+
     // Abort any previous stream for this action
     abortRefs.current[actionId]?.abort();
     const ctrl = new AbortController();
@@ -128,10 +148,7 @@ export function useSystemAction() {
       const res = await fetch("/api/lab/execute", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          command,
-          jwt: import.meta.env.VITE_LAB_JWT ?? "superadmin-edgehub",
-        }),
+        body: JSON.stringify({ command: check.command, jwt: LAB_JWT }),
         signal: ctrl.signal,
       });
 

@@ -12,6 +12,7 @@ import remarkGfm from 'remark-gfm';
 import { searchCode, formatCodeContext } from '@/services/codeSearchService';
 import { askMaya } from '@/services/aiService';
 import { mcpClient } from '@/services/mcpClient';
+import { reviewMayaToolCall } from './toolPolicy';
 
 const MAYA_VERSION = "v2.0 - RAG Code Expert Mode";
 
@@ -668,20 +669,29 @@ ${codeContext}
                         const toolCall = JSON.parse(jsonMatch[0]);
                         console.log('🛠️ Maya Calling Tool:', toolCall);
 
-                        // Notify UI
-                        setMessages(prev => [...prev, { id: 'tool-' + Date.now(), role: 'assistant', content: `🔧 מפעילה כלי: ${toolCall.tool}...` }]);
+                        // Model output can be steered by the business data it reads, so every call
+                        // is checked against the allowlist and confirmed by the user first.
+                        const review = reviewMayaToolCall(toolCall, currentUser?.business_id);
+                        if (!review.allowed) {
+                            reply = `לא הפעלתי את הכלי ${toolCall.tool}: ${review.reason}`;
+                        } else if (!window.confirm(review.confirmText)) {
+                            reply = `לא הפעלתי את הכלי ${review.tool} (לא אושר).`;
+                        } else {
+                            // Notify UI
+                            setMessages(prev => [...prev, { id: 'tool-' + Date.now(), role: 'assistant', content: `🔧 מפעילה כלי: ${review.tool}...` }]);
 
-                        const result = await mcpClient.callTool(toolCall.tool, toolCall.args);
-                        const resultStr = JSON.stringify(result, null, 2).substring(0, 2000); // Limit context size
+                            const result = await mcpClient.callTool(review.tool, review.args);
+                            const resultStr = JSON.stringify(result, null, 2).substring(0, 2000); // Limit context size
 
-                        console.log('✅ Tool Result:', resultStr);
+                            console.log('✅ Tool Result:', resultStr);
 
-                        // Feed back to Maya
-                        messagesPayload.push({ role: 'assistant', content: reply });
-                        messagesPayload.push({ role: 'user', content: `Tool Result (${toolCall.tool}):\n${resultStr}\n\nעכשיו עני למשתמש על סמך המידע הזה.` });
+                            // Feed back to Maya
+                            messagesPayload.push({ role: 'assistant', content: reply });
+                            messagesPayload.push({ role: 'user', content: `Tool Result (${review.tool}):\n${resultStr}\n\nעכשיו עני למשתמש על סמך המידע הזה.` });
 
-                        // Get final answer
-                        reply = await askMaya(messagesPayload, apiKey);
+                            // Get final answer
+                            reply = await askMaya(messagesPayload, apiKey);
+                        }
                     }
                 } catch (e) {
                     console.error('Tool Loop Error:', e);

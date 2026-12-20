@@ -10,7 +10,7 @@ import {
     detectSpecialOrder,
     checkHealth
 } from '../services/mayaService.js';
-import { createClient } from '@supabase/supabase-js';
+import { createClientOrUnconfigured } from '../utils/supabaseClient.js';
 import {
     logFaceEnrollment,
     logFaceVerification,
@@ -30,7 +30,7 @@ const supabaseKey =
     process.env.VITE_LOCAL_SERVICE_ROLE_KEY ||
     process.env.VITE_LOCAL_SUPABASE_ANON_KEY ||
     process.env.VITE_SUPABASE_ANON_KEY;
-const supabase = createClient(supabaseUrl, supabaseKey || process.env.VITE_LOCAL_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY);
+const supabase = createClientOrUnconfigured(supabaseUrl, supabaseKey || process.env.VITE_LOCAL_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY, undefined, 'MayaRoutes');
 
 // 🛡️ Biometric Security Transformation (Permutation + Inversion Mask) derived from master key
 // This protects against template inversion attacks while preserving Cosine Similarity.

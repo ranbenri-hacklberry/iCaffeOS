@@ -2,6 +2,7 @@ import React, { useState, useCallback, memo, useMemo } from 'react';
 import { Clock, Edit, MapPin, Package, Phone, Truck, Eye, AlertCircle, Image as ImageIcon, Check } from 'lucide-react';
 import { sortItems } from '@/utils/kdsUtils';
 import { getShortName, getModColorClass } from '@/config/modifierShortNames';
+import { openExternalUrl } from '@/utils/safeUrl';
 
 const KanbanOrderCard = memo(({
   order,
@@ -39,7 +40,7 @@ const KanbanOrderCard = memo(({
     if (isUnpaid) return 'border-t-[6px] border-red-500 shadow-sm';
     if (isDelayedCard) return 'border-t-[6px] border-slate-400 shadow-inner bg-slate-100 opacity-90';
     if (isPending && isUnseen) return 'border-t-[6px] border-blue-400 shadow-md animate-pulse bg-blue-50/50';
-    if (statusLower === 'pending') return 'border-t-[6px] border-amber-500 shadow-md animate-pulse bg-amber-50/30';
+    if (statusLower === 'pending') return 'border-t-[6px] border-black shadow-md animate-pulse bg-gray-50';
     if (statusLower === 'new') return 'border-t-[6px] border-green-500 shadow-md';
     if (statusLower === 'in_progress' || statusLower === 'in_prep') return 'border-t-[6px] border-yellow-500 shadow-lg ring-1 ring-yellow-100';
     if (statusLower === 'ready') return 'border-t-[6px] border-purple-500 shadow-md';
@@ -78,7 +79,7 @@ const KanbanOrderCard = memo(({
           )}
 
           <div className="flex items-start gap-[5px] flex-1 min-w-0 tracking-tight p-1 -m-1 rounded-lg">
-            <span className={`flex items-center justify-center rounded-lg font-black shadow-sm shrink-0 w-6 h-6 text-base ${item.quantity > 1 ? 'bg-orange-600 text-white' : (isPacked ? 'bg-green-500 text-white' : 'bg-slate-900 text-white')
+            <span className={`flex items-center justify-center rounded-lg font-black shadow-sm shrink-0 w-6 h-6 text-base ${item.quantity > 1 ? 'bg-black text-white' : (isPacked ? 'bg-green-500 text-white' : 'bg-slate-900 text-white')
               }`}>
               {item.quantity}
             </span>
@@ -86,7 +87,7 @@ const KanbanOrderCard = memo(({
             <div className="flex-1 pt-0 min-w-0 pr-0">
               <div className="flex flex-col">
                 <div className="flex flex-wrap items-center gap-1 text-right leading-snug">
-                  <span className={`font-bold text-base ${item.quantity > 1 ? 'text-orange-700' : (isPacked ? 'text-green-700' : 'text-gray-900')}`}>
+                  <span className={`font-bold text-base ${item.quantity > 1 ? 'text-black' : (isPacked ? 'text-green-700' : 'text-gray-900')}`}>
                     {item.name}
                   </span>
                   {item.modifiers?.map((mod, i) => {
@@ -124,12 +125,12 @@ const KanbanOrderCard = memo(({
 
           {/* Kanban Info Badges */}
           {order.payment_screenshot_url && (
-            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border flex items-center gap-1 ${isPaid ? 'bg-green-100 text-green-700 border-green-200' : 'bg-orange-100 text-orange-700 border-orange-200'}`}>
+            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border flex items-center gap-1 ${isPaid ? 'bg-green-100 text-green-700 border-green-200' : 'bg-black text-white border-black'}`}>
               <ImageIcon size={10} /> {isPaid ? 'תשלום אושר' : 'הועבר אישור'}
             </span>
           )}
           {orderType === 'delivery' && (
-            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border flex items-center gap-1 ${deliveryAddress?.includes('איסוף עצמי') ? 'bg-orange-100 text-orange-700 border-orange-200' : 'bg-blue-100 text-blue-700 border-blue-200'}`}>
+            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border flex items-center gap-1 ${deliveryAddress?.includes('איסוף עצמי') ? 'bg-black text-white border-black' : 'bg-blue-100 text-blue-700 border-blue-200'}`}>
               <Truck size={10} /> {deliveryAddress?.includes('איסוף עצמי') ? 'איסוף עצמי' : 'משלוח'}
             </span>
           )}
@@ -186,9 +187,9 @@ const KanbanOrderCard = memo(({
 
         {/* Payment Proof Actions */}
         {order.payment_screenshot_url && (
-          <div className={`flex flex-col gap-2 w-full p-2 rounded-lg border ${isPaid ? 'bg-green-50 border-green-100' : 'bg-orange-50 border-orange-100'}`}>
+          <div className={`flex flex-col gap-2 w-full p-2 rounded-lg border ${isPaid ? 'bg-green-50 border-green-100' : 'bg-gray-50 border-black'}`}>
             <div className="flex justify-between items-center">
-              <span className={`text-[10px] font-bold flex items-center gap-1 ${isPaid ? 'text-green-600' : 'text-orange-600'}`}>
+              <span className={`text-[10px] font-bold flex items-center gap-1 ${isPaid ? 'text-green-600' : 'text-black'}`}>
                 {isPaid ? <Check size={12} /> : <AlertCircle size={12} />}
                 {isPaid ? 'התשלום אומת' : 'ממתין לאישור תשלום'}
               </span>
@@ -197,7 +198,7 @@ const KanbanOrderCard = memo(({
 
             <div className="flex gap-2 items-center">
               <div
-                onClick={(e) => { e.stopPropagation(); window.open(order.payment_screenshot_url, '_blank'); }}
+                onClick={(e) => { e.stopPropagation(); openExternalUrl(order.payment_screenshot_url); }}
                 className="w-12 h-12 rounded-lg border border-gray-200 overflow-hidden cursor-pointer hover:scale-105 transition-transform bg-white shrink-0"
               >
                 <img src={order.payment_screenshot_url} alt="Proof" className="w-full h-full object-cover" />

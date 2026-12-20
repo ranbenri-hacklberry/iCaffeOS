@@ -21,13 +21,14 @@ import { exec, execSync, execFile } from 'child_process';
 import { fileURLToPath } from 'url';
 import multer from 'multer';
 import { SerialPort } from 'serialport';
-import { uploadBackupToDrive, getLastBackupTime } from './src/services/dbBackupService.mjs';
 import { Bonjour } from 'bonjour-service';
 import net from 'net';
 import * as mm from 'music-metadata';
 import fetch from 'node-fetch';
 import musicCoverRouter from './backend/api/musicCoverRoute.js';
 import { AUDIO_EXTENSIONS, hasAllowedExtension, isSafeId, isSafeMediaUrl } from './backend/utils/requestSafety.js';
+import { createAccessControl, getRequestBusinessId, resolveClient } from './backend/middleware/accessControl.js';
+import { createRateLimiter } from './backend/utils/rateLimit.js';
 import { getYouTubeApiKey as getYTKeyFromSecrets, getSecrets, getSmsApiKey } from './backend/services/secretsService.js';
 import ocrRoutes from './backend/api/ocrRoutes.js';
 import RantunesWsServer from './backend/services/rantunesWsServer.js';
@@ -36,6 +37,25 @@ import { sendRegionalPromotion } from './backend/services/pushNotificationServic
 import https from 'https';
 import { v2 } from '@google-cloud/translate';
 const { Translate } = v2;
+
+// dbBackupService.mjs and whatsappManager.mjs are not in the repository. Load them when an
+// install provides them so a clean checkout still starts; their endpoints answer 503 otherwise.
+async function loadOptionalModule(relativePath, feature) {
+    try {
+        return await import(relativePath);
+    } catch (err) {
+        const missingItself = err?.code === 'ERR_MODULE_NOT_FOUND' && String(err.message).includes(path.basename(relativePath));
+        if (!missingItself) throw err;
+        console.warn(`⚠️ ${relativePath} not found; ${feature} are disabled.`);
+        return null;
+    }
+}
+const dbBackupService = await loadOptionalModule('./src/services/dbBackupService.mjs', 'Google Drive backup endpoints');
+const whatsAppModule = await loadOptionalModule('./src/services/whatsappManager.mjs', 'WhatsApp endpoints');
+const whatsAppManager = whatsAppModule?.default ?? null;
+const requireWhatsApp = (req, res, next) => (whatsAppManager
+    ? next()
+    : res.status(503).json({ error: 'WhatsApp is not available on this server (whatsappManager.mjs missing)' }));
 
 // ==========================================
 // Unified SMS Gateway & Teltonika RUT950 API
@@ -196,10 +216,12 @@ function findBestCoverArt(searchDirs) {
 
 const app = express();
 app.set('trust proxy', 1);
+// BACKEND_CORS_ORIGINS (comma separated) narrows CORS once every client origin is known; unset keeps '*'.
+const corsOrigins = (process.env.BACKEND_CORS_ORIGINS || '').split(',').map(o => o.trim()).filter(Boolean);
 app.use(cors({
-    origin: '*',
+    origin: corsOrigins.length > 0 ? corsOrigins : '*',
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Device-Trusted-Token', 'X-Business-Id']
 }));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.static('public'));
@@ -213,36 +235,27 @@ app.use((req, res, next) => {
 });
 
 // === SECURITY & NETWORK MIDDLEWARE ===
-const SECURITY_CONFIG = {
-    TAILSCALE_PREFIX: '100.', // Tailscale usually uses 100.x.y.z
-    LOCAL_SUBNETS: ['192.168.', '10.', '172.16.']
-};
+// Client classification uses the TCP peer (forwarding headers only from loopback proxies),
+// not req.ip: with 'trust proxy' enabled, any caller could set X-Forwarded-For to 127.0.0.1.
+const accessControl = createAccessControl();
 
 const networkSecurity = (req, res, next) => {
-    let ip = req.ip || req.connection.remoteAddress || '';
-
-    // Normalize IPv6 mapped IPv4
-    if (ip.substr(0, 7) == "::ffff:") {
-        ip = ip.substr(7);
-    }
-
-    const isLocalhost = ip === '127.0.0.1' || ip === '::1';
-    const isTailscale = ip.startsWith(SECURITY_CONFIG.TAILSCALE_PREFIX);
-    const isLocalNetwork = SECURITY_CONFIG.LOCAL_SUBNETS.some(subnet => ip.startsWith(subnet));
+    const client = resolveClient(req, { trustLoopbackProxies: accessControl.config.trustLoopbackProxies });
 
     // Grant full trust to Localhost and Tailscale
-    req.isTrusted = isLocalhost || isTailscale;
-    req.isLocal = isLocalNetwork || req.isTrusted;
+    req.isTrusted = client.network === 'loopback' || client.network === 'tailscale';
+    req.isLocal = req.isTrusted || client.network === 'lan';
 
     // Log access level
     if (!req.isLocal) {
-        console.log(`⚠️ [Security] External Access Attempt from ${ip}`);
+        console.log(`⚠️ [Security] External Access Attempt from ${client.ip || 'unknown'}`);
     }
 
     next();
 };
 
 app.use(networkSecurity);
+app.use(accessControl);
 
 // === SERVICE DISCOVERY (mDNS) ===
 const bonjour = new Bonjour();
@@ -610,8 +623,6 @@ app.get('/api/system/capture-screenshot', (req, res) => {
 
 
 // === WHATSAPP & SMS MANAGER (LOCAL) ===
-import whatsAppManager from './src/services/whatsappManager.mjs';
-
 // === MAYA API ROUTES ===
 import mayaRoutes from './backend/api/mayaRoutes.js';
 import marketingRoutes from './backend/api/marketingRoutes.js';
@@ -633,14 +644,14 @@ app.use('/music/cover', musicCoverRouter);
 startDockerWatchdog(60000);
 
 // 1. WhatsApp Status Check
-app.get('/api/whatsapp/status', (req, res) => {
+app.get('/api/whatsapp/status', requireWhatsApp, (req, res) => {
     const instanceName = req.query.instanceName || 'default';
     const status = whatsAppManager.getStatus(instanceName);
     res.json(status);
 });
 
 // 2. WhatsApp Connect/QR
-app.post('/api/whatsapp/connect', async (req, res) => {
+app.post('/api/whatsapp/connect', requireWhatsApp, async (req, res) => {
     const { instanceName } = req.body;
     try {
         await whatsAppManager.connectToWhatsApp(instanceName || 'default');
@@ -651,7 +662,7 @@ app.post('/api/whatsapp/connect', async (req, res) => {
 });
 
 // 3. WhatsApp Send Message
-app.post('/api/whatsapp/send', async (req, res) => {
+app.post('/api/whatsapp/send', requireWhatsApp, async (req, res) => {
     const { to, text, instanceName } = req.body;
     try {
         await whatsAppManager.sendText(instanceName || 'default', to, text);
@@ -662,7 +673,7 @@ app.post('/api/whatsapp/send', async (req, res) => {
 });
 
 // 3.5 WhatsApp Logout/Disconnect
-app.delete('/api/whatsapp/instance/logout/:instanceName', async (req, res) => {
+app.delete('/api/whatsapp/instance/logout/:instanceName', requireWhatsApp, async (req, res) => {
     const { instanceName } = req.params;
     try {
         const success = await whatsAppManager.disconnect(instanceName || 'default');
@@ -1193,7 +1204,8 @@ app.delete("/music/artist/:id", async (req, res) => {
 
 // 4. Global SMS Send (using DB Key)
 app.post('/api/sms/send', async (req, res) => {
-    const { to, text, businessId } = req.body;
+    const { to, text } = req.body;
+    const businessId = getRequestBusinessId(req);
 
     try {
         // 🔒 REFACTORED: Fetch SMS API Key from business_secrets
@@ -1385,7 +1397,7 @@ app.get('/api/public/approve-business', async (req, res) => {
         if (clientPhone) {
             // A. Try WhatsApp
             try {
-                const status = whatsAppManager.getStatus('default');
+                const status = whatsAppManager?.getStatus('default');
                 if (status && status.status === 'connected') {
                     const clientWaMsg = `🎉 איזה כיף! החשבון של "${business.name}" אושר בהצלחה! 🚀\n\nמעכשיו אתם יכולים להתחבר למערכת ולהתחיל להגדיר את מועדון הלקוחות שלכם.\n\n🔗 התחברות בקישור: https://www.icaffeos.com/login\n🔑 קוד ה-PIN הזמני שלכם להתחברות לקופה הוא: 1234\n\nשיהיה המון בהצלחה,\nצוות icaffeOS! ☕✨`;
                     await whatsAppManager.sendText('default', clientPhone, clientWaMsg);
@@ -1430,6 +1442,10 @@ app.get('/api/public/approve-business', async (req, res) => {
 const inMemoryOtps = new Map();
 
 // 1. Send OTP Code
+// Public endpoint that sends SMS at the business's cost: cap per phone and per client.
+const otpPhoneLimiter = createRateLimiter({ max: 3, windowMs: 10 * 60 * 1000 });
+const otpClientLimiter = createRateLimiter({ max: 30, windowMs: 60 * 60 * 1000 });
+
 app.post('/api/auth/otp/send', async (req, res) => {
     const { phone, businessId = '11111111-1111-1111-1111-111111111111' } = req.body;
 
@@ -1438,6 +1454,10 @@ app.post('/api/auth/otp/send', async (req, res) => {
     }
 
     const cleanPhone = phone.replace(/\D/g, '');
+    const clientIp = resolveClient(req, { trustLoopbackProxies: accessControl.config.trustLoopbackProxies }).ip;
+    if (!otpPhoneLimiter.allow(cleanPhone) || !otpClientLimiter.allow(clientIp)) {
+        return res.status(429).json({ error: 'יותר מדי בקשות קוד. נסה שוב בעוד מספר דקות.' });
+    }
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString(); // 5 minutes expiration
 
@@ -1452,7 +1472,7 @@ app.post('/api/auth/otp/send', async (req, res) => {
                 .catch(err => console.warn('⚠️ Supabase OTP upsert network error:', err.message));
         }
 
-        console.log(`🔑 [OTP] Code ${code} generated for phone ${cleanPhone}`);
+        console.log(`🔑 [OTP] Code generated for phone ${cleanPhone}`);
 
         // Send OTP Code to owner/admin via Pushover for development/testing convenience
         const pushoverUserKey = process.env.PUSHOVER_USER_KEY;
@@ -1470,14 +1490,14 @@ app.post('/api/auth/otp/send', async (req, res) => {
                         sound: 'classical'
                     })
                 });
-                console.log(`📱 [Pushover] Sent OTP code ${code} to admin via push notification`);
+                console.log('📱 [Pushover] Sent OTP code to admin via push notification');
             } catch (pErr) {
                 console.error('❌ [Pushover] Failed to send OTP code to admin:', pErr.message || pErr);
             }
         }
 
         // Dispatch SMS via the local SMS utility / GlobalSMS logic
-        const smsKey = await getSmsApiKey(businessId);
+        const smsKey = (await getSmsApiKey(businessId)) || process.env.GLOBAL_SMS_API_KEY;
         let smsSenderId = '0548317887';
         
         try {
@@ -1525,19 +1545,21 @@ app.post('/api/auth/otp/send', async (req, res) => {
                     return res.json({
                         success: true,
                         bridgeMode: true,
-                        message: `SMS routed via network bridge: ${sanitizedMsg}`
+                        message: 'SMS routed via network bridge'
                     });
                 } catch (bridgeErr) {
                     console.error('❌ [Modem Bridge Client] Network bridge dispatch failed:', bridgeErr.message);
                 }
             }
 
-            console.warn('⚠️ No SMS API key found. Bypassing sending SMS in dev mode.');
-            return res.json({ 
-                success: true, 
-                devMode: true, 
-                message: `SMS API key missing. Code logged: ${code}` 
-            });
+            // Returning the code lets anyone log in as any phone number, so it is only echoed
+            // when a developer explicitly opts in.
+            if (process.env.OTP_DEV_ECHO === 'true') {
+                console.warn('⚠️ No SMS API key found. OTP_DEV_ECHO=true: returning the code in the response.');
+                return res.json({ success: true, devMode: true, message: `SMS API key missing. Code: ${code}` });
+            }
+            console.error('❌ [OTP] No SMS provider configured (business secret, GLOBAL_SMS_API_KEY or MODEM_BRIDGE_URL)');
+            return res.status(503).json({ error: 'שליחת SMS אינה מוגדרת בשרת' });
         }
 
         const smsText = `קוד האימות החד-פעמי שלך ל-iCaffeOS הוא: ${code}`;
@@ -1547,12 +1569,10 @@ app.post('/api/auth/otp/send', async (req, res) => {
             return res.json({ success: true, messageId: result.result || 'ok', provider: result.provider });
         } else {
             console.error('❌ OTP SMS Dispatch Failed:', result.error);
-            // Non-blocking fallback for development
-            return res.json({ 
-                success: true, 
-                devMode: true, 
-                message: `SMS failed to deliver. Code logged: ${code}` 
-            });
+            if (process.env.OTP_DEV_ECHO === 'true') {
+                return res.json({ success: true, devMode: true, message: `SMS failed to deliver. Code: ${code}` });
+            }
+            return res.status(502).json({ error: 'שליחת קוד האימות נכשלה, נסה שוב' });
         }
 
     } catch (err) {
@@ -1932,8 +1952,8 @@ const MULTI_TENANT_TABLES = [
  * fetch data from another by omitting the businessId.
  */
 const enforceBusinessId = (req, res, next) => {
-    const businessId = req.query.businessId || req.body.businessId || req.headers['x-business-id'];
-    const table = req.params.table || req.body.table || req.query.table;
+    const businessId = getRequestBusinessId(req) || req.headers['x-business-id'];
+    const table = req.params.table || req.body?.table || req.query.table;
 
     // If it's a multi-tenant table, businessId MUST be provided
     if (table && MULTI_TENANT_TABLES.includes(table) && !businessId) {
@@ -3134,7 +3154,8 @@ app.post("/api/sync-cloud-to-local", async (req, res) => {
             return res.status(409).json({ error: "Sync in progress", progress: syncStatus.progress });
         }
 
-        const { businessId, clearLocal } = req.body;
+        const { clearLocal } = req.body;
+        const businessId = getRequestBusinessId(req);
 
         // clearLocal is honoured per table inside the background loop below, scoped to
         // businessId and preserving pending_sync rows that have not reached the cloud yet.
@@ -3554,7 +3575,8 @@ setInterval(async () => {
 
 // NEW: Endpoint to archive/complete stale orders
 app.post('/api/orders/archive-stale', async (req, res) => {
-    const { businessId, olderThanHours = 24, fromStatuses = ['new', 'in_progress', 'ready', 'held', 'pending'] } = req.body;
+    const { olderThanHours = 24, fromStatuses = ['new', 'in_progress', 'ready', 'held', 'pending'] } = req.body;
+    const businessId = getRequestBusinessId(req);
 
     if (!localSupabase) return res.status(500).json({ error: 'Local database not available' });
 
@@ -3620,9 +3642,10 @@ app.post('/api/sync/reset-metadata', (req, res) => {
 app.get('/api/admin/backup/status', async (req, res) => {
     const { businessId } = req.query;
     if (!businessId) return res.status(400).json({ error: 'Business ID required' });
+    if (!dbBackupService) return res.status(503).json({ error: 'Drive backups are not available on this server (dbBackupService.mjs missing)' });
 
     try {
-        const lastBackup = await getLastBackupTime(businessId);
+        const lastBackup = await dbBackupService.getLastBackupTime(businessId);
         res.json({
             success: true,
             lastBackup,
@@ -3635,6 +3658,7 @@ app.get('/api/admin/backup/status', async (req, res) => {
 
 // 2. Trigger Manual/Auto Backup
 const performDatabaseBackup = async (businessId) => {
+    if (!dbBackupService) throw new Error('Drive backups are not available on this server (dbBackupService.mjs missing)');
     console.log(`💾 [Backup] Starting backup for ${businessId}...`);
 
     // Fetch critical data
@@ -3657,7 +3681,7 @@ const performDatabaseBackup = async (businessId) => {
     fs.writeFileSync(filePath, JSON.stringify(backupData, null, 2));
 
     // Upload
-    const result = await uploadBackupToDrive(filePath, fileName, businessId);
+    const result = await dbBackupService.uploadBackupToDrive(filePath, fileName, businessId);
 
     // Cleanup
     fs.unlinkSync(filePath);
@@ -3666,7 +3690,7 @@ const performDatabaseBackup = async (businessId) => {
 };
 
 app.post('/api/admin/backup/trigger', async (req, res) => {
-    const { businessId } = req.body;
+    const businessId = getRequestBusinessId(req);
     try {
         const result = await performDatabaseBackup(businessId);
         res.json(result);
@@ -6336,8 +6360,17 @@ app.get('/api/kds/orders', async (req, res) => {
 
 // ------------------------------------------------------------------
 const PORT = process.env.PORT || 8081;
-app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server running on port ${PORT}`);
+// 0.0.0.0 keeps LAN devices working; set BACKEND_HOST=127.0.0.1 (or the Tailscale IP) when only
+// local proxies / the tailnet should reach the API.
+const BACKEND_HOST = process.env.BACKEND_HOST || '0.0.0.0';
+// Express 5 hands listen errors to this callback instead of throwing, which would leave a process
+// that serves nothing; exit so the supervisor (pm2/systemd) notices.
+app.listen(PORT, BACKEND_HOST, (err) => {
+    if (err) {
+        console.error(`❌ Could not listen on ${BACKEND_HOST}:${PORT}:`, err.message);
+        process.exit(1);
+    }
+    console.log(`Server running on ${BACKEND_HOST}:${PORT}`);
 });
 
 // Helper static server on port 8082 for serving images to old Capacitor client builds directly
@@ -6345,11 +6378,9 @@ const staticApp = express();
 staticApp.use(cors());
 staticApp.use('/cafe-images', express.static(path.join(process.cwd(), 'public/cafe-images')));
 staticApp.use('/images', express.static(path.join(process.cwd(), 'public/images')));
-const staticServer = staticApp.listen(8082, '0.0.0.0', () => {
+const staticServer = staticApp.listen(8082, '0.0.0.0', (err) => {
+    if (err) return console.error('❌ Static helper server failed on port 8082:', err.message);
     console.log('✅ Static helper server listening on port 8082');
-});
-staticServer.on('error', (err) => {
-    console.error('❌ Static helper server failed on port 8082:', err.message);
 });
 
 // ------------------------------------------------------------------
