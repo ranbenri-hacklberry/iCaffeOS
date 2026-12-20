@@ -1363,8 +1363,8 @@ export default function LoyaltyPortal() {
         setAuthLoading(true);
         setAuthError('');
 
+        const backendUrl = getBackendUrl();
         try {
-            const backendUrl = getBackendUrl();
             const response = await fetch(`${backendUrl}/api/auth/otp/send`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
