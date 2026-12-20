@@ -21,7 +21,6 @@ import { exec, execSync, execFile } from 'child_process';
 import { fileURLToPath } from 'url';
 import multer from 'multer';
 import { SerialPort } from 'serialport';
-import { uploadBackupToDrive, getLastBackupTime } from './src/services/dbBackupService.mjs';
 import { Bonjour } from 'bonjour-service';
 import net from 'net';
 import * as mm from 'music-metadata';
@@ -36,6 +35,25 @@ import { sendRegionalPromotion } from './backend/services/pushNotificationServic
 import https from 'https';
 import { v2 } from '@google-cloud/translate';
 const { Translate } = v2;
+
+// dbBackupService.mjs and whatsappManager.mjs are not in the repository. Load them when an
+// install provides them so a clean checkout still starts; their endpoints answer 503 otherwise.
+async function loadOptionalModule(relativePath, feature) {
+    try {
+        return await import(relativePath);
+    } catch (err) {
+        const missingItself = err?.code === 'ERR_MODULE_NOT_FOUND' && String(err.message).includes(path.basename(relativePath));
+        if (!missingItself) throw err;
+        console.warn(`⚠️ ${relativePath} not found; ${feature} are disabled.`);
+        return null;
+    }
+}
+const dbBackupService = await loadOptionalModule('./src/services/dbBackupService.mjs', 'Google Drive backup endpoints');
+const whatsAppModule = await loadOptionalModule('./src/services/whatsappManager.mjs', 'WhatsApp endpoints');
+const whatsAppManager = whatsAppModule?.default ?? null;
+const requireWhatsApp = (req, res, next) => (whatsAppManager
+    ? next()
+    : res.status(503).json({ error: 'WhatsApp is not available on this server (whatsappManager.mjs missing)' }));
 
 // ==========================================
 // Unified SMS Gateway & Teltonika RUT950 API
@@ -610,8 +628,6 @@ app.get('/api/system/capture-screenshot', (req, res) => {
 
 
 // === WHATSAPP & SMS MANAGER (LOCAL) ===
-import whatsAppManager from './src/services/whatsappManager.mjs';
-
 // === MAYA API ROUTES ===
 import mayaRoutes from './backend/api/mayaRoutes.js';
 import marketingRoutes from './backend/api/marketingRoutes.js';
@@ -633,14 +649,14 @@ app.use('/music/cover', musicCoverRouter);
 startDockerWatchdog(60000);
 
 // 1. WhatsApp Status Check
-app.get('/api/whatsapp/status', (req, res) => {
+app.get('/api/whatsapp/status', requireWhatsApp, (req, res) => {
     const instanceName = req.query.instanceName || 'default';
     const status = whatsAppManager.getStatus(instanceName);
     res.json(status);
 });
 
 // 2. WhatsApp Connect/QR
-app.post('/api/whatsapp/connect', async (req, res) => {
+app.post('/api/whatsapp/connect', requireWhatsApp, async (req, res) => {
     const { instanceName } = req.body;
     try {
         await whatsAppManager.connectToWhatsApp(instanceName || 'default');
@@ -651,7 +667,7 @@ app.post('/api/whatsapp/connect', async (req, res) => {
 });
 
 // 3. WhatsApp Send Message
-app.post('/api/whatsapp/send', async (req, res) => {
+app.post('/api/whatsapp/send', requireWhatsApp, async (req, res) => {
     const { to, text, instanceName } = req.body;
     try {
         await whatsAppManager.sendText(instanceName || 'default', to, text);
@@ -662,7 +678,7 @@ app.post('/api/whatsapp/send', async (req, res) => {
 });
 
 // 3.5 WhatsApp Logout/Disconnect
-app.delete('/api/whatsapp/instance/logout/:instanceName', async (req, res) => {
+app.delete('/api/whatsapp/instance/logout/:instanceName', requireWhatsApp, async (req, res) => {
     const { instanceName } = req.params;
     try {
         const success = await whatsAppManager.disconnect(instanceName || 'default');
@@ -1385,7 +1401,7 @@ app.get('/api/public/approve-business', async (req, res) => {
         if (clientPhone) {
             // A. Try WhatsApp
             try {
-                const status = whatsAppManager.getStatus('default');
+                const status = whatsAppManager?.getStatus('default');
                 if (status && status.status === 'connected') {
                     const clientWaMsg = `🎉 איזה כיף! החשבון של "${business.name}" אושר בהצלחה! 🚀\n\nמעכשיו אתם יכולים להתחבר למערכת ולהתחיל להגדיר את מועדון הלקוחות שלכם.\n\n🔗 התחברות בקישור: https://www.icaffeos.com/login\n🔑 קוד ה-PIN הזמני שלכם להתחברות לקופה הוא: 1234\n\nשיהיה המון בהצלחה,\nצוות icaffeOS! ☕✨`;
                     await whatsAppManager.sendText('default', clientPhone, clientWaMsg);
@@ -3620,9 +3636,10 @@ app.post('/api/sync/reset-metadata', (req, res) => {
 app.get('/api/admin/backup/status', async (req, res) => {
     const { businessId } = req.query;
     if (!businessId) return res.status(400).json({ error: 'Business ID required' });
+    if (!dbBackupService) return res.status(503).json({ error: 'Drive backups are not available on this server (dbBackupService.mjs missing)' });
 
     try {
-        const lastBackup = await getLastBackupTime(businessId);
+        const lastBackup = await dbBackupService.getLastBackupTime(businessId);
         res.json({
             success: true,
             lastBackup,
@@ -3635,6 +3652,7 @@ app.get('/api/admin/backup/status', async (req, res) => {
 
 // 2. Trigger Manual/Auto Backup
 const performDatabaseBackup = async (businessId) => {
+    if (!dbBackupService) throw new Error('Drive backups are not available on this server (dbBackupService.mjs missing)');
     console.log(`💾 [Backup] Starting backup for ${businessId}...`);
 
     // Fetch critical data
@@ -3657,7 +3675,7 @@ const performDatabaseBackup = async (businessId) => {
     fs.writeFileSync(filePath, JSON.stringify(backupData, null, 2));
 
     // Upload
-    const result = await uploadBackupToDrive(filePath, fileName, businessId);
+    const result = await dbBackupService.uploadBackupToDrive(filePath, fileName, businessId);
 
     // Cleanup
     fs.unlinkSync(filePath);
@@ -6345,11 +6363,9 @@ const staticApp = express();
 staticApp.use(cors());
 staticApp.use('/cafe-images', express.static(path.join(process.cwd(), 'public/cafe-images')));
 staticApp.use('/images', express.static(path.join(process.cwd(), 'public/images')));
-const staticServer = staticApp.listen(8082, '0.0.0.0', () => {
+const staticServer = staticApp.listen(8082, '0.0.0.0', (err) => {
+    if (err) return console.error('❌ Static helper server failed on port 8082:', err.message);
     console.log('✅ Static helper server listening on port 8082');
-});
-staticServer.on('error', (err) => {
-    console.error('❌ Static helper server failed on port 8082:', err.message);
 });
 
 // ------------------------------------------------------------------

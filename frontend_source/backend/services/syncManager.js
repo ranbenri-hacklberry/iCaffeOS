@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { createClient } from '@supabase/supabase-js';
+import { createClientOrUnconfigured } from '../utils/supabaseClient.js';
 import { PathManager } from '../utils/pathManager.js';
 
 // Prefer local Supabase if available, fall back to remote
@@ -9,7 +9,7 @@ const localKey = process.env.LOCAL_SUPABASE_SERVICE_KEY || process.env.VITE_LOCA
 const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || process.env.LOCAL_SUPABASE_URL || process.env.VITE_LOCAL_SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_KEY || process.env.VITE_SUPABASE_SERVICE_KEY || process.env.LOCAL_SUPABASE_SERVICE_KEY || process.env.VITE_LOCAL_SUPABASE_SERVICE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
 
-const supabase = createClient(supabaseUrl, supabaseKey || process.env.VITE_LOCAL_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY);
+const supabase = createClientOrUnconfigured(supabaseUrl, supabaseKey || process.env.VITE_LOCAL_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY, undefined, 'SyncManager');
 
 export const SyncManager = {
     /**

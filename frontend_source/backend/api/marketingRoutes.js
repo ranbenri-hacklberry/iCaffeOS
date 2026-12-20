@@ -1,5 +1,5 @@
 import express from 'express';
-import { createClient } from '@supabase/supabase-js';
+import { createClientOrUnconfigured } from '../utils/supabaseClient.js';
 import sharp from 'sharp';
 import fetch from 'node-fetch';
 import path from 'path';
@@ -11,7 +11,7 @@ const router = express.Router();
 // Initialize Supabase
 const supabaseUrl = process.env.SUPABASE_URL || process.env.LOCAL_SUPABASE_URL || process.env.VITE_LOCAL_SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_KEY || process.env.LOCAL_SUPABASE_SERVICE_KEY || process.env.VITE_LOCAL_SERVICE_ROLE_KEY || process.env.VITE_LOCAL_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
-const supabase = createClient(supabaseUrl, supabaseKey || process.env.VITE_LOCAL_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY);
+const supabase = createClientOrUnconfigured(supabaseUrl, supabaseKey || process.env.VITE_LOCAL_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY, undefined, 'MarketingRoutes');
 
 const COMFYUI_URL = process.env.COMFYUI_URL || 'http://localhost:8188';
 

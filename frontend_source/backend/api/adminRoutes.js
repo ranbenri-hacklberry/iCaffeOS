@@ -9,7 +9,7 @@
 
 import express from 'express';
 import ipaddr from 'ipaddr.js';
-import { createClient } from '@supabase/supabase-js';
+import { createClientOrUnconfigured } from '../utils/supabaseClient.js';
 
 console.log('📦 [AdminRoutes] Module loading...');
 const router = express.Router();
@@ -82,12 +82,12 @@ const REMOTE_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.VITE_SUPABASE
 
 if (!REMOTE_KEY) console.warn("⚠️ [AdminRoutes] Missing SUPABASE_SERVICE_KEY. Sync might fail due to RLS.");
 
-const cloudSupabase = createClient(REMOTE_URL, REMOTE_KEY, {
+const cloudSupabase = createClientOrUnconfigured(REMOTE_URL, REMOTE_KEY, {
     auth: {
         autoRefreshToken: false,
         persistSession: false
     }
-});
+}, 'AdminRoutes cloud');
 
 // 2. Docker Local Supabase Client (Service Role)
 const DOCKER_URL = process.env.LOCAL_SUPABASE_URL || 'http://127.0.0.1:54321';
@@ -98,12 +98,12 @@ const DOCKER_KEY = process.env.VITE_LOCAL_SERVICE_ROLE_KEY ||
 
 if (!DOCKER_KEY) console.warn("⚠️ [AdminRoutes] Missing DOCKER_KEY.");
 
-const dockerSupabase = createClient(DOCKER_URL, DOCKER_KEY, {
+const dockerSupabase = createClientOrUnconfigured(DOCKER_URL, DOCKER_KEY, {
     auth: {
         autoRefreshToken: false,
         persistSession: false
     }
-});
+}, 'AdminRoutes docker');
 
 
 /**
