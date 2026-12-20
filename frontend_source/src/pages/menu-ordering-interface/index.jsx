@@ -17,6 +17,7 @@ import CustomerInfoModal from '../../components/CustomerInfoModal';
 import PinCodeModal from '../../components/PinCodeModal';
 import { addCoffeePurchase, getLoyaltyCount, handleLoyaltyAdjustment, getLoyaltyRedemptionForOrder } from "../../lib/loyalty";
 import { cartDrinkPrices, freeDrinksDiscount, simulateDrinkCard } from "../../lib/loyaltyCard";
+import { diffEditedCart } from "../../lib/orders/editedCart";
 import { getSubmitOrderFailure } from '../../lib/orders/submitOrderResult';
 import { supabase } from '../../lib/supabase';
 import { useAuth, APP_VERSION } from '../../context/AuthContext';
@@ -884,12 +885,8 @@ const MenuOrderingInterface = () => {
     if (origin === 'kds') {
       // [CLEANED] console.log('✅ Navigating back to KDS');
 
-      // Determine if changes were made (any ADD_ITEM or REMOVE_ITEM in cart history)
-      const hadChanges = cartHistory.some(h =>
-        h.type === 'ADD_ITEM' ||
-        h.type === 'REMOVE_ITEM' ||
-        h.type === 'UPDATE_ITEM'
-      );
+      // Computed when the order was saved; the cart is already cleared here.
+      const hadChanges = confirmationData?.hadChanges ?? true;
 
       // Priority: use navigationTarget from confirmation if available
       // Otherwise, use returnToActiveOnChange logic
@@ -926,7 +923,7 @@ const MenuOrderingInterface = () => {
     setShowConfirmationModal(null);
     handleCategoryChange(null);
     window.scrollTo(0, 0);
-  }, [showConfirmationModal, navigate, cartHistory, handleCategoryChange, fromKDSParam, location.search]);
+  }, [showConfirmationModal, navigate, handleCategoryChange, fromKDSParam, location.search]);
 
   // Handle back button from header
   const handleBack = () => {
@@ -1826,7 +1823,7 @@ const MenuOrderingInterface = () => {
       // אם אין שינוי במחיר ואין הוספת פריטים חדשים, בצע עדכון ישיר ללא מודאל תשלום ובלי הודעת אישור
       // אם אין שינוי במחיר ואין הוספת פריטים חדשים, וגם ההזמנה כבר שולמה, בצע עדכון ישיר ללא מודאל
       // אם ההזמנה לא שולמה, אנחנו רוצים לאפשר תשלום ולכן לא נדלג על המודאל
-      const hasAddedItems = cartHistory.some(h => h.type === 'ADD_ITEM');
+      const hasAddedItems = diffEditedCart(editingOrderData?.originalItems, cartItems).added;
 
       if (Math.abs(priceDifference) === 0 && !hasAddedItems && editingOrderData?.isPaid) {
         // [CLEANED] console.log('✏️ No price change and no new items, updating directly (skip confirmation)...');
@@ -2580,8 +2577,9 @@ const MenuOrderingInterface = () => {
       // User requested: "Added dishes or refunded dishes -> Active Screen"
       // "No changes -> History Screen"
 
-      const itemsAdded = cartHistory.some(h => h.type === 'ADD_ITEM');
-      const itemsRefunded = cartHistory.some(h => h.type === 'REMOVE_ITEM' || h.type === 'DECREASE_QUANTITY');
+      const cartDiff = diffEditedCart(isEditMode ? editingOrderData?.originalItems : [], cartItems);
+      const itemsAdded = cartDiff.added;
+      const itemsRefunded = cartDiff.removed;
       // Recalculate price difference inside this scope to avoid ReferenceError
       const originalTotal = isEditMode ? (editingOrderData?.originalTotal || 0) : 0;
       // Note: cartTotal is passed as 'amountToPay' in some contexts, but here 'cartTotal' variable from state is correct?
@@ -2636,7 +2634,8 @@ const MenuOrderingInterface = () => {
         isEdit: isEditMode,
         businessId: currentUser?.business_id,
         // Pass info for navigation after close
-        navigationTarget: 'active'
+        navigationTarget: 'active',
+        hadChanges: hasChanges
       });
 
       // Background fetch order number
