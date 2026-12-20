@@ -505,6 +505,12 @@ export const syncOrders = async (businessId) => {
 
         console.log(`📦 [syncOrders] Cloud returned ${orders.length} total orders (after pagination). Starting sync & pruning...`);
 
+        // Rows with KDS changes still waiting for the server keep their local state until the
+        // queue replays them (services/kdsWriteQueue.js).
+        const queuedKdsWrites = db.kds_write_queue ? await db.kds_write_queue.toArray() : [];
+        const queuedOrderIds = new Set(queuedKdsWrites.filter(w => w.kind === 'order_status').map(w => w.key));
+        const queuedItemIds = new Set(queuedKdsWrites.filter(w => w.kind === 'item').map(w => w.key));
+
         await db.transaction('rw', [db.orders, db.order_items], async () => {
             // 🛡️ REMOVED AGGRESSIVE CLEARING: Wiping the DB causes white screens/flickers 
             // in useLiveQuery. We now let bulkPut handle reconciliation (upsert).
@@ -517,6 +523,7 @@ export const syncOrders = async (businessId) => {
 
             if (orders.length > 0) {
                 for (const order of orders) {
+                    if (queuedOrderIds.has(order.id)) continue;
                     const existing = await db.orders.get(order.id);
                     // 🛡️ CONFLICT RESOLUTION (Recommendation #2)
                     // If we have a local record with pending_sync, we only overwrite it 
@@ -567,6 +574,7 @@ export const syncOrders = async (businessId) => {
 
                     const orderItems = order.order_items || order.items_detail || [];
                     for (const item of orderItems) {
+                        if (queuedItemIds.has(item.id)) continue;
                         itemsToPut.push({
                             id: item.id,
                             order_id: order.id,

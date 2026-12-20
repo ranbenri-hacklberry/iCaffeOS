@@ -22,6 +22,52 @@ import { useKDSSms } from '@/pages/kds/hooks/useKDSSms';
 
 import { supabase } from '@/lib/supabase';
 import { v4 as uuidv4 } from 'uuid';
+import {
+    enqueueKdsWrite,
+    flushKdsWriteQueue,
+    hasQueuedKdsWrite,
+    markKdsWriteConfirmed
+} from '@/services/kdsWriteQueue';
+
+const QUEUE_FLUSH_INTERVAL_MS = 15000;
+const POLL_INTERVAL_MS = 3000;
+const REALTIME_FALLBACK_POLL_MS = 15000;
+
+/**
+ * Writes an item change to Dexie, then to Supabase. When Supabase is unreachable the change
+ * stays local (pending_sync) and is queued; items that already have a queued change go
+ * through the queue so their changes reach the server in order.
+ */
+async function writeItemChange(itemId, payload) {
+    const item = await db.order_items.get(itemId);
+    await db.order_items.update(itemId, { ...payload, pending_sync: true });
+
+    const intent = {
+        kind: 'item',
+        key: itemId,
+        orderId: item?.order_id ?? null,
+        fromStatus: item?.item_status ?? null,
+        toStatus: payload.item_status,
+        payload
+    };
+
+    if (await hasQueuedKdsWrite('item', itemId)) {
+        await enqueueKdsWrite(intent);
+        flushKdsWriteQueue();
+        return;
+    }
+
+    try {
+        let update = supabase.from('order_items').update(payload).eq('id', itemId);
+        if (intent.orderId) update = update.eq('order_id', intent.orderId);
+        const { error } = await update;
+        if (error) throw error;
+        await markKdsWriteConfirmed('item', itemId);
+    } catch (err) {
+        console.warn(`📥 [KDS Local] Item ${itemId} saved locally, queued for sync:`, err?.message || err);
+        await enqueueKdsWrite(intent);
+    }
+}
 
 export const useKDSDataLocal = () => {
     const { currentUser } = useAuth();
@@ -172,18 +218,35 @@ export const useKDSDataLocal = () => {
                 }
             });
 
-        // 🔄 Polling fallback: Run sync every 3 seconds to guarantee KDS updates even if Realtime disconnects
+        // 🔄 Polling fallback: every 3s while Realtime is down, every 15s while it is subscribed
+        // (orders and order_items are in the supabase_realtime publication).
+        let realtimeSubscribed = false;
+        let lastPollAt = 0;
         const pollingInterval = setInterval(() => {
-            console.log('🔄 [KDS Polling] Running periodic fallback sync...');
+            const pollEveryMs = realtimeSubscribed ? REALTIME_FALLBACK_POLL_MS : POLL_INTERVAL_MS;
+            if (Date.now() - lastPollAt < pollEveryMs) return;
+            lastPollAt = Date.now();
             triggerSync();
-        }, 3000);
+        }, POLL_INTERVAL_MS);
 
-        channel.subscribe();
+        channel.subscribe((status) => {
+            realtimeSubscribed = status === 'SUBSCRIBED';
+        });
+
+        const flushQueuedWrites = async () => {
+            const summary = await flushKdsWriteQueue();
+            if (summary && (summary.applied || summary.superseded || summary.expired)) triggerSync();
+        };
+        flushQueuedWrites();
+        const queueInterval = setInterval(flushQueuedWrites, QUEUE_FLUSH_INTERVAL_MS);
+        window.addEventListener('online', flushQueuedWrites);
 
         return () => {
             if (debounceTimer) clearTimeout(debounceTimer);
             clearInterval(cleanupInterval);
             clearInterval(pollingInterval);
+            clearInterval(queueInterval);
+            window.removeEventListener('online', flushQueuedWrites);
             supabase.removeChannel(channel);
         };
     }, [businessId]);
@@ -765,29 +828,8 @@ export const useKDSDataLocal = () => {
 
     const updateItemStatus = useCallback(async (itemId, newStatus) => {
         console.log(`🔄 [KDS Local] Updating item ${itemId} to status: ${newStatus}`);
-        const now = new Date().toISOString();
-
-        // ═══════════════════════════════════════════════════════════════
-        // 🏗️ SUPABASE-FIRST: Write to server BEFORE touching Dexie
-        // ═══════════════════════════════════════════════════════════════
         try {
-            // supabase already imported at top of file
-            const { error } = await supabase.from('order_items')
-                .update({ item_status: newStatus, updated_at: now })
-                .eq('id', itemId);
-
-            if (error) {
-                console.error(`❌ Supabase updateItemStatus FAILED for ${itemId}:`, error);
-                return; // ❌ DO NOT touch Dexie
-            }
-
-            console.log(`📤 Supabase item ${itemId} -> ${newStatus} confirmed`);
-
-            // ✅ CONFIRMED WRITE: Now mirror to Dexie
-            await db.order_items.update(itemId, {
-                item_status: newStatus,
-                updated_at: now
-            });
+            await writeItemChange(itemId, { item_status: newStatus, updated_at: new Date().toISOString() });
         } catch (err) {
             console.error(`🔥 updateItemStatus FAILED for ${itemId}:`, err);
         }
@@ -848,33 +890,23 @@ export const useKDSDataLocal = () => {
         // Auto-cleanup after 5s
         setTimeout(() => recentSelfWrites.current.delete(realId), 5000);
 
-        // ═══════════════════════════════════════════════════════════════
-        // 🏗️ SUPABASE-FIRST: Write to server BEFORE touching Dexie
-        // ═══════════════════════════════════════════════════════════════
+        const rpcArgs = {
+            p_order_id: realId,
+            p_new_status: nextStatus,
+            p_business_id: order.business_id,
+            p_item_status: itemStatusForItems
+        };
+        let confirmedByServer = false;
+
+        // Local first, so a tap is never lost when Supabase is unreachable. The rows stay
+        // pending_sync until the server confirms; failed writes are queued for replay.
         try {
-            // supabase already imported at top of file
-            const { data, error } = await supabase.rpc('update_order_status_v3', {
-                p_order_id: realId,
-                p_new_status: nextStatus,
-                p_business_id: order.business_id,
-                p_item_status: itemStatusForItems
-            });
-
-            if (error) {
-                console.error(`❌ Supabase updateOrderStatus FAILED for ${realId}:`, error);
-                console.timeEnd(`KDS_Update_Order_${orderId}`);
-                return;
-            }
-
-            console.log(`📤 Supabase updateOrderStatus succeeded for ${realId}:`, data);
-
-            // ✅ CONFIRMED WRITE: Now mirror to Dexie
             const dexiePayload = {
                 order_status: nextStatus,
                 updated_at: now,
                 _localUpdatedAt: now,
                 ...(nextStatus === 'ready' && { ready_at: now }),
-                pending_sync: false
+                pending_sync: true
             };
 
             await db.transaction('rw', db.orders, db.order_items, async () => {
@@ -897,14 +929,40 @@ export const useKDSDataLocal = () => {
 
                     if (shouldResetEarlyMarks) it.is_early_delivered = false;
                     it.updated_at = now;
+                    it.pending_sync = true;
                 });
             });
 
             // 🛡️ Update mask
             recentLocalUpdates.current.set(realId, { status: nextStatus, timestamp: Date.now() });
 
+            const intent = {
+                kind: 'order_status',
+                key: realId,
+                businessId: order.business_id,
+                fromStatus: order.order_status,
+                toStatus: nextStatus,
+                payload: rpcArgs
+            };
+
+            if (await hasQueuedKdsWrite('order_status', realId)) {
+                await enqueueKdsWrite(intent);
+                flushKdsWriteQueue();
+            } else {
+                try {
+                    const { data, error } = await supabase.rpc('update_order_status_v3', rpcArgs);
+                    if (error) throw error;
+                    console.log(`📤 Supabase updateOrderStatus succeeded for ${realId}:`, data);
+                    confirmedByServer = true;
+                    await markKdsWriteConfirmed('order_status', realId);
+                } catch (rpcErr) {
+                    console.warn(`📥 [KDS Local] Order ${realId} -> ${nextStatus} saved locally, queued for sync:`, rpcErr?.message || rpcErr);
+                    await enqueueKdsWrite(intent);
+                }
+            }
+
             // 🔔 Trigger SMS if ready
-            if (nextStatus === 'ready' && navigator.onLine) {
+            if (confirmedByServer && nextStatus === 'ready' && navigator.onLine) {
                 const phone = String(order.customer_phone || '').trim();
                 const digits = phone.replace(/\D/g, '');
                 if (phone && !phone.startsWith('GUEST') && phone !== '0500000000' && phone !== 'null' && digits.length >= 9) {
@@ -923,29 +981,11 @@ export const useKDSDataLocal = () => {
     }, [handleSendSms]);
 
     const fireItem = useCallback(async (itemId) => {
-        const payload = {
-            item_status: 'in_progress',
-            item_fired_at: new Date().toISOString()
-        };
-
-        // ═══════════════════════════════════════════════════════════════
-        // 🏗️ SUPABASE-FIRST: Write to server BEFORE touching Dexie
-        // ═══════════════════════════════════════════════════════════════
         try {
-            // supabase already imported at top of file
-            const { error } = await supabase.from('order_items')
-                .update(payload)
-                .eq('id', itemId);
-
-            if (error) {
-                console.error(`❌ Supabase fireItem FAILED for ${itemId}:`, error);
-                return; // ❌ DO NOT touch Dexie
-            }
-
-            console.log(`📤 Supabase fire item ${itemId} confirmed`);
-
-            // ✅ CONFIRMED WRITE: Now mirror to Dexie
-            await db.order_items.update(itemId, payload);
+            await writeItemChange(itemId, {
+                item_status: 'in_progress',
+                item_fired_at: new Date().toISOString()
+            });
         } catch (err) {
             console.error(`🔥 fireItem FAILED for ${itemId}:`, err);
         }
